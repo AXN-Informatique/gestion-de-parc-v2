@@ -5,7 +5,8 @@
   - ce projet contient des balises courtes PHP **<?** au lieu de **<?php**
     - ajouter dans le fichier .htaccess la ligne **php_value short_open_tag 1** 
     - pour une meilleure colorisation de la syntaxe, le préciser dans la montée du projet de votre éditeur 
-  - 
+  - le fichier de connexion **connect.php** contient une connexion avec SSL.
+    - en local, supprimer ce paramètre pour qu'il fonctionne 
 
 ### Fichiers
 
