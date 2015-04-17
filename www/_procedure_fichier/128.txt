@@ -1,0 +1,39 @@
+SELECT 
+(SELECT raison_sociale FROM t01_client WHERE id_client = demande.id_client_fk) as client,
+(SELECT num_cm FROM t90_contrat_maintenance  WHERE id_cm = id_cm_fk) as contrat,
+`num_tache_client` as 'n° de la demande ', 
+`titre` as 'titre de l\'intervention', 
+date_format(date_demande, '%d/%m/%Y') as 'date de la demande', 
+num_intervention_demande as 'n°  de compte-rendu', 
+date_format(date_realisation, '%d/%m/%Y') as 'date d\'intervention ', 
+
+	if (
+		nom_poste IS not NULL , 
+		nom_poste,
+		if (
+			nom_imprimante IS not NULL,
+			nom_imprimante,
+			if (
+				libelle_element IS not NULL ,
+				libelle_element,
+				'Parc général'
+			)
+		)
+	)
+ as 'Element concerné',
+pieces_vente as 'Pièce de vente',
+nom_site as 'lieu d\'intervention', 
+temps_intervention as 'Temps total d\'intervention',
+temps_trajet as 'dont temps de trajet',
+libelle  as 'Etat de la demande d\'intervention '
+
+ FROM `t95_demande_intervention` demande INNER JOIN t96_intervention 
+ ON id_demande_tache_fk = `id_demande_tache` 
+LEFT JOIN t17_site 
+ ON id_site_fk = id_site
+ LEFT JOIN  t00_liste ON id_etat_fk = id_liste
+LEFT JOIN t03_poste ON id_poste_fk = id_poste
+LEFT JOIN t10_imprimante ON id_imprimante_fk = id_imprimante
+LEFT JOIN t15_element_reseau ON id_element_reseau_fk = id_element_reseau
+WHERE demande.`id_client_fk` IN (94)  AND `date_realisation` >= '2009-01-01'
+ORDER BY demande.id_client_fk, num_tache_client, num_intervention_demande

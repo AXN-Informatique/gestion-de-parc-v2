@@ -1,0 +1,682 @@
+/* *******************************************************************
+*                  AXN Informatique - Philippe Martin                *
+*					390 bd Roosevelt - 41100 Vendôme                 *
+*                       www.axn.fr - info@axn.fr                     *
+*                     Extranet de Gestion de Parc                    *
+******************************************************************* */
+
+/*
+*
+{
+	font-family : Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size : 11px;
+}
+*/
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Liens
+/* ------------------------------------------------------------------------------------------------------ */
+
+a.aAXN:link			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : White; text-decoration : none; }
+a.aAXN:visited		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : White; text-decoration : none; }
+a.aAXN:active		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : Black; text-decoration : none; }
+a.aAXN:hover		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : Black; text-decoration : none; }
+/*
+a:link				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+a:visited			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+a:active				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : Black; text-decoration : underline; }
+a:hover				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : Black; text-decoration : underline; }
+*/
+a				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+a:hover				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 11px; li-ne-height : 20px; color : Black; text-decoration : underline; }
+
+a.aMenuG:link		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+a.aMenuG:visited	{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+a.aMenuG:active		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #36A828; text-decoration : none; }
+a.aMenuG:hover		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #36A828; text-decoration : none; }
+
+.modifications:link				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : #000080; text-decoration : none;	cursor:hand }
+.modifications:visited			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : #000080; text-decoration : none; }
+.modifications:active			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : Black;}
+.modifications:hover				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : Black; text-decoration : underline; }
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Liens
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Divers
+/* ------------------------------------------------------------------------------------------------------ */
+.imgClick			{ cursor 	 : hand; pointer : hand;  }
+.inputNumeric		{ text-align : right; }
+
+.infoUserConnected
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color 				: #FEE776;
+}
+
+.Message
+{
+	font-family 		: "Courier New", Courier, monospace;
+	font-weight			: bold;
+	font-size			: 14px;
+	color				: #36A828;/*#DF4611;*/
+}
+
+.Description
+{
+	font-family 		: "Courier New", Courier, monospace;
+	font-size			: 10px;
+	color				: #000000;
+}
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Divers
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Boutons
+/* ------------------------------------------------------------------------------------------------------ */
+.BoutonMenu3Off
+{
+	font-family 		: Arial, Helvetica, sans-serif;
+	font-size 			: 11px;
+	color 				: #5F5F5F;
+	padding-bottom 		: 0px;
+	text-align			: center;
+	width				: 122px;
+	cursor				: hand;
+	pointer				: hand;
+}
+
+.BoutonMenu3On
+{
+	font-family 		: Arial, Helvetica, sans-serif;
+	font-size 			: 11px;
+	color 				: #000;
+	padding-bottom 		: 0px;
+	text-align			: center;
+	width				: 122px;
+	background-color	: #fff;/*#dccc;*//*#F7931D;*//*#EDECEC;*/
+	/*border				: solid 1px #5F5F5F;*/
+	cursor				: hand;
+	pointer				: hand;
+	/*background			: url(../img/bg_MenuHaut-over.gif);*/
+}
+
+.BoutonMenu3On_old
+{
+	font-family 		: Arial, Helvetica, sans-serif;
+	font-size 			: 11px;
+	color 				: #5F5F5F;
+	padding-bottom 		: 0px;
+	text-align			: center;
+	width				: 120px;
+	background-color	: #E5F4E4;/*#EDECEC;*/
+	border				: solid 1px #5F5F5F;
+	cursor				: hand;
+	pointer				: hand;
+}
+
+.BoutonMenu3Cur
+{
+	font-family 		: Arial, Helvetica, sans-serif;
+	font-size 			: 11px;
+	color 				: #FFFFFF;
+	padding-bottom 		: 0px;
+	text-align			: center;
+	width				: 120px;
+	/*background-color	: #FF9900;*/
+	border				: solid 1px #5F5F5F;
+}
+
+
+
+
+.BTNValidOff, .BTNValidOver, .BTNAnnulOff, .BTNAnnulOver, .BTNNewOff, .BTNNewOver, .BTNModifOff, .BTNModifOver, .BTNDeleteOff,.BTNDeleteOver, .BTNConnectOff, .BTNConnectOver {
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	border				: solid 1px #BBBBFA;
+	/*border				: solid #BBBBFA;
+	border-width		: 1px 2px 2px 1px;*/
+	text-align			: center;
+	cursor				: hand;
+	pointer				: hand;
+	width				: 110px;
+	height				: 24px;
+	background-repeat	: no-repeat;
+	background-position	: left;
+}
+
+.BTNValidOff
+{
+	/*background-color	: #E7E7F6;
+	background-image	: URL(../img/ico_flecheD2.gif);
+	background-image	: URL(../img/ico_btn_valider_on.gif);*/
+	color				: #5F5F5F;
+	background-color	: #dfe6eb;
+	background-image	: URL(../img/btn_go_off.gif);
+	padding-left		: 20px;
+}
+
+.BTNValidOver
+{
+	/*color				: #000080;
+	border				: solid 1px #BBBBFA;
+	background-color	: #AFDDAA;
+	background-image	: URL(../img/ico_flecheD1.gif);
+	background-image	: URL(../img/ico_btn_valider_over.gif);*/
+	color				: #000;
+	/*border				: solid 1px #585858;*/
+	background-color	: #b5ccda;
+	background-image	: URL(../img/btn_go_on.gif);
+	padding-left		: 20px;
+}
+
+.BTNAnnulOff
+{
+	/*background-image	: URL(../img/ico_flecheD1.gif);
+	background-image	: URL(../img/ico_btn_annuler_on.gif);*/
+	color				: #5F5F5F;
+	background-color	: #FFEEC6;
+	background-image	: URL(../img/btn_annul_off.gif);
+}
+
+.BTNAnnulOver
+{
+	/*color				: #000080;
+	border				: solid 1px #BBBBFA;
+	background-color	: #F17112;
+	background-image	: URL(../img/ico_flecheD2.gif);
+	background-image	: URL(../img/ico_btn_annuler_over.gif);*/
+	color				: #000;
+	background-color	: #f8d88e;
+	background-image	: URL(../img/btn_annul_on.gif);
+	/*border-width		: 2px 1px 1px 2px;*/
+}
+
+.BTNNewOff
+{
+	/*background-image	: URL(../img/ico_new.gif);*/
+	/*background-color	: #F3F3EF;*/
+	color				: #5F5F5F;
+	background-color	: #e1eafe;
+	background-image	: URL(../img/btn_new_off.gif);
+}
+
+.BTNNewOver
+{
+	/*background-image	: URL(../img/ico_new.gif);*/
+	/*background-color	: #E7E7F6;*/
+	color				: #000;
+	background-color	: #b5cdfa;
+	background-image	: URL(../img/btn_new_on.gif);
+}
+
+.BTNModifOff
+{
+	color				: #5F5F5F;
+	background-color	: #e1eafe;
+	background-image	: URL(../img/btn_modif_off.gif);
+}
+
+.BTNModifOver
+{
+	color				: #000;
+	background-color	: #b5cdfa;
+	background-image	: URL(../img/btn_modif_on.gif);
+}
+
+.BTNDeleteOff
+{
+	color				: #5F5F5F;
+	background-color	: #FFEEC6;
+	background-image	: URL(../img/btn_delete_off.gif);
+}
+
+.BTNDeleteOver
+{
+	color				: #000;
+	background-color	: #f8d88e;
+	background-image	: URL(../img/btn_delete_on.gif);
+}
+
+.BTNFlecheOff
+{
+	cursor				: hand;
+	pointer				: hand;
+	/*width				: 100px;*/
+	/*height				: 22px;*/
+	background-image	: URL(../img/btn_go_off.gif);
+	background-repeat	: no-repeat;
+}
+
+
+.BTNConnectOff
+{
+	color				: #5F5F5F;
+	background-color	: #E7E7F6;
+	background-image	: URL(../img/btn_go_off.gif);
+}
+
+.BTNConnectOver
+{
+	color				: #000080;
+	background-color	: #AFDDAA;
+	background-image	: URL(../img/btn_go_on.gif);
+}
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Boutons
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Formulaires (libellé et contrôles sauf boutons)
+/* ------------------------------------------------------------------------------------------------------ */
+.inputConnect
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 10px;
+	color				: #000080;
+	width				: 80px;
+}
+
+.inputReadOnly
+{
+	border				: solid 1px #E7E7F6;
+	background-color	: #F3F3EF;/*#E7E7F6;*/
+}
+
+.LibelleConnect
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 10px;
+	color				: #000080;
+}
+.LibelleConnect2
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 10px;
+	font-weight			: bold;
+	color				: #000080;
+}
+
+.TDFormTitre
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	color				: #000000;
+}
+
+.TDFormData
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: normal;
+	color				: #000000;
+}
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Formulaires (libellé et contrôles sauf boutons)
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Tableaux (listes)
+/* ------------------------------------------------------------------------------------------------------ */
+.TDDataListTitre
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	/*color				: #27751E;*/
+	color				: #585858;
+	background-color	: #FFEEC6;
+	padding				: 0 2px 0 2px;
+}
+
+.TDDataList1
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #000000;
+	/*background-color	: #E5F4E4;*/
+	/*background-color	: #dfe6eb;*/
+	background-color	: #eef2f5;
+}
+
+.TDDataList2
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #000000;
+	/*background-color	: #C1F2BE;*/
+	/*background-color	: #cddae2;*/
+	background-color	: #dfe6eb;
+}
+
+.TDDataListOver
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #000000;
+	/*background-color	: #E0AD37;*/
+	/*color				: #FFEEC6;*/
+	background-color	: #90abbc;
+}
+
+.TDDataListInactif
+{
+	font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	color: #BBBBBB;
+	background-color: #E7E7E7;
+	font-style: italic;
+}
+
+.TDDataListTacheTerminee
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #5F5F5F;
+	/*background-color	: #F0ECDE;*/
+	background-color	: #fdeabc;
+}
+
+.TDDataListTacheTerminee_list
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #5F5F5F;
+	background-color	: #F0ECDE;
+}
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Tableaux (listes)
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Menus
+/* ------------------------------------------------------------------------------------------------------ */
+.MenuGTitre
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	color 				: #FFFFFF;
+}
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Menus
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Boites
+/* ------------------------------------------------------------------------------------------------------ */
+.TDTitreBoxData
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	color				: #000080;
+	background-image	: URL(../img/bg_titre1.gif);
+	border-left			: solid 1px #E0AD37;
+	border-right		: solid 1px #E0AD37;
+	height				: 28px;
+}
+
+.TDDataBoxData
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #000080;
+	border-left			: solid 1px #E0AD37;
+	border-right		: solid 1px #E0AD37;
+	border-bottom		: solid 1px #E0AD37;
+}
+
+.TDTitreBoxData2
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	font-weight			: bold;
+	color				: #000080;
+	background-color	: #F3F3EF/*FFEEC6*/;
+	border				: solid 1px #E0AD37;
+	height				: 20px;
+}
+
+.TDDataBoxData2
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 12px;
+	color				: #000080;
+	border-left			: solid 1px #E0AD37;
+	border-right		: solid 1px #E0AD37;
+	border-bottom		: solid 1px #E0AD37;
+}
+/* ------------------------------------------------------------------------------------------------------ */
+/* Boites
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Présentation générale
+/* ------------------------------------------------------------------------------------------------------ */
+.BarreBas
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 11px;
+	color 				: #12469F;
+	height				: 20px;
+	text-align			: center;
+	vertical-align		: bottom;
+	/*background-image	: URL(../img/bg_bas.gif);*/
+	/*background			: URL(../img/bg_bas.gif) repeat-x top #A1D69A;*/
+	background			: #9DD496;
+	/*border-top			: solid 1px #9DD496;*/
+}
+
+.FondHaut1
+{
+	background-image	: URL(../img/bg_haut.gif);
+	width				: 400px;
+}
+
+.FondHaut2
+{
+	width				: 300px;
+	background-color	: #36A828;
+}
+
+.TitrePage
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 20px;
+	/*color				: #36A828;*/
+	color				: #585858;
+}
+
+.TexteFort
+{
+	font-family 		: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size 			: 14px;
+	font-weight			: bold;
+	color				: #000080;
+}
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* /Présentation générale
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Éléments d'impression
+/* ------------------------------------------------------------------------------------------------------ */
+/*.PagePrint	{ width : 19cm;}
+
+@media print
+{
+	.NoPrint 	{ display : none; }
+	.PagePrint	{ width : 19cm;}
+}*/
+
+.table_main_prentation_print {
+	width : 60%;
+}
+
+.PagePrint	{ 
+			width : 100%;
+}
+
+@media print 
+{
+	.NoPrint 	{ display : none; }
+	.PagePrint	{ width : auto; }
+	.table_main_prentation_print { width : auto; }
+}
+
+
+/* ------------------------------------------------------------------------------------------------------ */
+/* Éléments d'impression
+/* ------------------------------------------------------------------------------------------------------ */
+
+
+
+
+/*
+	mises à jour novembre 2006
+*/
+.main_width {
+	width			: 996px;
+}
+
+#table_main {
+	width			: 996px;
+}
+
+#bandeau_haut {
+	/*background		: url(../img/extranet-gestion-parc.gif) repeat-y #36A828;*/
+	background		: url(../img/extranet-gestion-parc-bleu.gif) repeat-y #36A828;
+	width			: 100%;
+	text-align		: right;
+	vertical-align	: bottom;
+	height			: 96px;
+	/*border-bottom	: solid 1px #36A828;*/
+}
+
+#td_menu {
+	width			: 180px;
+	/*background		: url(../img/bg_gauche.gif) repeat-y;*/
+	background		: url(../img/bg_gauche_bleu.gif) repeat-y;
+	vertical-align	: top;
+	/*padding-top		: 20px;*/
+	font-family		: trebuchet ms;
+	font-size		: 12px;
+}
+
+.titre_boite_menu {
+	font-family		: trebuchet ms;
+	font-size		: 12px;
+	font-weight		: bold;
+	font-variant	: small-caps;
+	letter-spacing	: 1px;
+	text-align		: right;
+	border-bottom	: solid 1px #F7931D;
+	margin-bottom	: 10px;
+	padding-right	: 4px;
+}
+
+.titre_boite_menu span {
+	color			: #F7931D;
+	font-size		: 16px;
+	font-weight		: bold;
+}
+
+.connected_box_titre, .connected_box_data {
+	font-size		: 11px;
+	color			: #585858;
+	m-argin-right	: 5px;
+	b-order-bottom	: dashed 1px #fff;
+}
+
+.connected_box_titre {
+	font-family		: trebuchet ms;
+	t-ext-align		: right;
+	b-order-bottom	: dashed 1px #fff;
+	width			: 60px;
+	padding-left	: 10px;
+	font-weight		: bold;
+}
+
+.connected_box_data {
+	font-family		: verdana;
+	padding-right	: 10px;
+}
+
+.menubox_table {
+	border			: solid 1px #fff;
+	background		: #fdeabc;
+	width			: 165px;
+}
+
+.menubox_titre {
+	background		: #E0AD37;
+	color			: #fff;
+	font-family		: trebuchet ms;
+	text-align		: right;
+	font-weight		: bold;
+	font-size		: 14px;
+	letter-spacing	: 1px;
+	padding			: 1px;
+	padding-right	: 4px;
+	border-bottom	: solid 1px #fff;
+}
+
+.menubox_item {
+	padding			: 4px;
+	padding-right	: 0;
+}
+
+.menubox_item div {
+	m-argin-top		: 2px;
+}
+
+.menubox_item a {
+	color			: #585858;
+	background		: url(../img/ico_flecheD1.gif) no-repeat left ;
+	text-decoration	: none;
+	padding-left	: 15px;
+	width			: 160px;
+	padding-top		: 2px;
+	padding-bottom	: 2px;
+}
+
+.menubox_item a:hover {
+	color			: #017dc5;
+	background		: url(../img/ico_flecheD3.gif) no-repeat left #fff;
+	text-decoration	: none;
+}
+
+.menubox_item a.current {
+	/*color			: #017dc5;*/
+	color			: #585858;
+	background		: url(../img/ico_flecheD3.gif) no-repeat left ;
+	text-decoration	: none;
+	padding-left	: 15px;
+	font-weight		: bold;
+}

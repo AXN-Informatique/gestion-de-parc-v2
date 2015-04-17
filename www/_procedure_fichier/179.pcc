@@ -1,0 +1,26 @@
+; J8693A Configuration Editor; Created on release #K.12.16
+
+hostname "ProCurve Switch 3500yl-48G" 
+module 1 type J86yyA 
+module 2 type J86xxA 
+snmp-server community "public" Unrestricted 
+vlan 1 
+   name "DEFAULT_VLAN" 
+   untagged 1-16,18-19,22,30-39,41-42,46-48 
+   ip address 172.26.3.206 255.255.0.0 
+   no untagged 17,20-21,23-29,40,43-45 
+   exit 
+vlan 3 
+   name "MBA" 
+   untagged 17,20-21,23-29,40 
+   tagged 46,48 
+   no ip address 
+   exit 
+vlan 5 
+   name "MBA etudiants" 
+   untagged 43-45 
+   tagged 46,48 
+   no ip address 
+   exit 
+
+5

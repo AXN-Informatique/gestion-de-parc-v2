@@ -1,0 +1,7 @@
+AuthUserFile /home/axninfor/www/stats/.htpasswd
+AuthGroupFile /dev/null
+AuthName "Statistiques"
+AuthType Basic
+require valid-user
+
+Redirect permanent /stats/ https://parc.axn-informatique.com/awstats/awstats.pl?config=parc.axn-informatique.com

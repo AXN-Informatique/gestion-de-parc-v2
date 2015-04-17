@@ -1,0 +1,36 @@
+; J8693A Configuration Editor; Created on release #K.14.60
+
+hostname "ProCurve Switch 3500yl-48G" 
+module 1 type J86yyA 
+module 2 type J86xxA 
+interface 47 
+   lacp Passive 
+exit
+interface 48 
+   lacp Passive 
+exit
+vlan 1 
+   name "DEFAULT_VLAN" 
+   untagged 1-31,47-48 
+   ip address 172.26.3.210 255.255.0.0 
+   no untagged 32-46 
+   exit 
+vlan 3 
+   name "mbastaff" 
+   untagged 32-43 
+   tagged 48 
+   no ip address 
+   exit 
+vlan 5 
+   name "mbaetudiants" 
+   untagged 44-46 
+   tagged 48 
+   no ip address 
+   exit 
+mirror 1 port 1
+no ip ssh
+snmp-server community "public" unrestricted
+vlan 1
+   monitor all both mirror 1
+   exit
+

@@ -1,0 +1,19 @@
+- Utiliser le CD-Rom "Ligne 100 Windows pour SQL Server"
+-------
+1/ Lancer le fichier Setup.exe sur le poste client
+2/ Cocher "SAGE partie client" et valider
+3/ Saisir "CONSOLE" comme nom du serveur
+4/ Continuer l'installation jusqu'au message de fin
+
+NB : le nom du serveur est accessible et modifiable ensuite
+       dans Panneau de configuration --> SAGE Installation
+-------
+5/ Lancer le fichier Setup.exe sur le poste client
+6/ Cocher les applications à installer (comptabilité et moyens de paiement)
+7/ Laisser tous les paramétrages par défaut.
+    Désinstaller les anciennes versions si l'installation vous le demande.
+--------
+Paramétrage serveur :
+Penser aux droits de l'utilisateur sur les bases de données SQL Server
+s'il s'agit d'un nouvel utilisateur.
+Le groupe "COMPTA" dispose des droits suffisants pour l'utilisation SAGE.

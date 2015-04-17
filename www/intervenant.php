@@ -1,0 +1,163 @@
+<?
+$CST_PageTitle = "Extranet de Gestion de Parc";
+include "inc/haut.php";
+WriteTitrePage("Intervenants", "img_titre_intervenant.gif");
+
+$id_intervenant = $_GET["id_intervenant"];
+
+// validation du formulaire
+if ($_POST["nom"] != "")
+{
+	if ($_POST["actif_axn"] == "") { $actif_axn = "0"; } else { $actif_axn = "1"; }
+	// mise à jour
+	echo 'la';
+	if ( $id_intervenant != "")
+	{
+		$query = 	"UPDATE ".$TblIntervenant." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]."', ". 
+					" mail = '".$_POST["mail"]."',login = '".$_POST["user"]."',password = '".$_POST["password"]."', actif_axn = '".$actif_axn."'". 
+					" WHERE id_intervenant = ".$id_intervenant;
+		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+		$RedirectFile = $FileName;
+	}
+	// /mise à jour
+	
+	// ajout
+	else
+	{
+		$query = 	"INSERT INTO ".$TblIntervenant." (nom, prenom, mail, actif_axn, login, password)
+					 VALUES('".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["mail"]."', ".$actif_axn.", '".$_POST["user"]."', '".$_POST["password"]."')";
+		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+		$id_intervenant = mysql_insert_id();
+		
+		$RedirectFile = $FileName."id_intervenant=".$id_intervenant;
+	}
+	// /ajout
+?>
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+<!--
+self.location.href = "<?=$RedirectFile;?>";
+//-->
+</SCRIPT>
+<?
+// validation du formulaire
+}
+
+if ( $id_intervenant != "")
+{
+	$query = "SELECT * FROM ".$TblIntervenant." WHERE id_intervenant = ".$id_intervenant;
+	$result = mysql_query($query);
+	if (mysql_num_rows($result) > 0)
+	{
+		$data = mysql_fetch_array($result);
+		$id_intervenant = $data["id_intervenant"];
+		$nom			= $data["nom"];
+		$prenom 		= $data["prenom"];
+		$mail 			= $data["mail"];
+		$actif_axn 		= $data["actif_axn"];
+		$login	 		= $data["login"];
+		$password 		= $data["password"];
+		
+		$MsgErr = "";
+	}
+	else
+	{
+		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
+	}
+	
+	$SousTitreRub = " Modification";
+}
+else
+{
+	$SousTitreRub = " Création";
+}
+?>
+
+<table width="95%" align="center" border="0" cellspacing="0" cellpadding="0">
+	<tr>
+		<td>
+<?
+		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un intervenant AXN", "", "ico_new.gif", "Nouvel intervenant AXN", "self.location.href='".$ShortFileName."'");
+?>
+		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
+		<table width="50%" border="0" cellspacing="02" cellpadding="0">
+			<tr>
+				<td class="TDFormTitre">Nom</td>
+				<td class="TDFormData"><input type="text" name="nom" value="<?=$nom;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Prénom</td>
+				<td class="TDFormData"><input type="text" name="prenom" value="<?=$prenom;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Mail</td>
+				<td class="TDFormData"><input type="text" name="mail" size="53" value="<?=$mail;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Login</td>
+				<td class="TDFormData"><input type="text" name="user" size="53" value="<?=$login;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Mot de passe</td>
+				<td class="TDFormData"><input type="text" name="password" size="53" value="<?=$password;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Actif AXN</td>
+				<td class="TDFormData"><input type="checkbox" name="actif_axn" value="1"<? if($actif_axn == "1") { ?> checked<? } ?>></td>
+			</tr>
+		</table>
+<?
+			WriteBTNForm(true, $ShortFileName);
+?>
+		</form>
+<?
+		WriteBoxData2End();
+?>
+			<br>
+			<table width="100%" border="0" cellspacing="01" cellpadding="0">
+				<tr class="TDDataListTitre">
+					<td nowrap>Nom</td>
+					<td nowrap>Prénom</td>
+					<td nowrap>Mail</td>
+					<td nowrap>Login</td>
+					<td nowrap>Mot de passe</td>
+					<td nowrap align="center" nowrap>Actif AXN</td>
+					<!-- <td nowrap align="center">Modif.</td> -->
+				</tr>
+<?
+$query = "SELECT * FROM ".$TblIntervenant." ORDER BY nom, prenom";
+$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+while ($data = mysql_fetch_array($result))
+{
+	if (is_null($data["actif_axn"]) || $data["actif_axn"] == 0) { $ImgActif = "&nbsp;"; }
+	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif AXN\">"; }
+	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
+	if ($_GET['id_intervenant'] == $data["id_intervenant"]){$Class = "TDDataListOver";}
+?>
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'">
+					<td nowrap><?= $data["nom"]; ?></td>
+					<td nowrap><?= $data["prenom"]; ?></td>
+					<td nowrap><?= $data["mail"]; ?></td>
+					<td nowrap><?= $data["login"]; ?></td>
+					<td nowrap><?= $data["password"]; ?></td>
+					<td nowrap align="center"><?= $ImgActif; ?></td>
+					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'"></td> -->
+				</tr>
+<?
+}
+?>
+			</table>
+
+		</td>
+	</tr>
+</table>
+<br>
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+<!--
+function CheckForm()
+{
+	if (frm.nom.value == "")
+	{
+		alert("Merci de saisir le nom de l'intervenant");
+		return false;
+	}
+}
+//-->
+</SCRIPT>
+
+<? include "inc/bas.php"; ?>
+

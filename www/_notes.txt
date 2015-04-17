@@ -1,0 +1,12 @@
+
+- contrôles JS => formats dates
+- droits modif sur tâche déjà finie ?
+- tâches : ne pas afficher tableau si pas de tâche dans la liste ?
+- fiche poste :
+	. voir si affichage tableaux données connexes
+	. date fin garantie (php + readonly)
+
+- icone devant titres menus gauche
+- img menus gauche : remplacer flèches par img comme tâches
+
+- parc axn / démo
