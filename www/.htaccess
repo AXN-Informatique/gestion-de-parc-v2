@@ -1,3 +1,4 @@
 #Redirection des noms de domaines
 RewriteCond %{HTTP_HOST} !^parc.axn.fr.local$ 
 RewriteRule ^(.*)  http://parc.axn.fr.local/$1  [QSA,L,R=301]
+php_value short_open_tag 1
