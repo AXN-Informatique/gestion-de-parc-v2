@@ -197,8 +197,8 @@ if ($id_procedure) {
 <?php
 			}
 ?>
-							<td>
-								<a href="<?php echo PATH_PROCEDURE_FICHIER.$files["id_fichier"].".".$extension; ?>" target="_blank"><?php echo $files["titre_fichier"]; ?></a>
+                            <td>
+								<a href="procedure_fichier_telechargement.php?id_procedure=<?php echo $id_procedure; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&mode=telecharger_fichier"><?php echo $files["titre_fichier"]; ?></a>
 								<span style="color:#585858">(<?php echo $files["nom_fichier"]; ?>)</span>
 							</td>
 						</tr>
