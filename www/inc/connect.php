@@ -1,6 +1,6 @@
 <?
 function verifDev(){
-	return (strrpos($_SERVER["HTTP_HOST"], ".axn") == (strlen($_SERVER["HTTP_HOST"])-4)) ? true : false ;
+	return (strrpos($_SERVER["HTTP_HOST"], ".axn") == (strlen($_SERVER["HTTP_HOST"])-4) || strrpos($_SERVER["HTTP_HOST"], ".local") == (strlen($_SERVER["HTTP_HOST"])-6)) ? true : false ;
 }
 
 if (verifDev()) $CST_ServerMode = "LOC";
