@@ -72,6 +72,40 @@ $id_poste_fk 			= $_GET["id_poste"];
 $id_imprimante_fk 		= $_GET["id_imprimante"];
 $id_element_reseau_fk 	= $_GET["id_element_reseau"];
 
+// suppression fichier
+if ($_GET["mode"] == "supprimer_fichier") {
+    $id_demande_intervention = ($_GET["id_demande_intervention"]) ? $_GET["id_demande_intervention"] : "";
+    $id_intervention = ($_GET["id_intervention"]) ? $_GET["id_intervention"] : "";
+
+    if ($_GET["fichier_attache_a"] == 'demande'){
+        $repertoire_fichier = PATH_DEMANDE_FICHIER;
+        $table_file_bdd = $TblDemandeInter_file;
+    }elseif ($_GET["fichier_attache_a"] == 'intervention'){
+        $repertoire_fichier = PATH_INTERVENTION_FICHIER;
+        $table_file_bdd = $TblIntervention_file;
+    }else{
+        die("Paramètres manquants");
+    }
+	$sql 	= "SELECT * FROM ".$table_file_bdd." WHERE id_fichier = ".$_GET["id_fichier"];
+	$result	= mysql_query($sql);
+	if (mysql_num_rows($result) > 0) {
+		$path_parts = pathinfo(mysql_result($result, 0, "nom_fichier"));
+		$extension	= $path_parts["extension"];
+		if (unlink($repertoire_fichier.mysql_result($result, 0, "id_fichier").".".$extension) === false) die("<br>suppression de <b>".$repertoire_fichier.mysql_result($result, 0, "id_fichier").".".$extension."</b> impossible");
+		mysql_query("DELETE FROM ".$table_file_bdd." WHERE id_fichier = ".$_GET["id_fichier"]);
+	}
+	$RedirectFile = $ShortFileName."?id_demande_tache=".$id_demande_intervention;
+    if ($_GET["id_intervention"]) $RedirectFile .= "&id_intervention=".$id_intervention;
+?>
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+<!--
+self.location.href = "<?=$RedirectFile;?>";
+//-->
+</SCRIPT>
+<?
+}
+// suppression fichier
+
 // -- validation du formulaire de demande d'intervention --------------------------------------
 if ($_POST["submit"] != "") {
 	switch ($_POST["type_materiel"]) {
@@ -1027,13 +1061,76 @@ if ($Log_ClientADM == 1){
 <?
 		WriteBTNForm(true, $ShortFileName);
 		echo "<br>";
+
+// Fichiers attachés à la demande (la demande doit au préalable avoir été enregistrée)
+if ($_GET['id_demande_tache']) {
+    $parametre_pop_demande = '?fichier_attache_a=demande&id_demande_intervention='.$_GET['id_demande_tache'];
+?>
+    <table>
+        <tr>
+            <td class="TDFormTitre" valign="top">
+				Fichiers attachés à votre demande
+<?
+	if ($ReadOnly == "") {
+?>
+                <div style="margin-top:10px;margin-left:10px;">
+                <a href="javascript:popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_demande; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"><img src="img/folder2.gif" align="absmiddle" border="0">&nbsp;Ajouter un fichier</a>
+                </div>
+<?php
+	}
+?>
+            </td>
+            <td class="TDFormData">
+<?php
+	$sql_files 		= "SELECT * FROM ".$TblDemandeInter_file." WHERE id_demande_tache_fk = ".$_GET['id_demande_tache']." ORDER BY id_fichier";
+	$result_files	= mysql_query($sql_files);
+	if (mysql_num_rows($result_files) == 0){
+        echo 'Aucun fichier';
+    } else {
+		echo '<table _width="100%" border="0" cellspacing="01" cellpadding="01" class="LibelleConnect">';
+		while ($files = mysql_fetch_array($result_files)) {
+			$path_parts = pathinfo($files["nom_fichier"]);
+			$extension	= $path_parts["extension"];
+?>
+						<tr>
+<?
+			if ($ReadOnly == "") {
+?>
+							<td valign="top"><img src="img/ico_modif.gif" class="ImgClick" alt="Modifier" onclick="popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"></td>
+							<td valign="top"><a href="<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&id_intervention=<?php echo isset($_GET['id_intervention']) ? $_GET['id_intervention'] : '' ; ?>&mode=supprimer_fichier" onclick="return confirm('Supprimer définitivement le fichier ?');"><img src="img/ico_trash.gif" alt="Supprimer" border="0"></a></td>
+<?php
+			}
+?>
+                            <td>
+								<a href="clt_tache_fichier_telechargement.php<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&mode=telecharger_fichier"><?php echo $files["titre_fichier"]; ?></a>
+								<span style="color:#585858">(<?php echo $files["nom_fichier"]; ?>)</span>
+							</td>
+						</tr>
+<?php
+		}
+?>
+    </table>
+<?php
+	}
+?>
+<?php
+} else {
+	if ($ReadOnly == "") {
+?>
+        <span>Pour associer des fichiers à cette demande, vous devez préalablement l'enregistrer.</span>
+<?php
+	}
+}
+// fin fichiers attachés à la demande
+        
+        
 		WriteBoxData2End();
 ?>
 		</form>
 <?
 		// / Formulaire de demande d'intervention
 ?>
-
+</table>
 
 <br>
 
@@ -1536,16 +1633,81 @@ if ($id_intervention != "" || $new_intervention != ""){
                             &nbsp;
                         </td>
                     </tr>
-<?
+<?php
 	}
 ?>
-			</table>
+        </form>
+
+<?php
+
+// Fichiers attachés au compte-rendu (ce dernier doit au préalable avoir été enregistré)
+if ($_GET['id_intervention']) {
+
+    $parametre_pop_intervention = '?fichier_attache_a=intervention&id_intervention='.$_GET['id_intervention'];
+?>
+    <table 
+                    cla_ss="TDDataListTacheTerminee">
+        <tr>
+            <td class="TDFormTitre" valign="top">
+				Fichiers attachés au compte-rendu d'intervention
 <?
+	if ($ReadOnly == "") {
+?>
+                <div style="margin-top:10px;margin-left:10px;">
+                <a href="javascript:popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_intervention; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"><img src="img/folder2.gif" align="absmiddle" border="0">&nbsp;Ajouter un fichier</a>
+                </div>
+<?php
+	}
+?>
+            </td>
+            <td class="TDFormData">
+<?php
+	$sql_files 		= "SELECT * FROM ".$TblIntervention_file." WHERE id_intervention_fk = ".$_GET['id_intervention']." ORDER BY id_fichier";
+	$result_files	= mysql_query($sql_files);
+	if (mysql_num_rows($result_files) == 0){
+        echo 'Aucun fichier';
+    } else {
+		echo '<table _width="100%" border="0" cellspacing="01" cellpadding="01" class="LibelleConnect">';
+		while ($files = mysql_fetch_array($result_files)) {
+			$path_parts = pathinfo($files["nom_fichier"]);
+			$extension	= $path_parts["extension"];
+?>
+						<tr>
+<?
+			if ($ReadOnly == "") {
+?>
+							<td valign="top"><img src="img/ico_modif.gif" class="ImgClick" alt="Modifier" onclick="popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_intervention; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"></td>
+							<td valign="top"><a href="<?php echo $parametre_pop_intervention; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&id_demande_intervention=<?php echo $_GET["id_demande_tache"]; ?>&mode=supprimer_fichier" onclick="return confirm('Supprimer définitivement le fichier ?');"><img src="img/ico_trash.gif" alt="Supprimer" border="0"></a></td>
+<?php
+			}
+?>
+                            <td>
+								<a href="clt_tache_fichier_telechargement.php<?php echo $parametre_pop_intervention; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&mode=telecharger_fichier"><?php echo $files["titre_fichier"]; ?></a>
+								<span style="color:#585858">(<?php echo $files["nom_fichier"]; ?>)</span>
+							</td>
+						</tr>
+<?php
+		}
+?>
+    </table>
+<?php
+	}
+?>
+<?php
+} else {
+	if ($ReadOnly == "") {
+?>
+        <span>Pour associer des fichiers au compte-rendu, vous devez préalablement l'enregistrer.</span>
+<?php
+	}
+}
+// fin fichiers attachés à la demande  
+
 		WriteBoxData2End();
 		// /Formulaire de compte-rendu d'intervention
 ?>
-		</form>
-            <br>
+            </table>
+<br>
 <?
 }
 if ($id_demande_tache!=""){

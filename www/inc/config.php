@@ -128,7 +128,9 @@ $TblTache	 		= "t99_tache";
 $TblCM				= "t90_contrat_maintenance";
 $TblSiteCM			= "t90_17_site_cm";
 $TblDemandeInter	= "t95_demande_intervention";
+$TblDemandeInter_file	= "t95_01_fichiers_joints";
 $TblIntervention	= "t96_intervention";
+$TblIntervention_file	= "t96_01_fichiers_joints";
 $TblHistoriqueSolde	= "t91_historique_solde_cm";
 $TblParametres      = "parametres";
 // Constantes des noms de tables
@@ -164,6 +166,8 @@ define("TblParametres", "parametres");
 
 define("TblProcedure", "t16_procedure");
 define("TblProcedure_file", "t16_01_fichiers_joints");
+define("TblDemandeInter_file", "t95_01_fichiers_joints");
+define("TblIntervention_file", "t96_01_fichiers_joints");
 define("tblimmo"		  , "t18_immobilisations");
 // Definition des tables comme constantes pour les utilisées dans les fonctions :
 
@@ -173,6 +177,8 @@ define ("id_etat_abandon" , GetUnicData($TblListe, " famille = 'Etat_tache' AND 
 define ("id_annule_interne"  , GetUnicData($TblListe, " famille = 'Etat_tache' AND libelle = 'Annulé interne' ","id_liste"));//Recherche l'id de l'etat "annulé interne" des fiches
 
 define ("PATH_PROCEDURE_FICHIER", "_procedure_fichier/");
+define ("PATH_DEMANDE_FICHIER", "_demande_intervention_fichier/");
+define ("PATH_INTERVENTION_FICHIER", "_intervention_fichier/");
 
 // Define des type d'element fk pour les immo
 define("TYPE_IMMO_POSTE"		,214);
