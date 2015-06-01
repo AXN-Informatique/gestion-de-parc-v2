@@ -86,8 +86,12 @@ if ($_POST["envoi-mail"] != "")
     $email->addsubject(stripslashes(utf8_encode($_POST['objet'])));
     $email->setText(stripslashes(utf8_encode($_POST['message'])));
     $email->addbinattachement($titre_pdf, $html2pdf->Output($titre_pdf, 'S'));
+    // S'il s'agit d'un compte-rendu en particulier, nous ajoutons également les fichiers joints
+    if ($_GET["id_intervention"] != ""){
+        // @todo vlc à faire
+    }
 	
-	// On envoi le mail
+	// On envoie le mail
     $email->sendmail(true);
     
 	// On enregistre l'historique du mail dans la base de données
@@ -127,6 +131,7 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
         $id_intervention 			= $data["id_intervention"];
         $id_client_fk				= $data["id_client_fk"];
         $num_tache_client			= $data["num_tache_client"];
+        $titre_tache                = ($data["titre"] ? ' ('.$data["titre"].')' : "");
         $num_intervention_demande	= $data["num_intervention_demande"];
         $id_poste_fk 				= $data["id_poste_fk"];
         $id_imprimante_fk 			= $data["id_imprimante_fk"];
@@ -210,9 +215,9 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
                         <td class="TDFormTitre" valign="top">Objet :</td>
                         <td class="TDFormData">
                             <?php if ($_GET["id_intervention"] != "") { ?>
-                                <input type="text" name="objet" id="objet" size="70" value="<?php echo strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"))." - Fiche d'intervention n°".$num_tache_client."-".$num_intervention_demande; ?>" />
+                                <input type="text" name="objet" id="objet" size="70" value="<?php echo strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"))." - Fiche d'intervention n°".$num_tache_client."-".$num_intervention_demande.$titre_tache; ?>" />
                             <?php } else { ?>
-                                <input type="text" name="objet" id="objet" size="70" value="<?php echo strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"))." - Fiche d'intervention n°".$num_tache_client; ?>" />
+                                <input type="text" name="objet" id="objet" size="70" value="<?php echo strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"))." - Fiche d'intervention n°".$num_tache_client.$titre_tache; ?>" />
                             <?php } ?>
                         </td>
                     </tr>
