@@ -86,11 +86,24 @@ if ($_POST["envoi-mail"] != "")
     $email->addsubject(stripslashes(utf8_encode($_POST['objet'])));
     $email->setText(stripslashes(utf8_encode($_POST['message'])));
     $email->addbinattachement($titre_pdf, $html2pdf->Output($titre_pdf, 'S'));
-    // S'il s'agit d'un compte-rendu en particulier, nous ajoutons également les fichiers joints
-    if ($_GET["id_intervention"] != ""){
-        // @todo vlc à faire
-    }
-	
+    // Joindre les fichiers joints selon case à cocher
+    foreach($_POST as $post => $valeur ){
+        if (substr($post, 0, strlen('intervention-file-')) === 'intervention-file-'){
+            // joindre le fichier
+			$sql_file = "SELECT nom_fichier FROM ".$TblIntervention_file." WHERE id_fichier = '".$valeur."'";
+			$result_file = mysql_query($sql_file);
+			if (mysql_num_rows($result_file) > 0) {
+				$titre_fichier = mysql_result($result_file, 0, "nom_fichier");			
+				$path_parts = pathinfo($titre_fichier);
+				$extension = $path_parts["extension"];
+				$fichier = PATH_INTERVENTION_FICHIER.$valeur.'.'.$extension;
+				$handle = fopen($fichier, "rb");
+				$contents = stream_get_contents($handle);
+				fclose($handle);
+				$email->addbinattachement($titre_fichier, $contents); // en bin pour renommer le fichier
+			}
+        }
+    }	
 	// On envoie le mail
     $email->sendmail(true);
     
@@ -118,11 +131,17 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
     {
         $query_inter = "SELECT * FROM ".$TblDemandeInter." INNER JOIN ".$TblIntervention." ON id_demande_tache = id_demande_tache_fk WHERE id_intervention = ".$id_intervention;
         $result_inter = mysql_query($query_inter);
+        // fichiers joints au compte-rendu
+        $query_fichier_joint = "SELECT * FROM ".$TblIntervention_file." WHERE id_intervention_fk = '".$id_intervention."'";
+        $result_query_fichier_joint = mysql_query($query_fichier_joint);
     }
     else
     {
         $query_inter = "SELECT * FROM ".$TblDemandeInter." WHERE id_demande_tache = ".$id_demande_tache;
         $result_inter = mysql_query($query_inter);
+        // fichiers joints aux compte-rendu de la demande
+        $query_fichier_joint = "SELECT * FROM ".$TblIntervention_file." WHERE id_intervention_fk IN (SELECT id_intervention FROM ".$TblIntervention." WHERE id_demande_tache_fk = '".$id_demande_tache."'";
+        $result_query_fichier_joint = mysql_query($query_fichier_joint);
     }
     
     if (mysql_num_rows($result_inter) > 0){
@@ -228,10 +247,16 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
                         </td>
                     </tr>
                     <tr>
-                        <td class="TDFormTitre" valign="top">Pièce jointe :</td>
+                        <td class="TDFormTitre" valign="top">Pièce(s) jointe(s) :</td>
                         <td class="TDFormData">
                             <a href="clt_tache_pdf.php?<?php echo $_SERVER['QUERY_STRING']; ?>" target="_blank"><img src="img/icone_pdf.gif" alt="PDF" border="0" height="15px" style="vertical-align:top;margin-right:5px;" /><?php echo $titre_pdf; ?></a>
-                        </td>
+                            <?php if (mysql_num_rows($result_query_fichier_joint) > 0) :?>
+                                <br>
+                                <?php while ($data_file = mysql_fetch_array($result_query_fichier_joint)) : ?>
+                                    <br>
+                                    <input type="checkbox" name="intervention-file-<?php echo $data_file['id_fichier']; ?>" value="<?php echo $data_file['id_fichier']; ?>" checked> <a href="clt_tache_fichier_telechargement.php?fichier_attache_a=intervention&id_intervention=<?php echo $data_file['id_intervention_fk']; ?>&id_fichier=<?php echo $data_file['id_fichier']; ?>" target="_blank"><?php echo $data_file['nom_fichier']; ?></a>
+                                <?php endwhile; ?>
+                            <?php endif; ?>
                     </tr>
                     <tr>
                         <td colspan="2" align="center">

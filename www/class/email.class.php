@@ -4,9 +4,10 @@ function verifPreprod(){
 	return (strpos($_SERVER["HTTP_HOST"], "test.") !== false) ? true : false;
 }
 
-function verifDev(){
-	return (strrpos($_SERVER["HTTP_HOST"], ".axn") == (strlen($_SERVER["HTTP_HOST"])-4)) ? true : false ;
-}
+// fonction existante dans connect
+/**function verifDev(){
+	return (strrpos($_SERVER["HTTP_HOST"], ".axn") == (strlen($_SERVER["HTTP_HOST"])-4) || strrpos($_SERVER["HTTP_HOST"], ".local") == (strlen($_SERVER["HTTP_HOST"])-6)) ? true : false ;
+}*/
 
 class email {
 	private $envoi_mail		= true;

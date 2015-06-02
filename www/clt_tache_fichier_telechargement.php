@@ -19,7 +19,7 @@ if (!empty($_SESSION["Log_login"])){
         $id_fk_value = $id_intervention;
         $table_bdd = $TblIntervention;
         $id_bdd = "id_intervention";
-        $client_sql_pattern = "SELECT (SELECT id_client_fk FROM ".$TblDemandeInter." WHERE id_demande_tache = ".$table_bdd.".id_demande_tache_fk)
+        $client_sql_pattern = "SELECT (SELECT id_client_fk FROM ".$TblDemandeInter." WHERE id_demande_tache = ".$table_bdd.".id_demande_tache_fk) as id_client_fk
             FROM ".$table_bdd." WHERE ".$id_bdd."= %s"; // variable = id du compte-rendu
     }else{
         die("Paramètres manquants");
@@ -35,7 +35,7 @@ if (!empty($_SESSION["Log_login"])){
             $client_sql = sprintf($client_sql_pattern, $id_parent_fk );
             $client_result = mysql_query($client_sql);
             if ((mysql_numrows($client_result)) > 0) {
-                $id_client = mysql_result($client_result, 0, "id_client_fk");                
+                $id_client = mysql_result($client_result, 0, "id_client_fk");
             }
             unset($client_result);
             unset($client_sql);

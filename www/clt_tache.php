@@ -687,7 +687,7 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
                             l'intervention</td>
                         <td class="TDFormData">
                             <input type="text" name="titre" size="105"
-                                value="<?=$titre;?>">
+                                value="<?php echo($titre);?>">
                         </td>
                     </tr>
 				<?=$FormSeparator;?>
@@ -1070,15 +1070,9 @@ if ($_GET['id_demande_tache']) {
         <tr>
             <td class="TDFormTitre" valign="top">
 				Fichiers attachés à votre demande
-<?
-	if ($ReadOnly == "") {
-?>
                 <div style="margin-top:10px;margin-left:10px;">
                 <a href="javascript:popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_demande; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"><img src="img/folder2.gif" align="absmiddle" border="0">&nbsp;Ajouter un fichier</a>
                 </div>
-<?php
-	}
-?>
             </td>
             <td class="TDFormData">
 <?php
@@ -1093,14 +1087,8 @@ if ($_GET['id_demande_tache']) {
 			$extension	= $path_parts["extension"];
 ?>
 						<tr>
-<?
-			if ($ReadOnly == "") {
-?>
-							<td valign="top"><img src="img/ico_modif.gif" class="ImgClick" alt="Modifier" onclick="popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"></td>
+     						<td valign="top"><img src="img/ico_modif.gif" class="ImgClick" alt="Modifier" onclick="popup('clt_tache_fichier_pop.php<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>', 'pop_AddTo_CommonData', 'yes', 400, 220, 'yes', 1)"></td>
 							<td valign="top"><a href="<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&id_intervention=<?php echo isset($_GET['id_intervention']) ? $_GET['id_intervention'] : '' ; ?>&mode=supprimer_fichier" onclick="return confirm('Supprimer définitivement le fichier ?');"><img src="img/ico_trash.gif" alt="Supprimer" border="0"></a></td>
-<?php
-			}
-?>
                             <td>
 								<a href="clt_tache_fichier_telechargement.php<?php echo $parametre_pop_demande; ?>&id_fichier=<?php echo $files["id_fichier"]; ?>&mode=telecharger_fichier"><?php echo $files["titre_fichier"]; ?></a>
 								<span style="color:#585858">(<?php echo $files["nom_fichier"]; ?>)</span>
@@ -1113,15 +1101,10 @@ if ($_GET['id_demande_tache']) {
 <?php
 	}
 ?>
-<?php
-} else {
-	if ($ReadOnly == "") {
-?>
+<?php } else { ?>
         <span>Pour associer des fichiers à cette demande, vous devez préalablement l'enregistrer.</span>
-<?php
-	}
-}
-// fin fichiers attachés à la demande
+<?php } 
+// / fin fichiers attachés à la demande 
         
         
 		WriteBoxData2End();

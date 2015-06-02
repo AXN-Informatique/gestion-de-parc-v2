@@ -481,6 +481,7 @@ function WriteBTNForm2Pop()
 */
 function SendMailTache($TblClient, $Log_id_client, $date_demande, $Materiel, $description_tache)
 {
+$client = GetUnicData($TblClient, "id_client = ".$Log_id_client, "raison_sociale");  
 	$Message = "
 ***********************************************
 **       EXTRANET DE GESTION DE PARC         **
@@ -491,7 +492,7 @@ function SendMailTache($TblClient, $Log_id_client, $date_demande, $Materiel, $de
 
 Demande émise le ".date("d/m/Y \à H:m:s")." sur parc.axn.fr
 
-Client        : ".GetUnicData($TblClient, "id_client = ".$Log_id_client, "raison_sociale")."
+Client        : ".$client."
 Téléphone     : ".GetUnicData($TblClient, "id_client = ".$Log_id_client, "tel")."
 Date demande  : ".$date_demande."
 Matériel      : ".$Materiel."
@@ -508,7 +509,7 @@ Ce message est envoyé automatiquement par l'extranet parc.axn.fr, merci de ne pa
 //	$To			= "parc@axn.fr";
 	$To			= "pm_propre@axn.fr";
 	$headers 	= "From: ".$From."\r\n";
-	$Subject	= "parc.axn.fr - Demande de tâche à réaliser";
+	$Subject	= "parc.axn.fr [".$client. "] Demande de tâche à réaliser";
 	mail($To, $Subject, $Message, $headers);
 
 }
@@ -531,6 +532,7 @@ Ce message est envoyé automatiquement par l'extranet parc.axn.fr, merci de ne pa
 */
 function SendMailTache2($Format, $MailTo, $TblClient, $TblTache, $Log_id_client, $id_tache, $Materiel, $date_demande, $demandeur, $demandeur_axn, $titre, $site_geographique, $lieu_intervention, $Service, $probleme, $description_tache,$etat_demande)
 {
+    $client = GetUnicData($TblClient, "id_client = ".$Log_id_client, "raison_sociale");
 	$Message = "
 -----------------------------------------------
 AXN Informatique
@@ -542,7 +544,7 @@ Demande émise le ".date("d/m/Y \à H:m:s")." sur parc.axn.fr
 	if (strtoupper($Format) == "AXN")
 	{
 		$Message .= "
-Client        : ".GetUnicData($TblClient, "id_client = ".$Log_id_client, "raison_sociale")."
+Client        : ".$client."
 Téléphone     : ".GetUnicData($TblClient, "id_client = ".$Log_id_client, "tel");
 	}
 	$Message .= "
@@ -578,10 +580,11 @@ Ce message est envoyé automatiquement par l'extranet http://parc.axn.fr, merci d
 //		$To			= "ma_propre@axn.fr";
 	$To			= $MailTo;
 	$headers 	= "From: ".$From."\r\n";
+    
 	if ($etat_demande != "") $etat_demande = " : ".$etat_demande;
 	$num_inter = GetUnicData("t95_demande_intervention", "id_demande_tache = ".$id_tache, "num_tache_client");
 	if ($num_inter != "") $num_inter = " - N° intervention : ".$num_inter;
-	$Subject	= "parc.axn.fr - Demande d'intervention".$etat_demande.$num_inter;
+	$Subject	= "parc.axn.fr [".$client."] Demande d'intervention".$etat_demande.$num_inter;
 	mail($To, $Subject, $Message, $headers);
 
 }
