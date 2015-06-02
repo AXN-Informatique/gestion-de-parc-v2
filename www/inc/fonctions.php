@@ -509,7 +509,7 @@ Ce message est envoyé automatiquement par l'extranet parc.axn.fr, merci de ne pa
 //	$To			= "parc@axn.fr";
 	$To			= "pm_propre@axn.fr";
 	$headers 	= "From: ".$From."\r\n";
-	$Subject	= "parc.axn.fr [".$client. "] Demande de tâche à réaliser";
+	$Subject	= "parc.axn.fr [".$client. "] Demande de tâche à réaliser (".$titre.".)";
 	mail($To, $Subject, $Message, $headers);
 
 }
@@ -584,7 +584,7 @@ Ce message est envoyé automatiquement par l'extranet http://parc.axn.fr, merci d
 	if ($etat_demande != "") $etat_demande = " : ".$etat_demande;
 	$num_inter = GetUnicData("t95_demande_intervention", "id_demande_tache = ".$id_tache, "num_tache_client");
 	if ($num_inter != "") $num_inter = " - N° intervention : ".$num_inter;
-	$Subject	= "parc.axn.fr [".$client."] Demande d'intervention".$etat_demande.$num_inter;
+	$Subject	= "parc.axn.fr [".$client."] Demande d'intervention".$etat_demande.$num_inter." (".$titre.".)";
 	mail($To, $Subject, $Message, $headers);
 
 }
