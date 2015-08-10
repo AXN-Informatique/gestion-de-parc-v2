@@ -205,6 +205,10 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
    		if ($solde_numerique >= 8385959){
    		    $excedent = "/!\Calcul impossible.";
     	}*/
+        $temp_d = explode('/', $data["date_debut"]);
+        $jour_d = $temp_d[0];
+        $mois_d = $temp_d[1];
+        $annee_d = $temp_d[2];
         
         $temp = explode('/', $data["date_fin"]);
         $jour = $temp[0];
@@ -217,13 +221,13 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM")
         	    $echeance_ce_mois = 'X';
         	    break;
         	case 'Trimestriel':
-        	    $echeance_ce_mois = ((($mois_liste - $mois) % 3) == 0) ? 'X' : '';
+        	    $echeance_ce_mois = ((($mois_liste - $mois_d) % 3) == 0) ? 'X' : '';
         	    break;
         	case 'Semestriel':
-        	    $echeance_ce_mois = ((($mois_liste - $mois) % 6) == 0) ? 'X' : '';
+        	    $echeance_ce_mois = ((($mois_liste - $mois_d) % 6) == 0) ? 'X' : '';
         	    break;
         	case 'Annuel':
-        	    $echeance_ce_mois = ((($mois_liste - $mois) % 12) == 0) ? 'X' : '';
+        	    $echeance_ce_mois = ((($mois_liste - $mois_d) % 12) == 0) ? 'X' : '';
         	    break;
         	default:
         	    $echeance_ce_mois = '';
