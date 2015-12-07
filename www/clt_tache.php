@@ -730,13 +730,23 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
                                                 un poste</option>
                                             <option value="">----------------------------------------</option>
 <?
-$query = "SELECT * FROM ".$TblPoste.$SQL_WhereClient." ORDER BY nom_poste";
+$query = "SELECT id_poste, nom_poste, 
+  (SELECT GROUP_CONCAT(CONCAT(nom, ' ', IFNULL(prenom, '')) SEPARATOR ';')
+  FROM ". $TblPosteUser ." t0302 INNER JOIN ". $TblUser ." t02 ON t02.id_utilisateur = t0302.id_utilisateur_fk 
+  WHERE t0302.id_poste_fk = id_poste
+  )
+  as utilisateurs
+  FROM ".$TblPoste.$SQL_WhereClient." 
+  AND (poste_actif = '1' OR id_poste = '". $id_poste_fk ."')
+  ORDER BY nom_poste";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
 	if ($data["id_poste"] == $id_poste_fk) { $Selected = " selected"; } else { $Selected = ""; }
+  $valeur_affichee = $data["nom_poste"];
+  if (!is_null($data["utilisateurs"])) $valeur_affichee .= " (". $data["utilisateurs"] .")"
 ?>
-										<option value="<?= $data["id_poste"]; ?>" <?=$Selected;?>><?= $data["nom_poste"]; ?></option>
+										<option value="<?= $data["id_poste"]; ?>" <?=$Selected;?>><?= $valeur_affichee; ?></option>
 <?
 }
 ?>
