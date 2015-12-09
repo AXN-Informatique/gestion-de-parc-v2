@@ -34,14 +34,14 @@ $id_demande_tache	= $_GET["id_demande_tache"];
 if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 {
     $nb_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"count(id_fichier)");
-    $liste_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
+    $liste_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
     if($_GET["id_intervention"] != "")
     {
         $query_inter = "SELECT * FROM ".$TblDemandeInter." INNER JOIN ".$TblIntervention." ON id_demande_tache = id_demande_tache_fk WHERE id_intervention = ".$id_intervention;
         $result_inter = mysql_query($query_inter);
         $date_mail = GetUnicData($TblIntervention, "id_intervention =".$id_intervention, "date_mail");
         $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
-        $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
+        $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
  
     }
     else
@@ -267,7 +267,7 @@ function Checkbox($OnOff) {
 			$demandeur_axn				= $data_cr["demandeur_axn"];
       
       $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
-      $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
+      $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
 
 			
 			$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
