@@ -33,11 +33,16 @@ $id_demande_tache	= $_GET["id_demande_tache"];
 
 if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 {
+    $nb_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"count(id_fichier)");
+    $liste_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
     if($_GET["id_intervention"] != "")
     {
         $query_inter = "SELECT * FROM ".$TblDemandeInter." INNER JOIN ".$TblIntervention." ON id_demande_tache = id_demande_tache_fk WHERE id_intervention = ".$id_intervention;
         $result_inter = mysql_query($query_inter);
         $date_mail = GetUnicData($TblIntervention, "id_intervention =".$id_intervention, "date_mail");
+        $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
+        $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
+ 
     }
     else
     {
@@ -187,6 +192,16 @@ function Checkbox($OnOff) {
                 <div style="width:auto;font-size:16px;text-align:center;font-weight:bold;"><? if (!is_null($id_etat_fk)) echo GetUnicData($TblListe, "id_liste = ".$id_etat_fk, "libelle"); ?></div>
            </div>
            <div class="middleBoxPrint">
+              <?php if ($nb_piece_jointe_demande == 0) : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Pièce jointe :</div>
+                <div style="display:inline;width:auto;">Aucune pièce jointe.</div>
+              <?php else : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;"> <?php echo $nb_piece_jointe_demande; ?> pièce<?php echo ($nb_piece_jointe_demande >1 ? "s" : ""); ?> jointe<?php echo ($nb_piece_jointe_demande >1 ? "s" : ""); ?> :</div>
+                <div style="display:inline;width:auto;"><?php echo $liste_piece_jointe_demande; ?></div>
+              <?php endif; ?>
+          </div>
+           
+           <div class="middleBoxPrint">
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Accord client :</div>
                 <div style="display:inline;width:auto;">
                     <?php if (isset($envoi_mail)) { ?>Fiche envoyée par e-mail le <?php echo date('d/m/Y').'.'; }
@@ -302,8 +317,17 @@ function Checkbox($OnOff) {
                 <div class="titreLigneBoxPrint" style="width:30%;height:30px;text-align:left;">Pièce(s) de vente associée(s) :</div>
                 <div style="width:auto;"><?php echo $pieces_vente; ?></div>
             </div>
+           <div class="middleBoxPrint">
+              <?php if ($nb_piece_jointe_intervention == 0) : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Pièce jointe :</div>
+                <div style="display:inline;width:auto;">Aucune pièce jointe.</div>
+              <?php else : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;"> <?php echo $nb_piece_jointe_intervention; ?> pièce<?php echo ($nb_piece_jointe_intervention >1 ? "s" : ""); ?> jointe<?php echo ($nb_piece_jointe_intervention >1 ? "s" : ""); ?> :</div>
+                <div style="display:inline;width:auto;"><?php echo $liste_piece_jointe_intervention; ?></div>
+              <?php endif; ?>
+          </div>
             <div class="middleBoxPrint">
-                <div class="titreLigneBoxPrint" style="width:80%;text-align:left;">Suites à donner :</div>
+                <div class="titreLigneBoxPrint" style="width:80%;text-align:left;">Suite à donner :</div>
                 <div style="width:auto;text-align:center;">
 					<span style="font-weight:bold;">Temps passé :</span><br /><br />
 					<span style="font-size:16px;"><?php echo $temps; ?></span><br />
