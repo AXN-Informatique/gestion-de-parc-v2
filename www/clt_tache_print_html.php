@@ -265,6 +265,10 @@ function Checkbox($OnOff) {
 			$site_geographique			= $data_cr["site_geographique"];
 			$titre						= $data_cr["titre"];
 			$demandeur_axn				= $data_cr["demandeur_axn"];
+      
+      $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
+      $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(nom_fichier SEPARATOR ', ')");
+
 			
 			$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
 			
