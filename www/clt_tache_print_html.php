@@ -142,7 +142,11 @@ function Checkbox($OnOff) {
     			   <? } if (!is_null($id_poste_fk)) { ?>
     				   <?Checkbox("on");?> Poste
     				   <span style="padding-left:20px;padding-right:10px;"><b> Nom : </b></span>
-    				   <span> <? echo GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste");?></span>
+    				   <span>
+                 <? echo GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste");?>
+                 &nbsp;&nbsp;
+                 <? echo GetUnicData($TblPosteUser ." t0302 INNER JOIN ". $TblUser ." t02 ON t02.id_utilisateur = t0302.id_utilisateur_fk", "t0302.id_poste_fk = ".$id_poste_fk, "GROUP_CONCAT(CONCAT(nom, ' ', IFNULL(prenom, '')) SEPARATOR ';')"); ?>
+               </span>
                    <? }	if (!is_null($id_imprimante_fk)) { ?>
     				   <? Checkbox("on");?> Imprimante
     				   <span style="padding-left:20px;padding-right:10px;"><b> Nom : </b></span>
