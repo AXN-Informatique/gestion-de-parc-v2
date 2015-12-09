@@ -3,3 +3,7 @@ www/_procedure_fichier/*
 !www/_procedure_fichier/.gitkeep
 !www/_procedure_fichier/.htaccess
 www/stats/*
+www/_demande_intervention_fichier/51.md
+www/_demande_intervention_fichier/52.md
+www/_intervention_fichier/83.md
+www/_intervention_fichier/84.md

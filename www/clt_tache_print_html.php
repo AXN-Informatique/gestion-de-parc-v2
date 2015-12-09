@@ -33,11 +33,16 @@ $id_demande_tache	= $_GET["id_demande_tache"];
 
 if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 {
+    $nb_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"count(id_fichier)");
+    $liste_piece_jointe_demande = GetUnicData("t95_01_fichiers_joints", "id_demande_tache_fk = '".$id_demande_tache."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
     if($_GET["id_intervention"] != "")
     {
         $query_inter = "SELECT * FROM ".$TblDemandeInter." INNER JOIN ".$TblIntervention." ON id_demande_tache = id_demande_tache_fk WHERE id_intervention = ".$id_intervention;
         $result_inter = mysql_query($query_inter);
         $date_mail = GetUnicData($TblIntervention, "id_intervention =".$id_intervention, "date_mail");
+        $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
+        $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
+ 
     }
     else
     {
@@ -142,7 +147,11 @@ function Checkbox($OnOff) {
     			   <? } if (!is_null($id_poste_fk)) { ?>
     				   <?Checkbox("on");?> Poste
     				   <span style="padding-left:20px;padding-right:10px;"><b> Nom : </b></span>
-    				   <span> <? echo GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste");?></span>
+    				   <span>
+                 <? echo GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste");?>
+                 &nbsp;&nbsp;
+                 <? echo GetUnicData($TblPosteUser ." t0302 INNER JOIN ". $TblUser ." t02 ON t02.id_utilisateur = t0302.id_utilisateur_fk", "t0302.id_poste_fk = ".$id_poste_fk, "GROUP_CONCAT(CONCAT(nom, ' ', IFNULL(prenom, '')) SEPARATOR ';')"); ?>
+               </span>
                    <? }	if (!is_null($id_imprimante_fk)) { ?>
     				   <? Checkbox("on");?> Imprimante
     				   <span style="padding-left:20px;padding-right:10px;"><b> Nom : </b></span>
@@ -182,6 +191,16 @@ function Checkbox($OnOff) {
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">État :</div>
                 <div style="width:auto;font-size:16px;text-align:center;font-weight:bold;"><? if (!is_null($id_etat_fk)) echo GetUnicData($TblListe, "id_liste = ".$id_etat_fk, "libelle"); ?></div>
            </div>
+           <div class="middleBoxPrint">
+              <?php if ($nb_piece_jointe_demande == 0) : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Pièce jointe :</div>
+                <div style="display:inline;width:auto;">Aucune pièce jointe.</div>
+              <?php else : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;"> <?php echo $nb_piece_jointe_demande; ?> pièce<?php echo ($nb_piece_jointe_demande >1 ? "s" : ""); ?> jointe<?php echo ($nb_piece_jointe_demande >1 ? "s" : ""); ?> :</div>
+                <div style="display:inline;width:auto;"><?php echo $liste_piece_jointe_demande; ?></div>
+              <?php endif; ?>
+          </div>
+           
            <div class="middleBoxPrint">
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Accord client :</div>
                 <div style="display:inline;width:auto;">
@@ -246,6 +265,10 @@ function Checkbox($OnOff) {
 			$site_geographique			= $data_cr["site_geographique"];
 			$titre						= $data_cr["titre"];
 			$demandeur_axn				= $data_cr["demandeur_axn"];
+      
+      $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
+      $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
+
 			
 			$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
 			
@@ -298,8 +321,17 @@ function Checkbox($OnOff) {
                 <div class="titreLigneBoxPrint" style="width:30%;height:30px;text-align:left;">Pièce(s) de vente associée(s) :</div>
                 <div style="width:auto;"><?php echo $pieces_vente; ?></div>
             </div>
+           <div class="middleBoxPrint">
+              <?php if ($nb_piece_jointe_intervention == 0) : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Pièce jointe :</div>
+                <div style="display:inline;width:auto;">Aucune pièce jointe.</div>
+              <?php else : ?>
+                <div class="titreLigneBoxPrint" style="width:20%;text-align:left;"> <?php echo $nb_piece_jointe_intervention; ?> pièce<?php echo ($nb_piece_jointe_intervention >1 ? "s" : ""); ?> jointe<?php echo ($nb_piece_jointe_intervention >1 ? "s" : ""); ?> :</div>
+                <div style="display:inline;width:auto;"><?php echo $liste_piece_jointe_intervention; ?></div>
+              <?php endif; ?>
+          </div>
             <div class="middleBoxPrint">
-                <div class="titreLigneBoxPrint" style="width:80%;text-align:left;">Suites à donner :</div>
+                <div class="titreLigneBoxPrint" style="width:80%;text-align:left;">Suite à donner :</div>
                 <div style="width:auto;text-align:center;">
 					<span style="font-weight:bold;">Temps passé :</span><br /><br />
 					<span style="font-size:16px;"><?php echo $temps; ?></span><br />
