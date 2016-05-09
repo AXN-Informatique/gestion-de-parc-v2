@@ -10,17 +10,16 @@ if ($_POST["nom"] != "")
 {
 	if ($_POST["actif_axn"] == "") { $actif_axn = "0"; } else { $actif_axn = "1"; }
 	// mise à jour
-	echo 'la';
 	if ( $id_intervenant != "")
 	{
-		$query = 	"UPDATE ".$TblIntervenant." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]."', ". 
-					" mail = '".$_POST["mail"]."',login = '".$_POST["user"]."',password = '".$_POST["password"]."', actif_axn = '".$actif_axn."'". 
+		$query = 	"UPDATE ".$TblIntervenant." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]."', ".
+					" mail = '".$_POST["mail"]."',login = '".$_POST["user"]."',password = '".$_POST["password"]."', actif_axn = '".$actif_axn."'".
 					" WHERE id_intervenant = ".$id_intervenant;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
-	
+
 	// ajout
 	else
 	{
@@ -28,7 +27,7 @@ if ($_POST["nom"] != "")
 					 VALUES('".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["mail"]."', ".$actif_axn.", '".$_POST["user"]."', '".$_POST["password"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_intervenant = mysql_insert_id();
-		
+
 		$RedirectFile = $FileName."id_intervenant=".$id_intervenant;
 	}
 	// /ajout
@@ -56,14 +55,14 @@ if ( $id_intervenant != "")
 		$actif_axn 		= $data["actif_axn"];
 		$login	 		= $data["login"];
 		$password 		= $data["password"];
-		
+
 		$MsgErr = "";
 	}
 	else
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRub = " Modification";
 }
 else
@@ -119,13 +118,15 @@ else
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-$query = "SELECT * FROM ".$TblIntervenant." ORDER BY nom, prenom";
+$query = "SELECT * FROM ".$TblIntervenant." ORDER BY IF(actif_axn='1', 1, 2), nom, prenom";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
 	if (is_null($data["actif_axn"]) || $data["actif_axn"] == 0) { $ImgActif = "&nbsp;"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif AXN\">"; }
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
+    if (is_null($data["actif_axn"]) || $data["actif_axn"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
+
 	if ($_GET['id_intervenant'] == $data["id_intervenant"]){$Class = "TDDataListOver";}
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'">
