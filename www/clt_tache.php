@@ -9,7 +9,7 @@ include "inc/haut.php";
 // Force connexion client si connexion ADM
 if( 'ADM' == $LogProfil && 0 == $_SESSION['Log_id_client'] && ( isset( $_GET['id_demande_tache'] ) && !empty( $_GET['id_demande_tache'] ) ) ){
 	$id_client_recherche = GetUnicData($TblDemandeInter, "id_demande_tache = ".$_GET['id_demande_tache'], "id_client_fk");	// id du client
-	
+
 	$chemin = "/index.php?connect_client=".$id_client_recherche."&id_demande_tache=".$_GET['id_demande_tache'];
 	redirect($chemin);
 	exit;
@@ -140,13 +140,13 @@ if ($_POST["submit"] != "") {
 			$Materiel				= "Parc général";
 			break;
 	}
-	
+
 	if ($_POST["date_demande"] 		== "") { $date_demande 		= "NULL"; } else { $date_demande 		= "'".dateFRtoUS($_POST["date_demande"])."'";	}
 	if ($_POST["id_service_fk"] 	== "") { $id_service_fk 	= "NULL"; } else { $id_service_fk 		= $_POST["id_service_fk"]; 						}
 	if ($_POST["id_etat_fk"] 		== "") { $id_etat_fk 		= "NULL"; } else { $id_etat_fk 			= $_POST["id_etat_fk"]; 						}
 	//echo "<pre>".print_r($_POST)."</pre>";die();
-	
-	// gestion de la validation 																														
+
+	// gestion de la validation
 	if ($Log_ClientComplexe == 1) {	// on est en mode Admin/User chez le client
 		if ($Log_ClientADM == 0 && $LogProfil != "ADM") { // le connecté n'est pas client-administrateur ni AXN
 			$validation_adm_client = 0;
@@ -156,41 +156,41 @@ if ($_POST["submit"] != "") {
 	} else { // mode simple, la validation est implicite
 		$validation_adm_client = 1;
 	}
-	
+
 	// mise à jour --------------------------------------------------------------------------
 	if ( $id_demande_tache != "") {
 		// récupération de l'information : la demande avait-elle été déjà validée ou non ?
 		$validation_adm_client_BDD = GetUnicData($TblDemandeInter, "id_demande_tache = ".$id_demande_tache, "validation_adm_client");
-		// si client est complexe et que la modification est réalisée par un utilisateur (non admin client et non AXN), alors la demande repasse à 'non validée'			
+		// si client est complexe et que la modification est réalisée par un utilisateur (non admin client et non AXN), alors la demande repasse à 'non validée'
 		if ($Log_ClientComplexe == 1 && $Log_ClientADM == 0 && $LogProfil != "ADM") {$validation_adm_client = 0; }
-		$query = 	"UPDATE ".$TblDemandeInter." SET 
-					id_poste_fk					= ".$id_poste_fk.", 
-					id_imprimante_fk			= ".$id_imprimante_fk.", 
-					id_element_reseau_fk		= ".$id_element_reseau_fk.", 
-					date_demande				= ".$date_demande.", 
-					demandeur					= '".$_POST["demandeur"]."', 
-					id_service_fk				= ".$id_service_fk.", 
-					lieu_intervention			= '".$_POST["lieu_intervention"]."', 
-					site_geographique			= '".$_POST["site_geographique"]."', 
-					num_affaire					= '".$_POST["num_affaire"]."', 
-					probleme					= '".$_POST["probleme"]."', 
-					description_tache			= '".$_POST["description_tache"]."', 
-					demandeur_axn				= '".$_POST["demandeur_axn"]."', 
+		$query = 	"UPDATE ".$TblDemandeInter." SET
+					id_poste_fk					= ".$id_poste_fk.",
+					id_imprimante_fk			= ".$id_imprimante_fk.",
+					id_element_reseau_fk		= ".$id_element_reseau_fk.",
+					date_demande				= ".$date_demande.",
+					demandeur					= '".$_POST["demandeur"]."',
+					id_service_fk				= ".$id_service_fk.",
+					lieu_intervention			= '".$_POST["lieu_intervention"]."',
+					site_geographique			= '".$_POST["site_geographique"]."',
+					num_affaire					= '".$_POST["num_affaire"]."',
+					probleme					= '".$_POST["probleme"]."',
+					description_tache			= '".$_POST["description_tache"]."',
+					demandeur_axn				= '".$_POST["demandeur_axn"]."',
 					titre						= '".$_POST["titre"]."'";
 				if ($LogProfil == 'ADM'){ // seul AXN modifie l'état. Celui-ci est conservé si client modifie la fiche
-					$query .= ", 
+					$query .= ",
 					id_etat_fk					= ".$id_etat_fk;
 				}
 				if ($LogProfil != 'ADM'){ // l'état de validation n'est pas modifié par l'intervention de AXN sur la fiche
-					$query .= ", 
+					$query .= ",
 					validation_adm_client		= ".$validation_adm_client;
 				}
-				$query .= " 
+				$query .= "
 					WHERE id_demande_tache		= ".$id_demande_tache;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
 		// envoi du mail ----------
-		
+
 		// 1 seule possibilité pour l'envoi de mail :
 		//		1. le client est en mode complexe (Admin client + user client) 	: mail envoyée à AXN
 		//			(si la demande n'était pas validée et qu'elle est validée maintenant)
@@ -221,64 +221,64 @@ if ($_POST["submit"] != "") {
 			mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 			//echo $query; die();
 		}
-		
+
 	}
 	// /mise à jour -------------------------------------------------------------------------
-	
+
 	// ajout --------------------------------------------------------------------------------
 	else {
-		// récupération du dernier num_tache_client pour incrémentation							
-		//		si le client a au moins 1 tache en BDD, on incrémente, sinon on commence à 1	
+		// récupération du dernier num_tache_client pour incrémentation
+		//		si le client a au moins 1 tache en BDD, on incrémente, sinon on commence à 1
 		if (GetRecordCount($TblDemandeInter, " id_client_fk = ".$Log_id_client) > 0) {
 			$num_tache_client = GetUnicData($TblDemandeInter, " id_client_fk = ".$Log_id_client, "MAX(num_tache_client)") + 1;
 		} else {
 			$num_tache_client = 1;
 		}
-		
+
 		$query = 	"INSERT INTO ".$TblDemandeInter." (
-					id_client_fk, 
-					num_tache_client, 
-					id_poste_fk, 
-					id_imprimante_fk, 
-					id_element_reseau_fk, 
-					date_demande, 
-					demandeur, 
-					id_service_fk, 
-					num_affaire, 
-					lieu_intervention, 
-					site_geographique, 
-					probleme, 
-					description_tache, 
-					validation_adm_client, 
-					demandeur_axn, 
+					id_client_fk,
+					num_tache_client,
+					id_poste_fk,
+					id_imprimante_fk,
+					id_element_reseau_fk,
+					date_demande,
+					demandeur,
+					id_service_fk,
+					num_affaire,
+					lieu_intervention,
+					site_geographique,
+					probleme,
+					description_tache,
+					validation_adm_client,
+					demandeur_axn,
 					id_etat_fk,
 					titre)
 					VALUES(
-					".$Log_id_client.", 
-					".$num_tache_client.", 
-					".$id_poste_fk.", 
-					".$id_imprimante_fk.", 
-					".$id_element_reseau_fk.", 
-					".$date_demande.", 
-					'".$_POST["demandeur"]."', 
-					".$id_service_fk.", 
-					'".$_POST["num_affaire"]."', 
-					'".$_POST["lieu_intervention"]."', 
-					'".$_POST["site_geographique"]."', 
-					'".$_POST["probleme"]."', 
-					'".$_POST["description_tache"]."', 
-					".$validation_adm_client.", 
-					'".$_POST["demandeur_axn"]."', 
+					".$Log_id_client.",
+					".$num_tache_client.",
+					".$id_poste_fk.",
+					".$id_imprimante_fk.",
+					".$id_element_reseau_fk.",
+					".$date_demande.",
+					'".$_POST["demandeur"]."',
+					".$id_service_fk.",
+					'".$_POST["num_affaire"]."',
+					'".$_POST["lieu_intervention"]."',
+					'".$_POST["site_geographique"]."',
+					'".$_POST["probleme"]."',
+					'".$_POST["description_tache"]."',
+					".$validation_adm_client.",
+					'".$_POST["demandeur_axn"]."',
 					".$id_etat_fk.",
 					'".$_POST["titre"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_demande_tache = mysql_insert_id();
-		
+
 		if ($_SERVER['QUERY_STRING'] != "") $QueryString = "&";
 		$RedirectFile = $FileName.$QueryString."id_demande_tache=".$id_demande_tache;
-		
+
 		// envoi du mail ----------
-		
+
 		// 2 possibilités :
 		//		1. le client est en mode complexe (Admin client + user client) 	: mail envoyée à l'Admin client pour validation
 		//		2. le client est en mode simple (user client uniquement) 		: mail envoyée à AXN
@@ -289,16 +289,16 @@ if ($_POST["submit"] != "") {
 			$MailTo = GetUnicData($TblClient, " id_client = ".$Log_id_client, "mail_adm_client");
 			if (is_null($MailTo) || $MailTo == "") { $MailTo = $CST_EmailAXN.$email_suppl; $Format =  "AXN"; } else { $Format =  ""; }
 		}
-		
+
 		if ($_POST["id_service_fk"] != "") {
 			$Service = GetUnicData($TblService, "id_service = ".$id_service_fk, "nom_service");
 		}
-		
+
 		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cochée "Envoyer l'intervention par mail" n'a pas été décochée
 			if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
 			SendMailTache2($Format, $MailTo, $TblClient, $TblTache, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 		}
-		
+
 		// /envoi du mail ----------
 	}
 	// /ajout -------------------------------------------------------------------------------
@@ -320,19 +320,19 @@ if ($_POST["hid_frm2"])
     if ($id_intervention != "") {
          $ancien_id_cm = getunicdata($TblIntervention,'id_intervention='.$id_intervention,'id_cm_fk'); // Vérifie si on a changé l'intervention de contrat
     }
-         
+
 	if ($_POST["id_intervenant_fk"] 	== "") { $id_intervenant_fk 	= "NULL"; } else { $id_intervenant_fk 		= $_POST["id_intervenant_fk"]; 						}
 	if ($_POST["date_realisation"] 		== "") { $date_realisation 		= "NULL"; } else { $date_realisation 		= "'".dateFRtoUS($_POST["date_realisation"])."'";	}
 	if ($_POST["id_etat_fk"] 			== "") { $id_etat_fk 			= "NULL"; } else { $id_etat_fk 				= $_POST["id_etat_fk"]; 							}
 	if ($_POST["id_client_logiciel_fk"] == "") { $id_client_logiciel_fk = "NULL"; } else { $id_client_logiciel_fk 	= $_POST["id_client_logiciel_fk"]; 					}
-	if ($_POST["temps_H"] == "" && $_POST["temps_M"] == "") { $temps_intervention 	= "NULL"; 
-	
+	if ($_POST["temps_H"] == "" && $_POST["temps_M"] == "") { $temps_intervention 	= "NULL";
+
 	} else {
 		$heure 	= (empty($_POST["temps_H"])) ? "00" : $_POST["temps_H"];
 		$minute = (empty($_POST["temps_M"])) ? "00" : $_POST["temps_M"];
 		$temps_intervention 	= "'".$heure.":".$minute."'";
 	}
-	if ($_POST["trajet_H"] == "" && $_POST["trajet_M"] == "") { $temps_trajet 	= "NULL"; 
+	if ($_POST["trajet_H"] == "" && $_POST["trajet_M"] == "") { $temps_trajet 	= "NULL";
 	} else {
 		$heure 	= (empty($_POST["trajet_H"])) ? "00" : $_POST["trajet_H"];
 		$minute = (empty($_POST["trajet_M"])) ? "00" : $_POST["trajet_M"];
@@ -351,27 +351,27 @@ if ($_POST["hid_frm2"])
 		// Verification de la date de l'intervention se situe bien dans les dates du CM
 		verif_date_cm($id_cm_fk,$date_realisation);
 		// Verification de la date de l'intervention se situe bien dans les dates du CM
-		$query = 	"UPDATE ".$TblIntervention." SET 
+		$query = 	"UPDATE ".$TblIntervention." SET
 					id_demande_tache_fk 	= ".$id_demande_tache.",
-					date_realisation 		= ".$date_realisation.", 
-					sujet 					= '".$_POST["sujet"]."', 
-					id_client_logiciel_fk 	= ".$id_client_logiciel_fk.", 
-					sujet_install 			= ".$sujet_install.", 
-					sujet_maintenance 		= ".$sujet_maintenance.", 
-					sujet_formation 		= ".$sujet_formation.", 
-					compte_rendu 			= '".$_POST["compte_rendu"]."', 
-					temps_intervention 		= ".$temps_intervention.", 
-					temps_trajet 			= ".$temps_trajet.", 
-					pieces_vente 			= '".$_POST["pieces_vente"]."', 
-					commentaire_axn 		= '".$commentaire_axn."', 
+					date_realisation 		= ".$date_realisation.",
+					sujet 					= '".$_POST["sujet"]."',
+					id_client_logiciel_fk 	= ".$id_client_logiciel_fk.",
+					sujet_install 			= ".$sujet_install.",
+					sujet_maintenance 		= ".$sujet_maintenance.",
+					sujet_formation 		= ".$sujet_formation.",
+					compte_rendu 			= '".$_POST["compte_rendu"]."',
+					temps_intervention 		= ".$temps_intervention.",
+					temps_trajet 			= ".$temps_trajet.",
+					pieces_vente 			= '".$_POST["pieces_vente"]."',
+					commentaire_axn 		= '".$commentaire_axn."',
 					id_site_fk 				= ".$id_site_fk." ,
-					id_cm_fk				= ".$id_cm_fk." 
+					id_cm_fk				= ".$id_cm_fk."
 					WHERE id_intervention 	= ".$id_intervention;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
 	}
 	// / mise à jour
-	
+
 	// ajout
 		else {
 		if (GetRecordCount($TblIntervention, " id_demande_tache_fk = ".$id_demande_tache) > 0) {
@@ -415,14 +415,14 @@ if ($_POST["hid_frm2"])
 					".$id_site_fk.",
 					".$id_cm_fk."
 					)";
-		
+
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_intervention = mysql_insert_id();
-		
+
 		$RedirectFile = $ShortFileName."?id_demande_tache=".$id_demande_tache."&id_intervention=".$id_intervention;
 		}
 	// / ajout
-	
+
 	// mise à jour des intervenants (qui sont maintenant dans une table séparée => plusieurs intervenants par intervention)
 	$query = "SELECT * FROM ".$TblIntervenant." ORDER BY nom, prenom";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -430,10 +430,10 @@ if ($_POST["hid_frm2"])
 	{
 		if ($_POST["del_".$data["id_intervenant"]] == "supprimer")											// intervenant non reçu => suppression
 		{
-			//suppression de l'intervenant 
+			//suppression de l'intervenant
 			$query = "DELETE FROM ".$TblInterTache." WHERE id_intervenant_fk = ".$data["id_intervenant"]." AND id_intervention_fk = ".$id_intervention;
 			mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-			
+
 			// Mise à jour du temps total de l'intervention
 			$query = "SELECT * FROM ".$TblInterTache." WHERE id_intervention_fk = ".$id_intervention;
 			if (DEBUG) echo $query."<br>";
@@ -444,10 +444,10 @@ if ($_POST["hid_frm2"])
 			{
 				$temps_H = substr($data["temps_intervention_bureau"], 0, 2);
 				$temps_M = substr($data["temps_intervention_bureau"], 3, 2);
-				
+
 				$temps_H_site = substr($data["temps_intervention_site"], 0, 2);
 				$temps_M_site = substr($data["temps_intervention_site"], 3, 2);
-				
+
 				$Heure_total = $Heure_total + $temps_H + $temps_H_site;
 				$Minute_total = $Minute_total + $temps_M + $temps_M_site;
 				if (DEBUG) echo $temps_H.":".$temps_M." :: ".$temps_H_site.":".$temps_M_site." -- ".$Heure_total.":".$Minute_total."<br>";
@@ -455,17 +455,17 @@ if ($_POST["hid_frm2"])
 			// Ajout du temps du trajet
 			$temps_trajet = GetUnicData($TblIntervention,"id_intervention = ".$id_intervention,"temps_trajet");
 			if (DEBUG) echo $temps_trajet."<br><br>";
-			
+
 			$temps_H_trajet = substr($temps_trajet, 0, 2);
 			$temps_M_trajet = substr($temps_trajet, 3, 2);
-			
+
 			$Heure_total = $Heure_total + $temps_H_trajet;
 			$Minute_total = $Minute_total + $temps_M_trajet;
 			// Ajout du temps du trajet
-			
+
 			$Temps_total = ($Heure_total * 60) + $Minute_total;
 			$Minute_total = $Temps_total % 60;
-			
+
 			$Heure_total = ($Temps_total - $Minute_total) / 60;
 			$Temps_total = "'".$Heure_total.":".$Minute_total."'";
 			if (DEBUG) echo ":".$Temps_total."<br><br>";
@@ -482,7 +482,7 @@ if ($_POST["hid_frm2"])
 			$heure					= (empty($_POST["H_bureau_".$data["id_intervenant"]])) ? "00" : $_POST["H_bureau_".$data["id_intervenant"]];
 			$minute					= (empty($_POST["M_bureau_".$data["id_intervenant"]])) ? "00" : $_POST["M_bureau_".$data["id_intervenant"]];
 			$temps_inter_bureau		= "'".$heure.":".$minute."'";
-			
+
 			$query = 	"UPDATE ".$TblInterTache." SET temps_intervention_site =".$temps_inter_site.", temps_intervention_bureau =".$temps_inter_bureau."
 						WHERE id_intervenant_fk = ".$data["id_intervenant"]." AND id_intervention_fk = ".$id_intervention;
 			mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -514,8 +514,8 @@ if ($_POST["hid_frm2"])
 			$temps_M = substr($data["temps_intervention"], 3, 2);
 			$operateur = "+";
 		}
-		
-		
+
+
 		if ($operateur == "-"){
 			$Minute_total = $Minute_total - $temps_M;
 			$Heure_total  = $Heure_total - $temps_H;
@@ -534,11 +534,11 @@ if ($_POST["hid_frm2"])
 	}
 	$query = "UPDATE ".$TblDemandeInter." SET temps_total =".$Temps_total." WHERE id_demande_tache=".$id_demande_tache;
 	mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-	
+
 	// On a changé l'intervention de contrat, on met à jour les 2 contrats
 	if ($ancien_id_cm != $id_cm_fk)
 	{
-	
+
 	  	$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$ancien_id_cm;
     	$result_cm = mysql_query($query_cm);
     	if (mysql_num_rows($result_cm) > 0){
@@ -559,7 +559,7 @@ if ($_POST["hid_frm2"])
     	}
 		calcul_synthese_contrat($ancien_id_cm, $DateDebut, $Duree, $DateFin, array($solde_initial_H, $solde_initial_M), array($quantite_H, $quantite_M), $plafonner, array($plafond_H, $plafond_M));
 	}
-	
+
 	$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$id_cm_fk;
 	$result_cm = mysql_query($query_cm);
 	if (mysql_num_rows($result_cm) > 0){
@@ -615,7 +615,7 @@ if ( $id_demande_tache != "")
 		$temps_M				= substr($data["temps_total"], 3, 2);
 		$id_etat_fk 			= $data["id_etat_fk"];
 		$id_cm_fk				= $data["id_cm_fk"];
-		
+
 		$MsgErr = "";
 
 	}
@@ -623,7 +623,7 @@ if ( $id_demande_tache != "")
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRub = " Modification de la demande d'intervention N°".$num_tache_client;
 }
 else
@@ -631,7 +631,7 @@ else
 	$date_demande 	= date("d/m/Y");	// format dd/mm/aaaa
 	$probleme 		= "Mineur";
 	$SousTitreRub 	= " Création d'une demande d'intervention";
-	
+
 	if ($id_poste_fk 			!= "") { $SousTitreRub .= " pour le poste : ".GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste")." - <a href=\"clt_poste_frm.php?id_poste=".$id_poste_fk."\">Retour poste</a>"; }
 	if ($id_imprimante_fk 		!= "") { $SousTitreRub .= " pour l'imprimante : ".GetUnicData($TblCLTImprim, "id_imprimante = ".$id_imprimante_fk, "nom_imprimante")." - <a href=\"clt_imprimante.php?id_imprimante=".$id_imprimante_fk."\">Retour imprimante</a>"; }
 	if ($id_element_reseau_fk 	!= "") { $SousTitreRub .= " pour l'élément réseau : ".GetUnicData($TblElementReseau, "id_element_reseau = ".$id_element_reseau_fk, "libelle_element")." - <a href=\"clt_element_reseau.php?id_element_reseau=".$id_element_reseau_fk."\">Retour élément réseau</a>"; }
@@ -660,7 +660,7 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
     			<a href="clt_tache_mail.php?id_demande_tache=<?=$id_demande_tache;?>">Envoyer par e-mail&nbsp;<img src="img/ico_mail.gif" alt="Envoyer par mail la fiche d'intervention" border="0" /></a>
                 <br />
             <?php } ?>
-			
+
             <a href="clt_tache_pdf.php?id_demande_tache=<?=$id_demande_tache;?>" target="_blank">Format PDF&nbsp;<img src="img/icone_pdf.gif" alt="Imprimer la fiche d'intervention" border="0" height="15px" /></a>
 			<a href="clt_tache_print_html.php?id_demande_tache=<?=$id_demande_tache;?>">(HTML)</a>
 		</td>
@@ -730,13 +730,13 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
                                                 un poste</option>
                                             <option value="">----------------------------------------</option>
 <?
-$query = "SELECT id_poste, nom_poste, 
+$query = "SELECT id_poste, nom_poste,
   (SELECT GROUP_CONCAT(CONCAT(nom, ' ', IFNULL(prenom, '')) SEPARATOR ';')
-  FROM ". $TblPosteUser ." t0302 INNER JOIN ". $TblUser ." t02 ON t02.id_utilisateur = t0302.id_utilisateur_fk 
+  FROM ". $TblPosteUser ." t0302 INNER JOIN ". $TblUser ." t02 ON t02.id_utilisateur = t0302.id_utilisateur_fk
   WHERE t0302.id_poste_fk = id_poste
   )
   as utilisateurs
-  FROM ".$TblPoste.$SQL_WhereClient." 
+  FROM ".$TblPoste.$SQL_WhereClient."
   AND (poste_actif = '1' OR id_poste = '". $id_poste_fk ."')
   ORDER BY nom_poste";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -835,7 +835,7 @@ while ($data = mysql_fetch_array($result))
                                             name="date_demande"
                                             size="10"
                                             value="<?=$date_demande;?>"
-                                            <?SetDateInput();?>><?Descript("jj/mm/aaaa");?>		
+                                            <?SetDateInput();?>><?Descript("jj/mm/aaaa");?>
 								</td>
                                     <td class="TDFormTitre"
                                         align="right">
@@ -954,7 +954,7 @@ while ($data = mysql_fetch_array($result))
                                     </td>
                                 </tr>
                             </table>
-                    
+
                     </tr>
                     <tr>
                         <td class="TDFormTitre" valign="top">
@@ -981,7 +981,7 @@ if ($Log_ClientADM == 1){
                                 <? if ($Log_ClientADM == 0){?>
                                 onclick="alert('Seul un administrateur peut valider ou non la demande');return false;"
                                 <? } ?>>
-                            Demande validée par l'administrateur
+                            Demande validée par l'administrateur, à réaliser par AXN
                         </td>
                     </tr>
                     <tr>
@@ -1113,10 +1113,10 @@ if ($_GET['id_demande_tache']) {
 ?>
 <?php } else { ?>
         <span>Pour associer des fichiers à cette demande, vous devez préalablement l'enregistrer.</span>
-<?php } 
-// / fin fichiers attachés à la demande 
-        
-        
+<?php }
+// / fin fichiers attachés à la demande
+
+
 		WriteBoxData2End();
 ?>
 		</form>
@@ -1159,7 +1159,7 @@ if ($id_intervention != ""){
 		$destinataires_mail			= $data["destinataires_mail"];
 		$id_site_fk					= $data["id_site_fk"];
 		$id_cm_fk					= $data["id_cm_fk"];
-		
+
 		$MsgErr = "";
 	}else{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
@@ -1286,7 +1286,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                     <td class="TDFormTitre" valign="top"
                                         nowrap align="center">Au bureau</td>
                                 </tr>
-							
+
 <?
 	if ($new_intervention == ""){
 		//$query = "SELECT * FROM ".$TblIntervenant." LEFT JOIN ".$TblInterTache." ON id_intervenant_fk = id_intervenant WHERE id_intervention_fk = ".$id_intervention." ORDER BY nom, prenom";
@@ -1638,7 +1638,7 @@ if ($_GET['id_intervention']) {
 
     $parametre_pop_intervention = '?fichier_attache_a=intervention&id_intervention='.$_GET['id_intervention'];
 ?>
-    <table 
+    <table
                     cla_ss="TDDataListTacheTerminee">
         <tr>
             <td class="TDFormTitre" valign="top">
@@ -1694,7 +1694,7 @@ if ($_GET['id_intervention']) {
 <?php
 	}
 }
-// fin fichiers attachés à la demande  
+// fin fichiers attachés à la demande
 
 		WriteBoxData2End();
 		// /Formulaire de compte-rendu d'intervention
@@ -1845,19 +1845,19 @@ function ShowLogicielList(OnOff)
 function CheckForm(){
 	// Date demande : obligatoire + format date
 	if (CheckDate(frm.date_demande, 'Date de demande', true) == false) { return false; }
-	
+
 	// Choix obligatoire d'un poste si bouton radio poste sélectionné
 	if (frm.type_materiel_1.checked == true && frm.id_poste_fk.value == ""){
 		alert("Merci de choisir un poste");
 		return false;
 	}
-	
+
 	// Choix obligatoire d'une imprimante si bouton radio imprimante sélectionné
 	if (frm.type_materiel_2.checked == true && frm.id_imprimante_fk.value == ""){
 		alert("Merci de choisir une imprimante");
 		return false;
 	}
-	
+
 	// Choix obligatoire d'un élément réseau si bouton radio élément réseau sélectionné
 	if (frm.type_materiel_3.checked == true && frm.id_element_reseau_fk.value == ""){
 		alert("Merci de choisir un élément réseau");
@@ -1884,24 +1884,24 @@ function minute(m){		// Vérifie le champ Minutes
 function add_time(){		// Fait la somme des temps d'intervention avec ajout du temps de trajet sous condition
 	tps = 0, h = 0, m = 0;			//	On initialise les temps à zéro
 	tps_site = 0, tps_bureau = 0;	//
-	
+
 	id_cm = '<?=$id_cm_fk;?>';
-	
+
 <? for ($j=0; $j<$nb_intervenant ; $j++){ ?>		// On boucle sur le nombre d'intervenants
 	var negatif_site 	= frm2.H_site_<?=$tbl_id_intervenant[$j];?>.value;
 	var negatif_bureau = frm2.H_bureau_<?=$tbl_id_intervenant[$j];?>.value;
-	
-	negatif_site 	= negatif_site.substring(0,1);	
+
+	negatif_site 	= negatif_site.substring(0,1);
 	negatif_bureau	= negatif_bureau.substring(0,1);
-	
+
 	if (negatif_site != "-"){negatif_site = "";}
 	if (negatif_bureau != "-"){negatif_bureau = "";}
-	
+
 	tps_site = tps_site + parseFloat(negatif_site+frm2.M_site_<?=$tbl_id_intervenant[$j];?>.value) + (60 * parseFloat(frm2.H_site_<?=$tbl_id_intervenant[$j];?>.value));
 	tps_bureau = tps_bureau + parseFloat(negatif_bureau+frm2.M_bureau_<?=$tbl_id_intervenant[$j];?>.value) + (60 * parseFloat(frm2.H_bureau_<?=$tbl_id_intervenant[$j];?>.value));
 <?}?>
-	tps = tps_site + tps_bureau		// Temps total en minutes																								
-	//if (tps_site == 0){				// Si le temps sur site est égal a zéro on affiche un temps de trajet nulon ajoute le temps de trajet et on l'affiche	
+	tps = tps_site + tps_bureau		// Temps total en minutes
+	//if (tps_site == 0){				// Si le temps sur site est égal a zéro on affiche un temps de trajet nulon ajoute le temps de trajet et on l'affiche
 	//	document.frm2.trajet_M.value = '00';
 	//	document.frm2.trajet_H.value = '00';
 	//}else{
@@ -1913,29 +1913,29 @@ function add_time(){		// Fait la somme des temps d'intervention avec ajout du te
 		//	document.frm2.trajet_H.value = parseInt(frm2.lieu.value.substring(0,2));
 		//}
 	//}									//	on récupere le temps
-	
+
 	m = tps % 60;						//  en minutes
 	h = (tps - m)/60;					//  et en heures
-	
+
 	m 	=	m.toString();
 	h	=	h.toString();
 	var negatif 	= 	0;
-	
+
 	if (m.substring(0,1) == "-"){
 		m		=	m.substring(1,m.length);
 		negatif = 	1;
 	}
-	
+
 	if (h.substring(0,1) == "-"){
 		h		=	h.substring(1,h.length);
 		negatif = 	1;
 	}
-	
+
 	if (negatif == 1){h = "-"+h;}
-	
-	document.frm2.temps_M.value = m;	//	
+
+	document.frm2.temps_M.value = m;	//
 	document.frm2.temps_H.value = h;	//	on réactualise l'affichage du temps passé
-} 
+}
 
 function change_temps_trajet(){
 	if (document.getElementById('id_cm_fk').value != 0){
@@ -1951,10 +1951,10 @@ function CheckForm2(){
 }
 
 function suppression_intervenant(id_intervenant,nom,prenom){
-	var msg = "Êtes-vous sur de vouloir supprimer l'intervenant " + nom + " " + prenom + " ?"; 
+	var msg = "Êtes-vous sur de vouloir supprimer l'intervenant " + nom + " " + prenom + " ?";
 	if (confirm(msg)){
 		var del = document.getElementById("del_"+id_intervenant);
-		del.value='supprimer'; 
+		del.value='supprimer';
 		frm2.submit();
 	}
 }
@@ -1981,7 +1981,7 @@ else
 {
     $filtre_recherche .= ($_SESSION["compte-rendu-recherche"] == 1) ? " OR id_demande_tache IN (SELECT id_demande_tache_fk FROM ".$TblIntervention." WHERE id_demande_tache_fk = id_demande_tache AND compte_rendu LIKE '%".$_SESSION["mots-recherche"]."%')" : "";
 }
-    
+
 $filtre_recherche = ($filtre_recherche == " AND (") ? "" : $filtre_recherche.")";
 
 $query = "SELECT * FROM ".$TblDemandeInter.$SQL_WhereClient." AND (id_etat_fk NOT IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.") OR id_etat_fk Is NULL) ".$filtre_recherche." ORDER BY id_demande_tache DESC";
@@ -2037,7 +2037,7 @@ while ($data = mysql_fetch_array($result))
 		if (is_null($data["validation_adm_client"]) || $data["validation_adm_client"] == 0) { $ImgColor = "&nbsp;"; }
 		else { $ImgColor = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Demande validée\">"; }
 	}
-	
+
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_demande_tache'] == $data["id_demande_tache"]){$Class = "TDDataListOver";}
 ?>
@@ -2070,7 +2070,7 @@ if ($_GET['filtre'] == 'all')
 {
     $query = "SELECT * FROM ".$TblDemandeInter.$SQL_WhereClient." AND id_etat_fk IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.") ".$filtre_recherche." ORDER BY id_demande_tache DESC";
     $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-    
+
 			WriteBoxData2End();
 			echo "<br>";
 			WriteBoxData2Begin("TR_TachesNOTNULL", "&nbsp;Liste des interventions réalisées (".mysql_num_rows($result).")".(isset($_SESSION['mots-recherche']) ? " - Liste filtrée" : ""), "", "", "", "");
@@ -2110,7 +2110,7 @@ while ($data = mysql_fetch_array($result))
 		$ImgMateriel = "<img src=\"img/ico_tache_element_reseau.gif\" align=\"absmiddle\" alt=\"Matériel : Élément réseau\">&nbsp;";
 		$Materiel = $ImgMateriel.GetUnicData($TblElementReseau, "id_element_reseau = ".$data["id_element_reseau_fk"], "libelle_element");
 	}
-	
+
 	$Intervenant = "&nbsp;";
 	if (!is_null($data["id_intervenant_fk"]))
 	{
