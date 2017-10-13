@@ -16,19 +16,19 @@ if ($_POST["id_logiciel_fk"] != "")
 	// mise à jour
 	if ( $id_client_logiciel != "")
 	{
-		$query = 	"UPDATE ".$TblCLTLogiciel." SET id_logiciel_fk = ".$_POST["id_logiciel_fk"]. 
-					", num_serie = '".$_POST["num_serie"]."', date_achat = ".$date_achat."". 
-					", id_type_licence_fk = ".$id_type_licence_fk.", nb_licence_poste = ".$nb_licence_poste. 
+		$query = 	"UPDATE ".$TblCLTLogiciel." SET id_logiciel_fk = ".$_POST["id_logiciel_fk"].
+					", num_serie = '".$_POST["num_serie"]."', date_achat = ".$date_achat."".
+					", id_type_licence_fk = ".$id_type_licence_fk.", nb_licence_poste = ".$nb_licence_poste.
 					", t01_08_actif = '".$_POST["t01_08_actif"]."' WHERE id_client_logiciel = ".$id_client_logiciel;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-		
+
 		// update immo (id_element,id_type_element_fk)
 		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"update");
-		
+
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
-	
+
 	// ajout
 	else
 	{
@@ -36,12 +36,12 @@ if ($_POST["id_logiciel_fk"] != "")
 					 VALUES(".$Log_id_client.", ".$_POST["id_logiciel_fk"].", '".$_POST["num_serie"]."', ".$date_achat."".
 					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-		
+
 		$id_client_logiciel = mysql_insert_id();
-		
+
 		// insertion immo (id_element,id_type_element_fk)
 		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"insert");
-		
+
 		$RedirectFile = $FileName."id_client_logiciel=".$id_client_logiciel;
 	}
 	// /ajout
@@ -69,14 +69,14 @@ if ( $id_client_logiciel != "")
 		$id_type_licence_fk = $data["id_type_licence_fk"];
 		$nb_licence_poste 	= $data["nb_licence_poste"];
 		$t01_08_actif	 	= $data["t01_08_actif"];
-		
+
 		$MsgErr = "";
 	}
 	else
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRub = " Modification";
 }
 else
@@ -141,16 +141,16 @@ while ($data = mysql_fetch_array($result))
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="t01_08_actif" value="1"<? if($t01_08_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
 			</tr>
-<? 
+<?
 	if(isset($id_client_logiciel)){
 ?>
 			<tr>
 				<td colspan="2"><br>
 <?
-		$NBPostes	= GetRecordCount($TblPosteLogiciel, " id_client_logiciel_fk = ".$id_client_logiciel);
-		if ($NBPostes > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }
+		$NBPostesActifs	= GetRecordCount($TblPosteLogiciel." INNER JOIN t03_poste ON id_poste_fk = id_poste", "poste_actif = '1' AND id_client_logiciel_fk = ".$id_client_logiciel);
+		if ($NBPostesActifs > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }
 
-        WriteBoxData2Begin("", "&nbsp;Liste des postes avec ce logiciel (".$NBPostes.$LibPoste.")", "", "", "", "");
+        WriteBoxData2Begin("", "&nbsp;Liste des postes actifs avec ce logiciel (".$NBPostesActifs.$LibPoste.")", "", "", "", "");
 ?>
 		<table width="100%" border="0" cellspacing="01" cellpadding="0">
 			<tr class="TDDataListTitre">
@@ -158,15 +158,16 @@ while ($data = mysql_fetch_array($result))
                <td nowrap>Service</td>
             </tr>
 <?
-		$query = "SELECT nom_poste, nom_service FROM ".$TblPosteLogiciel." 
+		$query = "SELECT id_poste, nom_poste, nom_service FROM ".$TblPosteLogiciel."
 		LEFT JOIN t03_poste ON id_poste_fk = id_poste
 		LEFT JOIN t12_service ON id_service_fk = id_service
-		WHERE id_client_logiciel_fk = ".$id_client_logiciel;
+		WHERE t03_poste.poste_actif = '1'
+		AND id_client_logiciel_fk = ".$id_client_logiciel;
 		$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		while ($data = mysql_fetch_assoc($result)){
 ?>
 			<tr class="TDDataList1">
-				<td nowrap><?= $data['nom_poste']; ?></td>
+				<td nowrap><a target="_blanck" href="/clt_poste_frm.php?id_poste=<?php echo $data['id_poste']; ?>"><?= $data['nom_poste']; ?></a></td>
 				<td nowrap><?= $data['nom_service']; ?></td>
 			</tr>
 <?
@@ -179,9 +180,58 @@ while ($data = mysql_fetch_array($result))
 			<br>
 		</td>
 			</tr>
-<? 
+<?
 	}
 ?>
+
+<?php // liste des postes inactifs ?>
+<?
+	if(isset($id_client_logiciel)){
+?>
+			<tr>
+				<td colspan="2"><br>
+<?
+		$NBPostesInactifs	= GetRecordCount($TblPosteLogiciel." INNER JOIN t03_poste ON id_poste_fk = id_poste", "poste_actif = '0' AND id_client_logiciel_fk = ".$id_client_logiciel);
+		if ($NBPostesInactifs > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }
+
+        WriteBoxData2Begin("", "&nbsp;Liste des postes inactifs avec ce logiciel (".$NBPostesInactifs.$LibPoste.")", "", "", "", "");
+?>
+		<table width="100%" border="0" cellspacing="01" cellpadding="0">
+			<tr class="TDDataListTitre">
+               <td nowrap>Code poste</td>
+               <td nowrap>Service</td>
+            </tr>
+<?
+		$query = "SELECT id_poste, nom_poste, nom_service FROM ".$TblPosteLogiciel."
+		LEFT JOIN t03_poste ON id_poste_fk = id_poste
+		LEFT JOIN t12_service ON id_service_fk = id_service
+		WHERE t03_poste.poste_actif = '0'
+		AND id_client_logiciel_fk = ".$id_client_logiciel;
+		$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+		while ($data = mysql_fetch_assoc($result)){
+?>
+			<tr class="TDDataList1">
+				<td nowrap><a target="_blanck" href="/clt_poste_frm.php?id_poste=<?php echo $data['id_poste']; ?>"><?= $data['nom_poste']; ?></a></td>
+				<td nowrap><?= $data['nom_service']; ?></td>
+			</tr>
+<?
+		}
+?>
+		</table>
+<?
+        WriteBoxData2End();
+?>
+			<br>
+		</td>
+			</tr>
+<?
+	}
+?>
+
+
+
+
+
 			<tr>
 				<td colspan="2">
 <?
@@ -213,7 +263,7 @@ if ($ReadOnly == "") {
 <?
 		WriteBoxData2Begin("", "&nbsp;Liste des logiciels client", "", "", "", "");
 ?>
-			
+
 			<table width="100%" border="0" cellspacing="01" cellpadding="0">
 				<tr class="TDDataListTitre">
 					<td nowrap>Editeur</td>
@@ -221,7 +271,7 @@ if ($ReadOnly == "") {
 					<td nowrap>N° de  série</td>
 					<td nowrap>Type de licence</td>
 					<td nowrap title="Nombre de postes pour la licence">Nb postes autorisés</td>
-					<td nowrap>Installé sur</td>
+					<td nowrap align="center" colspan="2">Installé sur</td>
 					<td nowrap align="center">Actif</td>
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
@@ -230,7 +280,7 @@ $query = "SELECT DISTINCT id_client_logiciel, nom_logiciel, date_achat, liste.li
 FROM ".$TblCLTLogiciel. "
 LEFT JOIN ".$TblLogiciel." ON id_logiciel_fk = id_logiciel
 LEFT JOIN ".$TblListe." liste ON liste.id_liste = id_type_licence_fk
-LEFT JOIN ".$TblListe." editeur ON editeur.id_liste = id_editeur_fk 
+LEFT JOIN ".$TblListe." editeur ON editeur.id_liste = id_editeur_fk
 WHERE id_client_fk = ".$Log_id_client."
 ORDER BY nom_logiciel";
 
@@ -243,9 +293,13 @@ while ($data = mysql_fetch_array($result))
 	//if ($_GET['id_client_logiciel'] == $data["id_client_logiciel"]){$Class = "TDDataListOver";}
 	if (is_null($data["t01_08_actif"]) || $data["t01_08_actif"] == 0) { $ImgActif = "&nbsp;";}
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
-	
-	$NBPostes	= GetRecordCount($TblPosteLogiciel, " id_client_logiciel_fk = ".$data["id_client_logiciel"]);
-	if ($NBPostes > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }
+
+	$NBPostesActifs	= GetRecordCount($TblPosteLogiciel." INNER JOIN t03_poste ON id_poste_fk = id_poste", "poste_actif = '1' AND id_client_logiciel_fk = ".$data["id_client_logiciel"]);
+	if ($NBPostesActifs > 1) { $LibPosteActif = " actifs"; } else { $LibPosteActif = " actif&nbsp;"; }
+	$NBPostesInactifs	= GetRecordCount($TblPosteLogiciel." INNER JOIN t03_poste ON id_poste_fk = id_poste", "poste_actif = '0' AND id_client_logiciel_fk = ".$data["id_client_logiciel"]);
+	if ($NBPostesInactifs > 1) { $LibPosteInactif = " inactifs"; } else { $LibPosteInactif = " inactif&nbsp;"; }
+/*	$NBPostes	= GetRecordCount($TblPosteLogiciel, " id_client_logiciel_fk = ".$data["id_client_logiciel"]);
+	if ($NBPostes > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }*/
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_client_logiciel=<?= $data["id_client_logiciel"]; ?>'">
 					<td nowrap><?= $data["editeur"]; ?></td>
@@ -253,7 +307,8 @@ while ($data = mysql_fetch_array($result))
 					<td nowrap><?= $data["num_serie"]; ?></td>
 					<td nowrap><?= $data["libelle"]; ?></td>
 					<td nowrap><?= $data["nb_licence_poste"]; ?></td>
-					<td nowrap align="right"><?= $NBPostes.$LibPoste; ?></td>
+					<td nowrap align="right"><?= $NBPostesActifs.$LibPosteActif; ?></td>
+					<td nowrap align="right"><?= $NBPostesInactifs.$LibPosteInactif; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='<?=$ShortFileName;?>?id_client_logiciel=<?= $data["id_client_logiciel"]; ?>'"></td> -->
 				</tr>
@@ -263,7 +318,7 @@ while ($data = mysql_fetch_array($result))
 			</table>
 <?
 		WriteBoxData2End();
-?>	
+?>
 		</td>
 	</tr>
 </table>

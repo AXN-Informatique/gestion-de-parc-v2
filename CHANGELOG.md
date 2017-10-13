@@ -1,0 +1,19 @@
+Gestion de parc AXN
+===============
+13/10/2017
+----------
+
+> -- Liste des postes par logiciels client
+> http://parc.axn.fr/clt_logiciel.php?id_client_logiciel=
+ 
+* Distinction de la liste des postes en deux :
+  * Une liste des postes **actifs**
+  * Une liste des postes **inactifs**
+* Ajout d'un **lien vers le poste** (nouvel onglet) depuis cet écran  
+
+> -- Nombre de postes par logiciels client
+> http://parc.axn.fr/clt_logiciel.php
+
+* Dans la liste des logiciels clients, distinction en deux colonnes du nombre de postes :
+  * Une colonne des postes **actifs**
+  * Une colonne des postes **inactifs**
