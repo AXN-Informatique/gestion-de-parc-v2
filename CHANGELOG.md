@@ -1,5 +1,13 @@
 Gestion de parc AXN
 ===============
+
+08/01/2018
+----------
+
+> -- Nommage du fichier de suivi
+* Le fichier PDF est nommé avec nom du client, contrat et mois par défaut
+
+
 13/10/2017
 ----------
 
