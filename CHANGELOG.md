@@ -1,6 +1,13 @@
 Gestion de parc AXN
 ===============
 
+05/02/2018
+----------
+
+  -- Liste des éléments réseaux
+* Affichage des éléments inactifs selon la classe Inactif
+* Mise en place d'un order by dans la liste (actif, id)
+
 08/01/2018
 ----------
 
