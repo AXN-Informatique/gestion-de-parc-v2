@@ -18,17 +18,17 @@ if ($_POST["libelle_element"] != "")
 	// mise à jour
 	if ( $id_element_reseau != "")
 	{
-		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".$_POST["caracteristiques_element"]."', adresse_ip = ".$AdressIP	. 
+		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".$_POST["caracteristiques_element"]."', adresse_ip = ".$AdressIP	.
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-		
+
 		// update immo (id_element,id_type_element_fk)
 		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"update");
-		
+
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
-	
+
 	// ajout
 	else
 	{
@@ -36,10 +36,10 @@ if ($_POST["libelle_element"] != "")
 					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$_POST["caracteristiques_element"]."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
-		
+
 		// insertion immo (id_element,id_type_element_fk)
 		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"insert");
-		
+
 		$RedirectFile = $FileName."id_element_reseau=".$id_element_reseau;
 	}
 	// /ajout
@@ -73,7 +73,7 @@ if ( $id_element_reseau != "")
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRub = " Modification";
 }
 else
@@ -98,7 +98,7 @@ else
 				<td class="TDFormData"><textarea cols="40" rows="10" name="caracteristiques_element" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea></td>
 			</tr><tr>
 				<td class="TDFormTitre" nowrap>Adresse IP</td>
-				<td class="TDFormData" nowrap> 
+				<td class="TDFormData" nowrap>
 					<input type="text" name="adresse_ip_1" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[0];?>">
 					<input type="text" name="adresse_ip_2" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[1];?>">
 					<input type="text" name="adresse_ip_3" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[2];?>">
@@ -165,7 +165,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 			if (is_null($data["validation_adm_client"]) || $data["validation_adm_client"] == 0) { $ImgColor = "&nbsp;"; }
 			else { $ImgColor = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Demande validée\">"; }
 		}
-		
+
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
@@ -216,7 +216,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		{
 			$Etat  = GetUnicData($TblListe, "id_liste = ".$data["id_etat_fk"], "libelle");
 		}
-		
+
 		$Class = "TDDataListTacheTerminee";
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
@@ -257,13 +257,13 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<td nowrap align="center">Interventions</td>
 				</tr>
 <?
-$query = "SELECT * FROM ".$TblElementReseau.$SQL_WhereClient;
+$query = "SELECT * FROM ".$TblElementReseau.$SQL_WhereClient." ORDER BY element_reseau_actif DESC, id_element_reseau";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_element_reseau'] == $data["id_element_reseau"]){$Class = "TDDataListOver";}
-	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; }
+	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
