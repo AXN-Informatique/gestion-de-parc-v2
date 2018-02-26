@@ -1,6 +1,12 @@
 Gestion de parc AXN
 ===============
 
+26/02/2018
+----------
+
+  -- rm #3504 Affichage des refus par le client
+* Case refus dans la liste des demandes selon l'état de validation par le client
+
 05/02/2018
 ----------
 
