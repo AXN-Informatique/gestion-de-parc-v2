@@ -2034,8 +2034,15 @@ while ($data = mysql_fetch_array($result))
 	}
 	if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 	{
-		if (is_null($data["validation_adm_client"]) || $data["validation_adm_client"] == 0) { $ImgColor = "&nbsp;"; }
-		else { $ImgColor = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Demande validée\">"; }
+		if (is_null($data["validation_adm_client"]) || $data["validation_adm_client"] == 0) {
+			$ImgColor = "&nbsp;";
+		}
+		elseif ($data["validation_adm_client"] == '1'){
+			$ImgColor = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Demande validée\">";
+		}
+		else {
+			$ImgColor = "<img src=\"img/ico_btn_annuler_on.gif\" alt=\"Demande refusée\">";
+		}
 	}
 
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
