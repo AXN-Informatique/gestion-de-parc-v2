@@ -257,7 +257,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<td nowrap align="center">Interventions</td>
 				</tr>
 <?
-$query = "SELECT * FROM ".$TblElementReseau.$SQL_WhereClient." ORDER BY element_reseau_actif DESC, id_element_reseau";
+$query = "SELECT * FROM ".$TblElementReseau.$SQL_WhereClient." ORDER BY element_reseau_actif DESC, libelle_element, id_element_reseau";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
