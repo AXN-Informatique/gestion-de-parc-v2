@@ -1,6 +1,12 @@
 Gestion de parc AXN
 ===============
 
+23/08/2018
+----------
+
+  -- Tri par défaut de la liste des éléments réseaux
+* Tri par libellé (et non id) pour retrouver plus facilement les éléments selon le site (car commence par le site selon nomenclature interne technicien à défaut d’avoir une saisie du site)
+
 26/02/2018
 ----------
 
