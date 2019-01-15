@@ -11,7 +11,7 @@ function getmicrotime(){
     return($temps);
 }
 $debut = getmicrotime();
-?> 
+?>
 
 <?
 include "config.php";
@@ -25,15 +25,16 @@ elseif (!empty($_SESSION["Log_login"])) {
 	if ($Log_ClientADM == 0) $libelle_type_session = "Utilisateur client";
 	else 					 $libelle_type_session = "Administrateur client";
 }
+
+header('Content-Type: iso-8859-1');
+
 ?>
-
-
 <html>
 <head>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
 	<title><?=$CST_PageTitle;?></title>
     <script language="javascript" src="inc/script.js"></script>
-	<LINK rel="stylesheet" href="css/main.css" type="text/css">
-
+	<link rel="stylesheet" href="css/main.css" type="text/css">
 </head>
 
 <body leftmargin="0" topmargin="0">
@@ -99,7 +100,7 @@ if (!empty($_SESSION["Log_login"])) {
 }
 // ---------- /menu du haut ----------
 ?>
-			
+
 			</td>
 		</tr>
 	</table>
@@ -117,14 +118,14 @@ if (!empty($_SESSION["Log_login"])) {
 if (!empty($_SESSION["Log_login"])) {
 	if ($LogProfil == "ADM") {
 		//if ($Log_id_client != "0" && $Log_id_client != 0 && $Log_id_client != "") {
-			
+
 		get_menubox_titre("Outils");
 		echo '<div><a href="index.php?deconnect_client=delog">Déconnexion client</a></div>';
 		echo '<div><a href="index.php?liste=oui" class="'.get_menubox_current("index.php").'">Liste des clients</div></a>';
 		//echo '<div style="margin-top:10px;"><a href="clt_tache_print.php" target="_blank">Fiche intervention vierge</div></a>';
 		if ($Log_id_client == "0" && $Log_id_client == 0) {echo '<div><a href="img/principe.mht" target="_blank">Client complexe, kézako</div></a>';}
 		get_menubox_end();
-		
+
 		get_menubox_titre("Gestion");
 		//echo '<div><a href="clt_tache.php" class="'.get_menubox_current("clt_tache.php").'">Interventions</a></div>';
 		echo '<div><a href="contrat_maintenance.php" class="'.get_menubox_current("contrat_maintenance.php").'">Fiches CM</a></div>';
@@ -136,7 +137,7 @@ if (!empty($_SESSION["Log_login"])) {
 		//echo '<div><a href="recherche.php" class="'.get_menubox_current("recherche.php").'">Recherches</a></div>';
 		//echo '<div><a href="archi.php" class="'.get_menubox_current("archi.php").'">archi</a></div>';
 		get_menubox_end();
-		
+
 		if ($Log_id_client == "0" && $Log_id_client == 0) {
 			echo '
 			<div style="background:#d8e4eb;margin-top:10px;margin-left:7px;border:dashed 1px #fff;width:165px;">
@@ -148,7 +149,7 @@ if (!empty($_SESSION["Log_login"])) {
 				</div>
 			</div>';
 		}
-		
+
 		/*
 		WriteBoxMenuGBegin("", "center");
 		echo '<div class="titre_boite_menu"><span>&raquo;</span> Outils</div>';
@@ -162,9 +163,9 @@ if (!empty($_SESSION["Log_login"])) {
 	//}
 	}
 	if ($Log_id_client != "0" && $Log_id_client != 0 && $Log_id_client != "") {
-		// accès au suivi réservé à AXN, Client simple, Administrateur si client complexe								
+		// accès au suivi réservé à AXN, Client simple, Administrateur si client complexe
 		if ($LogProfil == "ADM" || $Log_ClientComplexe == 0 || ($Log_ClientComplexe == 1 && $Log_ClientADM == 1)) {
-			// 					CM						
+			// 					CM
 			//if (($Log_ClientADM != "0" && $Log_ClientADM != 0 && $Log_ClientADM != "") || $LogProfil == "ADM"){
 				if (getrecordcount($TblCM,'id_client_fk ='.$Log_id_client) != 0){
 					$libelle = (getrecordcount($TblCM,'id_client_fk ='.$Log_id_client) > 1) ? "Contrats" : "Contrat" ;
@@ -178,13 +179,13 @@ if (!empty($_SESSION["Log_login"])) {
 					get_menubox_end();
 				}
 			//}
-			// 					CM						
+			// 					CM
 		}
-		
+
 		get_menubox_titre("Parc informatique");
 		echo '<div><a href="clt_poste_lst.php" class="'.get_menubox_current("clt_poste_lst.php").'">Postes</a></div>';
 		echo '<div><a href="clt_imprimante.php" class="'.get_menubox_current("clt_imprimante.php").'">Imprimantes</a></div>';
-		echo '<div><a href="clt_element_reseau.php" class="'.get_menubox_current("clt_element_reseau.php").'">Éléments réseau</a></div>';
+		echo '<div><a href="clt_element_reseau.php" class="'.get_menubox_current("clt_element_reseau.php").'">éléments réseau</a></div>';
 		echo '<div><a href="clt_logiciel.php" class="'.get_menubox_current("clt_logiciel.php").'">Logiciels client</a></div>';
 		echo '<div><a href="clt_utilisateur.php" class="'.get_menubox_current("clt_utilisateur.php").'">Utilisateurs</a></div>';
 		echo '<div><a href="clt_service.php" class="'.get_menubox_current("clt_service.php").'">Services</a></div>';
@@ -195,7 +196,7 @@ if (!empty($_SESSION["Log_login"])) {
 		echo '<div class="titre_boite_menu"><span>&raquo;</span> Parc Informatique</div>';
 		WriteItemMenuG("clt_poste_lst.php", "Postes", "clt_poste_lst.php, clt_poste_frm.php");
 		WriteItemMenuG("clt_imprimante.php", "Imprimantes", "clt_imprimante.php");
-		WriteItemMenuG("clt_element_reseau.php", "Éléments réseau", "clt_element_reseau.php");
+		WriteItemMenuG("clt_element_reseau.php", "éléments réseau", "clt_element_reseau.php");
 		WriteItemMenuG("clt_logiciel.php", "Logiciels client", "clt_logiciel.php");
 		WriteItemMenuG("clt_utilisateur.php", "Utilisateurs", "clt_utilisateur.php");
 		WriteItemMenuG("clt_service.php", "Services", "clt_service.php");
@@ -203,7 +204,7 @@ if (!empty($_SESSION["Log_login"])) {
 		WriteBoxMenuGEnd();
 		*/
 	}
-	
+
 	if ($LogProfil == "ADM") {
 		get_menubox_titre("Paramètres");
 		echo '<div><a href="liste.php" class="'.get_menubox_current("liste.php").'">Listes</a></div>';
@@ -216,7 +217,7 @@ if (!empty($_SESSION["Log_login"])) {
 		echo '<div><a href="modele_imprimante.php" class="'.get_menubox_current("modele_imprimante.php").'">Modèles imprimantes</a></div>';
 		echo '<div><a href="intervenant.php" class="'.get_menubox_current("intervenant.php").'">Intervenants</a></div>';
 		get_menubox_end();
-		
+
 		/*
 		WriteBoxMenuGBegin("", "center");
 		echo '<div class="titre_boite_menu"><span>&raquo;</span> Paramètres</div>';
@@ -238,10 +239,10 @@ if (!empty($_SESSION["Log_login"])) {
 					</td>
 					<td valign="top">
 
-					
-					
-					
-					
+
+
+
+
 <?php
 function get_menubox_titre($titre) {
 ?>

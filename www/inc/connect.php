@@ -5,8 +5,10 @@ function verifDev(){
 
 if (verifDev()) $CST_ServerMode = "LOC";
 
-	$user	= "parc";
-	$pass	= "HFhfFJt6uerxvQD3";
+	//$user    = "parc";
+	//$pass    = "HFhfFJt6uerxvQD3";
+	$user	= "root";
+	$pass	= "";
 	$bdd	= "parc";
 
 if ($CST_ServerMode == "LOC")
