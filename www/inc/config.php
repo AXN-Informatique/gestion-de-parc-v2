@@ -3,10 +3,14 @@ error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING);
 if (phpversion() >= 5.3){
 	error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED);
 }
-if (!session_id()) session_start();
+if (!session_id()) {
+	ini_set('session.save_path', realpath(__DIR__.'/../../sessions'));
+	ini_set('session.gc_probability', 1);
+	session_start();
+}
 /*
 Fonction qui permet de gérer les configurations différentes d'apache pour la variable d'environnement
-	magic_quotes_gpc 
+	magic_quotes_gpc
 	si elle est à false => on ajoute dans les $_POST la fonction addslashes
 	pour que la fonction intervienne sur tuos les POST, on passe par l'instruction
 		array_map qui applique une fonciton sur chaque élément d'un tableau
@@ -17,7 +21,7 @@ if (get_magic_quotes_gpc() == false) {
 		$value = is_array($value) ?
 		array_map('addslashes_deep', $value) :
 		addslashes($value);
-		
+
 		return $value;
 	}
 	$_POST = array_map('addslashes_deep', $_POST);
@@ -73,11 +77,11 @@ else
 	$Log_id_client		= $_SESSION["Log_id_client"];
 	$Log_ClientADM 		= (isset($_SESSION["Log_ClientADM"])) ? $_SESSION["Log_ClientADM"] : "";
 	$Log_ClientComplexe = $_SESSION["Log_ClientComplexe"];
-	
+
 	// constante de fin de clause SQL pour les tables spécifiques
 	$SQL_AndClient 			= " AND id_client_fk = ".$Log_id_client;
 	$SQL_WhereClient 		= " WHERE id_client_fk = ".$Log_id_client;
-	
+
 	// Gestion du droit de modification
 	if ($LogProfil == "ADM")
 	{

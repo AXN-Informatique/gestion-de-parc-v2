@@ -596,7 +596,7 @@ if ( $id_demande_tache != "")
 	{
 		$data = mysql_fetch_array($result);
 		$id_demande_tache 		= $data["id_demande_tache"];
-		$titre					= htmlentities($data["titre"]);
+		$titre					= $data["titre"];
 		$num_tache_client		= $data["num_tache_client"];
 		$id_poste_fk 			= $data["id_poste_fk"];
 		$id_imprimante_fk 		= $data["id_imprimante_fk"];
