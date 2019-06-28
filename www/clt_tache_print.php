@@ -25,7 +25,7 @@ if ( $id_intervention != ""){
 		$demandeur 					= $data["demandeur"];
 		$id_service_fk 				= $data["id_service_fk"];
 		$probleme    				= $data["probleme"];
-		$description_tache			= $data["description_tache"];
+		$description_tache			= htmlspecialchars($data["description_tache"]);
 		$sujet     					= $data["sujet"];
 		$id_client_logiciel_fk 		= $data["id_client_logiciel_fk"];
 		$sujet_install				= $data["sujet_install"];
@@ -42,7 +42,7 @@ if ( $id_intervention != ""){
 		$temps						= str_replace(":", " h ", $temps);
 		$temps_trajet 				= substr($data["temps_trajet"], 0, 5);
 		$temps_trajet				= str_replace(":", "h", $temps_trajet);
-		
+
 		$validation_adm_client		= $data["validation_adm_client"];
 		$num_affaire				= $data["num_affaire"];
 		$pieces_vente				= $data["pieces_vente"];
@@ -57,7 +57,7 @@ if ( $id_intervention != ""){
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRubDemande		= " Demande d'intervention N°".$num_tache_client." - ".strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"));
 	$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
 }else{
@@ -144,10 +144,10 @@ function Checkbox($OnOff) {
 							<tr>
 								<td class="TDFormData"><?=$date_demande;?></td>
 								<td class="TDFormTitre" align="right">Site géographique&nbsp;:&nbsp;</td>
-								<td class="TDFormData" style="border-bottom:dashed 1px #000000;" width="200" align="center"><?=$site_geographique;?></td>	
+								<td class="TDFormData" style="border-bottom:dashed 1px #000000;" width="200" align="center"><?=$site_geographique;?></td>
 							</tr>
 						</table>
-					</td>								
+					</td>
 				</tr><tr>
 					<td class="TDFormTitre">Service</td>
 					<td colspan="2" class="TDFormData">
@@ -182,7 +182,7 @@ function Checkbox($OnOff) {
 								<td class="TDFormData"><? if ($probleme == "Bloquant") { Checkbox("on"); } else { Checkbox("off"); } ?>&nbsp;Bloquant</td>
 								<td class="TDFormData"><? if ($probleme == "Préventif") { Checkbox("on"); } else { Checkbox("off"); } ?>&nbsp;Préventif</td>
 							</tr>
-						</table>		
+						</table>
 				</tr><tr>
 					<td class="TDFormTitre" _valign="top" align="center">Description<br>de la<br>demande</td>
 					<td class="TDFormData" style="border:dashed 1px #000000;height:150px;padding:5px;" valign="top"><?=nl2br($description_tache);?>&nbsp;</td>
@@ -267,7 +267,7 @@ if (!is_null($id_client_logiciel_fk)) {
 												<? if ($sujet_formation == 1) { Checkbox("on"); } else { Checkbox("off"); } ?>&nbsp;Formation<br>
 											</td>
 										</tr>
-									</table>		
+									</table>
 								</td>
 							</tr>
 						</table>

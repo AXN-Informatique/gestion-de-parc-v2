@@ -42,7 +42,7 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
         $date_mail = GetUnicData($TblIntervention, "id_intervention =".$id_intervention, "date_mail");
         $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
         $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
- 
+
     }
     else
     {
@@ -50,7 +50,7 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
         $result_inter = mysql_query($query_inter);
         $date_mail = GetUnicData($TblIntervention, "id_demande_tache_fk =".$id_demande_tache, "max(date_mail)");
     }
-    
+
 	if (mysql_num_rows($result_inter) > 0){
 		$data = mysql_fetch_array($result_inter);
 		$id_demande_tache 			= $data["id_demande_tache"];
@@ -65,7 +65,7 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 		$demandeur 					= $data["demandeur"];
 		$id_service_fk 				= $data["id_service_fk"];
 		$probleme    				= $data["probleme"];
-		$description_tache			= $data["description_tache"];
+		$description_tache			= htmlspecialchars($data["description_tache"]);
 		$sujet     					= $data["sujet"];
 		$id_client_logiciel_fk 		= $data["id_client_logiciel_fk"];
 		$sujet_install				= $data["sujet_install"];
@@ -75,9 +75,9 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 		$date_realisation 			= dateUStoFR($data["date_realisation"]);
 		$id_etat_fk 				= $data["id_etat_fk"];
 		$temps 						= substr($data["temps_intervention"], 0, 5);
-		
+
 		$temps						= str_replace(":", " h ", $temps);
-		
+
 		$validation_adm_client		= $data["validation_adm_client"];
 		$num_affaire				= $data["num_affaire"];
 		$pieces_vente				= $data["pieces_vente"];
@@ -85,9 +85,9 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 		$site_geographique			= $data["site_geographique"];
 		$titre						= $data["titre"];
 		$demandeur_axn				= $data["demandeur_axn"];
-		
+
 		$MsgErr = "";
-		
+
 		$SousTitreRubDemande		= " Demande d'intervention N°".$num_tache_client." - ".strtoupper(GetUnicData($TblClient, "id_client = ".$id_client_fk, "raison_sociale"));
 		$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
 	}
@@ -111,7 +111,7 @@ function Checkbox($OnOff) {
     }
 }
 ?>
-		
+
 			<page backtop="25mm" backbottom="20mm">
 				<page_header>
 					<img src="img/logo_print.gif" border="0" style="float:left;" height="60px;" />
@@ -131,9 +131,9 @@ function Checkbox($OnOff) {
 						</tr>
 					</table>
 				</page_footer>
-		
-            
-                        
+
+
+
             <div class="topBoxPrint"><?php echo strtoupper($SousTitreRubDemande); ?></div>
             <div class="middleBoxPrint">
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Titre :</div>
@@ -187,7 +187,7 @@ function Checkbox($OnOff) {
                </div>
            </div>
            <p class="middleBoxPrint"><?php echo nl2br($description_tache); ?></p>
-           <div class="middleBoxPrint" style="border-top:solid 1px #E0AD37;"> 
+           <div class="middleBoxPrint" style="border-top:solid 1px #E0AD37;">
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">État :</div>
                 <div style="width:auto;font-size:16px;text-align:center;font-weight:bold;"><? if (!is_null($id_etat_fk)) echo GetUnicData($TblListe, "id_liste = ".$id_etat_fk, "libelle"); ?></div>
            </div>
@@ -200,7 +200,7 @@ function Checkbox($OnOff) {
                 <div style="display:inline;width:auto;"><?php echo $liste_piece_jointe_demande; ?></div>
               <?php endif; ?>
           </div>
-           
+
            <div class="middleBoxPrint">
                 <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Accord client :</div>
                 <div style="display:inline;width:auto;">
@@ -209,7 +209,7 @@ function Checkbox($OnOff) {
                           else { ?>Fiche envoyée par e-mail le <?php echo dateUStoFR($date_mail).'.'; } ?>
                 </div>
           </div>
-           
+
 
            <br /><br /><br />
 <?
@@ -224,7 +224,7 @@ function Checkbox($OnOff) {
             $query_cr = "SELECT * FROM ".$TblIntervention." INNER JOIN ".$TblDemandeInter." ON id_demande_tache = id_demande_tache_fk WHERE id_demande_tache = ".$id_demande_tache." ORDER BY date_realisation ASC";
             $result_cr = mysql_query($query_cr);
         }
-        
+
 		while ($data_cr = mysql_fetch_array($result_cr)){
 			$id_demande_tache 			= $data_cr["id_demande_tache"];
 			$id_intervention 			= $data_cr["id_intervention"];
@@ -247,17 +247,17 @@ function Checkbox($OnOff) {
 			$compte_rendu     			= $data_cr["compte_rendu"];
 			$date_realisation 			= dateUStoFR($data_cr["date_realisation"]);
 			$id_etat_fk 				= $data_cr["id_etat_fk"];
-			
+
 			if (substr($data_cr["temps_intervention"], 0, 1) == "-"){
 				$temps 						= substr($data_cr["temps_intervention"], 0, 6);
 			}else{
 				$temps 						= substr($data_cr["temps_intervention"], 0, 5);
 			}
-			
+
 			$temps						= str_replace(":", " h ", $temps);
 			$temps_trajet 				= substr($data_cr["temps_trajet"], 0, 5);
 			$temps_trajet				= str_replace(":", "h", $temps_trajet);
-			
+
 			$validation_adm_client		= $data_cr["validation_adm_client"];
 			$num_affaire				= $data_cr["num_affaire"];
 			$pieces_vente				= $data_cr["pieces_vente"];
@@ -265,18 +265,18 @@ function Checkbox($OnOff) {
 			$site_geographique			= $data_cr["site_geographique"];
 			$titre						= $data_cr["titre"];
 			$demandeur_axn				= $data_cr["demandeur_axn"];
-      
+
       $nb_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"count(id_fichier)");
       $liste_piece_jointe_intervention = GetUnicData("t96_01_fichiers_joints", "id_intervention_fk = '".$id_intervention."'"  ,"GROUP_CONCAT(CONCAT(nom_fichier, ' (', titre_fichier, ')') SEPARATOR '<br>')");
 
-			
+
 			$SousTitreRubIntervention	= " Compte-rendu d'intervention  N°".$num_tache_client." - ".$num_intervention_demande;
-			
+
 			$MsgErr = "";
-			
+
 			$max_id_intervention = max($max_id_intervention, $id_intervention);
 ?>
-			
+
 			<div class="topBoxPrint"><?php echo strtoupper($SousTitreRubIntervention); ?></div>
             <div class="middleBoxPrint">
                  <div class="titreLigneBoxPrint" style="width:20%;text-align:left;">Date d'intervention :</div>
@@ -338,12 +338,12 @@ function Checkbox($OnOff) {
 					<span style="font-size:9px;">dont <?php echo $temps_trajet; ?> de trajet</span>
 				</div>
             </div>
-            
-            
+
+
 			<br />
 <?php
         }
 ////////////////                            FIN COMPTES RENDUS 					////////////////
 ?>
-			
+
         </page>
