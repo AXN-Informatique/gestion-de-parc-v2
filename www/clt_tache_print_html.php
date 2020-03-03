@@ -65,7 +65,7 @@ if ($_GET["id_demande_tache"] OR $_GET["id_intervention"])
 		$demandeur 					= $data["demandeur"];
 		$id_service_fk 				= $data["id_service_fk"];
 		$probleme    				= $data["probleme"];
-		$description_tache			= htmlspecialchars($data["description_tache"]);
+		$description_tache			= htmlspecialchars($data["description_tache"], ENT_COMPAT | ENT_HTML401, "ISO-8859-1");
 		$sujet     					= $data["sujet"];
 		$id_client_logiciel_fk 		= $data["id_client_logiciel_fk"];
 		$sujet_install				= $data["sujet_install"];

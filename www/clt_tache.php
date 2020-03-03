@@ -1607,7 +1607,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                             <?php if ($date_mail == '00/00/0000' && empty($destinataires_mail)) { ?>
                                 Fiche jamais envoyée par e-mail.
                             <?php } else { ?>
-                                Fiche envoyée par e-mail le <?php echo $date_mail; ?> aux destinataires suivants : <?php echo htmlspecialchars($destinataires_mail); ?>
+                                Fiche envoyée par e-mail le <?php echo $date_mail; ?> aux destinataires suivants : <?php echo htmlspecialchars($destinataires_mail, ENT_COMPAT | ENT_HTML401, "ISO-8859-1"); ?>
                             <?php } ?>
                         </td>
                     </tr>
