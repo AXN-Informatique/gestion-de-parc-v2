@@ -1,6 +1,11 @@
 Gestion de parc AXN
 ===============
 
+16/09/2019
+----------
+
+* #6216 - ajout de 3 champs dans l'export CSV des postes clients
+
 23/08/2018
 ----------
 

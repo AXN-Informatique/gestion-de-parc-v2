@@ -336,7 +336,7 @@ while ($data = mysql_fetch_array($result))
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">
 							<tr>
 								<td class="TDFormTitre" align="right">
-									Détails<br><textarea cols="40" rows="10" name="details" <? if ($ReadOnly && $Log_ClientADM != "1"){echo $ReadOnly.' class="'.$ClassForm.'"';}?>><?=$details;?></textarea>
+									Détails / Chronologie <br><textarea cols="40" rows="10" name="details" <? if ($ReadOnly && $Log_ClientADM != "1"){echo $ReadOnly.' class="'.$ClassForm.'"';}?>><?=$details;?></textarea>
 								</td>
 							</tr>
 						</table>
