@@ -1,6 +1,10 @@
 Gestion de parc AXN
 ===============
 
+03/03/2020 
+
+* #7334 - correction affichage description de la demande dans le PDF
+
 16/09/2019
 ----------
 
