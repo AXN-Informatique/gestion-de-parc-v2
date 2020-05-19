@@ -4,6 +4,7 @@ Changelog
 1.0.1 (2020-05-19)
 ------------------
 
+* 7754 - Ajouter un lien vers une page changelog
 * 6216 - Ajouter des champs dans l'export CSV des postes
 * 7752 - Ajouter le numéro de version
 
