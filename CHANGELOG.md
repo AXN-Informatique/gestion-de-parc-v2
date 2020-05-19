@@ -1,7 +1,13 @@
 Gestion de parc AXN
 ===============
 
-03/03/2020 
+19/05/2020
+----------
+
+* #6216 - Ajouter des champs dans l'export CSV des postes
+
+03/03/2020
+----------
 
 * #7334 - correction affichage description de la demande dans le PDF
 

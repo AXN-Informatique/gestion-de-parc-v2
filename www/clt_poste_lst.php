@@ -81,7 +81,7 @@ $requete_filtre =   "SELECT DISTINCT id_poste, nom_poste, poste_actif, modele_po
                     ORDER BY poste_actif DESC, ".$OrderBy;
 */
 $requete_filtre =   "SELECT id_poste, nom_poste, poste_actif, modele_poste, TblMarque.libelle AS marque,
-                    TblType.libelle AS type, nom_service, num_serie , frequence_processeur, ".$TblPoste.".id_service_fk, 
+                    TblType.libelle AS type, nom_service, num_serie , details, frequence_processeur, ".$TblPoste.".id_service_fk, 
                     taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk,  
                     count(id_demande_tache) as nb_demande
                     FROM ".$TblPoste."
