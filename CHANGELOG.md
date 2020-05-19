@@ -1,8 +1,8 @@
 Gestion de parc AXN
 ===============
 
-19/05/2020
-----------
+1.0.1 (2020-05-19)
+------------------
 
 * #6216 - Ajouter des champs dans l'export CSV des postes
 * #7752 - Ajouter le numéro de version
