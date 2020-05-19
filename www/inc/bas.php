@@ -7,10 +7,9 @@
                         <?php
                         // affichage de la version uniquement pour les utilisateurs AXN
                         if ($LogProfil == 'ADM'){
-                            echo "<br><div style=\"font-family:trebuchet ms;font-weight:bold;font-size:10px;\">v1.0.1</div>";
+                            echo "<br><a href=\"changelog.php\" target=\"_blank\" style=\"font-family:trebuchet ms;font-weight:bold;font-size:10px;\">v1.0.1</a>";
                         }
                         ?>
-
 					</td>
 					<td style="border-top:solid 2px #f79421;font-family:arial;font-weight:bold;background:#fdeabc;">
 						<div style="color:#f79421;font-style:italic;font-size:18px;border-top:solid 2px #f79421;width:170px;padding-left:10px;">AXN Informatique</div>

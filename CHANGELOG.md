@@ -1,21 +1,21 @@
-Gestion de parc AXN
-===============
+Changelog
+=========
 
 1.0.1 (2020-05-19)
 ------------------
 
-* #6216 - Ajouter des champs dans l'export CSV des postes
-* #7752 - Ajouter le numéro de version
+* 6216 - Ajouter des champs dans l'export CSV des postes
+* 7752 - Ajouter le numéro de version
 
 03/03/2020
 ----------
 
-* #7334 - correction affichage description de la demande dans le PDF
+* 7334 - correction affichage description de la demande dans le PDF
 
 16/09/2019
 ----------
 
-* #6216 - ajout de 3 champs dans l'export CSV des postes clients
+* 6216 - ajout de 3 champs dans l'export CSV des postes clients
 
 23/08/2018
 ----------
