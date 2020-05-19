@@ -2160,8 +2160,4 @@ while ($data = mysql_fetch_array($result))
 		WriteBoxData2End();
 ?>
 
-		</td>
-    </tr>
-</table>
-<br>
 <? include "inc/bas.php"; ?>
