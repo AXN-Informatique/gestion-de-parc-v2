@@ -126,6 +126,7 @@ $TblProcedure 		= "t16_procedure";
 $TblProcedure_file	= "t16_01_fichiers_joints";
 $TblSite			= "t17_site";
 $tblimmo			= "t18_immobilisations";
+$TblObjetsCompteRendu = "t19_objets_compte_rendu";
 $TblInterTache		= "t97_intervenant_tache";
 $TblIntervenant		= "t98_intervenant";
 $TblTache	 		= "t99_tache";

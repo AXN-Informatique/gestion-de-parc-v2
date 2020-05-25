@@ -1,4 +1,5 @@
 <?php
+
 // ------------------- Mode debug -- sur suppresion d'un intervenant
 define("DEBUG",false);
 // ------------------- Mode debug -- sur suppresion d'un intervenant
@@ -108,6 +109,7 @@ self.location.href = "<?=$RedirectFile;?>";
 
 // -- validation du formulaire de demande d'intervention --------------------------------------
 if ($_POST["submit"] != "") {
+
 	switch ($_POST["type_materiel"]) {
 		case 0 :
 			$id_poste_fk 			= "NULL";
@@ -325,6 +327,7 @@ if ($_POST["hid_frm2"])
 	if ($_POST["date_realisation"] 		== "") { $date_realisation 		= "NULL"; } else { $date_realisation 		= "'".dateFRtoUS($_POST["date_realisation"])."'";	}
 	if ($_POST["id_etat_fk"] 			== "") { $id_etat_fk 			= "NULL"; } else { $id_etat_fk 				= $_POST["id_etat_fk"]; 							}
 	if ($_POST["id_client_logiciel_fk"] == "") { $id_client_logiciel_fk = "NULL"; } else { $id_client_logiciel_fk 	= $_POST["id_client_logiciel_fk"]; 					}
+    if ($_POST["id_objet_compte_rendu_fk"] == "") { $id_objet_compte_rendu_fk = "NULL"; } else { $id_objet_compte_rendu_fk 	= $_POST["id_objet_compte_rendu_fk"]; 		}
 	if ($_POST["temps_H"] == "" && $_POST["temps_M"] == "") { $temps_intervention 	= "NULL";
 
 	} else {
@@ -359,6 +362,7 @@ if ($_POST["hid_frm2"])
 					sujet_install 			= ".$sujet_install.",
 					sujet_maintenance 		= ".$sujet_maintenance.",
 					sujet_formation 		= ".$sujet_formation.",
+					id_objet_compte_rendu_fk= ".$id_objet_compte_rendu_fk.",
 					compte_rendu 			= '".$_POST["compte_rendu"]."',
 					temps_intervention 		= ".$temps_intervention.",
 					temps_trajet 			= ".$temps_trajet.",
@@ -1142,6 +1146,7 @@ if ($id_intervention != ""){
 		$sujet_install				= $data["sujet_install"];
 		$sujet_maintenance			= $data["sujet_maintenance"];
 		$sujet_formation			= $data["sujet_formation"];
+        $id_objet_compte_rendu_fk   = $data["id_objet_compte_rendu_fk"];
 		$compte_rendu     			= $data["compte_rendu"];
 		// si negatif
 		if (substr($data["temps_intervention"], 0, 1) == "-"){
@@ -1561,6 +1566,34 @@ if ($id_intervention != "" || $new_intervention != ""){
                                     </td>
                                 </tr>
                             </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TDFormTitre" valign="top"
+                            _width="20%">
+                            Objet
+                        </td>
+                        <td class="TDFormData" valign="top" colspan="3">
+                            <select
+                                    name="id_objet_compte_rendu_fk"
+                                    class="<?=$ClassForm;?>"
+                                <?=$Disabled;?>>
+                                <option value="">Choisissez
+                                    un objet</option>
+                                <option value="">----------------------------------------</option>
+                                <?
+                                $query = "SELECT id_objet_compte_rendu, designation FROM ".$TblObjetsCompteRendu." WHERE id_client_fk = ".$_SESSION['Log_id_client']." AND t19_actif = 1 ORDER BY designation";
+                                $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+                                while ($data = mysql_fetch_array($result))
+                                {
+                                    if ($data["id_objet_compte_rendu"] == $id_objet_compte_rendu_fk) { $Selected = " selected"; } else { $Selected = ""; }
+                                    ?>
+                                    <option value="<?= $data["id_objet_compte_rendu"]; ?>"
+                                        <?=$Selected;?>><?= $data["designation"]; ?></option>
+                                    <?
+                                }
+                                ?>
+                            </select>
                         </td>
                     </tr>
                     <tr>
