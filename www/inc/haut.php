@@ -38,7 +38,7 @@ header('Content-Type: text/html; charset=iso-8859-1');
 <div class="main_width">
 	<table width="100%" _id="table_main" border="0" cellspacing="0" cellpadding="0">
 		<tr>
-			<td><a href="index.php"><img src="img/logo_axn_2005.jpg" alt="Accueil" border="0"></a></td>
+			<td valign="bottom"><a href="index.php"><img src="img/logo_accueil.png" alt="Accueil" border="0"></a></td>
 			<td id="bandeau_haut" align="right" valign="bottom" _style="background:url(img/extranet-gestion-parc.gif) no-repeat-y #36A828;width:100%;">
 <?php
 if (!empty($_SESSION["Log_login"])) {
