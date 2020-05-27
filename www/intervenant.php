@@ -75,7 +75,7 @@ else
 	<tr>
 		<td>
 <?
-		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un intervenant AXN", "", "ico_new.gif", "Nouvel intervenant AXN", "self.location.href='".$ShortFileName."'");
+		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un intervenant DGT", "", "ico_new.gif", "Nouvel intervenant DGT", "self.location.href='".$ShortFileName."'");
 ?>
 		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
 		<table width="50%" border="0" cellspacing="02" cellpadding="0">
@@ -95,7 +95,7 @@ else
 				<td class="TDFormTitre">Mot de passe</td>
 				<td class="TDFormData"><input type="text" name="password" size="53" value="<?=$password;?>"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Actif AXN</td>
+				<td class="TDFormTitre">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="actif_axn" value="1"<? if($actif_axn == "1") { ?> checked<? } ?>></td>
 			</tr>
 		</table>
@@ -113,8 +113,7 @@ else
 					<td nowrap>Prénom</td>
 					<td nowrap>Mail</td>
 					<td nowrap>Login</td>
-					<td nowrap>Mot de passe</td>
-					<td nowrap align="center" nowrap>Actif AXN</td>
+					<td nowrap align="center" nowrap>Actif</td>
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
@@ -123,7 +122,7 @@ $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
 	if (is_null($data["actif_axn"]) || $data["actif_axn"] == 0) { $ImgActif = "&nbsp;"; }
-	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif AXN\">"; }
+	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif DGT\">"; }
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
     if (is_null($data["actif_axn"]) || $data["actif_axn"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 
@@ -134,7 +133,6 @@ while ($data = mysql_fetch_array($result))
 					<td nowrap><?= $data["prenom"]; ?></td>
 					<td nowrap><?= $data["mail"]; ?></td>
 					<td nowrap><?= $data["login"]; ?></td>
-					<td nowrap><?= $data["password"]; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'"></td> -->
 				</tr>
