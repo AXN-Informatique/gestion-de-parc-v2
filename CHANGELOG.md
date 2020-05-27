@@ -1,11 +1,14 @@
 Changelog
 =========
 
+_mettre à jour le n° version dans fichier inc/bas_
+
 1.0.3 (2020-05-27)
 
-* Activation/désactivation d'un client dans la fiche 
+* #7787 - Correction activation/désactivation d'un client dans la fiche 
 * Suppression de la colonne mot de passe dans la liste des intervenants 
 * Mise à jour des logos AXN
+* Révision page de maintenance 
 
 1.0.2 (2020-05-19)
 ------------------
