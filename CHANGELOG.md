@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.0.3 (2020-05-27)
+
+* Activation/désactivation d'un client dans la fiche 
+* Suppression de la colonne mot de passe dans la liste des intervenants 
+* Mise à jour des logos AXN
+
 1.0.2 (2020-05-19)
 ------------------
 
