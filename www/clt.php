@@ -22,12 +22,15 @@ if ($_POST["Enregistrer"] != "")
 {
 	$id_tech_validation		= 	($_POST["id_tech_validation"]) 	?	"'".$_POST["id_tech_validation"]."'" : "NULL" ;
 	$date_validation		=	($_POST["date_validation"])		?	"'".datefrtous($_POST["date_validation"])."'" : "NULL" ;
+	$post_actif = 0;
+	if($_POST["actif"] == 1) $post_actif = 1;
 	// mise à jour
 	if ( $id_client != "")
 	{
+	
 		$query = 	"UPDATE ".$TblClient." SET raison_sociale = '".$_POST["raison_sociale"]."', adresse = '".$_POST["adresse"]."', ". 
 					"cp = '".$_POST["cp"]."', ville = '".$_POST["ville"]."', tel = '".$_POST["tel"]."', fax = '".$_POST["fax"]."', ". 
-					"mail = '".$_POST["mail"]."', site = '".$_POST["site"]."', client_complexe = ".$_POST["client_complexe"].", ".
+					"mail = '".$_POST["mail"]."', site = '".$_POST["site"]."', actif = '".$post_actif."', client_complexe = ".$_POST["client_complexe"].", ".
 					"app_login = '".$_POST["app_login"]."', app_password = '".$_POST["app_password"]."', ". 
 					"app_login_adm = '".$_POST["app_login_adm"]."', app_password_adm = '".$_POST["app_password_adm"]."', mail_adm_client = '".$_POST["mail_adm_client"]."',
 					id_tech_validation = ".$id_tech_validation.", date_validation = ".$date_validation.", email_suppl = '".$_POST["email_suppl"]."'
@@ -40,11 +43,11 @@ if ($_POST["Enregistrer"] != "")
 	// ajout
 	else
 	{
-		$query = 	"INSERT INTO ".$TblClient." (raison_sociale, adresse, cp, ville, tel, fax, mail, site, client_complexe, app_login, app_password, app_login_adm, app_password_adm, mail_adm_client, date_creation, id_tech_validation, date_validation, email_suppl)
+		$query = 	"INSERT INTO ".$TblClient." (raison_sociale, adresse, cp, ville, tel, fax, mail, site, client_complexe, app_login, app_password, app_login_adm, app_password_adm, mail_adm_client, date_creation, actif, id_tech_validation, date_validation, email_suppl)
 					 VALUES('".$_POST["raison_sociale"]."', '".$_POST["adresse"]."', '".$_POST["cp"]."', '".$_POST["ville"]."', ". 
 					 "'".$_POST["tel"]."', '".$_POST["fax"]."', '".$_POST["mail"]."', '".$_POST["site"]."', ".$_POST["client_complexe"].", ". 
 					 "'".$_POST["app_login"]."', '".$_POST["app_password"]."', '".$_POST["app_login_adm"]."', '".$_POST["app_password_adm"]."', ".
-					 "'".$_POST["mail_adm_client"]."', '".dateFRtoUS(date("d/m/Y"))."', ".$id_tech_validation.", ".$date_validation.", '".$_POST["email_suppl"]."')";
+					 "'".$_POST["mail_adm_client"]."', '".dateFRtoUS(date("d/m/Y"))."', '".$post_actif."',".$id_tech_validation.", ".$date_validation.", '".$_POST["email_suppl"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_client = mysql_insert_id();
 		
@@ -77,6 +80,7 @@ if ( $id_client != "")
 		$fax 				= $data["fax"];
 		$mail 				= $data["mail"];
 		$site 				= $data["site"];
+		$actif              = $data["actif"];
 		$client_complexe	= $data["client_complexe"];
 		$app_login 			= $data["app_login"];
 		$app_password 		= $data["app_password"];
@@ -100,6 +104,7 @@ if ( $id_client != "")
 else
 {
 	$SousTitreRub = " Création";
+	$actif = 1; // actif par défaut à la création
 }
 
 $FormSeparator = "<tr><td colspan=\"2\" style=\"border-top:solid 1px #E0AD37;\"><img src=\"img/_.gif\"></td></tr>";
@@ -163,6 +168,9 @@ while ($data = mysql_fetch_array($result))
 			</tr><tr>
 				<td class="TDFormTitre">Date de création</td>
 				<td class="TDFormData"><input type="text" name="date_creation" class="inputReadOnly" reaadonly size="10" value="<?=$date_creation;?>"></td>
+			</tr><tr>
+				<td class="TDFormTitre">Actif</td>
+				<td class="TDFormData"><input type="checkbox" name="actif" value="1"<?php if($actif == "1") { ?> checked <?php } ?>></td>
 			</tr><tr>
 				<td class="TDFormTitre">Email suppl.<br>(envoi des<br>interventions)</td>
 				<td class="TDFormData"><input type="text" name="email_suppl" size="53" value="<?=$email_suppl;?>"></td>
