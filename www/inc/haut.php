@@ -128,6 +128,11 @@ if (!empty($_SESSION["Log_login"])) {
 		echo '<div><a href="suivi_cm.php" class="'.get_menubox_current("export").'">Export liste CM</a></div>';
 		echo '<div><a href="export_temps_csv.php" target="_blank" class="'.get_menubox_current("export").'">Export des heures</a></div>';
 		echo '<div><a href="export_heures_client.php" target="_blank" class="'.get_menubox_current("export").'">Export heures client</a></div>';
+
+        if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
+            echo '<div><a href="suivi_clients_csv.php" target="_blank" class="'.get_menubox_current("export").'">Suivi clients</a></div>';
+        }
+
 		echo '<div><a href="http://manager.axn.fr" target="_blank">Manager Serveur web</a></div>';
 		echo '<div><a href="parametres.php">Paramètres</a></div>';
 		//echo '<div><a href="recherche.php" class="'.get_menubox_current("recherche.php").'">Recherches</a></div>';

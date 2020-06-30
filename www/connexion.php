@@ -56,6 +56,7 @@ function Connexion_axn()
 
 // 4)Connexion client-utilisateur//client-administrateur
 function Connexion_clt(){
+
 	$query2 = "	SELECT * FROM ".TblClient." 
 			WHERE 
 				(app_login = '".$_POST["login"]."' AND app_password = '".$_POST["pass"]."')
@@ -85,6 +86,21 @@ function Connexion_clt(){
 			$_SESSION["Log_id_client"]		= $data2["id_client"];
 			$_SESSION["LogProfil"]			= "";
 			$_SESSION["Log_ClientComplexe"]	= $data2["client_complexe"];
+
+
+			// enregistre la connexion du client dans la table log
+            $result = mysql_query("SELECT app_login, id_client, raison_sociale FROM t01_client WHERE id_client ='".$_SESSION["Log_id_client"]."'");
+            $client = mysql_fetch_array($result);
+
+            $now = new DateTime('now');
+
+            $sql_insert = ("
+                INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `adresse_ip`, `created_at`) 
+                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$_SERVER['REMOTE_ADDR']."', '".$now->format('Y-m-d H:i:s')."')
+            ");
+
+            mysql_query($sql_insert) or ERROR(mysql_error()."<br><br>".$sql_insert);
+
 			break;
 		default	:
 			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs clients. Contactez l'administrateur AXN.");

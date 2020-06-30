@@ -1,6 +1,20 @@
 Gestion de parc AXN
 ===============
 
+30/06/2020
+----------
+> -- #7734 : Logs des connexions client
+
+CREATE TABLE logs
+(
+    id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+    utilisateur_login VARCHAR(100),
+    client_id INT,
+    client_designation VARCHAR(255),
+    adresse_ip VARCHAR(100),
+    created_at DATETIME
+)
+
 20/05/2020
 ----------
 
@@ -21,7 +35,8 @@ ALTER TABLE `t19_objets_compte_rendu`
 	
 ALTER TABLE `t96_intervention`
     ADD COLUMN `id_objet_compte_rendu_fk` INT(11) NULL DEFAULT NULL AFTER `sujet_formation`;
-
+    
+    
 07/06/2017
 ----------
 
