@@ -20,11 +20,11 @@ function deconnexion() { session_unset(); session_destroy(); }
 
 // 2)déconnexion client par adminsitrateur AXN
 function deconnexion_clt(){
-	$Log_id_client 					= "0";																		// identifiant client										
-	$Log_client  					= "Client non choisi";														// nom du client											
-	$_SESSION["Log_client"] 		= $Log_client;																// mise en session de l'id_client							
-	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client							
-	$_SESSION["Log_ClientComplexe"]	= 0;																			// mode d'utilisation du client (Admin + user ou user seul)	
+	$Log_id_client 					= "0";																		// identifiant client
+	$Log_client  					= "Client non choisi";														// nom du client
+	$_SESSION["Log_client"] 		= $Log_client;																// mise en session de l'id_client
+	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client
+	$_SESSION["Log_ClientComplexe"]	= 0;																			// mode d'utilisation du client (Admin + user ou user seul)
 }
 // /déconnexion client par adminsitrateur AXN
 
@@ -38,7 +38,7 @@ function Connexion_axn()
 	{
 		case 0 	:
 			connexion_clt();
-			break; 
+			break;
 		case 1 :
 			$data 							= mysql_fetch_array($result);
 			$_SESSION["Id_Intervenant"]		= $data["id_intervenant"];
@@ -46,7 +46,7 @@ function Connexion_axn()
 			$_SESSION["Log_login"] 			= "Administrateur";
 			$_SESSION["Log_client"]  		= "Client non choisi";
 			$_SESSION["Log_id_client"] 		= "0";
-			break; 
+			break;
 		default	:
 			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs intervenant AXN. Contactez l'administrateur AXN.");
 			break;
@@ -94,9 +94,16 @@ function Connexion_clt(){
 
             $now = new DateTime('now');
 
+            if ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+                $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+            } elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+                $ip = $_SERVER['REMOTE_ADDR'];
+            }
+
+
             $sql_insert = ("
                 INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `adresse_ip`, `created_at`) 
-                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$_SERVER['REMOTE_ADDR']."', '".$now->format('Y-m-d H:i:s')."')
+                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$ip."', '".$now->format('Y-m-d H:i:s')."')
             ");
 
             mysql_query($sql_insert) or ERROR(mysql_error()."<br><br>".$sql_insert);
@@ -111,14 +118,14 @@ function Connexion_clt(){
 
 // 5)axn déjà connecté se connectant pour un client
 function connexion_axn_client(){
-	$Log_id_client 					= $_GET["connect_client"];													// identifiant client										
-	$Log_client  					= GetUnicData(TblClient, "id_client = ".$Log_id_client, "raison_sociale");	// nom du client											
+	$Log_id_client 					= $_GET["connect_client"];													// identifiant client
+	$Log_client  					= GetUnicData(TblClient, "id_client = ".$Log_id_client, "raison_sociale");	// nom du client
 	unset($_SESSION["Log_client"]);
 	unset($_SESSION["Log_id_client"]);
 	unset($_SESSION["Log_ClientComplexe"]);
-	$_SESSION["Log_client"] 			= $Log_client;																// mise en session de l'id_client							
-	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client							
-	$_SESSION["Log_ClientComplexe"]	= GetUnicData(TblClient, "id_client = ".$Log_id_client, "client_complexe");// mode d'utilisation du client (Admin + user ou user seul)	
+	$_SESSION["Log_client"] 			= $Log_client;																// mise en session de l'id_client
+	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client
+	$_SESSION["Log_ClientComplexe"]	= GetUnicData(TblClient, "id_client = ".$Log_id_client, "client_complexe");// mode d'utilisation du client (Admin + user ou user seul)
 }
 // /axn déjà connecté se connectant pour un client
 
