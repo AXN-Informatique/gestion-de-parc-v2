@@ -94,16 +94,9 @@ function Connexion_clt(){
 
             $now = new DateTime('now');
 
-            if ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-                $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-            } elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-                $ip = $_SERVER['REMOTE_ADDR'];
-            }
-
-
             $sql_insert = ("
-                INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `adresse_ip`, `created_at`) 
-                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$ip."', '".$now->format('Y-m-d H:i:s')."')
+                INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `created_at`) 
+                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$now->format('Y-m-d H:i:s')."')
             ");
 
             mysql_query($sql_insert) or ERROR(mysql_error()."<br><br>".$sql_insert);

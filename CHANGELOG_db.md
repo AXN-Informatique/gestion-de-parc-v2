@@ -11,7 +11,6 @@ CREATE TABLE logs
     utilisateur_login VARCHAR(100),
     client_id INT,
     client_designation VARCHAR(255),
-    adresse_ip VARCHAR(100),
     created_at DATETIME
 )
 
