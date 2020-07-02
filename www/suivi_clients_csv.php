@@ -24,7 +24,6 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 						<td>Client ID</td>
 						<td>Client désignation</td>
 						<td>Utilisateur login</td>
-						<td>Adresse IP</td>
 						<td>Date et heure de la connexion</td>
 					</tr>
 			";
@@ -36,7 +35,6 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 			$text .= "<td>". $data["client_id"] ."</td>";
 			$text .= "<td>". $data["client_designation"] ."</td>";
 			$text .= "<td>". $data["utilisateur_login"] ."</td>";
-			$text .= "<td>". $data["adresse_ip"] ."</td>";
 			$text .= "<td>". $data["created_at"] ."</td>";
 
 		$text	.=	"</tr>";
