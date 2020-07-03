@@ -3,12 +3,20 @@ Changelog
 
 _mettre à jour le n° version dans fichier inc/bas_
 
+1.0.5 (2020-07-03)
+------------------
+
+#7361 - Extraire les postes tout client confondu (réservé AXN)
+
+
 1.0.4 (2020-06-30)
+------------------
 
 #7734 - Logs des connexions client
 
 
 1.0.3 (2020-05-27)
+------------------
 
 * #7787 - Correction activation/désactivation d'un client dans la fiche 
 * Suppression de la colonne mot de passe dans la liste des intervenants 

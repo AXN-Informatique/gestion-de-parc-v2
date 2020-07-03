@@ -130,6 +130,7 @@ if (!empty($_SESSION["Log_login"])) {
 		echo '<div><a href="export_heures_client.php" target="_blank" class="'.get_menubox_current("export").'">Export heures client</a></div>';
 
         if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
+            echo '<div><a href="export_postes_csv.php" target="_blank" class="'.get_menubox_current("export").'">Export des postes</a></div>';
             echo '<div><a href="suivi_clients_csv.php" target="_blank" class="'.get_menubox_current("export").'">Suivi clients</a></div>';
         }
 
