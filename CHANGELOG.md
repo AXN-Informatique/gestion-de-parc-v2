@@ -3,6 +3,12 @@ Changelog
 
 _mettre à jour le n° version dans fichier inc/bas_
 
+1.0.6 (2020-08-31)
+------------------
+
+- #6178 : Ajouter “objet” dans le compte-rendu 
+
+
 1.0.5 (2020-07-03)
 ------------------
 
