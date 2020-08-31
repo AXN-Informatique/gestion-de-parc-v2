@@ -27,14 +27,19 @@ if ($_POST["Enregistrer"] != "")
 	// mise à jour
 	if ( $id_client != "")
 	{
-	
+	    $app_login = $_POST["app_login"] ?"'" . $_POST["app_login"] . "'": 'null';
+        $app_password = $_POST["app_password"] ?"'" . $_POST["app_password"] . "'": 'null';
+        $app_login_adm = $_POST["app_login_adm"] ?"'" . $_POST["app_login_adm"] . "'": 'null';
+        $app_password_adm = $_POST["app_password_adm"] ?"'" . $_POST["app_password_adm"] . "'": 'null';
+
 		$query = 	"UPDATE ".$TblClient." SET raison_sociale = '".$_POST["raison_sociale"]."', adresse = '".$_POST["adresse"]."', ". 
 					"cp = '".$_POST["cp"]."', ville = '".$_POST["ville"]."', tel = '".$_POST["tel"]."', fax = '".$_POST["fax"]."', ". 
 					"mail = '".$_POST["mail"]."', site = '".$_POST["site"]."', actif = '".$post_actif."', client_complexe = ".$_POST["client_complexe"].", ".
-					"app_login = '".$_POST["app_login"]."', app_password = '".$_POST["app_password"]."', ". 
-					"app_login_adm = '".$_POST["app_login_adm"]."', app_password_adm = '".$_POST["app_password_adm"]."', mail_adm_client = '".$_POST["mail_adm_client"]."',
+					"app_login = " . $app_login . " , app_password = " . $app_password . ", ".
+					"app_login_adm = " . $app_login_adm . ", app_password_adm = " . $app_password_adm . ", mail_adm_client = '".$_POST["mail_adm_client"]."',
 					id_tech_validation = ".$id_tech_validation.", date_validation = ".$date_validation.", email_suppl = '".$_POST["email_suppl"]."'
 					 WHERE id_client = ".$id_client;
+
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
 	}
