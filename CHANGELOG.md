@@ -1,45 +1,45 @@
 Changelog
 =========
 
-_mettre Ã  jour le nÂ° version dans fichier inc/bas_
+_mettre à jour le n° version dans fichier inc/bas_
 
 1.0.6 (2020-08-31)
 ------------------
 
-- #8195 : UnicitÃ© sur les logins clients
-- #6178 : Ajouter â€œobjetâ€ dans le compte-rendu 
+* 8195 : Unicité sur les logins clients
+* 6178 : Ajouter “objet” dans le compte-rendu 
 
 1.0.5 (2020-07-03)
 ------------------
 
-#7361 - Extraire les postes tout client confondu (rÃ©servÃ© AXN)
+* 7361 - Extraire les postes tout client confondu (réservé AXN)
 
 
 1.0.4 (2020-06-30)
 ------------------
 
-#7734 - Logs des connexions client
+* 7734 - Logs des connexions client
 
 
 1.0.3 (2020-05-27)
 ------------------
 
-* #7787 - Correction activation/dÃ©sactivation d'un client dans la fiche 
+* 7787 - Correction activation/désactivation d'un client dans la fiche 
 * Suppression de la colonne mot de passe dans la liste des intervenants 
-* Mise Ã  jour des logos AXN
-* RÃ©vision page de maintenance 
+* Mise à jour des logos AXN
+* Révision page de maintenance 
 
 1.0.2 (2020-05-19)
 ------------------
 
-* 7753 - Mise en page du pied de page cassÃ©e
+* 7753 - Mise en page du pied de page cassée
 
 1.0.1 (2020-05-19)
 ------------------
 
 * 7754 - Ajouter un lien vers une page changelog
 * 6216 - Ajouter des champs dans l'export CSV des postes
-* 7752 - Ajouter le numÃ©ro de version
+* 7752 - Ajouter le numéro de version
 
 03/03/2020
 ----------
@@ -54,27 +54,27 @@ _mettre Ã  jour le nÂ° version dans fichier inc/bas_
 23/08/2018
 ----------
 
-  -- Tri par dÃ©faut de la liste des Ã©lÃ©ments rÃ©seaux
-* Tri par libellÃ© (et non id) pour retrouver plus facilement les Ã©lÃ©ments selon le site (car libellÃ© contient le site Ã  dÃ©faut dâ€™avoir une saisie du site)
+  -- Tri par défaut de la liste des éléments réseaux
+* Tri par libellé (et non id) pour retrouver plus facilement les éléments selon le site (car libellé contient le site à défaut d’avoir une saisie du site)
 
 26/02/2018
 ----------
 
   -- rm #3504 Affichage des refus par le client
-* Case refus dans la liste des demandes selon l'Ã©tat de validation par le client
+* Case refus dans la liste des demandes selon l'état de validation par le client
 
 05/02/2018
 ----------
 
-  -- Liste des Ã©lÃ©ments rÃ©seaux
-* Affichage des Ã©lÃ©ments inactifs selon la classe Inactif
+  -- Liste des éléments réseaux
+* Affichage des éléments inactifs selon la classe Inactif
 * Mise en place d'un order by dans la liste (actif, id)
 
 08/01/2018
 ----------
 
 > -- Nommage du fichier de suivi
-* Le fichier PDF est nommÃ© avec nom du client, contrat et mois par dÃ©faut
+* Le fichier PDF est nommé avec nom du client, contrat et mois par défaut
 
 
 13/10/2017
@@ -86,7 +86,7 @@ _mettre Ã  jour le nÂ° version dans fichier inc/bas_
 * Distinction de la liste des postes en deux :
   * Une liste des postes **actifs**
   * Une liste des postes **inactifs**
-* Ajout d'un **lien vers le poste** (nouvel onglet) depuis cet Ã©cran  
+* Ajout d'un **lien vers le poste** (nouvel onglet) depuis cet écran  
 
 > -- Nombre de postes par logiciels client
 > http://parc.axn.fr/clt_logiciel.php
