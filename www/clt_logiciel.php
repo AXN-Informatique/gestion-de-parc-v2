@@ -227,22 +227,7 @@ while ($data = mysql_fetch_array($result))
 <?
 	}
 ?>
-
-
-
-
-
-			<tr>
-				<td colspan="2">
-<?
-				if ($LogProfil == "ADM"){
-					//affichage des immobilisations pour les imprimantes
-					affiche_immobilisation($id_client_logiciel,TYPE_IMMO_LOGICIEL);
-				}
-?>
-				</td>
-			</tr>
-		</table>
+	</table>
 <?
 if ($ReadOnly == "") {
 ?>
