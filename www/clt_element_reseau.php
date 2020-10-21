@@ -107,15 +107,6 @@ else
 			</tr><tr>
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="element_reseau_actif" value="1"<? if($element_reseau_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
-			</tr><tr>
-				<td colspan="2">
-<?
-				if ($LogProfil == "ADM"){
-					//affichage des immobilisations pour les imprimantes
-					affiche_immobilisation($id_element_reseau,TYPE_IMMO_RESEAU);
-				}
-?>
-				</td>
 			</tr>
 		</table>
 <?

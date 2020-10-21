@@ -142,15 +142,6 @@ while ($data = mysql_fetch_array($result))
             <tr>
                 <td class="TDFormTitre" valign="top">Actif</td>
                 <td class="TDFormData"><input type="checkbox" name="t10_actif" value="1"<? if($t10_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
-            </tr><tr>
-                <td colspan="2">
-<?
-                if ($LogProfil == "ADM"){
-                    //affichage des immobilisations pour les imprimantes
-                    affiche_immobilisation($id_imprimante,TYPE_IMMO_IMPRIMANTE);
-                }
-?>
-                </td>
             </tr>
         </table>
 <?

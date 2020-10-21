@@ -488,15 +488,6 @@ while ($data = mysql_fetch_array($result))
 ?>
 		</td>
 	</tr><tr>
-		<td colspan="2" width="50%" valign="top" height="100%">
-<?
-			if ($LogProfil == "ADM"){
-				//affichage des immobilisations pour les postes
-				affiche_immobilisation($id_poste,TYPE_IMMO_POSTE);
-			}
-?>
-		</td>
-	</tr><tr>
 <!-- 		<td width="100%">&nbsp;</td> -->
 		<td colspan="2" align="right">
 <?
