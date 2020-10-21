@@ -1,7 +1,17 @@
 Changelog
 =========
 
-> mettre à jour le n° version dans fichier inc/bas
+> <code>mettre à jour le n° version dans fichier inc/bas</code>
+
+1.0.7 (2020-10-21)
+------------------
+
+* Mise en production
+
+1.0.7-RC.1 (2020-10-21)
+------------------
+
+* \#8524 : Suppression des blocs immobilisations en saisie des fiches client
 
 1.0.6 (2020-08-31)
 ------------------
