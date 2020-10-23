@@ -2,6 +2,12 @@ Changelog
 =========
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
+ 
+1.0.8-RC.1 (2020-10-23)
+------------------
+
+* \#8530 : Ajout champ `commentaires` réservé AXN dans la fiche imprimante
+* \#8530 : Renommage du champ commentaires dans la table des immobilisations
 
 1.0.7 (2020-10-21)
 ------------------
