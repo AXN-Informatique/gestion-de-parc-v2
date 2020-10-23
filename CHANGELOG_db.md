@@ -25,6 +25,20 @@ UPDATE t10_imprimante
         AND id_element_fk = id_imprimante
     );
 
+> -- idem pour les logiciels client : ajout commentaires 
+
+ALTER TABLE `t01_08_client_logiciel`
+    ADD COLUMN `commentaires` TEXT NULL DEFAULT NULL AFTER `nb_licence_poste`;
+
+UPDATE t01_08_client_logiciel
+    SET commentaires =
+    (
+        SELECT commentaires_immo
+        FROM t18_immobilisations
+        WHERE id_type_element_fk = 217 -- TYPE_IMMO_LOGICIEL
+        AND id_element_fk = id_client_logiciel
+    );    
+
 07/06/2017
 ----------
 
