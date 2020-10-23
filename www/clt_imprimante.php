@@ -32,8 +32,8 @@ if ($_POST["nom_imprimante"] != ""){
     // ajout
     else
     {
-        $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie)
-                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."')";
+        $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie, commentaires)
+                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".$_POST["commentaires"]."')";
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $id_imprimante = mysql_insert_id();
         
