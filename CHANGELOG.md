@@ -8,6 +8,8 @@ Changelog
 
 * \#8530 : Ajout champ `commentaires` réservé AXN dans la fiche imprimante
 * \#8530 : Renommage du champ commentaires dans la table des immobilisations
+* \#8530 : Ajout champ `commentaires` réservé AXN dans la fiche logiciels client 
+* \#8524 : Suppression de résidus immobilisations dans les fiches client
 
 1.0.7 (2020-10-21)
 ------------------
