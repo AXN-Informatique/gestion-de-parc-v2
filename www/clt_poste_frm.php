@@ -20,7 +20,6 @@
 
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Fiche Poste", "img_titre_poste.gif");
 
@@ -63,9 +62,6 @@ if ($_POST["nom_poste"] != "")
 					poste_actif				= '".$_POST["poste_actif"]."'
 					WHERE id_poste = ".$id_poste;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-		
-		// update immo (id_element,id_type_element_fk)
-		operation_immo($id_poste,TYPE_IMMO_POSTE,"update");
 		
 		$RedirectFile = $FileName;
 	}
@@ -122,9 +118,6 @@ if ($_POST["nom_poste"] != "")
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste = mysql_insert_id();
-		
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_poste,TYPE_IMMO_POSTE,"insert");
 		
 		$RedirectFile = $FileName."id_poste=".$id_poste;
 	}

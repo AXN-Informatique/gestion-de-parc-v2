@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Logiciels client", "img_titre_logiciel.gif");
 
@@ -22,9 +21,6 @@ if ($_POST["id_logiciel_fk"] != "")
 					", t01_08_actif = '".$_POST["t01_08_actif"]."' WHERE id_client_logiciel = ".$id_client_logiciel;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
-		// update immo (id_element,id_type_element_fk)
-		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"update");
-
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
@@ -38,9 +34,6 @@ if ($_POST["id_logiciel_fk"] != "")
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
 		$id_client_logiciel = mysql_insert_id();
-
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"insert");
 
 		$RedirectFile = $FileName."id_client_logiciel=".$id_client_logiciel;
 	}

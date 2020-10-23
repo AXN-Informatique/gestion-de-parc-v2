@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Imprimantes", "img_titre_modele_imprimante.gif");
 
@@ -26,9 +25,6 @@ if ($_POST["nom_imprimante"] != ""){
             " WHERE id_imprimante = ".$id_imprimante;
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         
-        // update immo (id_element,id_type_element_fk)
-        operation_immo($id_imprimante,TYPE_IMMO_IMPRIMANTE,"update");
-        
         $RedirectFile = $FileName;
     }
     // /mise à jour
@@ -40,9 +36,6 @@ if ($_POST["nom_imprimante"] != ""){
                      VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."')";
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $id_imprimante = mysql_insert_id();
-        
-        // insertion immo (id_element,id_type_element_fk)
-        operation_immo($id_imprimante,TYPE_IMMO_IMPRIMANTE,"insert");
         
         $RedirectFile = $FileName."id_imprimante=".$id_imprimante;
     }
