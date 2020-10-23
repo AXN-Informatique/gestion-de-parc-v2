@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Logiciels client", "img_titre_logiciel.gif");
 
@@ -16,14 +15,17 @@ if ($_POST["id_logiciel_fk"] != "")
 	// mise à jour
 	if ( $id_client_logiciel != "")
 	{
-		$query = 	"UPDATE ".$TblCLTLogiciel." SET id_logiciel_fk = ".$_POST["id_logiciel_fk"].
-					", num_serie = '".$_POST["num_serie"]."', date_achat = ".$date_achat."".
-					", id_type_licence_fk = ".$id_type_licence_fk.", nb_licence_poste = ".$nb_licence_poste.
-					", t01_08_actif = '".$_POST["t01_08_actif"]."' WHERE id_client_logiciel = ".$id_client_logiciel;
+		$query = 	"UPDATE ".$TblCLTLogiciel." 
+			SET 
+				id_logiciel_fk = ".$_POST["id_logiciel_fk"]."
+				, num_serie = '".$_POST["num_serie"]."'
+				, date_achat = ".$date_achat."
+				, id_type_licence_fk = ".$id_type_licence_fk."
+				, nb_licence_poste = ".$nb_licence_poste."
+				, commentaires = '".$_POST["commentaires"]."'
+				, t01_08_actif = '".$_POST["t01_08_actif"]."' 
+			WHERE id_client_logiciel = ".$id_client_logiciel;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-
-		// update immo (id_element,id_type_element_fk)
-		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"update");
 
 		$RedirectFile = $FileName;
 	}
@@ -32,15 +34,12 @@ if ($_POST["id_logiciel_fk"] != "")
 	// ajout
 	else
 	{
-		$query = 	"INSERT INTO ".$TblCLTLogiciel." (id_client_fk, id_logiciel_fk, num_serie, date_achat, id_type_licence_fk, nb_licence_poste)
+		$query = 	"INSERT INTO ".$TblCLTLogiciel." (id_client_fk, id_logiciel_fk, num_serie, date_achat, id_type_licence_fk, nb_licence_poste, commentaires)
 					 VALUES(".$Log_id_client.", ".$_POST["id_logiciel_fk"].", '".$_POST["num_serie"]."', ".$date_achat."".
-					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.")";
+					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.", '".$_POST["commentaires"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
 		$id_client_logiciel = mysql_insert_id();
-
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_client_logiciel,TYPE_IMMO_LOGICIEL,"insert");
 
 		$RedirectFile = $FileName."id_client_logiciel=".$id_client_logiciel;
 	}
@@ -68,6 +67,7 @@ if ( $id_client_logiciel != "")
 		$date_achat 		= $data["date_achat"];
 		$id_type_licence_fk = $data["id_type_licence_fk"];
 		$nb_licence_poste 	= $data["nb_licence_poste"];
+		$commentaires 	    = $data["commentaires"];
 		$t01_08_actif	 	= $data["t01_08_actif"];
 
 		$MsgErr = "";
@@ -137,7 +137,16 @@ while ($data = mysql_fetch_array($result))
 			</tr><tr>
 				<td class="TDFormTitre">Licence</td>
 				<td class="TDFormData"><input type="text" name="nb_licence_poste" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="3" value="<?=$nb_licence_poste;?>"> postes</td>
-			</tr><tr>
+			</tr>
+
+            <?php if ($LogProfil == "ADM"){ ?>
+                <tr>
+                    <td class="TDFormTitre">Commentaires AXN</td>
+                    <td class="TDFormData" nowrap><textarea cols="60" rows="8" name="commentaires" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea></td>
+                </tr>
+            <?php } ?>
+
+			<tr>
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="t01_08_actif" value="1"<? if($t01_08_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
 			</tr>
@@ -272,8 +281,6 @@ ORDER BY nom_logiciel";
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
-	//$Logiciel = GetUnicData($TblLogiciel, "id_logiciel = ".$data["id_logiciel_fk"], "nom_logiciel");
-	//if (!is_null($data["id_type_licence_fk"])) { $Licence  = GetUnicData($TblListe, "id_liste = ".$data["id_type_licence_fk"], "libelle"); } else { $Licence = ""; }
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	//if ($_GET['id_client_logiciel'] == $data["id_client_logiciel"]){$Class = "TDDataListOver";}
 	if (is_null($data["t01_08_actif"]) || $data["t01_08_actif"] == 0) { $ImgActif = "&nbsp;";}

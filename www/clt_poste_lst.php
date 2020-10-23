@@ -13,42 +13,11 @@ $id_client_logiciel = $_POST["id_client_logiciel"];
 $id_processeur      = $_POST["id_processeur"];
 $id_os_fk           = $_POST["id_os_fk"];
 $poste_actif        = $_POST["chx_poste_actif"];
-$poste_immo         = $_POST["chx_poste_immobilise"];
 $id_site            = $_POST["id_site"];
 
 if($id_utilisateur      != "") { $JOIN = " LEFT JOIN ".$TblPosteUser." ON id_utilisateur_fk = ".$id_utilisateur; $AND = " AND id_poste = ".$TblPosteUser.".id_poste_fk"; }
 if($id_imprimante       != "") { $JOIN = $JOIN." LEFT JOIN ".$TblPosteImprim." ON ".$TblPosteImprim.".id_imprimante_fk = ".$id_imprimante; $AND = $AND." AND id_poste = ".$TblPosteImprim.".id_poste_fk"; }
 if($id_client_logiciel  != "") { $JOIN = $JOIN." LEFT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = ".$id_client_logiciel; $AND = $AND." AND id_poste = ".$TblPosteLogiciel.".id_poste_fk"; }
-if($poste_immo          != 1 && $poste_immo != "")  {
-    //$JOIN     .= " LEFT JOIN ".$tblimmo." ON (id_element_fk = ".$TblPoste.".id_poste AND id_type_element_fk = ".TYPE_IMMO_POSTE.")";
-    //if ($poste_immo == 1){$present = "IS NOT NULL";}
-    //if ($poste_immo == 0){$present = "IS NULL";}
-    //$AND  .= " AND id_element_fk ".$present;
-    //if ($poste_immo == 1){$present = " IN ";}
-    //if ($poste_immo == 0){$present = " NOT IN ";}
-    //$AND  .= " AND id_poste ".$present." (SELECT id_element_fk FROM ".$tblimmo."
-    //                   WHERE id_type_element_fk =".TYPE_IMMO_POSTE."
-    //                      AND immobilise <>0)";
-    if ($poste_immo == 2){$present = " IN ";}
-    if ($poste_immo == 3){$present = " NOT IN ";}
-    // liste des postes immobilisés -------------------------------------------------------------
-        $query = "SELECT id_element_fk FROM ".$tblimmo."
-                    WHERE id_type_element_fk =".TYPE_IMMO_POSTE."
-                        AND immobilise <>0";
-        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-        $lst_immo = "";
-        while ($data = mysql_fetch_array($result)){
-            $lst_immo .= $data["id_element_fk"].", ";
-        }
-        if ($lst_immo == ""){
-            $lst_immo = "(0)";
-        }else{
-            $lst_immo = " (".substr($lst_immo,0,strlen($lst_immo)-2).")";
-        }
-    // lst_immo contient la liste des numéros de postes immobilités
-    $AND    .= " AND id_poste ".$present.$lst_immo;
-}
-
 if($id_site         != "") { $AND .= " AND ".$TblPoste.".id_site_fk = ".$id_site;}
 if($id_service      != "") { $AND = $AND." AND ".$TblPoste.".id_service_fk = ".$id_service;}
 if($id_processeur   != "") { $AND = $AND." AND id_processeur_fk = ".$id_processeur;}
@@ -153,7 +122,6 @@ $query = "SELECT * FROM ".$TblCLTImprim." LEFT JOIN t11_imprimante_modele ON id_
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
-   // if ($data["id_imprimante_modele_fk"] != "" && !is_null($data["id_imprimante_modele_fk"])) { $Modele = GetUnicData($TblImprimModel, "id_imprimante_modele = ".$data["id_imprimante_modele_fk"], "modele_imprimante"); }
     if ($data["modele_imprimante"] != ""){
         $Modele = $data["modele_imprimante"]; 
     }else{
@@ -197,16 +165,6 @@ while ($data = mysql_fetch_array($result))
                                     </select>
                                 </td>
                             </tr><tr>
-<!-- RECHERCHE : poste immo ---------------------------------------------------------------------->
-                                <td class="TDFormTitre" valign="top">Poste immobilisé</td>
-                                <td class="TDFormData">                             
-                                    <select name="chx_poste_immobilise">
-                                        <option value=1 <?php if ($poste_immo == 1 || $poste_immo == ""){echo "selected";}?>>immo./non immobilisé</option>
-                                        <option value=2 <?php if ($poste_immo == 2){echo "selected";}?>>immobilisé</option>
-                                        <option value=3 <?php if ($poste_immo == 3){echo "selected";}?>>non immobilisé</option>
-                                    </select>
-                                </td>
-                            </tr>
                         </table>
                     </td>
                     <!-- changement de colonne -->

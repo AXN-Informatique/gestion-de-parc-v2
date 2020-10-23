@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Imprimantes", "img_titre_modele_imprimante.gif");
 
@@ -14,13 +13,17 @@ if ($_POST["nom_imprimante"] != ""){
     // mise à jour
     if ( $id_imprimante != "")
     {
-        $query =    "UPDATE ".$TblCLTImprim." SET nom_imprimante = '".$_POST["nom_imprimante"]."', t10_actif = '".$_POST["t10_actif"]."', num_serie = '".$_POST["num_serie"]. 
-                    "', id_site_fk = ".$id_site.", id_imprimante_modele_fk = ".$id_imprimante_modele_fk.", chemin_reseau = '".$_POST["chemin_reseau"]."'". 
-                    " WHERE id_imprimante = ".$id_imprimante;
+        $query =    "UPDATE ".$TblCLTImprim." 
+            SET 
+                nom_imprimante = '".$_POST["nom_imprimante"]."'
+                , t10_actif = '".$_POST["t10_actif"]."'
+                , num_serie = '".$_POST["num_serie"]."'
+                , id_site_fk = ".$id_site."
+                , id_imprimante_modele_fk = ".$id_imprimante_modele_fk."
+                , chemin_reseau = '".$_POST["chemin_reseau"]."'
+                , commentaires = '".$_POST["commentaires"]."'". 
+            " WHERE id_imprimante = ".$id_imprimante;
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-        
-        // update immo (id_element,id_type_element_fk)
-        operation_immo($id_imprimante,TYPE_IMMO_IMPRIMANTE,"update");
         
         $RedirectFile = $FileName;
     }
@@ -29,13 +32,10 @@ if ($_POST["nom_imprimante"] != ""){
     // ajout
     else
     {
-        $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie)
-                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."')";
+        $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie, commentaires)
+                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".$_POST["commentaires"]."')";
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $id_imprimante = mysql_insert_id();
-        
-        // insertion immo (id_element,id_type_element_fk)
-        operation_immo($id_imprimante,TYPE_IMMO_IMPRIMANTE,"insert");
         
         $RedirectFile = $FileName."id_imprimante=".$id_imprimante;
     }
@@ -63,6 +63,7 @@ if ( $id_imprimante != "")
         $num_serie                  = $data["num_serie"];
         $id_site                    = $data["id_site_fk"];
         $chemin_reseau              = $data["chemin_reseau"];
+        $commentaires               = $data["commentaires"];
         $t10_actif                  = $data["t10_actif"];
         
         $MsgErr = "";
@@ -134,11 +135,17 @@ while ($data = mysql_fetch_array($result))
 ?>
                 </select>
             </td>
-        </tr>
+            </tr>
             <tr>
                 <td class="TDFormTitre">Chemin réseau</td>
                 <td class="TDFormData"><input type="text" name="chemin_reseau" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$chemin_reseau;?>" maxlength="50"></td>
             </tr>
+            <?php if ($LogProfil == "ADM"){ ?>
+                <tr>
+                    <td class="TDFormTitre">Commentaires AXN</td>
+                    <td class="TDFormData" nowrap><textarea cols="60" rows="8" name="commentaires" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea></td>
+                </tr>
+            <?php } ?>
             <tr>
                 <td class="TDFormTitre" valign="top">Actif</td>
                 <td class="TDFormData"><input type="checkbox" name="t10_actif" value="1"<? if($t10_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>

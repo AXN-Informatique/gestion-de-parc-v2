@@ -58,7 +58,7 @@ function operation_immo($id_element,$id_type_element_fk,$type_operation){
 					immobilise				= '".$_POST["immobilise"]."',
 					libelle_comptable		= ".$libelle_comptable.",
 					num_immo_comptable		= '".$_POST["num_immo_comptable"]."',
-					commentaires			= '".$_POST["commentaires"]."',
+					commentaires_immo    	= '".$_POST["commentaires_immo"]."',
 					prix_achat				= '".str_replace(',','.',$_POST["prix_achat"])."',
 					date_achat_immo			= ".$date_achat_immo.",
 					date_debut_immo			= ".$date_debut_immo.",
@@ -76,7 +76,7 @@ function operation_immo($id_element,$id_type_element_fk,$type_operation){
 				 immobilise,
 				 libelle_comptable,
 				 num_immo_comptable,
-				 commentaires,
+				 commentaires_immo,
 				 prix_achat,
 				 date_achat_immo,
 				 date_debut_immo,
@@ -92,7 +92,7 @@ function operation_immo($id_element,$id_type_element_fk,$type_operation){
 				 '".$_POST["immobilise"]."',
 				 ".$libelle_comptable.",
 				 '".$_POST["num_immo_comptable"]."',
-				 '".$_POST["commentaires"]."',
+				 '".$_POST["commentaires_immo"]."',
 				 '".str_replace(',','.',$_POST["prix_achat"])."',
 				 ".$date_achat_immo.",
 				 ".$date_debut_immo.",
@@ -114,7 +114,7 @@ function affiche_immobilisation($id_element_fk, $id_type_element_fk){
 			$immobilise				= $data["immobilise"]; 
 			$libelle_comptable		= $data["libelle_comptable"];
 			$num_immo_comptable    	= $data["num_immo_comptable"];
-			$commentaires			= $data["commentaires"];
+			$commentaires_immo		= $data["commentaires_immo"];
 			$prix_achat				= $data["prix_achat"];
 			$date_achat_immo		= dateUStoFR($data["date_achat_immo"]);
 			$date_debut_immo		= dateUStoFR($data["date_debut_immo"]);
@@ -141,7 +141,7 @@ function affiche_immobilisation($id_element_fk, $id_type_element_fk){
 						<td class="TDFormData" nowrap><input type="text" name="num_immo_comptable" size="34" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_immo_comptable?>"></td>
 					</tr><tr>
 						<td class="TDFormTitre" nowrap>Commentaires</td>
-						<td class="TDFormData" nowrap><textarea cols="26" rows="8" name="commentaires" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea></td>
+						<td class="TDFormData" nowrap><textarea cols="26" rows="8" name="commentaires_immo" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires_immo;?></textarea></td>
 					</tr>
 				</table>
 			</td><td>
