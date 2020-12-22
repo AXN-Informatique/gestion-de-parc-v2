@@ -256,42 +256,42 @@ $xls_content .= '
 ';
 
 
-// totaux
-$xls_content .= '<br><br>';
-
-$xls_content .= $entete_datas;
-
-$xls_content .= sprintf(
-    $pattern_total,
-    '',
-    '',
-    '=CONCATENER(NBVAL(A2:A'.$i.'); " demandes")',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    $totaux['installation'],
-    $totaux['maintenance'],
-    $totaux['formation'],
-    '',
-    '',
-    '=SOMME(J2:J'.$i.')',
-    '=SOMME(K2:K'.$i.')',
-    '=SOMME(L2:L'.$i.')',
-    '=SOMME(M2:M'.$i.')',
-    '',
-    '',
-    '',
-    '',
-    ''
-);
-
-$xls_content .= '
-</table>
-';
+//// totaux
+//$xls_content .= '<br><br>';
+//
+//$xls_content .= $entete_datas;
+//
+//$xls_content .= sprintf(
+//    $pattern_total,
+//    '',
+//    '',
+//    '=CONCATENER(NBVAL(A2:A'.$i.'); " demandes")',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    $totaux['installation'],
+//    $totaux['maintenance'],
+//    $totaux['formation'],
+//    '',
+//    '',
+//    '=SOMME(J2:J'.$i.')',
+//    '=SOMME(K2:K'.$i.')',
+//    '=SOMME(L2:L'.$i.')',
+//    '=SOMME(M2:M'.$i.')',
+//    '',
+//    '',
+//    '',
+//    '',
+//    ''
+//);
+//
+//$xls_content .= '
+//</table>
+//';
 
 
 header("Content-Type: application/vnd.ms-excel");
