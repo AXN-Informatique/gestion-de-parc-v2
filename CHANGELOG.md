@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.0.9 (2020-12-22)
+------------------
+
+* Mise en production
+
+
 1.0.9-RC.1 (2020-12-22)
 ------------------
 
