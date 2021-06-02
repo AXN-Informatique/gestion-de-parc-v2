@@ -722,7 +722,7 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
                                             id="type_materiel_1"
                                             value="1"
                                             onclick="ShowMaterialList();"
-                                            <? if (!is_null($id_poste_fk)) { ?>
+                                            <? if (!is_null($id_poste_fk) || (is_null($id_poste_fk) && $id_demande_tache == "")) { ?>
                                             checked <? } ?>>
                                     </td>
                                     <td class="TDFormData">Poste</td>
