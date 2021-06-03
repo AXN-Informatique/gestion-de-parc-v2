@@ -122,6 +122,7 @@ $TblService	 		= "t12_service";
 $TblPeripherique	= "t13_peripherique";
 $TblPosteModel		= "t14_poste_modele";
 $TblElementReseau	= "t15_element_reseau";
+$TblElementsTelecom	= "elements_telecom";
 $TblProcedure 		= "t16_procedure";
 $TblProcedure_file	= "t16_01_fichiers_joints";
 $TblSite			= "t17_site";
@@ -190,6 +191,7 @@ define("TYPE_IMMO_POSTE"		,214);
 define("TYPE_IMMO_IMPRIMANTE"	,215);
 define("TYPE_IMMO_RESEAU"		,216);
 define("TYPE_IMMO_LOGICIEL"		,217);
+define("TYPE_IMMO_TELECOM"		,218);
 
 //define ("ID_CLIENT_HORS_CM", "39");		// local
 define ("ID_CLIENT_HORS_CM", "66");			// prod

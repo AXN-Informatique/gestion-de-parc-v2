@@ -1,6 +1,22 @@
 Gestion de parc AXN
 ===============
 
+03/06/2021
+----------
+
+> -- #9333
+
+CREATE TABLE elements_telecom
+(
+    id_element_telecom INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+    id_client_fk INT NULL,
+    libelle_element VARCHAR(255),
+    element_telecom_actif INT
+)
+
+ALTER TABLE `t95_demande_intervention`
+ADD COLUMN `id_element_telecom_fk` INT(11) NULL DEFAULT NULL AFTER `id_element_reseau_fk`;
+
 23/10/2020
 ----------
 

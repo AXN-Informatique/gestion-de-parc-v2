@@ -72,6 +72,7 @@ $new_intervention		= $_GET["new_intervention"];
 $id_poste_fk 			= $_GET["id_poste"];
 $id_imprimante_fk 		= $_GET["id_imprimante"];
 $id_element_reseau_fk 	= $_GET["id_element_reseau"];
+$id_element_telecom_fk 	= $_GET["id_element_telecom"];
 
 // suppression fichier
 if ($_GET["mode"] == "supprimer_fichier") {
@@ -115,25 +116,36 @@ if ($_POST["submit"] != "") {
 			$id_poste_fk 			= "NULL";
 			$id_imprimante_fk 		= "NULL";
 			$id_element_reseau_fk	= "NULL";
+			$id_element_telecom_fk	= "NULL";
 			$Materiel				= "Parc général";
 			break;
 		case 1 :
 			$id_poste_fk 			= $_POST["id_poste_fk"];
 			$id_imprimante_fk 		= "NULL";
 			$id_element_reseau_fk	= "NULL";
+			$id_element_telecom_fk	= "NULL";
 			$Materiel				= "Poste - ".GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste");
 			break;
 		case 2 :
 			$id_poste_fk 			= "NULL";
 			$id_imprimante_fk 		= $_POST["id_imprimante_fk"];
 			$id_element_reseau_fk	= "NULL";
+			$id_element_telecom_fk	= "NULL";
 			$Materiel				= "Imprimante - ".GetUnicData($TblCLTImprim, "id_imprimante = ".$id_imprimante_fk, "nom_imprimante");
 			break;
 		case 3 :
 			$id_poste_fk 			= "NULL";
 			$id_imprimante_fk 		= "NULL";
-			$id_element_reseau_fk	= $_POST["id_element_reseau_fk"];
-			$Materiel				= "Imprimante - ".GetUnicData($TblElementReseau, "id_element_reseau = ".$id_element_reseau_fk, "libelle_element");
+            $id_element_reseau_fk	= $_POST["id_element_reseau_fk"];
+            $id_element_telecom_fk  = "NULL";
+            $Materiel				= "Imprimante - ".GetUnicData($TblElementReseau, "id_element_reseau = ".$id_element_reseau_fk, "libelle_element");
+			break;
+		case 4 :
+			$id_poste_fk 			= "NULL";
+			$id_imprimante_fk 		= "NULL";
+            $id_element_telecom_fk	= $_POST["id_element_telecom_fk"];
+            $id_element_reseau_fk   = "NULL";
+            $Materiel				= "Imprimante - ".GetUnicData($TblElementReseau, "id_element_reseau = ".$id_element_reseau_fk, "libelle_element");
 			break;
 		default :
 			$id_poste_fk 			= "NULL";
@@ -169,6 +181,7 @@ if ($_POST["submit"] != "") {
 					id_poste_fk					= ".$id_poste_fk.",
 					id_imprimante_fk			= ".$id_imprimante_fk.",
 					id_element_reseau_fk		= ".$id_element_reseau_fk.",
+					id_element_telecom_fk		= ".$id_element_telecom_fk.",
 					date_demande				= ".$date_demande.",
 					demandeur					= '".$_POST["demandeur"]."',
 					id_service_fk				= ".$id_service_fk.",
@@ -243,6 +256,7 @@ if ($_POST["submit"] != "") {
 					id_poste_fk,
 					id_imprimante_fk,
 					id_element_reseau_fk,
+					id_element_telecom_fk,
 					date_demande,
 					demandeur,
 					id_service_fk,
@@ -261,6 +275,7 @@ if ($_POST["submit"] != "") {
 					".$id_poste_fk.",
 					".$id_imprimante_fk.",
 					".$id_element_reseau_fk.",
+					".$id_element_telecom_fk.",
 					".$date_demande.",
 					'".$_POST["demandeur"]."',
 					".$id_service_fk.",
@@ -605,6 +620,7 @@ if ( $id_demande_tache != "")
 		$id_poste_fk 			= $data["id_poste_fk"];
 		$id_imprimante_fk 		= $data["id_imprimante_fk"];
 		$id_element_reseau_fk 	= $data["id_element_reseau_fk"];
+		$id_element_telecom_fk 	= $data["id_element_telecom_fk"];
 		$date_demande 			= dateUStoFR($data["date_demande"]);
 		$demandeur 				= $data["demandeur"];
 		$id_service_fk 			= $data["id_service_fk"];
@@ -639,6 +655,7 @@ else
 	if ($id_poste_fk 			!= "") { $SousTitreRub .= " pour le poste : ".GetUnicData($TblPoste, "id_poste = ".$id_poste_fk, "nom_poste")." - <a href=\"clt_poste_frm.php?id_poste=".$id_poste_fk."\">Retour poste</a>"; }
 	if ($id_imprimante_fk 		!= "") { $SousTitreRub .= " pour l'imprimante : ".GetUnicData($TblCLTImprim, "id_imprimante = ".$id_imprimante_fk, "nom_imprimante")." - <a href=\"clt_imprimante.php?id_imprimante=".$id_imprimante_fk."\">Retour imprimante</a>"; }
 	if ($id_element_reseau_fk 	!= "") { $SousTitreRub .= " pour l'élément réseau : ".GetUnicData($TblElementReseau, "id_element_reseau = ".$id_element_reseau_fk, "libelle_element")." - <a href=\"clt_element_reseau.php?id_element_reseau=".$id_element_reseau_fk."\">Retour élément réseau</a>"; }
+	if ($id_element_telecom_fk 	!= "") { $SousTitreRub .= " pour l'élément télécom : ".GetUnicData($TblElementsTelecom, "id_element_telecom = ".$id_element_telecom_fk, "libelle_element")." - <a href=\"clt_element_telecom.php?id_element_telecom=".$id_element_telecom_fk."\">Retour élément télécom</a>"; }
 }
 $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"><img src=\"img/_.gif\"></td></tr>";
 ?>
@@ -787,6 +804,38 @@ while ($data = mysql_fetch_array($result))
 }
 ?>
 									</select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="TDFormData">
+                                        <input type="radio"
+                                               name="type_materiel"
+                                               id="type_materiel_4"
+                                               onclick="ShowMaterialList();"
+                                               value="4"
+                                            <? if (!is_null($id_element_telecom_fk)) { ?>
+                                                checked <? } ?>>
+                                    </td>
+                                    <td class="TDFormData">Télécom</td>
+                                    <td class="TDFormData">
+                                        <select name="id_element_telecom_fk"
+                                                disabled
+                                                _style="visibility:hidden;">
+                                            <option value="">Choisissez
+                                                un élément télécom</option>
+                                            <option value="">----------------------------------------</option>
+                                            <?
+                                            $query = "SELECT * FROM ".$TblElementsTelecom.$SQL_WhereClient." ORDER BY libelle_element";
+                                            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+                                            while ($data = mysql_fetch_array($result))
+                                            {
+                                                if ($data["id_element_telecom"] == $id_element_telecom_fk) { $Selected = " selected"; } else { $Selected = ""; }
+                                                ?>
+                                                <option value="<?= $data["id_element_telecom"]; ?>" <?=$Selected;?>><?= $data["libelle_element"]; ?></option>
+                                                <?
+                                            }
+                                            ?>
+                                        </select>
                                     </td>
                                 </tr>
                                 <tr>
@@ -1837,24 +1886,35 @@ function ShowMaterialList()
 		frm.id_poste_fk.disabled 			= true;
 		frm.id_imprimante_fk.disabled 		= true;
 		frm.id_element_reseau_fk.disabled 	= true;
+		frm.id_element_telecom_fk.disabled 	= true;
 	}
 	if (frm.type_materiel_1.checked == true)
 	{
 		frm.id_poste_fk.disabled 			= false;
 		frm.id_imprimante_fk.disabled 		= true;
 		frm.id_element_reseau_fk.disabled 	= true;
+		frm.id_element_telecom_fk.disabled 	= true;
 	}
 	if (frm.type_materiel_2.checked == true)
 	{
 		frm.id_poste_fk.disabled 			= true;
 		frm.id_imprimante_fk.disabled 		= false;
 		frm.id_element_reseau_fk.disabled 	= true;
+		frm.id_element_telecom_fk.disabled 	= true;
 	}
 	if (frm.type_materiel_3.checked == true)
 	{
 		frm.id_poste_fk.disabled 			= true;
 		frm.id_imprimante_fk.disabled 		= true;
 		frm.id_element_reseau_fk.disabled 	= false;
+        frm.id_element_telecom_fk.disabled 	= true;
+    }
+	if (frm.type_materiel_4.checked == true)
+	{
+		frm.id_poste_fk.disabled 			= true;
+		frm.id_imprimante_fk.disabled 		= true;
+		frm.id_element_reseau_fk.disabled 	= true;
+		frm.id_element_telecom_fk.disabled 	= false;
 	}
 }
 
@@ -1894,6 +1954,12 @@ function CheckForm(){
 	// Choix obligatoire d'un élément réseau si bouton radio élément réseau sélectionné
 	if (frm.type_materiel_3.checked == true && frm.id_element_reseau_fk.value == ""){
 		alert("Merci de choisir un élément réseau");
+		return false;
+	}
+
+	// Choix obligatoire d'un élément réseau si bouton radio élément réseau sélectionné
+	if (frm.type_materiel_4.checked == true && frm.id_element_telecom_fk.value == ""){
+		alert("Merci de choisir un élément télécom");
 		return false;
 	}
 }
@@ -2059,6 +2125,11 @@ while ($data = mysql_fetch_array($result))
 	{
 		$ImgMateriel = "<img src=\"img/ico_tache_element_reseau.gif\" align=\"absmiddle\" alt=\"Matériel : Élément réseau\">&nbsp;";
 		$Materiel = $ImgMateriel.GetUnicData($TblElementReseau, "id_element_reseau = ".$data["id_element_reseau_fk"], "libelle_element");
+	}
+	if (!is_null($data["id_element_telecom_fk"]))
+	{
+		$ImgMateriel = "<img src=\"img/ico_tache_element_reseau.gif\" align=\"absmiddle\" alt=\"Matériel : Élément télécom\">&nbsp;";
+		$Materiel = $ImgMateriel.GetUnicData($TblElementsTelecom, "id_element_telecom = ".$data["id_element_telecom_fk"], "libelle_element");
 	}
 	$Etat = "";// Remise à vide la variable $Etat;
 	if (!is_null($data["id_etat_fk"]))

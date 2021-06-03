@@ -191,6 +191,7 @@ if (!empty($_SESSION["Log_login"])) {
 		echo '<div><a href="clt_poste_lst.php" class="'.get_menubox_current("clt_poste_lst.php").'">Postes</a></div>';
 		echo '<div><a href="clt_imprimante.php" class="'.get_menubox_current("clt_imprimante.php").'">Imprimantes</a></div>';
 		echo '<div><a href="clt_element_reseau.php" class="'.get_menubox_current("clt_element_reseau.php").'">éléments réseau</a></div>';
+		echo '<div><a href="clt_element_telecom.php" class="'.get_menubox_current("clt_element_telecom.php").'">Éléments télécom</a></div>';
 		echo '<div><a href="clt_logiciel.php" class="'.get_menubox_current("clt_logiciel.php").'">Logiciels client</a></div>';
 		echo '<div><a href="clt_utilisateur.php" class="'.get_menubox_current("clt_utilisateur.php").'">Utilisateurs</a></div>';
         echo '<div><a href="clt_service.php" class="'.get_menubox_current("clt_service.php").'">Services</a></div>';
