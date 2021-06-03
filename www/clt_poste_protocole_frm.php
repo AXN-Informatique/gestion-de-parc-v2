@@ -5,6 +5,13 @@ include "inc/haut_pop.php";
 $id_poste 			= $_GET["id_poste"];
 $id_protocole_fk 	= $_GET["id_protocole_fk"];
 
+$query = "SELECT nom_poste FROM t03_poste WHERE id_poste = ".$id_poste;
+$result = mysql_query($query);
+if (mysql_num_rows($result) > 0) {
+    $data = mysql_fetch_array($result);
+    $nom_ordinateur = $data["nom_poste"];
+}
+
 $NomPoste 	= GetUnicData($TblPoste, "id_poste = ".$id_poste, "nom_poste");
 WriteTitrePage("Protocoles du poste : ".$NomPoste, "img_titre_carte.gif");
 
@@ -67,8 +74,8 @@ if ( $id_protocole_fk != "")
 		$nom_ordinateur 	= $data["nom_ordinateur"];
 		$domaine 			= $data["domaine"];
 		$dhcp 				= $data["dhcp"];
-		
-		$ArrayIP = explode(".", $adresse_ip);
+
+        $ArrayIP = explode(".", $adresse_ip);
 		
 		$MsgErr = "";
 	}
