@@ -8,6 +8,7 @@ Changelog
 
 * \#9331 : AXN15392 - saisie d'une demande : mettre la valeur par défaut sur "poste"
 * \#9335 : AXN15392 - précharger le nom du poste dans l'ajout d'un protocole
+* \#9330 : AXN15392 - mise en place de select2 sur la fiche de demande et de compte-rendu
 
 
 1.0.9 (2020-12-22)

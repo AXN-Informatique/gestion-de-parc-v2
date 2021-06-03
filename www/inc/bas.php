@@ -31,4 +31,11 @@ $fin = getmicrotime();
 //echo 'Page générée en ' . round($fin-$debut, 4) . ' secondes.';
 ?>
 </body>
+
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+$(function(){
+    $("select").select2()
+})
+</SCRIPT>
+
 </html>

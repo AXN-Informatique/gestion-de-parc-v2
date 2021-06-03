@@ -29,6 +29,9 @@ header('Content-Type: text/html; charset=iso-8859-1');
 	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
 	<meta charset="iso-8859-1">
 	<title><?=$CST_PageTitle;?></title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script language="javascript" src="inc/script.js"></script>
 	<link rel="stylesheet" href="css/main.css" type="text/css">
 </head>
