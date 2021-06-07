@@ -4,6 +4,12 @@ Gestion de parc AXN
 03/06/2021
 ----------
 
+> -- #9334
+
+ALTER TABLE `t03_poste`
+ADD COLUMN `fiche_complete` ENUM('1','0') NULL DEFAULT NULL AFTER `cause_absence`;
+
+
 > -- #9333
 
 CREATE TABLE elements_telecom

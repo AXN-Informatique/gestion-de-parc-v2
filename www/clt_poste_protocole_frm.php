@@ -36,6 +36,50 @@ if ($_POST["submit"] != "")
 					", adresse_ip = ".$AdressIP.", dhcp = ".$DHCP.", nom_ordinateur = '".$_POST["nom_ordinateur"]."', domaine = '".$_POST["domaine"]."'". 
 					" WHERE id_poste_fk = ".$id_poste." AND id_protocole_fk = ".$id_protocole_fk;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+
+
+        if (!$_POST["nom_ordinateur"] || !$_POST["domaine"] || ($AdressIP == "'...'" && $DHCP == 0)){
+
+            $ficheComplete = 0;
+
+        } else {
+            $query = "SELECT * FROM t03_poste WHERE id_poste =" . $id_poste;
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $poste = mysql_fetch_array($result);
+
+            $query = "SELECT * FROM ".$TblUser." INNER JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$id_poste." ORDER BY nom";
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $utilisateursDuPoste = mysql_fetch_array($result);
+
+            $query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $ecrans = mysql_fetch_array($result);
+
+            $query = "SELECT libelle, nom_logiciel, id_type_licence_fk, nb_licence_poste, id_client_logiciel, date_achat, num_serie FROM ".$TblCLTLogiciel." RIGHT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = id_client_logiciel AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblLogiciel." ON id_logiciel = id_logiciel_fk LEFT JOIN ".$TblListe." ON id_liste = id_editeur_fk ".$SQL_WhereClient." ORDER BY libelle";
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $logicielsInstalles = mysql_fetch_array($result);
+
+            $query = "SELECT * FROM ".$TblPosteProto." WHERE id_poste_fk = ".$id_poste." ORDER BY nom_ordinateur";
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $protocolesReseau = mysql_fetch_array($result);
+
+            if ($poste["nom_poste"] && $poste["id_poste_modele_fk"] && $poste["id_site_fk"] && $poste["id_service_fk"]
+                && $poste["num_serie"] && $poste["date_achat"] && $poste["duree_garantie"] && $poste["id_processeur_fk"]
+                && $poste["taille_disque_dur"] && $poste["taille_memoire"] && $poste["id_type_memoire_fk"] &&
+                $poste["nb_slots"] && $poste["nb_slots_libres"] && $poste["id_os_fk"] && $utilisateursDuPoste && $ecrans
+                && $logicielsInstalles && ($protocolesReseau && ($protocolesReseau['nom_ordinateur'] &&
+                        $protocolesReseau['domaine'] && ($protocolesReseau['dhcp'] != 0 ||
+                        $protocolesReseau['adresse_ip'] !='...')))
+            ) {
+                $ficheComplete = 1;
+            } else {
+                $ficheComplete = 0;
+            }
+        }
+
+        $query = 	"UPDATE t03_poste SET fiche_complete = ".$ficheComplete." WHERE id_poste = ".$id_poste;
+        mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
@@ -104,7 +148,7 @@ else
 		<input type="hidden" name="hid_ModeMaJ" value="<?=$ModeMaJ;?>">
 		<table width="80%" border="0" cellspacing="02" cellpadding="0">
 			<tr>
-				<td class="TDFormTitre">Protocole</td>
+				<td class="TDFormTitre">Protocole <span style='color: red'>&#42;</span></td>
 				<td class="TDFormData">
 					<select name="id_protocole_fk">
 <?
@@ -121,7 +165,7 @@ while ($data = mysql_fetch_array($result))
 					</select><? WriteIcoPopAddToListe("Protocole", "frm.id_protocole_fk"); ?>
 				</td>
 			</tr><tr>
-				<td class="TDFormTitre" nowrap>Adresse IP</td>
+				<td class="TDFormTitre" nowrap>Adresse IP <span style='color: red'>&#42;</span></td>
 				<td class="TDFormData" nowrap>
 					<input type="text" name="adresse_ip_1" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[0];?>">
 					<input type="text" name="adresse_ip_2" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[1];?>">
@@ -131,10 +175,10 @@ while ($data = mysql_fetch_array($result))
 					<input type="checkbox" name="dhcp" value="1" onclick="CheckIP(this.checked)"<? if ($dhcp == 1){ echo " checked"; }?>>&nbsp;DHCP
 				</td>
 			</tr><tr>
-				<td class="TDFormTitre">Nom de l'ordinateur</td>
+				<td class="TDFormTitre">Nom de l'ordinateur <span style='color: red'>&#42;</span></td>
 				<td class="TDFormData"><input type="text" name="nom_ordinateur" value="<?=$nom_ordinateur;?>"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Domaine</td>
+				<td class="TDFormTitre">Domaine <span style='color: red'>&#42;</span></td>
 				<td class="TDFormData"><input type="text" name="domaine" value="<?=$domaine;?>"></td>
 			</tr>
 		</table>

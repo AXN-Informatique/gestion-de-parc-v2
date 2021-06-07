@@ -10,13 +10,13 @@ Changelog
 * \#9335 : AXN15392 - précharger le nom du poste dans l'ajout d'un protocole
 * \#9330 : AXN15392 - mise en place de select2 sur la fiche de demande et de compte-rendu
 * \#9333 : AXN15392 - ajout de la gestion “Telecom”
+* \#9334 : AXN15392 - identification des fiches de poste incomplètes
 
 
 1.0.9 (2020-12-22)
 ------------------
 
-* Mise en production
-
+* Mise en production*
 
 1.0.9-RC.1 (2020-12-22)
 ------------------

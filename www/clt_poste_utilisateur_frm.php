@@ -30,7 +30,48 @@ while ($data = mysql_fetch_array($result))
 		$query = 	"DELETE FROM ".$TblPosteUser." WHERE id_poste_fk = ".$id_poste." AND id_utilisateur_fk = ".$data["id_utilisateur"];
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	}
+
+
+
 }
+
+// fiche complété
+    $query = "SELECT * FROM t03_poste WHERE id_poste =" . $id_poste;
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $poste = mysql_fetch_array($result);
+
+    $query = "SELECT * FROM ".$TblUser." INNER JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$id_poste." ORDER BY nom";
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $utilisateursDuPoste = mysql_fetch_array($result);
+
+    $query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $ecrans = mysql_fetch_array($result);
+
+    $query = "SELECT libelle, nom_logiciel, id_type_licence_fk, nb_licence_poste, id_client_logiciel, date_achat, num_serie FROM ".$TblCLTLogiciel." RIGHT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = id_client_logiciel AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblLogiciel." ON id_logiciel = id_logiciel_fk LEFT JOIN ".$TblListe." ON id_liste = id_editeur_fk ".$SQL_WhereClient." ORDER BY libelle";
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $logicielsInstalles = mysql_fetch_array($result);
+
+    $query = "SELECT * FROM ".$TblPosteProto." WHERE id_poste_fk = ".$id_poste." ORDER BY nom_ordinateur";
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $protocolesReseau = mysql_fetch_array($result);
+
+    if ($poste["nom_poste"] && $poste["id_poste_modele_fk"] && $poste["id_site_fk"] && $poste["id_service_fk"]
+        && $poste["num_serie"] && $poste["date_achat"] && $poste["duree_garantie"] && $poste["id_processeur_fk"]
+        && $poste["taille_disque_dur"] && $poste["taille_memoire"] && $poste["id_type_memoire_fk"] &&
+        $poste["nb_slots"] && $poste["nb_slots_libres"] && $poste["id_os_fk"] && $utilisateursDuPoste && $ecrans
+        && $logicielsInstalles && ($protocolesReseau && ($protocolesReseau['nom_ordinateur'] &&
+                $protocolesReseau['domaine'] && ($protocolesReseau['dhcp'] != 0 ||
+                    $protocolesReseau['adresse_ip'] !='...')))
+    ) {
+        $ficheComplete = 1;
+    } else {
+        $ficheComplete = 0;
+    }
+
+    $query = 	"UPDATE t03_poste SET fiche_complete = ".$ficheComplete." WHERE id_poste = ".$id_poste;
+    mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+
 ?>
 <SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
 parent.opener.location.reload();

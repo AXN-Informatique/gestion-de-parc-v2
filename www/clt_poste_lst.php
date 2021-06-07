@@ -13,6 +13,7 @@ $id_client_logiciel = $_POST["id_client_logiciel"];
 $id_processeur      = $_POST["id_processeur"];
 $id_os_fk           = $_POST["id_os_fk"];
 $poste_actif        = $_POST["chx_poste_actif"];
+$fiche_complete     = $_POST["chx_fiche_complete"];
 $id_site            = $_POST["id_site"];
 
 if($id_utilisateur      != "") { $JOIN = " LEFT JOIN ".$TblPosteUser." ON id_utilisateur_fk = ".$id_utilisateur; $AND = " AND id_poste = ".$TblPosteUser.".id_poste_fk"; }
@@ -25,6 +26,10 @@ if($id_os_fk        != "") { $AND = $AND." AND id_os_fk = ".$id_os_fk;}
 if($poste_actif     != 1 && $poste_actif !="")  {
     if ($poste_actif == 2){$id_actif = 1;}else{$id_actif = 0;}
     $AND = $AND." AND poste_actif = ".$id_actif;
+}
+if($fiche_complete     != 1 && $fiche_complete !="")  {
+    if ($fiche_complete == 2){$id_fiche_complete = 1;}else{$id_fiche_complete = 0;}
+    $AND = $AND." AND fiche_complete = ".$id_fiche_complete;
 }
 
 // Bloc de recherche ---------------------------------------------------------------------------------------
@@ -52,7 +57,7 @@ $requete_filtre =   "SELECT DISTINCT id_poste, nom_poste, poste_actif, modele_po
 $requete_filtre =   "SELECT id_poste, nom_poste, poste_actif, modele_poste, TblMarque.libelle AS marque,
                     TblType.libelle AS type, nom_service, num_serie , details, frequence_processeur, ".$TblPoste.".id_service_fk, 
                     taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk,  
-                    count(id_demande_tache) as nb_demande
+                    count(id_demande_tache) as nb_demande, fiche_complete
                     FROM ".$TblPoste."
                     LEFT JOIN ".$TblPosteModel."
                     ON id_poste_modele = id_poste_modele_fk
@@ -164,7 +169,19 @@ while ($data = mysql_fetch_array($result))
                                         <option value=3 <?php if ($poste_actif == 3){echo "selected";}?>>inactif</option>
                                     </select>
                                 </td>
-                            </tr><tr>
+                            </tr>
+                            <tr>
+                                <!-- RECHERCHE : poste actif --------------------------------------------------------------------->
+                                <td class="TDFormTitre" valign="top">Fiche complète</td>
+                                <td class="TDFormData">
+                                    <select name="chx_fiche_complete">
+                                        <option value=1 <?php if ($fiche_complete == 1 || $fiche_complete == ""){echo "selected";}?>>complète/non complète</option>
+                                        <option value=2 <?php if ($fiche_complete == 2){echo "selected";}?>>complète</option>
+                                        <option value=3 <?php if ($fiche_complete == 3){echo "selected";}?>>non complète</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
                         </table>
                     </td>
                     <!-- changement de colonne -->
@@ -288,7 +305,7 @@ if ($NbrEnregistrement > 1) {$s = "s";} else {$s = "";}
 ?>
                 <tr class="TDDataListTitre">
                     <td colspan="5" nowrap align="left">&nbsp;<?= $NbrEnregistrement;?> enregistrement<?= $s;?></td>
-                    <td colspan="2" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:hand;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
+                    <td colspan="3" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:hand;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
                     </td>
                 </tr>
 <?
@@ -296,7 +313,7 @@ if($NbrEnregistrement == 0)
 {
 ?>
                 <tr class="TDDataList1">
-                    <td colspan="7" nowrap align="center">Aucun poste ne correspond à la recherche</td>
+                    <td colspan="8" nowrap align="center">Aucun poste ne correspond à la recherche</td>
                 </tr>
 <?
 
@@ -307,6 +324,7 @@ else
 {
 ?>
                 <tr class="TDDataListTitre">
+                    <td nowrap width="10px" align="center">Fiche Compl.</td>
                     <td nowrap>
                         <INPUT type="hidden" id="OrderBy" name="OrderBy" value="">
                         <? SetOrderBy($ShortFileName."?", "nom_poste", "Nom du poste")?>
@@ -327,6 +345,13 @@ while ($data = mysql_fetch_array($result)){
     else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
                 <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='clt_poste_frm.php?id_poste=<?= $data["id_poste"];?>'">
+                    <?php
+                    if ($data["fiche_complete"] == 1) {
+                        echo '<td nowrap style="background-color:green" width="10px"></td>';
+                    } elseif($data["fiche_complete"] == 0) {
+                        echo '<td nowrap style="background-color:red" width="10px"></td>';
+                    }
+                    ?>
                     <td nowrap><?= $data["nom_poste"]; ?></td>
                     <td nowrap><?= $Modele; ?></td>
                     <td nowrap><?= $data["type"]; ?></td>
