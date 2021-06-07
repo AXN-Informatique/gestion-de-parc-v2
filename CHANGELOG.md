@@ -11,6 +11,7 @@ Changelog
 * \#9330 : AXN15392 - mise en place de select2 sur la fiche de demande et de compte-rendu
 * \#9333 : AXN15392 - ajout de la gestion “Telecom”
 * \#9334 : AXN15392 - identification des fiches de poste incomplètes
+* \#9226 : Blocage sur la création d'un client dans la gestion de parc
 
 
 1.0.9 (2020-12-22)

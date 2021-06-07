@@ -52,10 +52,6 @@ while ($data = mysql_fetch_array($postes))
         $ficheComplete = 0;
     }
 
-    if ($data["id_poste"] == "767") {
-
-//        var_dump($data["num_serie"]);exit();
-    }
 
     $query = 	"UPDATE t03_poste SET fiche_complete = '".$ficheComplete."' WHERE id_poste = ".$data["id_poste"];
     mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);

@@ -28,8 +28,14 @@ if($poste_actif     != 1 && $poste_actif !="")  {
     $AND = $AND." AND poste_actif = ".$id_actif;
 }
 if($fiche_complete     != 1 && $fiche_complete !="")  {
-    if ($fiche_complete == 2){$id_fiche_complete = 1;}else{$id_fiche_complete = 0;}
-    $AND = $AND." AND fiche_complete = ".$id_fiche_complete;
+
+    if ($fiche_complete == 2){
+        $id_fiche_complete = 1;
+    }else{
+        $id_fiche_complete = 0;
+    }
+
+    $AND = $AND." AND fiche_complete = '".$id_fiche_complete."'";
 }
 
 // Bloc de recherche ---------------------------------------------------------------------------------------
@@ -77,6 +83,7 @@ $requete_filtre =   "SELECT id_poste, nom_poste, poste_actif, modele_poste, TblM
                         TblType.libelle, nom_service, num_serie , frequence_processeur, ".$TblPoste.".id_service_fk, 
                         taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk
                     ORDER BY poste_actif DESC, ".$OrderBy;
+
 ////////////////////////////  Paramétrage de la requete filtre /////////////////////////////////////////////
 ?>
 <!-- Formulaire pour basculer les POST sur l'extraction CSV -->

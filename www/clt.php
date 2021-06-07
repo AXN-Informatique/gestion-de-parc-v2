@@ -25,14 +25,16 @@ if ($_POST["Enregistrer"] != "")
 	$post_actif = 0;
 	if($_POST["actif"] == 1) $post_actif = 1;
 	// mise à jour
+
+    $app_login = $_POST["app_login"] ?"'" . $_POST["app_login"] . "'": 'null';
+    $app_password = $_POST["app_password"] ?"'" . $_POST["app_password"] . "'": 'null';
+    $app_login_adm = $_POST["app_login_adm"] ?"'" . $_POST["app_login_adm"] . "'": 'null';
+    $app_password_adm = $_POST["app_password_adm"] ?"'" . $_POST["app_password_adm"] . "'": 'null';
+
+
 	if ( $id_client != "")
 	{
-	    $app_login = $_POST["app_login"] ?"'" . $_POST["app_login"] . "'": 'null';
-        $app_password = $_POST["app_password"] ?"'" . $_POST["app_password"] . "'": 'null';
-        $app_login_adm = $_POST["app_login_adm"] ?"'" . $_POST["app_login_adm"] . "'": 'null';
-        $app_password_adm = $_POST["app_password_adm"] ?"'" . $_POST["app_password_adm"] . "'": 'null';
-
-		$query = 	"UPDATE ".$TblClient." SET raison_sociale = '".$_POST["raison_sociale"]."', adresse = '".$_POST["adresse"]."', ". 
+	    $query = 	"UPDATE ".$TblClient." SET raison_sociale = '".$_POST["raison_sociale"]."', adresse = '".$_POST["adresse"]."', ".
 					"cp = '".$_POST["cp"]."', ville = '".$_POST["ville"]."', tel = '".$_POST["tel"]."', fax = '".$_POST["fax"]."', ". 
 					"mail = '".$_POST["mail"]."', site = '".$_POST["site"]."', actif = '".$post_actif."', client_complexe = ".$_POST["client_complexe"].", ".
 					"app_login = " . $app_login . " , app_password = " . $app_password . ", ".
@@ -50,8 +52,8 @@ if ($_POST["Enregistrer"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblClient." (raison_sociale, adresse, cp, ville, tel, fax, mail, site, client_complexe, app_login, app_password, app_login_adm, app_password_adm, mail_adm_client, date_creation, actif, id_tech_validation, date_validation, email_suppl)
 					 VALUES('".$_POST["raison_sociale"]."', '".$_POST["adresse"]."', '".$_POST["cp"]."', '".$_POST["ville"]."', ". 
-					 "'".$_POST["tel"]."', '".$_POST["fax"]."', '".$_POST["mail"]."', '".$_POST["site"]."', ".$_POST["client_complexe"].", ". 
-					 "'".$_POST["app_login"]."', '".$_POST["app_password"]."', '".$_POST["app_login_adm"]."', '".$_POST["app_password_adm"]."', ".
+					 "'".$_POST["tel"]."', '".$_POST["fax"]."', '".$_POST["mail"]."', '".$_POST["site"]."', ".$_POST["client_complexe"].", 
+					 $app_login , $app_password, $app_login_adm, $app_password_adm, ".
 					 "'".$_POST["mail_adm_client"]."', '".dateFRtoUS(date("d/m/Y"))."', '".$post_actif."',".$id_tech_validation.", ".$date_validation.", '".$_POST["email_suppl"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_client = mysql_insert_id();
