@@ -3,7 +3,7 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
-1.0.10-DEV (2020-12-xx)
+1.1.0 (2020-12-08)
 ------------------
 
 * \#9331 : AXN15392 - saisie d'une demande : mettre la valeur par défaut sur "poste"
