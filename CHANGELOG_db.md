@@ -12,7 +12,7 @@ ADD COLUMN `fiche_complete` ENUM('1','0') NULL DEFAULT NULL AFTER `cause_absence
 CREATE TABLE type_poste_avec_ecran
 (
 id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
-id_type_poste_fk INT NOT NULL,
+id_type_poste_fk INT NOT NULL
 )
 
 INSERT INTO type_poste_avec_ecran (id, id_type_poste_fk)
