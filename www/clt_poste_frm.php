@@ -36,10 +36,14 @@ if ($_POST["nom_poste"] != "")
 	if ($_POST["id_poste_modele_fk"] 	== "") { $id_poste_modele_fk 	= "NULL"; } else { $id_poste_modele_fk 	= $_POST["id_poste_modele_fk"];				}
 	if ($_POST["date_achat"] 		 	== "") { $date_achat 			= "NULL"; } else { $date_achat		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
 	if ($_POST["duree_garantie"] 		== "") { $duree_garantie 		= "NULL"; } else { $duree_garantie		= $_POST["duree_garantie"];					}
-	
+
 	// mise à jour
 	if ( $id_poste != "")
 	{
+        $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $typePosteAvecEcran = mysql_fetch_array($result);
+
         $query = "SELECT * FROM ".$TblUser." INNER JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$id_poste." ORDER BY nom";
         $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $utilisateursDuPoste = mysql_fetch_array($result);
@@ -58,10 +62,21 @@ if ($_POST["nom_poste"] != "")
 
         $ficheComplete = 1;
 
-        if (!$_POST["nom_poste"] || !$id_poste_modele_fk || !$id_site_fk || !$id_service_fk || !$_POST["num_serie"] ||
-            !$date_achat || !$duree_garantie || !$id_processeur_fk ||
-            !$_POST["taille_disque_dur"] || !$_POST["taille_memoire"] || !$id_type_memoire_fk || !$_POST["nb_slots"] ||
-            !$_POST["nb_slots_libres"] || !$id_os_fk || !$utilisateursDuPoste || !$ecrans || !$logicielsInstalles ||
+        if (!$_POST["nom_poste"] ||
+            !$id_poste_modele_fk ||
+            !$id_site_fk ||
+            !$id_service_fk ||
+            !$_POST["num_serie"] ||
+            !$date_achat ||
+            !$duree_garantie ||
+            !$id_processeur_fk ||
+            !$_POST["taille_disque_dur"] ||
+            !$_POST["taille_memoire"] ||
+            !$id_type_memoire_fk ||
+            !$id_os_fk ||
+            !$utilisateursDuPoste ||
+            ($typePosteAvecEcran && !$ecrans) ||
+            !$logicielsInstalles ||
             $protocolesReseau && (!$protocolesReseau['nom_ordinateur'] || !$protocolesReseau['domaine'] || ($protocolesReseau['dhcp'] == 0 && $protocolesReseau['adresse_ip'] == '...'))
         ) {
             $ficheComplete = 0;
@@ -98,16 +113,6 @@ if ($_POST["nom_poste"] != "")
 	// ajout
 	else
 	{
-	    $ficheComplete = 1;
-
-	    if (!$_POST["nom_poste"] || !$id_poste_modele_fk || !$id_site_fk || !$id_service_fk || !$_POST["num_serie"] ||
-            !$date_achat || !$duree_garantie || !$id_processeur_fk ||
-            !$_POST["taille_disque_dur"] || !$_POST["taille_memoire"] || !$id_type_memoire_fk || !$_POST["nb_slots"] ||
-            !$_POST["nb_slots_libres"] || !$id_os_fk
-        ) {
-            $ficheComplete = 0;
-        }
-
 		$query = 	"INSERT INTO ".$TblPoste." 
 					 (
 					 id_client_fk, 
@@ -154,7 +159,7 @@ if ($_POST["nom_poste"] != "")
 					 '".$_POST["details"]."',
 					 '".$_POST["password_bios"]."',
 					 '".$_POST["poste_actif"]."',
-					 '".$ficheComplete."'
+					 '0'
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste = mysql_insert_id();
@@ -285,7 +290,10 @@ while ($data = mysql_fetch_array($result))
                         </style>
 
 						<table width="100%" border="0" cellspacing="02" cellpadding="0" bgcolor="#FFF6E4">
-                            <tr>
+                            <?
+                            if ($id_poste) {
+                            ?>
+                                <tr>
                                 <td class="TDFormTitre" colspan="2">
                                     <?
                                     if ($fiche_complete == 1) {
@@ -296,6 +304,9 @@ while ($data = mysql_fetch_array($result))
                                     ?>
                                 </td>
                             </tr>
+                            <?
+                            }
+                            ?>
 							<tr>
 								<td class="TDFormTitre">Nom poste <span style="color: red">&#42;</span></td>
 								<td colspan="2"><input type="text" name="nom_poste" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="40" value="<?=$nom_poste;?>"></td>
@@ -503,7 +514,7 @@ while ($data = mysql_fetch_array($result))
 						</select><? WriteIcoPopAddToListe("type_memoire", "frm.id_type_memoire_fk"); ?>
 					</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Nb slots présents <span style="color: red">&#42;</span></td>
+					<td class="TDFormTitre" nowrap>Nb slots présents</td>
 					<td class="TDFormData" nowrap>
 						<input type="text" name="nb_slots" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$nb_slots;?>"> dont
 						<input type="text" name="nb_slots_libres" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$nb_slots_libres;?>"> libres
@@ -634,14 +645,26 @@ if ($id_poste != "")
 			</table>
 <?
 			WriteBoxData2End();
+
+            $id_poste_modele_fk = GetUnicData($TblPoste, "id_poste = ".$id_poste, "id_poste_modele_fk");
+
+            $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+            $typePosteAvecEcran = mysql_fetch_array($result);
+
+            if ($typePosteAvecEcran) {
+                $libelle = "&nbsp;Écrans <span style='color: red'>&#42;</span>";
+            } else {
+                $libelle = "&nbsp;Écrans";
+            }
 ?>
 
 		</td>
 	</tr><tr>
 		<td colspan="2">
 <?
-			if ($ReadOnly == "") { WriteBoxData2Begin("TR_ecran", "&nbsp;Écrans <span style='color: red'>&#42;</span>", "", "ico_modif.gif", "Modifier la liste des écrans installés sur ce poste", "popup('clt_poste_ecran_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 450, 'yes', 1)"); } //document.frm.submit()
-			else				 { WriteBoxData2Begin("TR_ecran", "&nbsp;Écrans <span style='color: red'>&#42;</span>", "", "", "", ""); }
+			if ($ReadOnly == "") { WriteBoxData2Begin("TR_ecran", $libelle, "", "ico_modif.gif", "Modifier la liste des écrans installés sur ce poste", "popup('clt_poste_ecran_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 450, 'yes', 1)"); } //document.frm.submit()
+			else				 { WriteBoxData2Begin("TR_ecran", $libelle, "", "", "", ""); }
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_ecran">
 				<tr class="TDDataListTitre">

@@ -32,6 +32,12 @@ while ($data = mysql_fetch_array($result))
 
 
 // fiche complété
+    $id_poste_modele_fk = GetUnicData($TblPoste, "id_poste = ".$id_poste, "id_poste_modele_fk");
+
+    $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+    $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+    $typePosteAvecEcran = mysql_fetch_array($result);
+
     $query = "SELECT * FROM t03_poste WHERE id_poste =" . $id_poste;
     $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
     $poste = mysql_fetch_array($result);
@@ -52,13 +58,22 @@ while ($data = mysql_fetch_array($result))
     $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
     $protocolesReseau = mysql_fetch_array($result);
 
-    if ($poste["nom_poste"] && $poste["id_poste_modele_fk"] && $poste["id_site_fk"] && $poste["id_service_fk"]
-        && $poste["num_serie"] && $poste["date_achat"] && $poste["duree_garantie"] && $poste["id_processeur_fk"]
-        && $poste["taille_disque_dur"] && $poste["taille_memoire"] && $poste["id_type_memoire_fk"] &&
-        $poste["nb_slots"] && $poste["nb_slots_libres"] && $poste["id_os_fk"] && $utilisateursDuPoste && $ecrans
-        && $logicielsInstalles && ($protocolesReseau && ($protocolesReseau['nom_ordinateur'] &&
-                $protocolesReseau['domaine'] && ($protocolesReseau['dhcp'] != 0 ||
-                    $protocolesReseau['adresse_ip'] !='...')))
+    if ($poste["nom_poste"] &&
+        $poste["id_poste_modele_fk"] &&
+        $poste["id_site_fk"] &&
+        $poste["id_service_fk"] &&
+        $poste["num_serie"] &&
+        $poste["date_achat"] &&
+        $poste["duree_garantie"] &&
+        $poste["id_processeur_fk"] &&
+        $poste["taille_disque_dur"] &&
+        $poste["taille_memoire"] &&
+        $poste["id_type_memoire_fk"] &&
+        $poste["id_os_fk"] &&
+        $utilisateursDuPoste &&
+        (($typePosteAvecEcran && $ecrans) || !$typePosteAvecEcran) &&
+        $logicielsInstalles &&
+        ($protocolesReseau && ($protocolesReseau['nom_ordinateur'] && $protocolesReseau['domaine'] && ($protocolesReseau['dhcp'] != 0 || $protocolesReseau['adresse_ip'] !='...')))
     ) {
         $ficheComplete = 1;
     } else {

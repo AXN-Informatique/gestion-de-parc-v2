@@ -9,6 +9,14 @@ Gestion de parc AXN
 ALTER TABLE `t03_poste`
 ADD COLUMN `fiche_complete` ENUM('1','0') NULL DEFAULT NULL AFTER `cause_absence`;
 
+CREATE TABLE type_poste_avec_ecran
+(
+id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+id_type_poste_fk INT NOT NULL,
+)
+
+INSERT INTO type_poste_avec_ecran (id, id_type_poste_fk)
+VALUES (1, 40), (2, 58), (3, 158), (4, 163), (5, 284), (6, 290), (7, 424), (8, 499);
 
 > -- #9333
 

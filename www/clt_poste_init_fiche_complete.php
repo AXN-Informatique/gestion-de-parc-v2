@@ -12,6 +12,14 @@ while ($data = mysql_fetch_array($postes))
 {
     $i++;
 
+    if ($data["id_poste_modele_fk"]) {
+        $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $data["id_poste_modele_fk"] . ")";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $typePosteAvecEcran = mysql_fetch_array($result);
+    } else {
+        $typePosteAvecEcran = null;
+    }
+
     $query = "SELECT * FROM ".$TblUser." INNER JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$data["id_poste"]." ORDER BY nom";
     $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
     $utilisateursDuPoste = mysql_fetch_array($result);
@@ -39,11 +47,9 @@ while ($data = mysql_fetch_array($postes))
         $data["taille_disque_dur"] &&
         $data["taille_memoire"] &&
         $data["id_type_memoire_fk"] &&
-        $data["nb_slots"] &&
-        $data["nb_slots_libres"] &&
         $data["id_os_fk"] &&
         $utilisateursDuPoste &&
-        $ecrans &&
+        (($typePosteAvecEcran && $ecrans) || !$typePosteAvecEcran) &&
         $logicielsInstalles &&
         ($protocolesReseau && ($protocolesReseau['nom_ordinateur'] && $protocolesReseau['domaine'] && ($protocolesReseau['dhcp'] != 0 || $protocolesReseau['adresse_ip'] !='...')))
     ) {
