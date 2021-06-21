@@ -648,9 +648,15 @@ if ($id_poste != "")
 
             $id_poste_modele_fk = GetUnicData($TblPoste, "id_poste = ".$id_poste, "id_poste_modele_fk");
 
-            $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
-            $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-            $typePosteAvecEcran = mysql_fetch_array($result);
+            if ($id_poste_modele_fk) {
+                $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+                $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+                $typePosteAvecEcran = mysql_fetch_array($result);
+
+            } else {
+                $typePosteAvecEcran = null;
+            }
+
 
             if ($typePosteAvecEcran) {
                 $libelle = "&nbsp;Écrans <span style='color: red'>&#42;</span>";

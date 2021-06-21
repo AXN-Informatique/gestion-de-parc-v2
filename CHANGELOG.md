@@ -3,7 +3,13 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
-1.1.0 (2020-12-08)
+1.1.1-DEV (2021-06-21)
+------------------
+
+* \#9768 : Si pas de modèle (type) pour le poste, mettre en place l'astérisque comme si l'écran est requis
+
+
+1.1.0 (2021-06-08)
 ------------------
 
 * \#9331 : AXN15392 - saisie d'une demande : mettre la valeur par défaut sur "poste"
