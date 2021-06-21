@@ -63,17 +63,17 @@ if ($_POST["nom_poste"] != "")
         $ficheComplete = 1;
 
         if (!$_POST["nom_poste"] ||
-            !$id_poste_modele_fk ||
-            !$id_site_fk ||
-            !$id_service_fk ||
+            !$id_poste_modele_fk || $id_poste_modele_fk == "NULL" ||
+            !$id_site_fk || $id_site_fk == "NULL" ||
+            !$id_service_fk || $id_service_fk == "NULL" ||
             !$_POST["num_serie"] ||
             !$date_achat ||
             !$duree_garantie ||
-            !$id_processeur_fk ||
+            !$id_processeur_fk || $id_processeur_fk == "NULL" ||
             !$_POST["taille_disque_dur"] ||
             !$_POST["taille_memoire"] ||
             !$id_type_memoire_fk ||
-            !$id_os_fk ||
+            !$id_os_fk || $id_os_fk == "NULL" ||
             !$utilisateursDuPoste ||
             ($typePosteAvecEcran && !$ecrans) ||
             !$logicielsInstalles ||
