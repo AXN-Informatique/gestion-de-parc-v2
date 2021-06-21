@@ -3,10 +3,11 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
-1.1.1-DEV (2021-06-21)
+1.1.1 (2021-06-21)
 ------------------
 
 * \#9768 : Si pas de modèle (type) pour le poste, mettre en place l'astérisque comme si l'écran est requis
+* \##9780 : Possibilité de créer un poste "fiche complète" sans site et sans service
 
 
 1.1.0 (2021-06-08)
