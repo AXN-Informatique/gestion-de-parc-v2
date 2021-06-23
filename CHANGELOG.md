@@ -4,7 +4,7 @@ Changelog
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
 
-1.1.2-DEV (2021-06-xx)
+1.1.2 (2021-06-23)
 ------------------
 
 * \#9889 : Impossible d'enregistrer un contrat client
