@@ -1,6 +1,15 @@
 Gestion de parc AXN
 ===============
 
+10/08/2021 
+----------
+
+> -- #10144 (OK, fait sur la bdd de production parc)
+
+ALTER TABLE `t14_poste_modele`
+    ADD UNIQUE INDEX `marque_type_modele` (`id_marque_fk`, `id_type_poste_fk`, `modele_poste`);
+
+
 03/06/2021
 ----------
 
