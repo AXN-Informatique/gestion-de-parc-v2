@@ -26,6 +26,7 @@ function sauvegarde_valeur(valeur,element){
 
 function load_valeur(valeur,element){
 	if(document.getElementById(element).value==''){
+        console.log(old_valeur);
 		document.getElementById(element).value	=	old_valeur;
 		add_time();
 	}
@@ -1346,6 +1347,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                         h
                                         <input type="text"
                                             name="M_site_<?= $id_intervenant; ?>"
+                                            id="M_site_<?= $id_intervenant; ?>"
                                             class="<?=$ClassForm;?>"
                                             <?=$ReadOnly;?> size="1"
                                             maxlength="2"
@@ -1361,6 +1363,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                         align="center" nowrap>
                                         <input type="text"
                                             name="H_bureau_<?= $id_intervenant; ?>"
+                                            id="H_bureau_<?= $id_intervenant; ?>"
                                             class="<?=$ClassForm;?>"
                                             <?=$ReadOnly;?> size="1"
                                             maxlength="3"
@@ -1374,6 +1377,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                         h
                                         <input type="text"
                                             name="M_bureau_<?= $id_intervenant; ?>"
+                                            id="M_bureau_<?= $id_intervenant; ?>"
                                             class="<?=$ClassForm;?>"
                                             <?=$ReadOnly;?> size="1"
                                             maxlength="2"
