@@ -324,6 +324,10 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormTitre" colspan="2"><?= spacer(1, 40) ?></td>
 							</tr>
 						</table>
+                        <small style="color: red">
+                            Dans le cas d'une VM, reporter les informations de la machine physique <br>
+                            (n° de série, date d'achat et durée de garantie)
+                        </small>
 					</td>
 					<td>
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">

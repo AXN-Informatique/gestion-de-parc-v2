@@ -3,10 +3,11 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
-1.1.3-RC.1 (2021-06-23)
+1.1.3-DEV (2021-10-xx)
 ------------------
 
 * \#10009 : Sur effacement des heures et minutes, le total de l'intervention ne peut se calculer
+* \#10280 : Poste complet dans le cas d'une VM
 
 
 1.1.2 (2021-06-23)
