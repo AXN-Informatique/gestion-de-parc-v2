@@ -8,6 +8,8 @@ Changelog
 
 * \#10009 : Sur effacement des heures et minutes, le total de l'intervention ne peut se calculer
 * \#10280 : Poste complet dans le cas d'une VM
+* \#10010 : Fiche complète même si date d'achat et durée de garantie non renseignée
+
 
 1.1.2 (2021-06-23)
 ------------------

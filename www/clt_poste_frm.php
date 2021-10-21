@@ -67,8 +67,8 @@ if ($_POST["nom_poste"] != "")
             !$id_site_fk || $id_site_fk == "NULL" ||
             !$id_service_fk || $id_service_fk == "NULL" ||
             !$_POST["num_serie"] ||
-            !$date_achat ||
-            !$duree_garantie ||
+            !$date_achat || $date_achat == "NULL" ||
+            !$duree_garantie || $duree_garantie == "NULL" ||
             !$id_processeur_fk || $id_processeur_fk == "NULL" ||
             !$_POST["taille_disque_dur"] ||
             !$_POST["taille_memoire"] ||
