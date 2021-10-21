@@ -3,7 +3,7 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
-1.1.3-DEV (2021-10-xx)
+1.1.3 (2021-10-21)
 ------------------
 
 * \#10009 : Sur effacement des heures et minutes, le total de l'intervention ne peut se calculer
