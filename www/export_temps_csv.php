@@ -20,6 +20,8 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 				    CONCAT(num_tache_client,'-',num_intervention_demande) as num_intervention,
 				    raison_sociale,
 				    CONCAT(nom,' ',prenom) as nom_prenom,
+                    temps_intervention_site as temps_site,
+                    temps_intervention_bureau as temps_bureau,
 				    SEC_TO_TIME((TIME_TO_SEC(temps_intervention_bureau)+TIME_TO_SEC(temps_intervention_site))) AS temps_total,
 					temps_trajet as trajet,
 					id_cm
@@ -49,6 +51,9 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 						<td>N° d'intervention</td>
 						<td>Client</td>
 						<td>Intervenant</td>
+						<td>temps site</td>
+						<td>temps bureau</td>
+						<td>temps trajet</td>
 						<td>temps</td>
 					</tr>
 			";
@@ -63,8 +68,11 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 			$text	.=	"<td>N° ".	$data["num_intervention"]	."</td>";
 			$text	.=	"<td>".		$data["raison_sociale"]		."</td>";
 			$text	.=	"<td>".		$data["nom_prenom"]			."</td>";
+			$text	.=	"<td>".		$data["temps_site"]		    ."</td>";
+			$text	.=	"<td>".		$data["temps_bureau"]		."</td>";
+			$text	.=	"<td>".		$data["trajet"]		        ."</td>";
 			$text	.=	"<td>".		$data["temps_total"]		."</td>";
-			
+
 			if ($data["trajet"]<>"00:00:00" && $num_intervention  <> $data["num_intervention"]){
 				$num_intervention  = $data["num_intervention"];
 				
@@ -76,6 +84,9 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 					$text	.=	"<td>N° ".	$data["num_intervention"]	."</td>";
 					$text	.=	"<td>".		$data["raison_sociale"]		."</td>";
 					$text	.=	"<td>		Trajet						  </td>";
+					$text	.=	"<td></td>";
+					$text	.=	"<td></td>";
+					$text	.=	"<td></td>";
 					$text	.=	"<td> ".	$data["trajet"]				."</td>";
 				$text	.=	"</tr>";
 			}
