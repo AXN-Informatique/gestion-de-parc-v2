@@ -9,17 +9,16 @@ Changelog
 * \#10009 : Sur effacement des heures et minutes, le total de l'intervention ne peut se calculer
 * \#10280 : Poste complet dans le cas d'une VM
 
-
 1.1.2 (2021-06-23)
 ------------------
 
 * \#9889 : Impossible d'enregistrer un contrat client
 
 
-1.1.1 (2021-06-21)
+  1.1.1 (2021-06-21)
 ------------------
 
-* \#9768 : Si pas de modÃ¨le (type) pour le poste, mettre en place l'astérisque comme si l'écran est requis
+* \#9768 : Si pas de modèle (type) pour le poste, mettre en place l'astérisque comme si l'écran est requis
 * \##9780 : Possibilité de créer un poste "fiche complète" sans site et sans service
 
 
@@ -29,7 +28,7 @@ Changelog
 * \#9331 : AXN15392 - saisie d'une demande : mettre la valeur par défaut sur "poste"
 * \#9335 : AXN15392 - précharger le nom du poste dans l'ajout d'un protocole
 * \#9330 : AXN15392 - mise en place de select2 sur la fiche de demande et de compte-rendu
-* \#9333 : AXN15392 - ajout de la gestion Télécom
+* \#9333 : AXN15392 - ajout de la gestion “Telecom”
 * \#9334 : AXN15392 - identification des fiches de poste incomplètes
 * \#9226 : Blocage sur la création d'un client dans la gestion de parc
 
@@ -42,7 +41,7 @@ Changelog
 1.0.9-RC.1 (2020-12-22)
 ------------------
 
-* \#8457 : Supprimer en-tête répétée dans l'export heures client
+* \#8457 : Supprimer en-tête répété dans l'export heures client
 
 
 1.0.8 (2020-10-23)

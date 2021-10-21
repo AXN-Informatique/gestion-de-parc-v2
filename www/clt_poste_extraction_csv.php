@@ -10,7 +10,7 @@ header("Content-Type: application/vnd.ms-excel");
 header("pragma: Public");
 header("Content-disposition: attachment; filename=export_csv_poste.csv");
 
-$csv = "Actif;Date d'achat;Nom du poste;Modèle;Type;Service;Nb tâches;Temps global des interventions;N° série;Durée de la garantie;Nom Processeur;Processeur;DD;RAM;OS;Logiciels installés;Imprimantes;Site client;Utilisateurs\n";
+$csv = "Actif;Date d'achat;Nom du poste;Modèle;Type;Service;Nb tâches;Temps global des interventions;N° série;Durée de la garantie;Nom Processeur;Processeur;DD;RAM;OS;Logiciels installés;Imprimantes;Site client;Utilisateurs;Détails\n";
 // construction de chaque ligne
 $result = mysql_query ($_POST["query"]);
 while($data = mysql_fetch_array($result)){
@@ -61,7 +61,7 @@ while($data = mysql_fetch_array($result)){
 	$csv .= $data["poste_actif"].";".$data["date_achat"].";".$data["nom_poste"].";".$data["marque"].";".$data["type"]
 		.";".$data["nom_service"].";".GetRecordCount($TblTache, "id_poste_fk = ".$data["id_poste"]).";".$temps_global
 		.";".$data["num_serie"].";".$duree_garantie.";".$nom_processeur.";".$processeur.";".$dd.";".$memoire.";".$os.";".$logiciels
-		.";".$imprimantes.";".$site_client.";".$utilisateurs
+		.";".$imprimantes.";".$site_client.";".$utilisateurs.';'.'"' .$data["details"]. '"'.";"
 		."\n";
 }
 print($csv);

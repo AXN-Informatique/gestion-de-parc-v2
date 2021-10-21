@@ -1,6 +1,45 @@
 Gestion de parc AXN
 ===============
 
+10/08/2021 
+----------
+
+> -- #10144 (OK, fait sur la bdd de production parc)
+
+ALTER TABLE `t14_poste_modele`
+    ADD UNIQUE INDEX `marque_type_modele` (`id_marque_fk`, `id_type_poste_fk`, `modele_poste`);
+
+
+03/06/2021
+----------
+
+> -- #9334
+
+ALTER TABLE `t03_poste`
+ADD COLUMN `fiche_complete` ENUM('1','0') NULL DEFAULT NULL AFTER `cause_absence`;
+
+CREATE TABLE type_poste_avec_ecran
+(
+id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+id_type_poste_fk INT NOT NULL
+)
+
+INSERT INTO type_poste_avec_ecran (id, id_type_poste_fk)
+VALUES (1, 40), (2, 58), (3, 158), (4, 163), (5, 284), (6, 290), (7, 424), (8, 499);
+
+> -- #9333
+
+CREATE TABLE elements_telecom
+(
+    id_element_telecom INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
+    id_client_fk INT NULL,
+    libelle_element VARCHAR(255),
+    element_telecom_actif INT
+)
+
+ALTER TABLE `t95_demande_intervention`
+ADD COLUMN `id_element_telecom_fk` INT(11) NULL DEFAULT NULL AFTER `id_element_reseau_fk`;
+
 23/10/2020
 ----------
 

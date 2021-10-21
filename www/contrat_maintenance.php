@@ -39,11 +39,12 @@ if ($_POST["sub"] != ""){
     $plafond_h 	= (empty($_POST["plafond_h"])) ? "00" : $_POST["plafond_h"];
     $plafond_m	= (empty($_POST["plafond_m"])) ? "00" : $_POST["plafond_m"];
     $plafond		= $plafond_h.":".$plafond_m;
-	   
+
 	if ( $id_cm != "")
 	// mise à jour
 	{
-		$query = 	"UPDATE ".$TblCM." SET
+        $query = 	"UPDATE ".$TblCM." SET
+					id_client_fk		  = '".$_POST["id_client_fk"]."',
 					num_cm				  = '".$_POST["num_cm"]."',
 					intitule			  = '".$_POST["intitule"]."',
 					date_debut			  = '".$date_debut."',

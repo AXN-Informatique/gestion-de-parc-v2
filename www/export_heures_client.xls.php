@@ -65,6 +65,16 @@ $sql = "
                     )
                 )
             )                                                                           AS element,
+        demande.num_affaire                                                             AS numero_affaire,
+        t19.designation                                                                 AS compte_rendu_designation,
+                    if (
+                id_client_logiciel_fk IS not NULL , 
+                CONCAT(sujet, ': ', t08.nom_logiciel),
+                sujet
+            )                                                                           AS sujet_intervention,
+        if (sujet_install = 0 , 'Non', 'Oui')                                           AS installation,
+        if (sujet_maintenance = 0 , 'Non', 'Oui')                                       AS maintenance,
+        if (sujet_formation = 0 , 'Non', 'Oui')                                         AS formation,
         pieces_vente                                                                    AS piece_de_vente,
         nom_site                                                                        AS lieu_inter,  
         (
@@ -89,6 +99,9 @@ $sql = "
      LEFT JOIN t03_poste ON id_poste_fk = id_poste
      LEFT JOIN t10_imprimante ON id_imprimante_fk = id_imprimante
      LEFT JOIN t15_element_reseau ON id_element_reseau_fk = id_element_reseau
+     LEFT JOIN t19_objets_compte_rendu AS t19 ON id_objet_compte_rendu_fk = id_objet_compte_rendu
+     LEFT JOIN t01_08_client_logiciel AS t01_08 ON id_client_logiciel_fk = id_client_logiciel
+     LEFT JOIN t08_logiciel as t08 ON t08.id_logiciel = t01_08.id_logiciel_fk
      WHERE demande.`id_client_fk` = ".$Log_id_client."
      ".$sql_and."
      ORDER BY demande.id_client_fk, num_tache_client, num_intervention_demande
@@ -111,6 +124,12 @@ $entete_datas = '
         <th>Titre demande</th>
         <th>N° compte-rendu</th>
         <th>Élément</th>
+        <th>N° affaire</th>
+        <th>Objet compte-rendu</th>
+        <th>Sujet intervention</th>
+        <th>Installation</th>
+        <th>Maintenance</th>
+        <th>Formation</th>
         <th>Pièce de vente</th>
         <th>Lieu inter</th>
         <th>Temps sur site</th>
@@ -145,6 +164,12 @@ $pattern = '
         <td>%s</td>
         <td>%s</td>
         <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
     </tr>
 ';
 
@@ -153,6 +178,12 @@ $pattern_total = '
         <td>%s</td>
         <td>%s</td>
         <td style="background: silver; font-weight: bold;">%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
+        <td>%s</td>
         <td>%s</td>
         <td>%s</td>
         <td>%s</td>
@@ -182,7 +213,7 @@ $xls_content = $entete_datas;
 $i = 1;
 while ($data = mysql_fetch_assoc($res)) {
     $i++;
-    
+
     $xls_content .= sprintf(
         $pattern,
         $data['client'],
@@ -192,6 +223,12 @@ while ($data = mysql_fetch_assoc($res)) {
         $data['titre_demande'],
         $data['num_cr'],
         $data['element'],
+        $data['numero_affaire'],
+        $data['compte_rendu_designation'],
+        $data['sujet_intervention'],
+        $data['installation'],
+        $data['maintenance'],
+        $data['formation'],
         $data['piece_de_vente'],
         $data['lieu_inter'],
         $data['temps_sur_site'],
@@ -204,48 +241,57 @@ while ($data = mysql_fetch_assoc($res)) {
         $data['mois_inter'],
         (($data['date_mail'] == '00/00/0000') ? '' : $data['date_mail'])
     );
-    
+
     $totaux['temps_sur_site']   += $data['temps_sur_site'];
     $totaux['temps_bureau']     += $data['temps_bureau'];
     $totaux['temps_trajet']     += $data['temps_trajet'];
     $totaux['temps_inter']      += $data['temps_inter'];
+
+    $totaux['installation'] += ($data['installation'] == 'Oui' ? 1 : 0);
+    $totaux['maintenance'] += ($data['maintenance'] == 'Oui' ? 1 : 0);
+    $totaux['formation'] += ($data['formation'] == 'Oui' ? 1 : 0);
 }
-
 $xls_content .= '
 </table>
 ';
 
 
-// totaux
-$xls_content .= '<br><br>';
-
-$xls_content .= $entete_datas;
-
-$xls_content .= sprintf(
-    $pattern_total,
-    '',
-    '',
-    '=CONCATENER(NBVAL(A2:A'.$i.'); " demandes")',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '=SOMME(J2:J'.$i.')',
-    '=SOMME(K2:K'.$i.')',
-    '=SOMME(L2:L'.$i.')',
-    '=SOMME(M2:M'.$i.')',
-    '',
-    '',
-    '',
-    '',
-    ''
-);
-
-$xls_content .= '
-</table>
-';
+//// totaux
+//$xls_content .= '<br><br>';
+//
+//$xls_content .= $entete_datas;
+//
+//$xls_content .= sprintf(
+//    $pattern_total,
+//    '',
+//    '',
+//    '=CONCATENER(NBVAL(A2:A'.$i.'); " demandes")',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    '',
+//    $totaux['installation'],
+//    $totaux['maintenance'],
+//    $totaux['formation'],
+//    '',
+//    '',
+//    '=SOMME(J2:J'.$i.')',
+//    '=SOMME(K2:K'.$i.')',
+//    '=SOMME(L2:L'.$i.')',
+//    '=SOMME(M2:M'.$i.')',
+//    '',
+//    '',
+//    '',
+//    '',
+//    ''
+//);
+//
+//$xls_content .= '
+//</table>
+//';
 
 
 header("Content-Type: application/vnd.ms-excel");

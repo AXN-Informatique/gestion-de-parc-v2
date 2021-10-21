@@ -36,10 +36,52 @@ if ($_POST["nom_poste"] != "")
 	if ($_POST["id_poste_modele_fk"] 	== "") { $id_poste_modele_fk 	= "NULL"; } else { $id_poste_modele_fk 	= $_POST["id_poste_modele_fk"];				}
 	if ($_POST["date_achat"] 		 	== "") { $date_achat 			= "NULL"; } else { $date_achat		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
 	if ($_POST["duree_garantie"] 		== "") { $duree_garantie 		= "NULL"; } else { $duree_garantie		= $_POST["duree_garantie"];					}
-	
+
 	// mise à jour
 	if ( $id_poste != "")
 	{
+        $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $typePosteAvecEcran = mysql_fetch_array($result);
+
+        $query = "SELECT * FROM ".$TblUser." INNER JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$id_poste." ORDER BY nom";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $utilisateursDuPoste = mysql_fetch_array($result);
+
+        $query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $ecrans = mysql_fetch_array($result);
+
+        $query = "SELECT libelle, nom_logiciel, id_type_licence_fk, nb_licence_poste, id_client_logiciel, date_achat, num_serie FROM ".$TblCLTLogiciel." RIGHT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = id_client_logiciel AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblLogiciel." ON id_logiciel = id_logiciel_fk LEFT JOIN ".$TblListe." ON id_liste = id_editeur_fk ".$SQL_WhereClient." ORDER BY libelle";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $logicielsInstalles = mysql_fetch_array($result);
+
+        $query = "SELECT * FROM ".$TblPosteProto." WHERE id_poste_fk = ".$id_poste." ORDER BY nom_ordinateur";
+        $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+        $protocolesReseau = mysql_fetch_array($result);
+
+        $ficheComplete = 1;
+
+        if (!$_POST["nom_poste"] ||
+            !$id_poste_modele_fk || $id_poste_modele_fk == "NULL" ||
+            !$id_site_fk || $id_site_fk == "NULL" ||
+            !$id_service_fk || $id_service_fk == "NULL" ||
+            !$_POST["num_serie"] ||
+            !$date_achat ||
+            !$duree_garantie ||
+            !$id_processeur_fk || $id_processeur_fk == "NULL" ||
+            !$_POST["taille_disque_dur"] ||
+            !$_POST["taille_memoire"] ||
+            !$id_type_memoire_fk ||
+            !$id_os_fk || $id_os_fk == "NULL" ||
+            !$utilisateursDuPoste ||
+            ($typePosteAvecEcran && !$ecrans) ||
+            !$logicielsInstalles ||
+            $protocolesReseau && (!$protocolesReseau['nom_ordinateur'] || !$protocolesReseau['domaine'] || ($protocolesReseau['dhcp'] == 0 && $protocolesReseau['adresse_ip'] == '...'))
+        ) {
+            $ficheComplete = 0;
+        }
+
 		$query = 	"UPDATE ".$TblPoste." SET 
 					id_processeur_fk 		= ".$id_processeur_fk.", 
 					id_site_fk				= ".$id_site_fk.",
@@ -59,7 +101,8 @@ if ($_POST["nom_poste"] != "")
 					duree_garantie 			= ".$duree_garantie.", 
 					details 				= '".$_POST["details"]."',
 					password_bios			= '".$_POST["password_bios"]."', 
-					poste_actif				= '".$_POST["poste_actif"]."'
+					poste_actif				= '".$_POST["poste_actif"]."',
+					fiche_complete			= '".$ficheComplete."'
 					WHERE id_poste = ".$id_poste;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		
@@ -91,7 +134,8 @@ if ($_POST["nom_poste"] != "")
 					 duree_garantie, 
 					 details,
 					 password_bios,
-					 poste_actif
+					 poste_actif,
+					 fiche_complete
 					 )
 					 VALUES
 					 (
@@ -114,7 +158,8 @@ if ($_POST["nom_poste"] != "")
 					 ".$duree_garantie.", 
 					 '".$_POST["details"]."',
 					 '".$_POST["password_bios"]."',
-					 '".$_POST["poste_actif"]."'
+					 '".$_POST["poste_actif"]."',
+					 '0'
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste = mysql_insert_id();
@@ -170,7 +215,8 @@ if ( $id_poste != "")
 		$present				= $data["present"];
 		$date_sortie			= dateUStoFR($data["date_sortie"]);
 		$cause_absence			= $data["cause_absence"];
-		
+		$fiche_complete			= $data["fiche_complete"];
+
 		$MsgErr = "";
 	}
 	else
@@ -220,12 +266,52 @@ while ($data = mysql_fetch_array($result))
 			<table width="100%" border="0" cellspacing="02" cellpadding="0" bgcolor="#FFF6E4">
 				<tr>
 					<td _valign="top">
+                        <style>
+                            .div-color-success {
+                                background-color: #36A828;
+                                color: white;
+                                border: 1px white solid;
+                                border-radius: 5px;
+                                padding: 5px;
+                                margin: 5px;
+                                width: 200px;
+                                text-align: center;
+                            }
+                            .div-color-danger {
+                                background-color: #d91644;
+                                color: white;
+                                border: 1px white solid;
+                                border-radius: 5px;
+                                padding: 5px;
+                                margin: 5px;
+                                width: 200px;
+                                text-align: center;
+                            }
+                        </style>
+
 						<table width="100%" border="0" cellspacing="02" cellpadding="0" bgcolor="#FFF6E4">
+                            <?
+                            if ($id_poste) {
+                            ?>
+                                <tr>
+                                <td class="TDFormTitre" colspan="2">
+                                    <?
+                                    if ($fiche_complete == 1) {
+                                        echo '<div class="div-color-success">Fiche complète</div>';
+                                    } else {
+                                        echo '<div class="div-color-danger">Fiche non complète</div>';
+                                    }
+                                    ?>
+                                </td>
+                            </tr>
+                            <?
+                            }
+                            ?>
 							<tr>
-								<td class="TDFormTitre">Nom poste</td>
+								<td class="TDFormTitre">Nom poste <span style="color: red">&#42;</span></td>
 								<td colspan="2"><input type="text" name="nom_poste" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="40" value="<?=$nom_poste;?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre">Modèle</td>
+								<td class="TDFormTitre">Modèle <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
 									<select name="id_poste_modele_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
@@ -254,7 +340,7 @@ while ($data = mysql_fetch_array($result))
 									</select><?=WriteIcoPopAddToCommon("modele_poste_pop.php", 450, 200);?>
 								</td>
 							</tr><tr>
-							<td class="TDFormTitre">Site</td>
+							<td class="TDFormTitre">Site <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
 									<select name="id_site_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
@@ -278,7 +364,7 @@ while ($data = mysql_fetch_array($result)){
 									</select><?=WriteIcoPopAddToCommon("clt_site_pop.php?id_client=".$Log_id_client, 450, 200);?>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre">Service</td>
+								<td class="TDFormTitre">Service <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
 									<select name="id_service_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
@@ -306,7 +392,7 @@ while ($data = mysql_fetch_array($result))
 									</select><?=WriteIcoPopAddToCommon("clt_service_pop.php", 450, 150);?>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre">N° série</td>
+								<td class="TDFormTitre">N° série <span style="color: red">&#42;</span></td>
 								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie?>"></td>
 							</tr><tr>
 								<td class="TDFormTitre">Mot de passe bios</td>
@@ -315,10 +401,10 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormTitre" valign="top">Poste actif</td>
 								<td class="TDFormData"><input type="checkbox" name="poste_actif" id="poste_actif" value="1"<? if($poste_actif == "1" || !isset($_GET["id_poste"])) { ?> checked<? } ?> <?//=$Disabled;?>></td>
 							</tr><tr>
-			                    <td class="TDFormTitre" nowrap>Date d'achat</td>
+			                    <td class="TDFormTitre" nowrap>Date d'achat <span style="color: red">&#42;</span></td>
 			                    <td class="TDFormData" nowrap><input type="text" name="date_achat" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="10" style="text-align:right;" value="<?=$date_achat;?>"></td>
 			                </tr><tr>
-			                    <td class="TDFormTitre" nowrap>Durée garantie</td>
+			                    <td class="TDFormTitre" nowrap>Durée garantie <span style="color: red">&#42;</span></td>
 			                    <td class="TDFormData" nowrap><input type="text" name="duree_garantie" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$duree_garantie;?>"> an(s)</td>
 			                </tr><tr>
 								<td class="TDFormTitre" colspan="2"><?= spacer(1, 40) ?></td>
@@ -373,7 +459,7 @@ endif;
 ?>
 			<table width="100%" border="0" cellspacing="2" cellpadding="0">
 				<tr>
-					<td class="TDFormTitre" nowrap>Processeur</td>
+					<td class="TDFormTitre" nowrap>Processeur <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
 						<select name="id_processeur_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
@@ -401,10 +487,10 @@ while ($data = mysql_fetch_array($result))
 						<input type="text" name="frequence_processeur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" title="Fréquence processeur" value="<?=$frequence_processeur;?>">Mhz
 					</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Disque dur</td>
+					<td class="TDFormTitre" nowrap>Disque dur <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap><input type="text" name="taille_disque_dur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" value="<?=$taille_disque_dur;?>"> Go</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Mémoire</td>
+					<td class="TDFormTitre" nowrap>Mémoire <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
 						<input type="text" name="taille_memoire" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" value="<?=$taille_memoire;?>">
 						<select name="id_type_memoire_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
@@ -449,7 +535,7 @@ while ($data = mysql_fetch_array($result))
 ?>
 			<table width="100%" border="0" cellspacing="02" cellpadding="0">
 				<tr>
-					<td class="TDFormTitre" nowrap>Système</td>
+					<td class="TDFormTitre" nowrap>Système <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
 					<select name="id_os_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
@@ -533,8 +619,8 @@ if ($id_poste != "")
 	<tr>
 		<td colspan="2">
 <?
-			if ($ReadOnly == "") { WriteBoxData2Begin("TR_users", "&nbsp;Utilisateurs du poste", "", "ico_modif.gif", "Modifier la liste des utilisateurs de ce poste", "popup('clt_poste_utilisateur_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 800, 600, 'yes', 1)"); }
-			else				 { WriteBoxData2Begin("TR_users", "&nbsp;Utilisateurs du poste", "", "", "", ""); }
+			if ($ReadOnly == "") { WriteBoxData2Begin("TR_users", "&nbsp;Utilisateurs du poste <span style='color: red'>&#42;</span>", "", "ico_modif.gif", "Modifier la liste des utilisateurs de ce poste", "popup('clt_poste_utilisateur_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 800, 600, 'yes', 1)"); }
+			else				 { WriteBoxData2Begin("TR_users", "&nbsp;Utilisateurs du poste <span style='color: red'>&#42;</span>", "", "", "", ""); }
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_users">
 				<tr class="TDDataListTitre">
@@ -563,14 +649,32 @@ if ($id_poste != "")
 			</table>
 <?
 			WriteBoxData2End();
+
+            $id_poste_modele_fk = GetUnicData($TblPoste, "id_poste = ".$id_poste, "id_poste_modele_fk");
+
+            if ($id_poste_modele_fk) {
+                $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
+                $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+                $typePosteAvecEcran = mysql_fetch_array($result);
+
+            } else {
+                $typePosteAvecEcran = null;
+            }
+
+
+            if ($typePosteAvecEcran) {
+                $libelle = "&nbsp;Écrans <span style='color: red'>&#42;</span>";
+            } else {
+                $libelle = "&nbsp;Écrans";
+            }
 ?>
 
 		</td>
 	</tr><tr>
 		<td colspan="2">
 <?
-			if ($ReadOnly == "") { WriteBoxData2Begin("TR_ecran", "&nbsp;Écrans", "", "ico_modif.gif", "Modifier la liste des écrans installés sur ce poste", "popup('clt_poste_ecran_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 450, 'yes', 1)"); } //document.frm.submit()
-			else				 { WriteBoxData2Begin("TR_ecran", "&nbsp;Écrans", "", "", "", ""); }
+			if ($ReadOnly == "") { WriteBoxData2Begin("TR_ecran", $libelle, "", "ico_modif.gif", "Modifier la liste des écrans installés sur ce poste", "popup('clt_poste_ecran_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 450, 'yes', 1)"); } //document.frm.submit()
+			else				 { WriteBoxData2Begin("TR_ecran", $libelle, "", "", "", ""); }
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_ecran">
 				<tr class="TDDataListTitre">
@@ -602,8 +706,8 @@ if ($id_poste != "")
 	</tr><tr>
 		<td colspan="2">
 <?
-			if ($ReadOnly == "") { WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installés", "", "ico_modif.gif", "Modifier la liste des logiciels installés sur ce poste", "popup('clt_poste_logiciel_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 800, 600, 'yes', 1)"); }
-			else				 { WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installés", "", "", "", ""); }
+			if ($ReadOnly == "") { WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installés <span style='color: red'>&#42;</span>", "", "ico_modif.gif", "Modifier la liste des logiciels installés sur ce poste", "popup('clt_poste_logiciel_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 800, 600, 'yes', 1)"); }
+			else				 { WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installés <span style='color: red'>&#42;</span>", "", "", "", ""); }
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_logiciel">
 				<tr class="TDDataListTitre">
@@ -644,8 +748,8 @@ if ($id_poste != "")
 	</tr><tr>
 		<td colspan="2">
 <?
-			if ($ReadOnly == "") { WriteBoxData2Begin("TR_reso", "&nbsp;Protocoles réseau", "", "ico_new.gif", "Ajouter un protocole", "popup('clt_poste_protocole_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 250, 'yes', 1)"); }
-			else				 { WriteBoxData2Begin("TR_reso", "&nbsp;Protocoles réseau", "", "", "", ""); }
+			if ($ReadOnly == "") { WriteBoxData2Begin("TR_reso", "&nbsp;Protocoles réseau <span style='color: red'>&#42;</span>", "", "ico_new.gif", "Ajouter un protocole", "popup('clt_poste_protocole_frm.php?id_poste=".$id_poste."', 'pop_AddTo_poste', 'yes', 400, 250, 'yes', 1)"); }
+			else				 { WriteBoxData2Begin("TR_reso", "&nbsp;Protocoles réseau <span style='color: red'>&#42;</span>", "", "", "", ""); }
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_reso">
 				<tr class="TDDataListTitre">
