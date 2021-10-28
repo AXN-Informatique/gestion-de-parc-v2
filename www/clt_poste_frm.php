@@ -77,7 +77,7 @@ if ($_POST["nom_poste"] != "")
             !$utilisateursDuPoste ||
             ($typePosteAvecEcran && !$ecrans) ||
             !$logicielsInstalles ||
-            $protocolesReseau && (!$protocolesReseau['nom_ordinateur'] || !$protocolesReseau['domaine'] || ($protocolesReseau['dhcp'] == 0 && $protocolesReseau['adresse_ip'] == '...'))
+            $protocolesReseau && (!$protocolesReseau['nom_ordinateur'] || !$protocolesReseau['domaine'] || ($protocolesReseau['dhcp'] == 0 && $protocolesReseau['adresse_ip'] == '...')) || !$protocolesReseau
         ) {
             $ficheComplete = 0;
         }

@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.1.4 (2021-10-28)
+------------------
+
+* Fiche complète (ajustement)
+
+
 1.1.3 (2021-10-21)
 ------------------
 
