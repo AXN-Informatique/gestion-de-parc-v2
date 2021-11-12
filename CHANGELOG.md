@@ -3,6 +3,11 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.1.5 (2021-11-12)
+------------------
+
+* \#9103 : stockage des vues pour analyse incohérence par extraction manuelle
+
 1.1.4 (2021-10-28)
 ------------------
 
