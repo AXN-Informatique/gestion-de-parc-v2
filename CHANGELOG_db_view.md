@@ -85,11 +85,227 @@ ORDER BY
 
 
 -- ----------
--- v02_postes_actifs_detailles_PFE
+-- v02_postes_actifs_detailles_PFE (obsolète)
 -- ----------
 
 DROP VIEW IF EXISTS v02_postes_actifs_detailles_PFE;
 
-CREATE VIEW v02_postes_actifs_detailles_PFE AS
+-- ----------------------------
+-- ----------------------------
 
-select `t03_poste`.`frequence_processeur` AS `frequence_processeur`,`t03_poste`.`nom_poste` AS `nom_poste`,`t03_poste`.`taille_disque_dur` AS `taille_disque_dur`,`t03_poste`.`taille_memoire` AS `taille_memoire`,`t03_poste`.`num_serie` AS `num_serie`,`t03_poste`.`date_achat` AS `date_achat`,`t03_poste`.`duree_garantie` AS `duree_garantie`,`t03_poste`.`details` AS `details`,`t02_utilisateur`.`nom` AS `nom`,`t02_utilisateur`.`prenom` AS `prenom`,`t02_utilisateur`.`login_utilisateur` AS `login_utilisateur`,`t02_utilisateur`.`pass_utilisateur` AS `pass_utilisateur`,`t12_service`.`nom_service` AS `nom_service`,`t14_poste_modele`.`modele_poste` AS `modele_poste`,`t08_logiciel`.`nom_logiciel` AS `nom_logiciel`,`t00_09`.`libelle` AS `Marque écran`,`t09`.`modele_ecran` AS `Modèle écran`,`t09`.`taille_ecran` AS `Taille écran` from ((((((((((`t03_poste` left join `t03_02_poste_utilisateur` on((`t03_02_poste_utilisateur`.`id_poste_fk` = `t03_poste`.`id_poste`))) left join `t02_utilisateur` on((`t03_02_poste_utilisateur`.`id_utilisateur_fk` = `t02_utilisateur`.`id_utilisateur`))) left join `t12_service` on((`t03_poste`.`id_service_fk` = `t12_service`.`id_service`))) left join `t14_poste_modele` on((`t14_poste_modele`.`id_poste_modele` = `t03_poste`.`id_poste_modele_fk`))) left join `t03_08_poste_logiciel` on((`t03_08_poste_logiciel`.`id_poste_fk` = `t03_poste`.`id_poste`))) left join `t01_08_client_logiciel` on((`t01_08_client_logiciel`.`id_client_logiciel` = `t03_08_poste_logiciel`.`id_client_logiciel_fk`))) left join `t08_logiciel` on((`t01_08_client_logiciel`.`id_logiciel_fk` = `t08_logiciel`.`id_logiciel`))) left join `t03_09_poste_ecran` `t03_09` on((`t03_poste`.`id_poste` = `t03_09`.`id_poste_fk`))) left join `t09_ecran` `t09` on((`t03_09`.`id_ecran_fk` = `t09`.`id_ecran`))) left join `t00_liste` `t00_09` on((`t09`.`id_marque_ecran_fk` = `t00_09`.`id_liste`))) where ((`t03_poste`.`id_client_fk` = 99) and (`t03_poste`.`poste_actif` = _utf8'1') and ((`t08_logiciel`.`nom_logiciel` like _latin1'%office%') or isnull(`t08_logiciel`.`nom_logiciel`)))
+-- ----------
+-- v03_intervention_hors_cm
+-- #9001
+-- Liste des compte-rendu où aucun CM n'est associé
+-- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
+-- pour une extraction manuelle
+-- ----------
+
+DROP VIEW IF EXISTS v03_intervention_hors_cm;
+
+CREATE VIEW v03_intervention_hors_cm AS
+
+SELECT 
+    YEAR(`t96`.`date_realisation`) AS `annee`
+    ,`t01`.`raison_sociale` AS `client`
+    ,`t96`.`date_realisation` AS `date_realisation`
+    , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
+    ,`t95`.`titre` AS `titre`
+    ,`t96`.`temps_intervention` AS `temps_intervention`
+    ,`t96`.`commentaire_axn` AS `commentaire_axn`
+    ,(
+        SELECT GROUP_CONCAT(`t98`.`prenom`,' ',`t98`.`nom`
+        ORDER BY `t98`.`prenom` ASC,`t98`.`nom` ASC SEPARATOR ' | ')
+        FROM (`t98_intervenant` `t98`
+        JOIN `t97_intervenant_tache` `t97` ON((`t97`.`id_intervenant_fk` = `t98`.`id_intervenant`)))
+        WHERE (`t97`.`id_intervention_fk` = `t96`.`id_intervention`)
+    ) AS `intervenants`
+    ,`t95`.`id_demande_tache` AS `id_demande_tache`
+    ,`t96`.`id_intervention` AS `id_intervention`
+    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+
+FROM 
+    ((`t95_demande_intervention` `t95`
+    JOIN `t96_intervention` `t96` ON((`t96`.`id_demande_tache_fk` = `t95`.`id_demande_tache`)))
+    JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
+
+WHERE 
+    `t96`.`id_cm_fk` = 0 -- cas "hors cm" dans le compte-rendu
+    AND 
+    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+    AND 
+    `t96`.`date_realisation` >= '2021-01-01'
+
+ORDER BY 
+    YEAR(`t96`.`date_realisation`) DESC
+    ,`t01`.`raison_sociale`
+    ,`t96`.`date_realisation`;
+
+
+-- ----------
+-- v04_intervention_anomalie_cm
+-- #9001
+-- Liste des compte-rendu où le CM est erroné (mauvais client ou hors période)
+-- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
+-- pour une extraction manuelle
+-- ----------
+
+DROP VIEW IF EXISTS v04_intervention_anomalie_cm;
+
+CREATE VIEW v04_intervention_anomalie_cm AS
+
+SELECT
+    if((`t01`.`id_client` <> `t90`.`id_client_fk`),'CM d’un autre client','') AS `anomalie_1`
+    ,if((`t96`.`date_realisation` NOT BETWEEN `t90`.`date_debut` AND `t90`.`date_fin`),'CM hors période','') AS `anomalie_2`
+    , YEAR(`t96`.`date_realisation`) AS `annee`
+    ,`t01`.`raison_sociale` AS `client`
+    ,`t96`.`date_realisation` AS `date_realisation`
+    , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
+    ,`t95`.`titre` AS `titre`
+    ,`t96`.`temps_intervention` AS `temps_intervention`
+    ,`t96`.`commentaire_axn` AS `commentaire_axn`
+    ,(
+        SELECT GROUP_CONCAT(`t98`.`prenom`,' ',`t98`.`nom`
+            ORDER BY `t98`.`prenom` ASC,`t98`.`nom` ASC SEPARATOR ' | ')
+        FROM (`t98_intervenant` `t98`
+        JOIN `t97_intervenant_tache` `t97` ON((`t97`.`id_intervenant_fk` = `t98`.`id_intervenant`)))
+        WHERE (`t97`.`id_intervention_fk` = `t96`.`id_intervention`)
+    ) AS `intervenants`
+    ,`t95`.`id_demande_tache` AS `id_demande_tache`
+    ,`t96`.`id_intervention` AS `id_intervention`
+    ,`t90`.`num_cm` AS `cm_intervention`
+    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+
+FROM 
+    (((`t95_demande_intervention` `t95`
+    JOIN `t96_intervention` `t96` ON((`t96`.`id_demande_tache_fk` = `t95`.`id_demande_tache`)))
+    JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
+    JOIN `t90_contrat_maintenance` `t90` ON((`t90`.`id_cm` = `t96`.`id_cm_fk`)))
+
+WHERE 
+    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+    AND 
+    `t96`.`date_realisation` >= '2021-01-01'
+    AND 
+    (
+        (`t01`.`id_client` <> `t90`.`id_client_fk`) 
+        OR
+        (`t96`.`date_realisation` NOT BETWEEN `t90`.`date_debut` AND `t90`.`date_fin`)
+    )
+
+ORDER BY 
+    YEAR(`t96`.`date_realisation`) DESC
+    ,`t01`.`raison_sociale`
+    ,`t96`.`date_realisation`;
+
+-- ----------
+-- v05_intervention_controle_temps
+-- #9001
+-- Liste des compte-rendu avec potentielle anomalie (5 types)
+-- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
+-- pour utilisation dans v06
+-- ----------
+
+DROP VIEW IF EXISTS v05_intervention_controle_temps;
+
+CREATE VIEW v05_intervention_controle_temps AS
+
+SELECT 
+    YEAR(`t96`.`date_realisation`) AS `annee`
+    ,`t01`.`raison_sociale` AS `client`
+    ,`t96`.`date_realisation` AS `date_realisation`
+    , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
+    ,`t95`.`titre` AS `titre`
+    ,(
+        SELECT SEC_TO_TIME(SUM(TIME_TO_SEC(`t97_intervenant_tache`.`temps_intervention_site`)))
+        FROM `t97_intervenant_tache`
+        WHERE (`t97_intervenant_tache`.`id_intervention_fk` = `t96`.`id_intervention`)
+    ) AS `temps_site`
+    ,(
+        SELECT SEC_TO_TIME(SUM(TIME_TO_SEC(`t97_intervenant_tache`.`temps_intervention_bureau`)))
+        FROM `t97_intervenant_tache`
+        WHERE (`t97_intervenant_tache`.`id_intervention_fk` = `t96`.`id_intervention`)
+    ) AS `temps_bureau`
+    ,`t96`.`temps_trajet` AS `temps_trajet`
+    ,`t96`.`temps_intervention` AS `temps_intervention`
+    ,(
+        SELECT `t17_site`.`nom_site`
+        FROM `t17_site`
+        WHERE (`t17_site`.`id_site` = `t96`.`id_site_fk`)
+    ) AS `site_intervention`
+    ,(
+        SELECT `t90_17_site_cm`.`frais`
+        FROM `t90_17_site_cm`
+        WHERE 
+            ((`t90_17_site_cm`.`id_site_fk` = `t96`.`id_site_fk`) 
+            AND 
+            (`t90_17_site_cm`.`id_cm_fk` = `t96`.`id_cm_fk`))
+    ) AS `temps_theorique_trajet`
+    ,`t96`.`commentaire_axn` AS `commentaire_axn`
+    ,(
+        SELECT GROUP_CONCAT(`t98`.`prenom`,' ',`t98`.`nom`
+            ORDER BY `t98`.`prenom` ASC,`t98`.`nom` ASC SEPARATOR ' | ')
+        FROM (`t98_intervenant` `t98`
+        JOIN `t97_intervenant_tache` `t97` ON((`t97`.`id_intervenant_fk` = `t98`.`id_intervenant`)))
+        WHERE (`t97`.`id_intervention_fk` = `t96`.`id_intervention`)
+    ) AS `intervenants`
+    ,`t95`.`id_demande_tache` AS `id_demande_tache`
+    ,`t96`.`id_intervention` AS `id_intervention`
+    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+
+FROM 
+    ((`t95_demande_intervention` `t95`
+    JOIN `t96_intervention` `t96` ON((`t96`.`id_demande_tache_fk` = `t95`.`id_demande_tache`)))
+    JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
+
+WHERE 
+    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+    AND 
+    `t96`.`date_realisation` >= '2021-01-01'
+
+ORDER BY 
+    YEAR(`t96`.`date_realisation`) DESC
+    ,`t01`.`raison_sociale`
+    ,`t96`.`date_realisation`;
+
+-- ----------
+-- v06_intervention_controle_temps
+-- #9001
+-- Liste des compte-rendu avec potentielle anomalie (5 types)
+-- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse (filtre dans v05)
+-- pour une extraction manuelle
+-- ----------
+
+DROP VIEW IF EXISTS v06_intervention_controle_temps;
+
+CREATE VIEW v06_intervention_controle_temps AS
+
+SELECT 
+    if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `controle_1`
+    ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `controle_2`
+    ,if((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `controle_3`
+    ,if(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `controle_4`
+    ,if((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `controle_5`
+    ,`v05`.`annee` AS `annee`
+    ,`v05`.`client` AS `client`
+    ,`v05`.`date_realisation` AS `date_realisation`
+    ,`v05`.`no_fiche` AS `no_fiche`
+    ,`v05`.`titre` AS `titre`
+    ,`v05`.`temps_site` AS `temps_site`
+    ,`v05`.`temps_bureau` AS `temps_bureau`
+    ,`v05`.`temps_trajet` AS `temps_trajet`
+    ,`v05`.`temps_intervention` AS `temps_intervention`
+    ,`v05`.`site_intervention` AS `site_intervention`
+    ,`v05`.`temps_theorique_trajet` AS `temps_theorique_trajet`
+    ,`v05`.`commentaire_axn` AS `commentaire_axn`
+    ,`v05`.`intervenants` AS `intervenants`
+    ,`v05`.`id_demande_tache` AS `id_demande_tache`
+    ,`v05`.`id_intervention` AS `id_intervention`
+    ,`v05`.`connexion_client_gp` AS `connexion_client_gp`
+    ,`v05`.`lien_fiche_gp` AS `lien_fiche_gp`
+    
+FROM `v05_intervention_controle_temps` `v05`
+;
