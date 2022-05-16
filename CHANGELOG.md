@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.2.0 (2022-05-16)
+------------------
+
+* \#11764 : Saisie des heures à 3 chiffres
+
+
 1.1.4 (2021-10-28)
 ------------------
 

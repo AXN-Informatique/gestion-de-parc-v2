@@ -313,7 +313,7 @@ while ($data = mysql_fetch_array($result))
 $quantite_H = strtok($quantite,":");
 $quantite_M = strtok(":");
 ?>
-									<input type="text" name="quantite_h" maxlength="2" style="text-align:center;"  id="quantite_vendue_h" size="1" onchange="calcul_excedent_autorise();" onblur="calcul_excedent_autorise();" value="<?=$quantite_H?>">
+									<input type="text" name="quantite_h" maxlength="3" style="text-align:center;"  id="quantite_vendue_h" size="1" onchange="calcul_excedent_autorise();" onblur="calcul_excedent_autorise();" value="<?=$quantite_H?>">
 									h
 									<input type="text" name="quantite_m" maxlength="2" style="text-align:center;"  id="quantite_vendue_m" size="1" onchange="calcul_excedent_autorise();" onblur="calcul_excedent_autorise();" value="<?=$quantite_M?>">
 								</td>
