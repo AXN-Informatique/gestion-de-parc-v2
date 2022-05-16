@@ -8,6 +8,10 @@ Changelog
 
 * \#11764 : Saisie des heures à 3 chiffres
 
+1.1.5 (2021-11-12)
+------------------
+
+* \#9103 : stockage des vues pour analyse incohérence par extraction manuelle
 
 1.1.4 (2021-10-28)
 ------------------
