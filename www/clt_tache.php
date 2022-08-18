@@ -713,7 +713,7 @@ $FormSeparator = "<tr><td colspan=\"10\" style=\"border-top:solid 1px #E0AD37;\"
                         </td>
                     </tr>
 				<?=$FormSeparator;?>
-				<tr>
+					<tr>
                         <td class="TDFormTitre" valign="top">Type de
                             matériel concerné</td>
                         <td class="TDFormData">
@@ -2267,5 +2267,12 @@ while ($data = mysql_fetch_array($result))
 }
 		WriteBoxData2End();
 ?>
-
+<?php
+// adaptation pour le pied de page décalé par une méthode de bidouillage de Valérie
+?>
+<?php if ($id_demande_tache != "") { ?>
+	</td></tr></table>
+<?php } else { ?>
+	</td>
+<?php } ?>
 <? include "inc/bas.php"; ?>

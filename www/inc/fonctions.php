@@ -665,9 +665,9 @@ function getPrintHeader()
 						<b>Extranet de gestion de parc</b><br>
 						parc.axn.fr - info@axn.fr<br>
 						<br>
-						19 rue Saint Denis<br>
+						2 rue Claude Bernard<br>
 						41800 MONTOIRE SUR LE LOIR<br>
-						Tél. 02 54 67 00 10 - Fax 02 54 67 00 70
+						Tél. 02 54 67 00 10
 					</td>
 				</tr>
 			</table>

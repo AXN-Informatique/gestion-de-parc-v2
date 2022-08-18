@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.3.0 (2022-08-18)
+------------------
+
+* Mise à jour du siège social
+* Correction du décalage de l'affichage du bas de page pour les nouvelles demandes d'intervention
+
 1.2.0 (2022-05-16)
 ------------------
 

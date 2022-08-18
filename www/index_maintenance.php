@@ -65,11 +65,10 @@ frmConnect2.login.focus();
 					<td style="border-top:solid 2px #f79421;font-family:arial;font-weight:bold;background:#fdeabc;">
 						<div style="color:#f79421;font-style:italic;font-size:18px;border-top:solid 2px #f79421;width:170px;padding-left:10px;">AXN Informatique</div>
 						<div style="font-size:16px;padding-left:10px;">
-							19, rue Saint Denis <img src="img/puce_orange.gif" align="absmiddle">
-							41800 MONTOIRE <img src="img/puce_orange.gif" align="absmiddle">
+							2 rue Claude Bernard <img src="img/puce_orange.gif" align="absmiddle">
+							41800 MONTOIRE SUR LE LOIR <img src="img/puce_orange.gif" align="absmiddle">
 							Tél : 02.54.67.00.10 <img src="img/puce_orange.gif" align="absmiddle">
-							Fax : 02.54.67.00.70 <img src="img/puce_orange.gif" align="absmiddle">
-							Mail : info@axn.fr
+							eMail : info@axn.fr
 						</div>
 					</td>
 				</tr>
