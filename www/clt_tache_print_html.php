@@ -123,7 +123,7 @@ function Checkbox($OnOff) {
 							<td style="text-align:left;width: 50%">
 								AXN Informatique<br />
 								2 rue Claude Bernard - 41800 MONTOIRE SUR LE LOIR<br />
-								Tél. 02 54 67 00 10 - info@axn.fr
+								02 54 67 00 10 - info@axn.fr
 							</td>
 							<?php if (isset($pdf) AND $pdf === true) { ?>
 								<td style="text-align:right;width:50%;vertical-align:bottom;">Page [[page_cu]]/[[page_nb]]</td>

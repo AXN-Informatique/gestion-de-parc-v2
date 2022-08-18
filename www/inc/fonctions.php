@@ -667,7 +667,7 @@ function getPrintHeader()
 						<br>
 						2 rue Claude Bernard<br>
 						41800 MONTOIRE SUR LE LOIR<br>
-						Tél. 02 54 67 00 10
+						02 54 67 00 10
 					</td>
 				</tr>
 			</table>

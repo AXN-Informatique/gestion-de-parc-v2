@@ -16,8 +16,8 @@
 						<div style="font-size:16px;padding-left:10px;">
 							2 rue Claude Bernard <img src="img/puce_orange.gif" align="absmiddle">
 							41800 MONTOIRE SUR LE LOIR <img src="img/puce_orange.gif" align="absmiddle">
-							Tél : 02.54.67.00.10 <img src="img/puce_orange.gif" align="absmiddle">
-							EMail : info@axn.fr
+							02.54.67.00.10 <img src="img/puce_orange.gif" align="absmiddle">
+							info@axn.fr
 						</div>
 					</td>
 				</tr>
