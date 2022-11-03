@@ -405,7 +405,7 @@ while ($data = mysql_fetch_array($result))
 			                    <td class="TDFormData" nowrap><input type="text" name="date_achat" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="10" style="text-align:right;" value="<?=$date_achat;?>"></td>
 			                </tr><tr>
 			                    <td class="TDFormTitre" nowrap>Durée garantie <span style="color: red">&#42;</span></td>
-			                    <td class="TDFormData" nowrap><input type="text" name="duree_garantie" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$duree_garantie;?>"> an(s)</td>
+			                    <td class="TDFormData" nowrap><input type="text" name="duree_garantie" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$duree_garantie;?>"> mois</td>
 			                </tr><tr>
 								<td class="TDFormTitre" colspan="2"><?= spacer(1, 40) ?></td>
 							</tr>

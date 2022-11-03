@@ -3,6 +3,11 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.3.1 (2022-11-03)
+------------------
+
+* \#12879 - convertion de la durée de garantie en mois pour les postes
+
 1.3.0 (2022-08-18)
 ------------------
 
