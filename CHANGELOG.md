@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.3.2 (2022-11-03)
+------------------
+
+* \#9946 - correction sur le curseur de la recherche par défaut sur ouverture d'un select2
+
+
 1.3.1 (2022-11-03)
 ------------------
 
