@@ -713,11 +713,11 @@ function private_unlink($folder, $nom_fichier_physique) {
 // ---------------------------------------------------------------------
 /* redirect - Redirection javascript									
 */
-function redirect($page) {
-	if (empty($page)) $page = $_SERVER["PHP_SELF"];
-?>
-<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">self.location.href = "<?php echo $page; ?>"</SCRIPT>
-<?php
+function redirect($page = 'index.php') {
+	if (empty($page)) {
+        $page = $_SERVER["PHP_SELF"];
+    }
+    header('Location:/' . $page);
 }
 // ---------------------------------------------------------------------
 

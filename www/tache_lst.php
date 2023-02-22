@@ -1,4 +1,17 @@
 <?
+include_once "inc/config.php";
+/*
+			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM
+																											*/
+if ($_GET["id_cm"] && $LogProfil != "ADM"){
+    if (getrecordcount($TblCM, "id_client_fk =".$Log_id_client." AND id_cm=".$_GET["id_cm"])==0){
+        header('Location:/' );
+        return;
+    }
+}
+/*
+			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM
+																											*/
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
 include_once('inc/fonctions_calcul_synthese.php');
@@ -9,21 +22,6 @@ $annee_gestion_cm = "2007";
 $mois_gestion_cm = "08";
 
 
-/* 																											  
-			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM		  
-																											*/
-if ($_GET["id_cm"] && $LogProfil != "ADM"){
-	if (getrecordcount($TblCM, "id_client_fk =".$Log_id_client." AND id_cm=".$_GET["id_cm"])==0){
-?>
-<script language="JavaScript">
-	window.location.replace("index.php");
-</script>
-<?
-	}
-}
-/* 																											  
-			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM		  
-																											*/
 
 $id_cm = $_GET["id_cm"];
 $date_debut = $_GET["date_debut"];

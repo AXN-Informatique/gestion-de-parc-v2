@@ -17,11 +17,11 @@ include "inc/haut.php";
 <?
 /*
 1)	Si la variables "Log_login" n'est pas vide alors
-2)		Si connectï¿½ en tant que client ou Admin AXN avec client choisi
+2)		Si connecté en tant que client ou Admin AXN avec client choisi
 3) 			Si Admin AXN et que l'on affiche la liste
 				Alors Affiche liste des clients (index.liste_clt.php)
 				sinon Affiche renseignement clients (index.client.php)
-4)		Sinon Connectï¿½ en tant qu'administrateur sans choix de client
+4)		Sinon Connecté en tant qu'administrateur sans choix de client
 		Alors Affiche la liste des clients (index.liste_clt.php)
 		Et Affiche la listes des demandes d'interventions (index.axn.php)
 5)	Sinon Affiche le formulaire de connexion							  */

@@ -1,15 +1,19 @@
-#Gestion de parc
+# Gestion de parc
 
-### ParticularitÃ©s
+### Particularités
 
   - ce projet contient des balises courtes PHP **<?** au lieu de **<?php**
     - ajouter dans le fichier .htaccess la ligne **php_value short_open_tag 1** 
-    - pour une meilleure colorisation de la syntaxe, le prÃ©ciser dans la montÃ©e du projet de votre Ã©diteur 
+    - pour une meilleure colorisation de la syntaxe, le préciser dans la montée du projet de votre éditeur 
   - le fichier de connexion **connect.php** contient une connexion avec SSL.
-    - en local, supprimer ce paramÃ¨tre pour qu'il fonctionne 
+    - en local, supprimer ce paramètre pour qu'il fonctionne 
 
 ### Fichiers
 
-  - le fichier **/.htaccess** est propre Ã  chacun (redirection vers l'URL)
-  - le rÃ©pertoire **/\_procedure_fichier/** doit exister (gitkeep Ã  l'intÃ©rieur) et son contenu ignorÃ© (donnÃ©es client)
-  - le rÃ©pertoire **/stats/** est Ã  ignorer
+  - le fichier **/.htaccess** est propre à chacun (redirection vers l'URL)
+  - le répertoire **/\_procedure_fichier/** doit exister (gitkeep à l'intérieur) et son contenu ignoré (données client)
+  - le répertoire **/stats/** est à ignorer
+
+### Encodage
+
+  - L'encodage du projet est `windows-1252`. Votre IDE pourrait imposer l'`UTF-8`, vérifiez que ce n'est pas le cas. 

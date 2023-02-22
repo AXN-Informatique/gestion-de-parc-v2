@@ -25,6 +25,7 @@ function deconnexion_clt(){
 	$_SESSION["Log_client"] 		= $Log_client;																// mise en session de l'id_client
 	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client
 	$_SESSION["Log_ClientComplexe"]	= 0;																			// mode d'utilisation du client (Admin + user ou user seul)
+    $_SESSION['role'] = null;
 }
 // /déconnexion client par adminsitrateur AXN
 
@@ -46,6 +47,7 @@ function Connexion_axn()
 			$_SESSION["Log_login"] 			= "Administrateur";
 			$_SESSION["Log_client"]  		= "Client non choisi";
 			$_SESSION["Log_id_client"] 		= "0";
+            $_SESSION['role']               = 1;
 			break;
 		default	:
 			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs intervenant AXN. Contactez l'administrateur AXN.");
@@ -76,16 +78,21 @@ function Connexion_clt(){
 			{
 				$_SESSION["Log_login"] 		= $data2["app_login"];
 				$_SESSION["Log_ClientADM"]	= 0;
+                $_SESSION['role']                       = 4;
 			}
 			elseif ($data2["app_login_adm"] == $_POST["login"] && $data2["app_password_adm"] == $_POST["pass"])	// Connexion ADMINISTRATEUR CLIENT
 			{
 				$_SESSION["Log_login"] 		= $data2["app_login_adm"];
 				$_SESSION["Log_ClientADM"] 	= 1;
+                $_SESSION['role']                       = 3;
 			}
 			$_SESSION["Log_client"]			= $data2["raison_sociale"];
 			$_SESSION["Log_id_client"]		= $data2["id_client"];
 			$_SESSION["LogProfil"]			= "";
 			$_SESSION["Log_ClientComplexe"]	= $data2["client_complexe"];
+            if ($data2["client_complexe"] == "0") {
+                $_SESSION['role'] = 2;
+            }
 
 
 			// enregistre la connexion du client dans la table log
@@ -129,25 +136,26 @@ function connexion_axn_client(){
 
 /***************************************************************************** Programme  *****************************************************/
 $LogProfil = (isset($_SESSION["LogProfil"]) ? $_SESSION["LogProfil"] : '');
-
+?>
+<?php
 //  1)déconnexion
 if (isset($_GET["log"]) && $_GET["log"] == "delog"){
 	deconnexion();
-	redirect("index.php");
+	redirect();
 }
 // /1)déconnexion
 
 //  2)déconnexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
 if (isset($_GET["deconnect_client"]) && $_GET["deconnect_client"] == "delog" && $LogProfil == "ADM"){
 	deconnexion_clt();
-	redirect("index.php");
+	redirect();
 }
 // /2)déconnexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
 
 //  3)connexion administrateur AXN
 if (isset($_POST["login"]) && $_POST["login"] != ""){
 	Connexion_axn();
-	redirect("index.php");
+	redirect();
 }
 // /3)connexion administrateur AXN
 
@@ -157,7 +165,7 @@ if (isset($_GET["connect_client"]) && $_GET["connect_client"] != "" && $LogProfi
 	connexion_axn_client();
 	if ($_GET["id_demande_tache"]) 	redirect("clt_tache.php?id_demande_tache=".$_GET["id_demande_tache"]."&id_intervention=".$_GET["id_intervention"]);
 	elseif ($_GET["id_intervention"]) 	redirect("clt_tache.php?id_demande_tache=".$_GET["id_demande_tache"]."&id_intervention=".$_GET["id_intervention"]);
-	else					redirect("index.php");
+	else					redirect();
 	//redirect("index.php");
 }
 // /5)administrateur déjà connecté se connectant pour un client

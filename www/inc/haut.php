@@ -12,11 +12,31 @@ function getmicrotime(){
 }
 $debut = getmicrotime();
 
-include "config.php";
-include "connexion.php";
+include_once "config.php";
+include_once "connexion.php";
 
-if ($LogProfil == "ADM") $libelle_type_session = "Administrateur AXN";
-elseif (!empty($_SESSION["Log_login"])) {
+/**
+ * Routage : redirection vers index si les droits ne sont pas suffisants
+ */
+require_once "inc/permissions.php";
+
+if (preg_match('/^\/(?<route>.*)\.php/', $_SERVER['REQUEST_URI'], $matches)) {
+    if (isset($permissions[$matches['route']])) {
+        if ($_SESSION['role'] > $permissions[$matches['route']]) {
+            header('Location:/');
+            return;
+        }
+    } else {
+        if ($_SESSION['role'] > 1) {
+            header('Location:/');
+            return;
+        }
+    }
+}
+
+if ($LogProfil == "ADM") {
+    $libelle_type_session = "Administrateur AXN";
+} elseif (!empty($_SESSION["Log_login"])) {
 	if ($Log_ClientADM == 0) $libelle_type_session = "Utilisateur client";
 	else 					 $libelle_type_session = "Administrateur client";
 }
@@ -75,13 +95,23 @@ if (!empty($_SESSION["Log_login"])) {
 								<td width="100%">&nbsp;</td>
 								<td class="BoutonMenu3<?php echo get_menuh_current('index.php'); ?>" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('index.php'); ?>'" nowrap onclick="self.location.href='index.php'"><img src="img/ico_home.gif" align="absmiddle">&nbsp;Accueil</td>
 								<td style="color:#C6C4C4;">|</td>
-								<td class="BoutonMenu3<?php echo get_menuh_current('clt.php'); ?>" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('clt.php'); ?>'" nowrap onclick="self.location.href='clt.php?id_client=<?php echo $Log_id_client; ?>'"><img src="img/ico_btn_compte.gif" align="absmiddle">&nbsp;Mon compte</td>
+                                <?php
+                                if ($_SESSION['role'] === $roles['Super-Administrateur']):
+                                ?>
+								<td class="BoutonMenu3<?php echo get_menuh_current('clt.php'); ?>"
+                                    onMouseOver="this.className='BoutonMenu3On'"
+                                    onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('clt.php'); ?>'" nowrap onclick="self.location.href='clt.php?id_client=<?php echo $Log_id_client; ?>'">
+                                    <img src="img/ico_btn_compte.gif" align="absmiddle">&nbsp;Mon compte
+                                </td>
+                                <?php
+                                endif;
+                                ?>
 								<td style="color:#C6C4C4;">|</td>
 								<td class="BoutonMenu3<?php echo get_menuh_current('procedure.php'); ?>" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('procedure.php'); ?>'" nowrap onclick="self.location.href='procedure.php'"><img src="img/ico_btn_contrat.gif" align="absmiddle">&nbsp;Mes procédures</td>
 								<td style="color:#C6C4C4;">|</td>
-								<td class="BoutonMenu3<?php echo get_menuh_current('contacts_axn.php'); ?>" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('contacts_axn.php'); ?>'" nowrap onclick="self.location.href='http://www.axn-informatique.com/lentreprise/lequipe.html'"><img src="img/ico_btn_users_axn.gif" align="absmiddle">&nbsp;L'équipe AXN</td>
+								<td class="BoutonMenu3<?php echo get_menuh_current('contacts_axn.php'); ?>" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3<?php echo get_menuh_current('contacts_axn.php'); ?>'" nowrap onclick="self.location.href='https://www.axn.fr/qui-sommes-nous/'"><img src="img/ico_btn_users_axn.gif" align="absmiddle">&nbsp;L'équipe AXN</td>
 								<td style="color:#C6C4C4;">|</td>
-								<td class="BoutonMenu3Off" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3Off'" nowrap onclick="window.open('http://www.axn.fr')"><img src="img/ico_link.gif" align="absmiddle">&nbsp;www.axn.fr</td>
+								<td class="BoutonMenu3Off" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3Off'" nowrap onclick="window.open('https://www.axn.fr')"><img src="img/ico_link.gif" align="absmiddle">&nbsp;www.axn.fr</td>
 								<td style="color:#C6C4C4;">|</td>
 								<td class="BoutonMenu3Off" onMouseOver="this.className='BoutonMenu3On'" onMouseOut="this.className='BoutonMenu3Off'" nowrap onclick="self.location.href='index.php?log=delog'"><img src="img/ico_deconnexion.gif" align="absmiddle">&nbsp;Déconnexion</td>
 							</tr>
@@ -188,14 +218,18 @@ if (!empty($_SESSION["Log_login"])) {
 		}
 
 		get_menubox_titre("Parc informatique");
-		echo '<div><a href="clt_poste_lst.php" class="'.get_menubox_current("clt_poste_lst.php").'">Postes</a></div>';
-		echo '<div><a href="clt_imprimante.php" class="'.get_menubox_current("clt_imprimante.php").'">Imprimantes</a></div>';
-		echo '<div><a href="clt_element_reseau.php" class="'.get_menubox_current("clt_element_reseau.php").'">éléments réseau</a></div>';
-		echo '<div><a href="clt_element_telecom.php" class="'.get_menubox_current("clt_element_telecom.php").'">Éléments télécom</a></div>';
-		echo '<div><a href="clt_logiciel.php" class="'.get_menubox_current("clt_logiciel.php").'">Logiciels client</a></div>';
-		echo '<div><a href="clt_utilisateur.php" class="'.get_menubox_current("clt_utilisateur.php").'">Utilisateurs</a></div>';
-        echo '<div><a href="clt_service.php" class="'.get_menubox_current("clt_service.php").'">Services</a></div>';
-		echo '<div><a href="clt_objets_compte_rendu.php" class="'.get_menubox_current("clt_objets_compte_rendu.php").'">Objets de compte-rendu</a></div>';
+        if ($LogProfil === "ADM" || (intval($Log_ClientComplexe) === $Log_ClientADM)) {
+            echo '<div><a href="clt_poste_lst.php" class="' . get_menubox_current("clt_poste_lst.php") . '">Postes</a></div>';
+        }
+        if ($LogProfil == "ADM") {
+            echo '<div><a href="clt_imprimante.php" class="' . get_menubox_current("clt_imprimante.php") . '">Imprimantes</a></div>';
+            echo '<div><a href="clt_element_reseau.php" class="' . get_menubox_current("clt_element_reseau.php") . '">éléments réseau</a></div>';
+            echo '<div><a href="clt_element_telecom.php" class="' . get_menubox_current("clt_element_telecom.php") . '">Éléments télécom</a></div>';
+            echo '<div><a href="clt_logiciel.php" class="' . get_menubox_current("clt_logiciel.php") . '">Logiciels client</a></div>';
+            echo '<div><a href="clt_utilisateur.php" class="' . get_menubox_current("clt_utilisateur.php") . '">Utilisateurs</a></div>';
+            echo '<div><a href="clt_service.php" class="' . get_menubox_current("clt_service.php") . '">Services</a></div>';
+            echo '<div><a href="clt_objets_compte_rendu.php" class="' . get_menubox_current("clt_objets_compte_rendu.php") . '">Objets de compte-rendu</a></div>';
+        }
 		echo '<div><a href="clt_tache.php" class="'.get_menubox_current("clt_tache.php").'">Interventions</a></div>';
 		get_menubox_end();
 		/*
