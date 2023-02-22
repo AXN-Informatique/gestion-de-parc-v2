@@ -6,7 +6,6 @@
  */
 $permissions = array(
     'index'         => 4,
-    ''              => 4,
     'clt_tache'     => 4,
     'procedure'     => 4,
     'tache_lst'     => 3,

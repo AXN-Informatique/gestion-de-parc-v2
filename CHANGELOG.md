@@ -1,6 +1,11 @@
 Changelog
 =========
 
+1.4.1 (2023-02-22)
+------------------
+
+* On ôte l'accès rapide qui n'emmenait plus nulle part.
+
 1.4.0 (2023-02-22)
 ------------------
 

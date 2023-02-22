@@ -46,6 +46,7 @@
 					</td>
 					<td valign="top">
 <?
+if ($_SESSION['role'] === $roles['Super-Administrateur']):
 			WriteBoxDataBegin("&nbsp;<img src=\"img/ico_acces_rapide.gif\" align=\"absmiddle\">&nbsp;Accès rapide", "");
 ?>
 						<table _width="100%" border="0" cellspacing="02" cellpadding="02">
@@ -126,6 +127,7 @@
 						</table>
 <?
 			WriteBoxDataEnd();
+            endif;
 ?>
 					</td>
 				</tr>
