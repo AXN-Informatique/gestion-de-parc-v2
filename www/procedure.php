@@ -1,4 +1,16 @@
 <?
+include_once "inc/config.php";
+/*
+ * On vérifie que la procédure appartient au client connecté
+ */
+if ($_GET["id_procedure"] && $LogProfil != "ADM"){
+    if (getrecordcount($TblProcedure, "id_client_fk =".$Log_id_client." AND id_procedure=".$_GET["id_procedure"])==0){
+        header('Location:/' );
+        return;
+    }
+}
+/****/
+
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
 
