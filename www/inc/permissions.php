@@ -9,7 +9,8 @@ $permissions = array(
     'clt_tache'     => 4,
     'procedure'     => 4,
     'tache_lst'     => 3,
-    'clt_poste_lst' => 3
+    'clt_poste_lst' => 3,
+    'clt_poste_frm' => 3
 );
 
 $roles = array(
