@@ -84,7 +84,7 @@ if ($id_client != ""){
 		else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 		if ($id_site == $data["id_site"]){$Class = "TDDataListOver";}
 ?>
-	<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_site_pop.php?id_client=<?= $id_client;?>&id_site=<?= $data["id_site"]; ?>'">
+	<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_site_pop.php?id_client=<?= $id_client;?>&id_site=<?= $data["id_site"]; ?>'">
 		<td nowrap><?= $data["nom_site"]; ?></td>
 		<td nowrap><?= $data["adresse"]; ?></td>
 		<td nowrap><?= $data["cp"]." ".$data["ville"]; ?></td>

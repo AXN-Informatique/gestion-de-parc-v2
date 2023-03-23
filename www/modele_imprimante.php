@@ -170,7 +170,7 @@ while ($data = mysql_fetch_array($result))
 	if (is_null($data["t11_actif"]) || $data["t11_actif"] == 0) { $ImgActif = "&nbsp;"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_imprimante_modele=<?= $data["id_imprimante_modele"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_imprimante_modele=<?= $data["id_imprimante_modele"]; ?>'">
 					<td nowrap><?= $data["marque"]; ?></td>
 					<td nowrap><?= $data["modele_imprimante"]; ?></td>
 					<td nowrap><?= $data["techno"]; ?></td>

@@ -316,7 +316,7 @@ function WriteBoxData2Begin($DisplayElementName, $Titre, $Align, $Img, $Alt, $On
 	if ($DisplayElementName != "")
 	{
 ?>
-						&nbsp;<img src="img/up.gif" name="updown<?=$DisplayElementName;?>" style="cursor:hand;" alt="Masquer" align="absmiddle" onclick="DisplayIt('<?=$DisplayElementName;?>', 'updown<?=$DisplayElementName;?>')">&nbsp;
+						&nbsp;<img src="img/up.gif" name="updown<?=$DisplayElementName;?>" style="cursor:pointer;" alt="Masquer" align="absmiddle" onclick="DisplayIt('<?=$DisplayElementName;?>', 'updown<?=$DisplayElementName;?>')">&nbsp;
 <?
 	}
 ?>						

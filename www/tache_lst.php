@@ -175,7 +175,7 @@ while ($data = mysql_fetch_array($result))
 		$chemin = "clt_tache.php?id_demande_tache=".$data["id_demande_tache"]."&id_intervention=".$data["id_intervention"];
 	}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?php echo $chemin;?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?php echo $chemin;?>'">
 					<td nowrap><?= $data["num_tache_client"]." - ".$data["num_intervention_demande"]; ?></td>
 					<td><?= dateustofr($data["date_realisation"]);?></td>
 					<td><?= getunicdata($TblDemandeInter,'id_demande_tache='.$data["id_demande_tache_fk"],'titre'); ?></td>
@@ -249,7 +249,7 @@ for ($num_mois = 0; $num_mois < $Duree; $num_mois++){
 	if ($annee_debut.$mois_debut >= $annee_gestion_cm.$mois_gestion_cm){
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-					<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;">
+					<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;">
 						<td align="right" bgcolor="#fdeabc" onclick="affiche_detail('<?php echo $date_debut;?>','<?php echo $date_fin;?>','<?php echo $date_fr;?>');">
 							<?=$date_fr;?>
 						</td>

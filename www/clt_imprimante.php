@@ -239,7 +239,7 @@ if ($Log_ClientComplexe == 1)   // on est en mode Admin/User chez le client
         
         if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='clt_tache.php?id_imprimante=<?=$id_imprimante;?>&id_tache=<?= $data["id_tache"]; ?>'">
+                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_tache.php?id_imprimante=<?=$id_imprimante;?>&id_tache=<?= $data["id_tache"]; ?>'">
                     <td><?= $data["num_tache_client"]; ?></td>
                     <td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
                     <td><?= $data["description_tache"]; ?></td>
@@ -289,7 +289,7 @@ if ($Log_ClientComplexe == 1)   // on est en mode Admin/User chez le client
         
         $Class = "TDDataListTacheTerminee";
 ?>
-                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'"  style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_imprimante=<?=$id_imprimante;?>&id_tache=<?= $data["id_tache"]; ?>'">
+                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'"  style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_imprimante=<?=$id_imprimante;?>&id_tache=<?= $data["id_tache"]; ?>'">
                     <td><?= $data["num_tache_client"]; ?></td>
                     <td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
                     <td><?= $data["description_tache"]; ?></td>
@@ -340,7 +340,7 @@ while ($data = mysql_fetch_array($result))
     if (is_null($data["t10_actif"]) || $data["t10_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
     else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_imprimante=<?= $data["id_imprimante"]; ?>'">
+                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_imprimante=<?= $data["id_imprimante"]; ?>'">
                     <td nowrap><?= $data["nom_imprimante"]; ?></td>
                     <td nowrap><?= $Modele; ?></td>
                     <td nowrap><?= $data["chemin_reseau"]; ?></td>

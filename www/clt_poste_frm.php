@@ -766,7 +766,7 @@ if ($id_poste != "")
 		$Protocole = GetUnicData($TblListe, "id_liste = ".$data["id_protocole_fk"], "libelle");
 		if ($data["dhcp"] == 0) { $adresseip = $data["adresse_ip"]; } else { $adresseip = "DHCP"; }
 ?>
-				<tr class="TDDataList1" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='TDDataList1'" <?if ($LogProfil == "ADM"){?>style="cursor:hand;" onclick="popup('clt_poste_protocole_frm.php?id_poste=<?=$id_poste;?>&id_protocole_fk=<?=$data["id_protocole_fk"];?>', 'pop_AddTo_poste', 'yes', 400, 250, 'yes', 1)"<?}?>>
+				<tr class="TDDataList1" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='TDDataList1'" <?if ($LogProfil == "ADM"){?>style="cursor:pointer;" onclick="popup('clt_poste_protocole_frm.php?id_poste=<?=$id_poste;?>&id_protocole_fk=<?=$data["id_protocole_fk"];?>', 'pop_AddTo_poste', 'yes', 400, 250, 'yes', 1)"<?}?>>
 					<td nowrap><?= $Protocole; ?></td>
 					<td nowrap><?= $adresseip; ?></td>
 					<td nowrap><?= $data["nom_ordinateur"]; ?></td>
@@ -939,7 +939,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>
@@ -1000,7 +1000,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		
 		$Class = "TDDataListTacheTerminee";
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>

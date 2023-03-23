@@ -159,7 +159,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>
@@ -210,7 +210,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
 		$Class = "TDDataListTacheTerminee";
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>
@@ -257,7 +257,7 @@ while ($data = mysql_fetch_array($result))
 	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
 					<td nowrap><?= $data["libelle_element"]; ?></td>
 					<td nowrap><?= nl2br($data["caracteristiques_element"]); ?></td>
 					<td nowrap><?= $data["adresse_ip"]; ?></td>

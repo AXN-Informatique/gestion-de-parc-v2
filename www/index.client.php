@@ -196,7 +196,7 @@ while ($data = mysql_fetch_array($result))
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_demande_tache'] == $data["id_demande_tache"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td nowrap><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td nowrap><?= $Materiel; ?></td>

@@ -293,7 +293,7 @@ while ($data = mysql_fetch_array($result))
 /*	$NBPostes	= GetRecordCount($TblPosteLogiciel, " id_client_logiciel_fk = ".$data["id_client_logiciel"]);
 	if ($NBPostes > 1) { $LibPoste = " postes"; } else { $LibPoste = " poste"; }*/
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_client_logiciel=<?= $data["id_client_logiciel"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_client_logiciel=<?= $data["id_client_logiciel"]; ?>'">
 					<td nowrap><?= $data["editeur"]; ?></td>
 					<td nowrap><?= $data["nom_logiciel"]; ?></td>
 					<td nowrap><?= $data["num_serie"]; ?></td>
