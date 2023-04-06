@@ -1,6 +1,11 @@
 Changelog
 =========
 
+1.4.2 (2023-04-06)
+------------------
+
+* \#13737 - Décochage par défaut de la case "Envoyer l'intervention par e-mail".
+
 1.4.1 (2023-02-22)
 ------------------
 

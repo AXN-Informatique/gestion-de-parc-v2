@@ -312,7 +312,7 @@ if ($_POST["submit"] != "") {
 			$Service = GetUnicData($TblService, "id_service = ".$id_service_fk, "nom_service");
 		}
 
-		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cochée "Envoyer l'intervention par mail" n'a pas été décochée
+		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cocher "Envoyer l'intervention par mail" est cochée
 			if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
 			SendMailTache2($Format, $MailTo, $TblClient, $TblTache, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 		}
@@ -1077,7 +1077,7 @@ if ($Log_ClientADM == 1){
                     <div
                         style="background-color: #FFEEC6; width: 300px; height: 40px; border: solid 1px #E0AD37; padding-top: 8px;">
                         <input type="checkbox" name="chk_envoi_mail"
-                            value="1" checked>
+                            value="1">
                         Envoyer l'intervention par e-mail
                     </div>
                 </div>
