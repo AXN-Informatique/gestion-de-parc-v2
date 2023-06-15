@@ -13,8 +13,33 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 	// requete																																								
 	//CONCAT(MONTH(date_realisation),'/',YEAR(date_realisation)),
 	$query	=	"
-	select `poste`.`id_poste` AS `id_poste`, IF(`poste`.`poste_actif`, 'ACTIF', 'INACTIF') AS `actif`, `t01_client`.`raison_sociale` AS `Client`,`poste`.`nom_poste` AS `Nom du poste`,ifnull(convert(date_format(`poste`.`date_achat`,_utf8'%d/%m/%Y') using utf8),_utf8'') AS `Date d'achat`,ifnull((to_days(curdate()) - to_days(`poste`.`date_achat`)),_utf8'') AS `Ancienneté en jours`,ifnull(replace(convert(format(((to_days(curdate()) - to_days(`poste`.`date_achat`)) / (365 / 12)),2) using utf8),_utf8'.',_utf8','),_utf8'') AS `Ancienneté en mois`,ifnull(replace(convert(format(((to_days(curdate()) - to_days(`poste`.`date_achat`)) / 365),2) using utf8),_utf8'.',_utf8','),_utf8'') AS `Ancienneté en années`,ifnull(`liste_marque`.`libelle`,_latin1'') AS `Marque`,ifnull(`liste_type_poste`.`libelle`,_latin1'') AS `Type de poste`,ifnull(`t14_poste_modele`.`modele_poste`,_latin1'') AS `Modèle`,ifnull(`poste`.`num_serie`,_latin1'') AS `N° série`,ifnull(`t17_site`.`nom_site`,_latin1'') AS `Site`,ifnull(`t12_service`.`nom_service`,_latin1'') AS `Service`,ifnull(`poste`.`duree_garantie`,_utf8'') AS `Garantie` from ((((((`t03_poste` `poste` left join `t01_client` on((`t01_client`.`id_client` = `poste`.`id_client_fk`))) left join `t17_site` on((`t17_site`.`id_site` = `poste`.`id_site_fk`))) left join `t12_service` on((`t12_service`.`id_service` = `poste`.`id_service_fk`))) left join `t14_poste_modele` on((`t14_poste_modele`.`id_poste_modele` = `poste`.`id_poste_modele_fk`))) left join `t00_liste` `liste_marque` on((`liste_marque`.`id_liste` = `t14_poste_modele`.`id_marque_fk`))) left join `t00_liste` `liste_type_poste` on((`liste_type_poste`.`id_liste` = `t14_poste_modele`.`id_type_poste_fk`))) 
-order by `t01_client`.`raison_sociale`,`poste`.`date_achat`
+		SELECT 
+		    `poste`.`id_poste` AS `id_poste`
+		    , IF(`poste`.`poste_actif`, 'ACTIF', 'INACTIF') AS `actif`
+		    , `t01_client`.`raison_sociale` AS `Client`
+		    ,`poste`.`nom_poste` AS `Nom du poste`
+		    ,IFNULL(convert(date_format(`poste`.`date_achat`,_utf8'%d/%m/%Y') using utf8),_utf8'') AS `Date d'achat`
+		    ,IFNULL((to_days(curdate()) - to_days(`poste`.`date_achat`)),_utf8'') AS `Ancienneté en jours`
+		    ,IFNULL(replace(convert(format(((to_days(curdate()) - to_days(`poste`.`date_achat`)) / (365 / 12)),2) using utf8),_utf8'.',_utf8','),_utf8'') AS `Ancienneté en mois`
+		    ,IFNULL(replace(convert(format(((to_days(curdate()) - to_days(`poste`.`date_achat`)) / 365),2) using utf8),_utf8'.',_utf8','),_utf8'') AS `Ancienneté en années`
+		    ,IFNULL(`liste_marque`.`libelle`,_latin1'') AS `Marque`
+		    ,IFNULL(`liste_type_poste`.`libelle`,_latin1'') AS `Type de poste`
+		    ,IFNULL(`liste_os`.`libelle`,_latin1'') AS `Système exploitation`
+		    ,IFNULL(`t14_poste_modele`.`modele_poste`,_latin1'') AS `Modèle`
+		    ,IFNULL(`poste`.`num_serie`,_latin1'') AS `N° série`
+		    ,IFNULL(`t17_site`.`nom_site`,_latin1'') AS `Site`
+		    ,IFNULL(`t12_service`.`nom_service`,_latin1'') AS `Service`
+		    ,IFNULL(`poste`.`duree_garantie`,_utf8'') AS `Garantie` 
+		    
+		FROM `t03_poste` `poste` 
+		    LEFT JOIN `t01_client` ON `t01_client`.`id_client` = `poste`.`id_client_fk`
+		    LEFT JOIN `t17_site` ON `t17_site`.`id_site` = `poste`.`id_site_fk`
+		    LEFT JOIN `t12_service` ON `t12_service`.`id_service` = `poste`.`id_service_fk`
+		    LEFT JOIN `t14_poste_modele` ON `t14_poste_modele`.`id_poste_modele` = `poste`.`id_poste_modele_fk`
+		    LEFT JOIN `t00_liste` `liste_marque` ON `liste_marque`.`id_liste` = `t14_poste_modele`.`id_marque_fk`
+		    LEFT JOIN `t00_liste` `liste_type_poste` ON `liste_type_poste`.`id_liste` = `t14_poste_modele`.`id_type_poste_fk` 
+		    LEFT JOIN `t00_liste` liste_os  ON `liste_os`.`id_liste` = `poste`.`id_os_fk`
+		ORDER BY `t01_client`.`raison_sociale`,`poste`.`date_achat`
 	";
 
 	$result	=	mysql_query($query);
@@ -32,6 +57,7 @@ order by `t01_client`.`raison_sociale`,`poste`.`date_achat`
 						<td>Ancienneté en années</td>
 						<td>Marque</td>
 						<td>Type de poste</td>
+						<td>Système d'exploitation</td>
 						<td>Modèle</td>
 						<td>N° série</td>
 						<td>Site</td>
@@ -55,6 +81,7 @@ order by `t01_client`.`raison_sociale`,`poste`.`date_achat`
 			$text .= "<td>". $data["Ancienneté en années"] ."</td>";
 			$text .= "<td>". $data["Marque"] ."</td>";
 			$text .= "<td>". $data["Type de poste"] ."</td>";
+			$text .= "<td>". $data["Système exploitation"] ."</td>";
 			$text .= "<td>". $data["Modèle"] ."</td>";
 			$text .= "<td>". $data["N° série"] ."</td>";
 			$text .= "<td>". $data["Site"] ."</td>";

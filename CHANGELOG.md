@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.4.1 (2023-06-15)
+------------------
+
+* \#14223 - Ajout du système d'exploitation dans l'export des postes
+
+
 1.4.0 (2023-02-22)
 ------------------
 
