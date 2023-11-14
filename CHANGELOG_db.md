@@ -1,6 +1,14 @@
 Gestion de parc AXN
 ===============
 
+14/11/2023
+----------
+
+> -- #15301
+
+ALTER TABLE t90_contrat_maintenance
+    ADD COLUMN excedent_facturable TINYINT NOT NULL DEFAULT 1;
+
 10/08/2021 
 ----------
 

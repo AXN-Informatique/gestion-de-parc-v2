@@ -3,6 +3,12 @@ Changelog
 
 > <code>mettre à jour le n° version dans fichier inc/bas</code>
 
+1.4.0 (2023-11-14)
+------------------
+
+* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance
+
+
 1.3.2 (2022-11-03)
 ------------------
 

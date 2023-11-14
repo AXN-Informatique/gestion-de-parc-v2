@@ -36,6 +36,8 @@ if ($_POST["sub"] != ""){
 	$excedent_autorise		= $excedent_autorise_h.":".$excedent_autorise_m;
 	
 	($_POST["plafonner"] == 1) ? $plafonner = $_POST["plafonner"] : $plafonner = 0;
+    ($_POST["excedent_facturable"] == 1) ? $excedentFacturable = $_POST["excedent_facturable"] : $plafonner = 0;
+
     $plafond_h 	= (empty($_POST["plafond_h"])) ? "00" : $_POST["plafond_h"];
     $plafond_m	= (empty($_POST["plafond_m"])) ? "00" : $_POST["plafond_m"];
     $plafond		= $plafond_h.":".$plafond_m;
@@ -62,6 +64,7 @@ if ($_POST["sub"] != ""){
 					paiement			  = '".$_POST["paiement"]."',
 					excedent_autorise	  = '".$excedent_autorise."',
 					plafonner             = '".$plafonner."',
+					excedent_facturable   = '".$excedentFacturable."',
 					plafond               = '".$plafond."',
 					id_site_cm_fk		  = '".$_POST["id_site_cm_fk"]."',
 					solde_initial		  = '".$solde."',
@@ -193,6 +196,7 @@ if ( $id_cm != ""){
 		$paiement				= $data["paiement"];
 		$excedent_autorise		= $data["excedent_autorise"];
 		$plafonner              = $data["plafonner"];
+		$excedentFacturable     = $data["excedent_facturable"];
 		$plafond                = $data["plafond"];
 		$id_site_cm_fk			= $data["id_site_cm_fk"];
 		$solde_initial			= $data["solde_initial"];
@@ -361,6 +365,12 @@ while ($data = mysql_fetch_array($result))
 									</select>
 								</td>
 							</tr>
+                            <tr>
+                                <td class="TDFormTitre" align="right">Excédent facturable</td>
+                                <td class="TDFormData">
+                                    <input type="checkbox" name="excedent_facturable" value="1" <? if ($excedentFacturable == 1) { ?>checked="checked"<? } ?>>
+                                </td>
+                            </tr>
 							<tr>
 								<td class="TDFormTitre" align="right">Excédent autorisé</td>
 								<td class="TDFormData" nowrap>
