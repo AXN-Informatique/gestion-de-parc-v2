@@ -573,7 +573,7 @@ while ($data = mysql_fetch_array($result))
 	$quantite_H = strtok($data["quantite"],":");
 	$quantite_M = strtok(":");
 ?>
-							<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;">
+							<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;">
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'"><?= $data["raison_sociale"] ?></td>
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'" nowrap><?= $data["num_cm"] ?></td>
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'" nowrap><?= $data["type"] ?></td>

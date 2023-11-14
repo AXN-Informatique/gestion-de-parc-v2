@@ -1,4 +1,17 @@
 <?
+include_once "inc/config.php";
+/*
+			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM
+																											*/
+if ($_GET["id_cm"] && $LogProfil != "ADM"){
+    if (getrecordcount($TblCM, "id_client_fk =".$Log_id_client." AND id_cm=".$_GET["id_cm"])==0){
+        header('Location:/' );
+        return;
+    }
+}
+/*
+			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM
+																											*/
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
 include_once('inc/fonctions_calcul_synthese.php');
@@ -9,21 +22,6 @@ $annee_gestion_cm = "2007";
 $mois_gestion_cm = "08";
 
 
-/* 																											  
-			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM		  
-																											*/
-if ($_GET["id_cm"] && $LogProfil != "ADM"){
-	if (getrecordcount($TblCM, "id_client_fk =".$Log_id_client." AND id_cm=".$_GET["id_cm"])==0){
-?>
-<script language="JavaScript">
-	window.location.replace("index.php");
-</script>
-<?
-	}
-}
-/* 																											  
-			Si on se trouve sur les CM, verification que les utilisateurs n'accède bien qu'à leurs CM		  
-																											*/
 
 $id_cm = $_GET["id_cm"];
 $date_debut = $_GET["date_debut"];
@@ -177,7 +175,7 @@ while ($data = mysql_fetch_array($result))
 		$chemin = "clt_tache.php?id_demande_tache=".$data["id_demande_tache"]."&id_intervention=".$data["id_intervention"];
 	}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?php echo $chemin;?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?php echo $chemin;?>'">
 					<td nowrap><?= $data["num_tache_client"]." - ".$data["num_intervention_demande"]; ?></td>
 					<td><?= dateustofr($data["date_realisation"]);?></td>
 					<td><?= getunicdata($TblDemandeInter,'id_demande_tache='.$data["id_demande_tache_fk"],'titre'); ?></td>
@@ -251,7 +249,7 @@ for ($num_mois = 0; $num_mois < $Duree; $num_mois++){
 	if ($annee_debut.$mois_debut >= $annee_gestion_cm.$mois_gestion_cm){
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-					<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;">
+					<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;">
 						<td align="right" bgcolor="#fdeabc" onclick="affiche_detail('<?php echo $date_debut;?>','<?php echo $date_fin;?>','<?php echo $date_fr;?>');">
 							<?=$date_fr;?>
 						</td>

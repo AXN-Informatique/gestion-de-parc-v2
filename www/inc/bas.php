@@ -7,7 +7,13 @@
                         <?php
                         // affichage de la version uniquement pour les utilisateurs AXN
                         if ($LogProfil == 'ADM'){
-                            echo "<br><a href=\"changelog.php\" target=\"_blank\" style=\"font-family:trebuchet ms;font-weight:bold;font-size:10px;\">v1.3.2</a>";
+                            echo '<br>'
+                                . "\n"
+                                . '<a href="changelog.php" target="_blank" style="font-family:trebuchet ms;font-weight:bold;font-size:10px;">'
+                                . "\n"
+                                . file_get_contents('../version')
+                                . "\n"
+                                .'</a>';
                         }
                         ?>
 					</td>

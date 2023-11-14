@@ -397,7 +397,7 @@ function CheckForm()
 			if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 			if ($_GET['id_client'] == $data["id_client"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='<?=$ShortFileName;?>?id_client=<?= $data["id_client"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='<?=$ShortFileName;?>?id_client=<?= $data["id_client"]; ?>'">
 					<td nowrap><?= $data["raison_sociale"]; ?></td>
 					<td nowrap><?= $data["cp"]." ".$data["ville"]; ?></td>
 					<td nowrap><?= $data["tel"]; ?></td>

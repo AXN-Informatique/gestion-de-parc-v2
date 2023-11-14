@@ -1,4 +1,16 @@
 <?
+include_once "inc/config.php";
+/*
+ * On vérifie que la procédure appartient au client connecté
+ */
+if ($_GET["id_procedure"] && $LogProfil != "ADM"){
+    if (getrecordcount($TblProcedure, "id_client_fk =".$Log_id_client." AND id_procedure=".$_GET["id_procedure"])==0){
+        header('Location:/' );
+        return;
+    }
+}
+/****/
+
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
 
@@ -254,7 +266,7 @@ while ($data = mysql_fetch_array($result)) {
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_procedure'] == $data["id_procedure"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_procedure=<?= $data["id_procedure"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_procedure=<?= $data["id_procedure"]; ?>'">
 					<td nowrap><?= $data["titre_procedure"]; ?></td>
 <?php
 if (!$ReadOnly) {

@@ -46,6 +46,7 @@
 					</td>
 					<td valign="top">
 <?
+if ($_SESSION['role'] === $roles['Super-Administrateur']):
 			WriteBoxDataBegin("&nbsp;<img src=\"img/ico_acces_rapide.gif\" align=\"absmiddle\">&nbsp;Accès rapide", "");
 ?>
 						<table _width="100%" border="0" cellspacing="02" cellpadding="02">
@@ -126,6 +127,7 @@
 						</table>
 <?
 			WriteBoxDataEnd();
+            endif;
 ?>
 					</td>
 				</tr>
@@ -194,7 +196,7 @@ while ($data = mysql_fetch_array($result))
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_demande_tache'] == $data["id_demande_tache"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td nowrap><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td nowrap><?= $Materiel; ?></td>

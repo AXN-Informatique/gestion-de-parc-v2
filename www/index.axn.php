@@ -52,7 +52,13 @@
 				$Etat  = GetUnicData($TblListe, "id_liste = ".$data["id_etat_fk"], "libelle");
 			}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" title="Voir la demande d'intervention" style="cursor:hand;" onclick="self.location.href='index.php?connect_client=<?= $data["id_client_fk"]; ?>&id_tache=<?= $data["id_tache"]; ?>'">
+				<tr class="<?=$Class;?>"
+                    onMouseOver="this.className='TDDataListOver'"
+                    onMouseOut="this.className='<?=$Class;?>'"
+                    title="Voir la demande d'intervention"
+                    style="cursor: pointer;"
+                    onclick="self.location.href='index.php?connect_client=<?= $data["id_client_fk"]; ?>&id_tache=<?= $data["id_tache"]; ?>'"
+                >
 					<td nowrap><?= $NomClient; ?></td>
 					<td nowrap><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>

@@ -1,7 +1,25 @@
 Changelog
 =========
 
-> <code>mettre à jour le n° version dans fichier inc/bas</code>
+1.4.2 (2023-04-06)
+------------------
+
+* \#13737 - Décochage par défaut de la case "Envoyer l'intervention par e-mail".
+
+1.4.1 (2023-02-22)
+------------------
+
+* On ôte l'accès rapide qui n'emmenait plus nulle part.
+
+1.4.0 (2023-02-22)
+------------------
+
+* \#13374 - Restriction des menus pour les clients en fonction de leur rôle
+* \#13374 - Création de rôles pour restreindre l'accès aux pages
+* Le javascript pour rediriger, ce n'est pas une bonne idée (en particulier si c'est pour ne pas laisser l'accès à une page).
+* Tous les clients pouvaient voir toutes les procédures.
+* Les liens du top-menu étaient morts.
+* Ajout de la version dans un fichier dédié.
 
 1.4.0 (2023-11-14)
 ------------------

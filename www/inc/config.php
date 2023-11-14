@@ -37,13 +37,13 @@ $FileName			= $_SERVER['SCRIPT_NAME']."?".$_SERVER['QUERY_STRING'];
 $ShortFileName		= $_SERVER['SCRIPT_NAME'];
 define("FILE_NAME", substr ($_SERVER['PHP_SELF'], strrpos($_SERVER['PHP_SELF'], "/") +1));
 
-include "fonctions.php";
+include_once "fonctions.php";
 
 if (empty($_SESSION["Log_login"])) {		// pas de session de connexion
 	if (FILE_NAME != "index.php") {				// l'utilisateur n'est pas sur la de formulaire de connexion
 		$querystrings = ($_SERVER["QUERY_STRING"]) ? "?".$_SERVER["QUERY_STRING"] : "";
 		//redirect("index.php?page=".$ShortFileName.$querystrings);
-		redirect("index.php");
+		redirect();
 	}
 }
 
@@ -77,6 +77,7 @@ else
 	$Log_id_client		= $_SESSION["Log_id_client"];
 	$Log_ClientADM 		= (isset($_SESSION["Log_ClientADM"])) ? $_SESSION["Log_ClientADM"] : "";
 	$Log_ClientComplexe = $_SESSION["Log_ClientComplexe"];
+    $role               = $_SESSION['role'];
 
 	// constante de fin de clause SQL pour les tables spécifiques
 	$SQL_AndClient 			= " AND id_client_fk = ".$Log_id_client;
@@ -196,4 +197,5 @@ define("TYPE_IMMO_TELECOM"		,218);
 //define ("ID_CLIENT_HORS_CM", "39");		// local
 define ("ID_CLIENT_HORS_CM", "66");			// prod
 //
+
 ?>
