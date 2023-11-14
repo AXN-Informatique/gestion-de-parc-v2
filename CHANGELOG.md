@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.5.0 (2023-11-14)
+------------------
+
+* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance
+
+
 1.4.2 (2023-04-06)
 ------------------
 
@@ -20,11 +26,6 @@ Changelog
 * Tous les clients pouvaient voir toutes les procédures.
 * Les liens du top-menu étaient morts.
 * Ajout de la version dans un fichier dédié.
-
-1.4.0 (2023-11-14)
-------------------
-
-* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance
 
 
 1.3.2 (2022-11-03)
