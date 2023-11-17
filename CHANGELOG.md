@@ -13,7 +13,7 @@ Changelog
 
 * \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance
 * \#15381 - Gestion des intervenant_id NULL dans le cas d'un ajout de pièce jointe par le client
-
+* \#15381 - Ajout de champs obligatoires dans la saisie des contrats de maintenance
 
 1.4.2 (2023-04-06)
 ------------------

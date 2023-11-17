@@ -225,7 +225,7 @@ WriteTitrePage("Contrats de maintenance", "");?>
 <?			WriteBoxData2Begin("", "&nbsp;Identification du contrat", "", "", "", "");?>
 						<table width="100%" border="0" cellspacing="0" cellpadding="2">
 							<tr>
-								<td class="TDFormTitre" nowrap align="right">Client</td>
+								<td class="TDFormTitre" nowrap align="right">Client*</td>
 								<td class="TDFormData">
 								<select name="id_client_fk">
 										<option value=""></option>
@@ -242,23 +242,23 @@ while ($data = mysql_fetch_array($result)){
 									</select>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">N° CM</td>
+								<td class="TDFormTitre" nowrap align="right">N° CM*</td>
 								<td><input type="text" name="num_cm" size="20" value="<?=$num_cm?>"></td>
 							</tr>
 								<tr>
 								<td class="TDFormTitre" nowrap align="right">Intitulé CM</td>
 								<td><input type="text" name="intitule" size="20" value="<?=$intitule?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Date début</td>
+								<td class="TDFormTitre" nowrap align="right">Date début*</td>
 								<td><input type="text" name="date_debut" size="8" value="<?=$date_debut?>" onblur="EndDate();"><?Descript("jj/mm/aaaa");?></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Durée</td>
+								<td class="TDFormTitre" nowrap align="right">Durée*</td>
 								<td class="TDFormData"><input type="text" name="duree" size="1" value="<?=$duree?>" onblur="EndDate();"> mois</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Date fin</td>
+								<td class="TDFormTitre" nowrap align="right">Date fin*</td>
 								<td><input type="text" name="date_fin" size="8" value="<?=$date_fin?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Type de CM</td>
+								<td class="TDFormTitre" nowrap align="right">Type de CM*</td>
 								<td><select name="id_type_fk">
 										<option value=""></option>
 <?
@@ -275,7 +275,7 @@ while ($data = mysql_fetch_array($result))
 									</select>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">État</td>
+								<td class="TDFormTitre" nowrap align="right">État*</td>
 								<td><select name="id_etat_fk">
 										<option value=""></option>
 <?
