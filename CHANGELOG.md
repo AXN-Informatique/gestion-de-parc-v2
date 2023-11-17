@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.5.1 (2023-11-17)
+------------------
+
+* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
+
+
 1.5.0 (2023-11-14)
 ------------------
 

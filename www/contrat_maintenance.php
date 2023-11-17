@@ -368,7 +368,7 @@ while ($data = mysql_fetch_array($result))
                             <tr>
                                 <td class="TDFormTitre" align="right">Excédent facturable</td>
                                 <td class="TDFormData">
-                                    <input type="checkbox" name="excedent_facturable" value="1" <? if ($excedentFacturable == 1) { ?>checked="checked"<? } ?>>
+                                    <input type="checkbox" name="excedent_facturable" value="1" <? if ($excedentFacturable == 1 || !isset($excedentFacturable)) { ?>checked="checked"<? } ?>>
                                 </td>
                             </tr>
 							<tr>

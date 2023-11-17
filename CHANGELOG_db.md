@@ -9,6 +9,13 @@ Gestion de parc AXN
 ALTER TABLE t90_contrat_maintenance
     ADD COLUMN excedent_facturable TINYINT NOT NULL DEFAULT 1;
 
+UPDATE t90_contrat_maintenance AS cm
+JOIN t00_liste AS tl ON cm.id_type_fk = tl.id_liste
+SET excedent_facturable = 0
+WHERE tl.libelle IN ('PACK ARTISAN', 'TELECOM', 'PACK MAIRIE', 'PACK VISIBILITE')
+OR id_client_fk = 156;
+
+
 10/08/2021 
 ----------
 
