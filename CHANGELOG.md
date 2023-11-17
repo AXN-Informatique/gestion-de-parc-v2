@@ -5,6 +5,7 @@ Changelog
 ------------------
 
 * \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
+* \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat
 
 
 1.5.0 (2023-11-14)

@@ -386,7 +386,7 @@ $excedent_autorise_m = strtok(":");
 							<tr>
 								<td class="TDFormTitre" align="right">Contrat plafonné</td>
 								<td class="TDFormData">
-								    <input type="checkbox" name="plafonner" value="1" <? if ($plafonner == 1) { ?>checked="checked"<? } ?>>
+								    <input type="checkbox" name="plafonner" value="1" <? if ($plafonner == 1 || !isset($plafonner)) { ?>checked="checked"<? } ?>>
 								    <?php if ($id_cm != "") { ?><img src="img/ico_info.gif" alt="Information" title="Attention, si le suivi mensuel a été consulté une fois, les mois ne seront pas automatiquement plafonnés. Merci de les saisir manuellement si besoin" /><?php } ?>
 								</td>
 							<tr>
