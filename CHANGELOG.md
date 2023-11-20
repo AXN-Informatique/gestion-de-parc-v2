@@ -6,6 +6,7 @@ Changelog
 
 * \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
 * \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat
+* \#8458 - Ajout d'un trigger pour ne pas permettre la saisie d'un identifiant en double entre le champ identifiant client et identifiant admin dans la table client
 
 
 1.5.0 (2023-11-14)

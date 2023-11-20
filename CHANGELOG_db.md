@@ -1,6 +1,33 @@
 Gestion de parc AXN
 ===============
 
+20/11/2023
+----------
+
+> -- #15386
+
+DELIMITER //
+CREATE TRIGGER before_update_t01_client
+BEFORE UPDATE ON t01_client
+FOR EACH ROW
+BEGIN
+IF NEW.app_login IS NOT NULL AND NEW.app_login_adm IS NOT NULL THEN
+IF (SELECT COUNT(*) FROM t01_client WHERE app_login_adm = NEW.app_login) > 0 THEN
+SIGNAL SQLSTATE '45000'
+SET MESSAGE_TEXT = 'La valeur de app_login existe déjà dans app_login_adm.';
+END IF;
+
+    IF (SELECT COUNT(*) FROM t01_client WHERE app_login = NEW.app_login_adm) > 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La valeur de app_login existe déjà dans app_login_adm.';
+    END IF;
+
+END IF;
+END;
+//
+DELIMITER ;
+
+
 14/11/2023
 ----------
 
