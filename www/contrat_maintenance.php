@@ -36,7 +36,7 @@ if ($_POST["sub"] != ""){
 	$excedent_autorise		= $excedent_autorise_h.":".$excedent_autorise_m;
 	
 	($_POST["plafonner"] == 1) ? $plafonner = $_POST["plafonner"] : $plafonner = 0;
-    ($_POST["excedent_facturable"] == 1) ? $excedentFacturable = $_POST["excedent_facturable"] : $plafonner = 0;
+    ($_POST["excedent_facturable"] == 1) ? $excedentFacturable = $_POST["excedent_facturable"] : $excedentFacturable = 0;
 
     $plafond_h 	= (empty($_POST["plafond_h"])) ? "00" : $_POST["plafond_h"];
     $plafond_m	= (empty($_POST["plafond_m"])) ? "00" : $_POST["plafond_m"];
