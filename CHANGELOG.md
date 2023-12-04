@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.5.2-DEV (2023-11-17)
+------------------
+
+* \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat (ajustement)
+
+
 1.5.1 (2023-11-17)
 ------------------
 

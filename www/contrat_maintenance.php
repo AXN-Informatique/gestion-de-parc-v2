@@ -102,7 +102,8 @@ if ($_POST["sub"] != ""){
 					id_site_cm_fk,
 					solde_initial,
 					mode_envoi,
-					telemaintenance
+					telemaintenance,
+					excedent_facturable
 					)
 					VALUES(
 					'".$_POST["id_client_fk"]."',
@@ -127,7 +128,8 @@ if ($_POST["sub"] != ""){
 					'".$_POST["id_site_cm_fk"]."',
 					'".$solde."',
 					'".$_POST["mode_envoi"]."',
-					'".$_POST["telemaintenance"]."'
+					'".$_POST["telemaintenance"]."',
+					'".$_POST["excedent_facturable"]."'
 					)";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_cm = mysql_insert_id();
