@@ -28,7 +28,6 @@ if ($_POST["submit"] != "")
 					periodicite			= '".$_POST["periodicite"]."',
 					paiement			= '".$_POST["paiement"]."',
 					excedent_autorise	= '".$_POST["excedent_autorise"]."',
-					id_site_cm_fk		= '".$_POST["id_site_cm_fk"]."',
 					solde_initial		= '".$_POST["solde_initial"]."',
 					mode_envoi			= '".$_POST["mode_envoi"]."',
 					telemaintenance		= '".$_POST["telemaintenance"]."'
@@ -59,7 +58,6 @@ if ($_POST["submit"] != "")
 					periodicite,
 					paiement,
 					excedent_autorise,
-					id_site_cm_fk,
 					solde_initial,
 					mode_envoi,
 					telemaintenance
@@ -82,7 +80,6 @@ if ($_POST["submit"] != "")
 					'".$_POST["periodicite"]."',
 					'".$_POST["paiement"]."',
 					'".$_POST["excedent_autorise"]."',
-					'".$_POST["id_site_cm_fk"]."',
 					'".$_POST["solde_initial"]."',
 					'".$_POST["mode_envoi"]."',
 					'".$_POST["telemaintenance"]."'
@@ -127,7 +124,6 @@ if ( $id_cm != "")
 		$periodicite			= $data["periodicite"];
 		$paiement				= $data["paiement"];
 		$excedent_autorise		= $data["excedent_autorise"];
-		$id_site_cm_fk			= $data["id_site_cm_fk"];
 		$solde_initial			= $data["solde_initial"];
 		$mode_envoi				= $data["mode_envoi"];
 		$telemaintenance		= $data["telemaintenance"];

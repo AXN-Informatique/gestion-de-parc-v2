@@ -4,6 +4,12 @@ Gestion de parc AXN
 2.0.1-DEV du xx/xx/xxxx
 ----------
 
+> -- #15384
+
+ALTER TABLE `t90_contrat_maintenance`
+DROP COLUMN `id_site_cm_fk`;
+
+
 > -- #15534
 
 DROP TABLE `t06_protocole`;

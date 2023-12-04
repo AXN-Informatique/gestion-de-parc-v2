@@ -9,6 +9,7 @@ Changelog
 * \#15381 - Gestion des intervenant_id NULL dans le cas d'un ajout de pièce jointe par le client
 * \#15381 - Ajout de champs obligatoires dans la saisie des contrats de maintenance
 * \#8458 - Ajout d'un trigger pour ne pas permettre la saisie d'un identifiant en double entre le champ identifiant client et identifiant admin dans la table client
+* \#15384 - Suppression de la colonne id_site_cm_fk
 
 2.0.0 (2023-12-04)
 ------------------

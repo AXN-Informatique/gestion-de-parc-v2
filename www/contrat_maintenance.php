@@ -66,7 +66,6 @@ if ($_POST["sub"] != ""){
 					plafonner             = '".$plafonner."',
 					excedent_facturable   = '".$excedentFacturable."',
 					plafond               = '".$plafond."',
-					id_site_cm_fk		  = '".$_POST["id_site_cm_fk"]."',
 					solde_initial		  = '".$solde."',
 					mode_envoi			  = '".$_POST["mode_envoi"]."',
 					telemaintenance		  = '".$_POST["telemaintenance"]."'
@@ -99,7 +98,6 @@ if ($_POST["sub"] != ""){
 					excedent_autorise,
 					plafonner,
 					plafond,
-					id_site_cm_fk,
 					solde_initial,
 					mode_envoi,
 					telemaintenance,
@@ -125,7 +123,6 @@ if ($_POST["sub"] != ""){
 					'".$excedent_autorise."',
 					'".$_POST["plafonner"]."',
 					'".$plafond."',   
-					'".$_POST["id_site_cm_fk"]."',
 					'".$solde."',
 					'".$_POST["mode_envoi"]."',
 					'".$_POST["telemaintenance"]."',
@@ -200,7 +197,6 @@ if ( $id_cm != ""){
 		$plafonner              = $data["plafonner"];
 		$excedentFacturable     = $data["excedent_facturable"];
 		$plafond                = $data["plafond"];
-		$id_site_cm_fk			= $data["id_site_cm_fk"];
 		$solde_initial			= $data["solde_initial"];
 		$mode_envoi				= $data["mode_envoi"];
 		$telemaintenance		= $data["telemaintenance"];
