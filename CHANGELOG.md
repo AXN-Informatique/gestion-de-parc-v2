@@ -1,13 +1,20 @@
 Changelog
 =========
 
-1.5.1 (2023-11-17)
+unreleased (2023-11-17)
 ------------------
 
 * \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
 * \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat
 * \#15381 - Gestion des intervenant_id NULL dans le cas d'un ajout de pièce jointe par le client
 * \#15381 - Ajout de champs obligatoires dans la saisie des contrats de maintenance
+
+2.0.0 (2023-12-04)
+------------------
+
+* \#15381 - Changement de la structure de la base de données en InnoDb + contraintes étrangères
+* \#15536 - Correction sur enregistrement du compte-rendu sans site précisé
+* \#15537 - Correction sur enregistrement du compte-rendu en “Hors CM”
 
 1.5.0 (2023-11-14)
 ------------------
