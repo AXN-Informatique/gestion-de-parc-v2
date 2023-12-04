@@ -19,7 +19,7 @@ END IF;
 
     IF (SELECT COUNT(*) FROM t01_client WHERE app_login = NEW.app_login_adm) > 0 THEN
         SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'La valeur de app_login existe déjà dans app_login_adm.';
+        SET MESSAGE_TEXT = 'La valeur de app_login_adm existe déjà dans app_login.';
     END IF;
 
 END IF;
