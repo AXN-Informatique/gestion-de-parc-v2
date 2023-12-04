@@ -362,8 +362,8 @@ if ($_POST["hid_frm2"])
 	if ($_POST["sujet_maintenance"] 	== "") { $sujet_maintenance 	= "0"; 	  } else { $sujet_maintenance 	= "1"; }
 	if ($_POST["sujet_formation"] 		== "") { $sujet_formation 		= "0"; 	  } else { $sujet_formation 	= "1"; }
 	if ($_POST["commentaire_axn"] 		== "") { $commentaire_axn 		= ""; 	  } else { $commentaire_axn 	= $_POST["commentaire_axn"]; }
-	if ($_POST["id_site_fk"] 			== "") { $id_site_fk	 		= "0";	  } else { $id_site_fk	 		= $_POST["id_site_fk"]; }
-	if ($_POST["id_cm_fk"] 			    == "") { $id_cm_fk 			    = "NULL"; } else { $id_cm_fk 			= $_POST["id_cm_fk"]; 							}
+	if ($_POST["id_site_fk"] 			== "") { $id_site_fk	 		= "NULL";	  } else { $id_site_fk	 		= $_POST["id_site_fk"]; }
+	if ($_POST["id_cm_fk"] == "" OR $_POST["id_cm_fk"] == "0") { $id_cm_fk = "NULL"; } else { $id_cm_fk = $_POST["id_cm_fk"]; } 							}
 
 	// mise à jour
 	if ($id_intervention != "") {

@@ -26,14 +26,26 @@ $id_fichier		= $_GET["id_fichier"];
 // validation du formulaire
 if (count($_POST) > 0) {
 	$nom_fichier 			= $_FILES["nom_fichier"]["name"];
+	$intervenant_id = $_SESSION["Id_Intervenant"];
 	if ($id_fichier) {
 		if ($nom_fichier) $sql_nom_fichier = ", nom_fichier = '".titre_doc($nom_fichier)."'";
-		$query = 	"UPDATE ".$table_file_bdd." SET titre_fichier = '".$_POST["titre_fichier"]."'".$sql_nom_fichier.", date_revision = NOW(), id_intervenant_fk_modificateur = '".$_SESSION["Id_Intervenant"]."' 
-					 WHERE id_fichier = ".$id_fichier;
+		$query = 	"UPDATE ".$table_file_bdd." SET titre_fichier = '".$_POST["titre_fichier"]."'".$sql_nom_fichier.", date_revision = NOW()";
+		if (!is_null($intervenant_id)){
+			$query .=  ", id_intervenant_fk_modificateur = '".$intervenant_id."'";
+		}
+		$query .= " WHERE id_fichier = ".$id_fichier;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	} else {
-		$query = 	"INSERT INTO ".$table_file_bdd." (".$id_fk_bdd.", titre_fichier, nom_fichier, date_creation, id_intervenant_fk_createur)
-					 VALUES(".$id_fk_value.", '".$_POST["titre_fichier"]."', '".titre_doc($nom_fichier)."', NOW(), '".$_SESSION["Id_Intervenant"]."')";
+		$query = 	"INSERT INTO ".$table_file_bdd." (".$id_fk_bdd.", titre_fichier, nom_fichier, date_creation";
+		if (!is_null($intervenant_id)){
+			$query .=  ", id_intervenant_fk_createur ";
+		}	
+		$query .= " )
+				VALUES(".$id_fk_value.", '".$_POST["titre_fichier"]."', '".titre_doc($nom_fichier)."', NOW()";
+		if (!is_null($intervenant_id)){
+			$query .=  ", '".$intervenant_id."'";
+		}
+		$query .= " )";	
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_fichier = mysql_insert_id();
 	}
