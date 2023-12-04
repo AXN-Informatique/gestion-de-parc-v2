@@ -9,9 +9,6 @@ Gestion de parc AXN
 DROP TABLE `t06_protocole`;
 
 
-20/11/2023
-----------
-
 > -- #15386
 
 DELIMITER //
