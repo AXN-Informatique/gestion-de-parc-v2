@@ -749,8 +749,8 @@ function titre_doc($titre) {
 }
 // formate un titre de doc
 
-function verif_date_cm($id_cm,$date_intervention){
-	if ($id_cm != 0){
+function verif_date_cm($id_cm, $date_intervention){
+	if (!is_null($id_cm) && $id_cm !=0){
 		if (getunicdata("t90_contrat_maintenance","id_cm = ".$id_cm,"if(".$date_intervention." BETWEEN date_debut AND date_fin,'1','0')") == '0'){
 ?>
 <script language="JavaScript">
