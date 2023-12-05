@@ -11,6 +11,12 @@ Changelog
 * \#8458 - Ajout d'un trigger pour ne pas permettre la saisie d'un identifiant en double entre le champ identifiant client et identifiant admin dans la table client
 * \#15384 - Suppression de la colonne id_site_cm_fk
 
+2.0.1 (2023-12-05)
+------------------
+
+* \#15548 - Correction enregistrement des compte-rendu sur du `Hors contrat`
+* \#15548 - Mise en place d'un champ `hors_decompte_cm` (gestion uniquement pour identifier les contrats = `Hors contrat`) à ce stade
+
 2.0.0 (2023-12-04)
 ------------------
 

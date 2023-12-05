@@ -1,8 +1,9 @@
 Gestion de parc AXN
 ===============
 
-2.0.1-DEV du xx/xx/xxxx
+unreleased du xx/xx/xxxx
 ----------
+
 
 > -- #15384
 
@@ -48,6 +49,13 @@ JOIN t00_liste AS tl ON cm.id_type_fk = tl.id_liste
 SET excedent_facturable = 0
 WHERE tl.libelle IN ('PACK ARTISAN', 'TELECOM', 'PACK MAIRIE', 'PACK VISIBILITE')
 OR id_client_fk = 156;
+
+2.0.1 du 05/12/2023
+----------
+  -- #15548
+
+ALTER TABLE `t96_intervention`
+    ADD COLUMN `hors_decompte_cm` ENUM('0','1') NOT NULL DEFAULT '0' COMMENT 'Cas Hors CM sélectionné dans la liste #15548' COLLATE 'latin1_swedish_ci' AFTER `id_cm_fk` ;
 
 
 2.0.0 du 04/12/2023
