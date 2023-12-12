@@ -1,7 +1,7 @@
 Gestion de parc AXN
 ===============
 
-2.0.1-DEV du xx/xx/xxxx
+2.0.1
 ----------
 
 > -- #15384
