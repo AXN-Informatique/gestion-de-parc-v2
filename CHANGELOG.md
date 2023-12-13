@@ -1,21 +1,17 @@
 Changelog
 =========
 
-1.5.2-DEV (2023-11-17)
+2.0.1 (2023-12-05)
 ------------------
 
+* \#15548 - Correction enregistrement des compte-rendu sur du `Hors contrat`
+* \#15548 - Mise en place d'un champ `hors_decompte_cm` (gestion uniquement pour identifier les contrats = `Hors contrat`) à ce stade
 * \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
 * \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat
 * \#15381 - Gestion des intervenant_id NULL dans le cas d'un ajout de pièce jointe par le client
 * \#15381 - Ajout de champs obligatoires dans la saisie des contrats de maintenance
 * \#8458 - Ajout d'un trigger pour ne pas permettre la saisie d'un identifiant en double entre le champ identifiant client et identifiant admin dans la table client
 * \#15384 - Suppression de la colonne id_site_cm_fk
-
-2.0.1 (2023-12-05)
-------------------
-
-* \#15548 - Correction enregistrement des compte-rendu sur du `Hors contrat`
-* \#15548 - Mise en place d'un champ `hors_decompte_cm` (gestion uniquement pour identifier les contrats = `Hors contrat`) à ce stade
 
 2.0.0 (2023-12-04)
 ------------------
