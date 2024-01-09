@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.2 (2024-01-09)
+------------------
+
+* \#15688 - Erreur sur enregistrement du t96.id_site_cm_fk quand déselection cause valeur 0
+
+
 2.0.1 (2023-12-05)
 ------------------
 
