@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.3 (2024-01-11)
+------------------
+
+* \#15382 - Remplacement de la table `t99_tache` par `t95_demande_intervention`
+
+
 2.0.2 (2024-01-09)
 ------------------
 

@@ -18,7 +18,6 @@
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-		//$query = "SELECT * FROM ".$TblTache." WHERE date_realisation IS NULL ORDER BY id_tache DESC";
 		$query = "SELECT * FROM ".$TblDemandeInter." WHERE (id_etat_fk NOT IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.") OR id_etat_fk Is NULL) ORDER BY date_demande DESC"; // modif ASC en DESC PMN 2011-02-01
 		$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		while ($data = mysql_fetch_array($result))
@@ -57,7 +56,7 @@
                     onMouseOut="this.className='<?=$Class;?>'"
                     title="Voir la demande d'intervention"
                     style="cursor: pointer;"
-                    onclick="self.location.href='index.php?connect_client=<?= $data["id_client_fk"]; ?>&id_tache=<?= $data["id_tache"]; ?>'"
+                    onclick="self.location.href='index.php?connect_client=<?= $data["id_client_fk"]; ?>&id_demande_tache=<?= $data["id_demande_tache"]; ?>'"
                 >
 					<td nowrap><?= $NomClient; ?></td>
 					<td nowrap><?= $data["num_tache_client"]; ?></td>
@@ -66,7 +65,6 @@
 					<td><?= $data["titre"]; ?></td>
 					<td><?= $Etat; ?></td>
 					<td nowrap align="center"><?= $ImgColor; ?></td>
-					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='clt_tache.php?id_tache=<?= $data["id_tache"]; ?>'"></td> -->
 				</tr>
 <?
 		}

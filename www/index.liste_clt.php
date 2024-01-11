@@ -75,8 +75,8 @@ $query = "SELECT * FROM ".$TblClient." WHERE 1=1 ".$filtre." ORDER BY raison_soc
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
-	$NB_Taches 		= ""; // GetRecordCount($TblTache, "id_client_fk = ".$data["id_client"]." AND date_realisation IS NULL");
-	$NB_Postes 		= GetRecordCount($TblPoste, "id_client_fk = ".$data["id_client"]);
+    $NB_Taches      = GetRecordCount($TblDemandeInter, " (id_etat_fk NOT IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.") OR id_etat_fk IS NULL AND id_client_fk=".$data["id_client"].")");
+    $NB_Postes 		= GetRecordCount($TblPoste, "id_client_fk = ".$data["id_client"]);
 	$NB_Imprimantes = GetRecordCount($TblCLTImprim, "id_client_fk = ".$data["id_client"]);
 	$NB_Elements 	= GetRecordCount($TblElementReseau, "id_client_fk = ".$data["id_client"]);
 	

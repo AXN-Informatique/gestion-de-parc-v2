@@ -926,7 +926,6 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-	//$query = "SELECT * FROM ".$TblTache." WHERE id_poste_fk = ".$id_poste." AND date_realisation IS NULL ORDER BY id_tache DESC";
 	$query = "SELECT * FROM ".$TblDemandeInter.$SQL_WhereClient." AND id_poste_fk = ".$id_poste." AND (id_etat_fk NOT IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.") OR id_etat_fk Is NULL) ORDER BY id_demande_tache DESC";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))
@@ -951,7 +950,6 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 <?
 	}
 ?>
-					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='clt_tache.php?id_poste=<?=$id_poste;?>&id_tache=<?= $data["id_tache"]; ?>'"></td> -->
 				</tr>
 <?
 	}
@@ -974,7 +972,6 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-	//$query = "SELECT * FROM ".$TblTache." WHERE id_poste_fk = ".$id_poste." AND date_realisation IS NOT NULL ORDER BY id_tache DESC";
 	$query = "SELECT * FROM ".$TblDemandeInter.$SQL_WhereClient." AND id_poste_fk = ".$id_poste." AND (id_etat_fk IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.")) ORDER BY id_demande_tache DESC";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))
@@ -1009,7 +1006,6 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<td style="text-align:center;"><?php echo substr($data["temps_total"], 0, strlen($data["temps_total"])-3) ; ?></td>
 					<td><?= $Etat; ?></td>
 					<td nowrap style="text-align:center;"><?php if ($date_mail == '0000-00-00') { echo '-'; } else { echo dateUStoFR($date_mail); } ?></td>
-					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='clt_tache.php?id_poste=<?=$id_poste;?>&id_tache=<?= $data["id_tache"]; ?>'"></td> -->
 				</tr>
 <?
 	}

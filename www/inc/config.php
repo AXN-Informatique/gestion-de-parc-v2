@@ -131,7 +131,6 @@ $tblimmo			= "t18_immobilisations";
 $TblObjetsCompteRendu = "t19_objets_compte_rendu";
 $TblInterTache		= "t97_intervenant_tache";
 $TblIntervenant		= "t98_intervenant";
-$TblTache	 		= "t99_tache";
 $TblCM				= "t90_contrat_maintenance";
 $TblSiteCM			= "t90_17_site_cm";
 $TblDemandeInter	= "t95_demande_intervention";
@@ -167,7 +166,6 @@ define("TblPosteModel", "t14_poste_modele");
 define("TblElementReseau", "t15_element_reseau");
 define("TblInterTache", "t97_intervenant_tache");
 define("TblIntervenant", "t98_intervenant");
-define("TblTache", "t99_tache");
 define("TblHistoriqueSolde", "t91_historique_solde_cm");
 define("TblParametres", "parametres");
 
