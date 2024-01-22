@@ -1,7 +1,7 @@
 Changelog
 =========
 
-2.0.4-RC.1 (2024-01-22)
+2.0.4 (2024-01-22)
 ------------------
 
 * \#15388 - Suppression de trace "t18_immobilisations"
