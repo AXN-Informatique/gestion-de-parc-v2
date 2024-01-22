@@ -8,7 +8,6 @@ function change_valeur(nom_poste, elementid){
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 $id_poste = $_GET["id_poste"];
 // validation du formulaire
@@ -72,9 +71,6 @@ if ($_POST["nom_poste"] != "")
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste_new = mysql_insert_id();
-		
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_poste_new,TYPE_IMMO_POSTE,"insert");
 		
 		$query = "SELECT * FROM ".$TblPosteEcran." WHERE id_poste_fk = ".$id_poste ;
 		$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -375,12 +371,6 @@ while ($data = mysql_fetch_array($result))
 		</td>
 	</tr><tr>
 		<td colspan="2" width="50%" valign="top" height="100%">
-<?
-			if ($LogProfil == "ADM"){
-				//affichage des immobilisations pour les postes
-				affiche_immobilisation($id_poste,TYPE_IMMO_POSTE);
-			}
-?>
 		</td>
 	</tr><tr>
 		<td colspan="2">
@@ -394,7 +384,7 @@ while ($data = mysql_fetch_array($result))
 					<td nowrap>Taille</td>
 				</tr>
 <?
-	$query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
+    if ($id_poste) {
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))
 	{
@@ -429,6 +419,7 @@ while ($data = mysql_fetch_array($result))
 					<td nowrap>Date d'achat</td>
 				</tr>
 <?
+}
 	$query = "SELECT libelle, nom_logiciel, id_type_licence_fk, nb_licence_poste, id_client_logiciel, date_achat FROM ".$TblCLTLogiciel." RIGHT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = id_client_logiciel AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblLogiciel." ON id_logiciel = id_logiciel_fk LEFT JOIN ".$TblListe." ON id_liste = id_editeur_fk ".$SQL_WhereClient." ORDER BY libelle";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))

@@ -127,7 +127,6 @@ $TblElementsTelecom	= "elements_telecom";
 $TblProcedure 		= "t16_procedure";
 $TblProcedure_file	= "t16_01_fichiers_joints";
 $TblSite			= "t17_site";
-$tblimmo			= "t18_immobilisations";
 $TblObjetsCompteRendu = "t19_objets_compte_rendu";
 $TblInterTache		= "t97_intervenant_tache";
 $TblIntervenant		= "t98_intervenant";
@@ -173,7 +172,6 @@ define("TblProcedure", "t16_procedure");
 define("TblProcedure_file", "t16_01_fichiers_joints");
 define("TblDemandeInter_file", "t95_01_fichiers_joints");
 define("TblIntervention_file", "t96_01_fichiers_joints");
-define("tblimmo"		  , "t18_immobilisations");
 // Definition des tables comme constantes pour les utilisées dans les fonctions :
 
 //

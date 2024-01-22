@@ -1,6 +1,13 @@
 Gestion de parc AXN
 ===============
 
+2.0.4-RC.1
+----------
+
+> -- #15388
+
+DROP TABLE `t18_immobilisations`;
+
 2.0.3
 ----------
 

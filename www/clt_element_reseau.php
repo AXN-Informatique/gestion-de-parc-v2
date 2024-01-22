@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Éléments réseau", "ico_tache_element_reseau.gif");
 
@@ -22,9 +21,6 @@ if ($_POST["libelle_element"] != "")
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
-		// update immo (id_element,id_type_element_fk)
-		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"update");
-
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
@@ -36,9 +32,6 @@ if ($_POST["libelle_element"] != "")
 					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$_POST["caracteristiques_element"]."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
-
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"insert");
 
 		$RedirectFile = $FileName."id_element_reseau=".$id_element_reseau;
 	}
