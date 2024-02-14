@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.5 (2024-02-14)
+------------------
+
+* \#16034 - Interventions > modification : correction sur l'envoi de mail quand coché
+
 2.0.4 (2024-01-22)
 ------------------
 

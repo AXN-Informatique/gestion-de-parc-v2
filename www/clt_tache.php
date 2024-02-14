@@ -214,7 +214,7 @@ if ($_POST["submit"] != "") {
 				if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
 				$email_suppl  = getunicdata("t01_client", "id_client = ".$Log_id_client, "email_suppl");
 				$email_suppl  = ($email_suppl != "") ? ";".$email_suppl : "" ;
-				SendMailTache2("AXN", $CST_EmailAXN.$email_suppl, $TblClient, $TblDemandeInter, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
+				SendMailTache2("AXN", $CST_EmailAXN.$email_suppl, $TblClient, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 			//}
 		}
 		// /envoi du mail ----------
@@ -314,7 +314,7 @@ if ($_POST["submit"] != "") {
 
 		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cocher "Envoyer l'intervention par mail" est cochée
 			if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
-			SendMailTache2($Format, $MailTo, $TblClient, $TblDemandeInter, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
+			SendMailTache2($Format, $MailTo, $TblClient, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 		}
 
 		// /envoi du mail ----------
