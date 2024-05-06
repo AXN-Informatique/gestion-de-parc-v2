@@ -74,7 +74,7 @@ WHERE `poste`.`poste_actif` = 1
 AND (
     ISNULL(`poste`.`date_achat`) 
     OR 
-    `poste`.`date_achat` = _utf8'0000-00-00' 
+    (`poste`.`date_achat` IS NULL OR YEAR(`poste`.`date_achat`) = 0) 
     OR 
     ( to_days(curdate()) - to_days(`poste`.`date_achat`) ) / (365 / 12) >= 36
 )
@@ -122,8 +122,8 @@ SELECT
     ) AS `intervenants`
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     ((`t95_demande_intervention` `t95`
@@ -131,11 +131,21 @@ FROM
     JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
 
 WHERE 
-    `t96`.`id_cm_fk` = 0 -- cas "hors cm" dans le compte-rendu
-    AND 
-    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
-    AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    (
+        `t96`.`id_cm_fk` IS NULL -- cas "hors cm" dans le compte-rendu
+        AND 
+        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        AND 
+        `t96`.`date_realisation` >= '2023-01-01'
+    )
+    OR
+    (
+        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        AND 
+        (`t96`.`date_realisation` IS NULL OR year(`t96`.`date_realisation`) <= 1900) -- cas date non saisie dans le compte-rendu
+        AND 
+        (`t96`.`temps_intervention` + `t96`.`temps_trajet` <> 0)
+    )
 
 ORDER BY 
     YEAR(`t96`.`date_realisation`) DESC
@@ -175,8 +185,8 @@ SELECT
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
     ,`t90`.`num_cm` AS `cm_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     (((`t95_demande_intervention` `t95`
@@ -187,7 +197,7 @@ FROM
 WHERE 
     `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
     AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    `t96`.`date_realisation` >= '2023-01-01'
     AND 
     (
         (`t01`.`id_client` <> `t90`.`id_client_fk`) 
@@ -253,8 +263,8 @@ SELECT
     ) AS `intervenants`
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     ((`t95_demande_intervention` `t95`
@@ -264,7 +274,7 @@ FROM
 WHERE 
     `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
     AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    `t96`.`date_realisation` >= '2023-01-01'
 
 ORDER BY 
     YEAR(`t96`.`date_realisation`) DESC

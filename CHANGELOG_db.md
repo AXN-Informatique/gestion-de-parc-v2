@@ -1,6 +1,12 @@
 Gestion de parc AXN
 ===============
 
+2.0.7
+----------
+   - #16677
+
+Réexécution des vues selon fichier CHANGELOG_db_view.md
+
 2.0.4
 ----------
 
