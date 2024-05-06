@@ -294,16 +294,16 @@ DROP VIEW IF EXISTS v06_intervention_controle_temps;
 CREATE VIEW v06_intervention_controle_temps AS
 
 SELECT 
-    if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `controle_1`
-    ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `controle_2`
-    ,IF((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `controle_3`
-    ,IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `controle_4`
-    ,IF((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `controle_5`
+    if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `anomalie_1`
+    ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `anomalie_2`
+    ,IF((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `anomalie_3`
+    ,IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `anomalie_4`
+    ,IF((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `anomalie_5`
     , IF(
       TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = TIME_TO_SEC(0)
       ,'temps intervention à zéro'
       ,''
-    ) AS `controle_6`
+    ) AS `anomalie_6`
     ,`v05`.`annee` AS `annee`
     ,`v05`.`client` AS `client`
     ,`v05`.`date_realisation` AS `date_realisation`
