@@ -1,12 +1,74 @@
 Changelog
 =========
 
-1.4.1 (2023-06-15)
+2.0.6 (2024-04-18)
+------------------
+
+* \#15304 - Suppression du suivi CM dans la gestion de parc
+
+2.0.5 (2024-02-14)
+------------------
+
+* \#16034 - Interventions > modification : correction sur l'envoi de mail quand coché
+
+2.0.4 (2024-01-22)
+------------------
+
+* \#15388 - Suppression de trace "t18_immobilisations"
+
+
+2.0.3 (2024-01-11)
+------------------
+
+* \#15382 - Remplacement de la table `t99_tache` par `t95_demande_intervention`
+
+
+2.0.2 (2024-01-09)
+------------------
+
+* \#15688 - Erreur sur enregistrement du t96.id_site_cm_fk quand déselection cause valeur 0
+
+
+2.0.1 (2023-12-05)
+------------------
+
+* \#15548 - Correction enregistrement des compte-rendu sur du `Hors contrat`
+* \#15548 - Mise en place d'un champ `hors_decompte_cm` (gestion uniquement pour identifier les contrats = `Hors contrat`) à ce stade
+* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance (ajustement)
+* \#15374 - Cocher par défaut "Contrat plafonné" sur création d'un nouveau contrat
+* \#15381 - Gestion des intervenant_id NULL dans le cas d'un ajout de pièce jointe par le client
+* \#15381 - Ajout de champs obligatoires dans la saisie des contrats de maintenance
+* \#8458 - Ajout d'un trigger pour ne pas permettre la saisie d'un identifiant en double entre le champ identifiant client et identifiant admin dans la table client
+* \#15384 - Suppression de la colonne id_site_cm_fk
+
+2.0.0 (2023-12-04)
+------------------
+
+* \#15381 - Changement de la structure de la base de données en InnoDb + contraintes étrangères
+* \#15536 - Correction sur enregistrement du compte-rendu sans site précisé
+* \#15537 - Correction sur enregistrement du compte-rendu en “Hors CM”
+
+1.5.0 (2023-11-14)
+------------------
+
+* \#15301 - Ajout d'une mention “Excédent facturable” dans la fiche du contrat de maintenance
+
+1.4.3 (2023-06-15)
 ------------------
 
 * \#14223 - Ajout du système d'exploitation dans l'export des postes
 
+1.4.2 (2023-04-06)
+------------------
 
+* \#13737 - Décochage par défaut de la case "Envoyer l'intervention par e-mail".
+
+1.4.1 (2023-02-22)
+------------------
+
+* On ôte l'accès rapide qui n'emmenait plus nulle part.
+
+>>>>>>> develop
 1.4.0 (2023-02-22)
 ------------------
 
@@ -16,6 +78,7 @@ Changelog
 * Tous les clients pouvaient voir toutes les procédures.
 * Les liens du top-menu étaient morts.
 * Ajout de la version dans un fichier dédié.
+
 
 1.3.2 (2022-11-03)
 ------------------

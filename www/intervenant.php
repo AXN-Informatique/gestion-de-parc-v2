@@ -128,7 +128,7 @@ while ($data = mysql_fetch_array($result))
 
 	if ($_GET['id_intervenant'] == $data["id_intervenant"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_intervenant=<?= $data["id_intervenant"]; ?>'">
 					<td nowrap><?= $data["nom"]; ?></td>
 					<td nowrap><?= $data["prenom"]; ?></td>
 					<td nowrap><?= $data["mail"]; ?></td>

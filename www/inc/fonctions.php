@@ -316,7 +316,7 @@ function WriteBoxData2Begin($DisplayElementName, $Titre, $Align, $Img, $Alt, $On
 	if ($DisplayElementName != "")
 	{
 ?>
-						&nbsp;<img src="img/up.gif" name="updown<?=$DisplayElementName;?>" style="cursor:hand;" alt="Masquer" align="absmiddle" onclick="DisplayIt('<?=$DisplayElementName;?>', 'updown<?=$DisplayElementName;?>')">&nbsp;
+						&nbsp;<img src="img/up.gif" name="updown<?=$DisplayElementName;?>" style="cursor:pointer;" alt="Masquer" align="absmiddle" onclick="DisplayIt('<?=$DisplayElementName;?>', 'updown<?=$DisplayElementName;?>')">&nbsp;
 <?
 	}
 ?>						
@@ -520,17 +520,16 @@ Ce message est envoyé automatiquement par l'extranet parc.axn.fr, merci de ne pa
 		$Format				(char) : Format du mail (AXN ou client)		
 		$MailTo				(char) : Destinataire du mail				
 		$TblClient			(char) : Table des clients					
-		$TblTache			(char) : Table des demandes d'intervention	
-		$Log_id_client		(int)  : identifiant du client				
-		$id_tache			(int)  : Identifiant de la demande			
-		$Materiel			(char) : Matériel concerné					
+		$Log_id_client		(int)  : identifiant du client
+		$id_demande_tache	(int)  : Identifiant de la demande
+		$Materiel			(char) : Matériel concerné
 		$date_demande		(char) : Date de la demande					
 		$demandeur			(char) : Demandeur							
 		$Service			(char) : Nom du service						
 		$probleme			(char) : Probléme mineur, majeur...			
 		$description_tache	(char) : Description de la demande			
 */
-function SendMailTache2($Format, $MailTo, $TblClient, $TblTache, $Log_id_client, $id_tache, $Materiel, $date_demande, $demandeur, $demandeur_axn, $titre, $site_geographique, $lieu_intervention, $Service, $probleme, $description_tache,$etat_demande)
+function SendMailTache2($Format, $MailTo, $TblClient, $Log_id_client, $id_demande_tache, $Materiel, $date_demande, $demandeur, $demandeur_axn, $titre, $site_geographique, $lieu_intervention, $Service, $probleme, $description_tache,$etat_demande)
 {
     $client = GetUnicData($TblClient, "id_client = ".$Log_id_client, "raison_sociale");
 	$Message = "
@@ -576,13 +575,11 @@ Ce message est envoyé automatiquement par l'extranet http://parc.axn.fr, merci d
 ";
 
 	$From 		= "parc.axn.fr <parc@axn.fr>";
-//	$To			= "parc@axn.fr";
-//		$To			= "ma_propre@axn.fr";
 	$To			= $MailTo;
 	$headers 	= "From: ".$From."\r\n";
     
 	if ($etat_demande != "") $etat_demande = " : ".$etat_demande;
-	$num_inter = GetUnicData("t95_demande_intervention", "id_demande_tache = ".$id_tache, "num_tache_client");
+	$num_inter = GetUnicData("t95_demande_intervention", "id_demande_tache = ".$id_demande_tache, "num_tache_client");
 	if ($num_inter != "") $num_inter = " - N° intervention : ".$num_inter;
 	$Subject	= "parc.axn.fr [".$client."] Demande d'intervention".$etat_demande.$num_inter." (".$titre.".)";
 	mail($To, $Subject, $Message, $headers);
@@ -749,8 +746,8 @@ function titre_doc($titre) {
 }
 // formate un titre de doc
 
-function verif_date_cm($id_cm,$date_intervention){
-	if ($id_cm != 0){
+function verif_date_cm($id_cm, $date_intervention){
+	if (!is_null($id_cm) && $id_cm !=0){
 		if (getunicdata("t90_contrat_maintenance","id_cm = ".$id_cm,"if(".$date_intervention." BETWEEN date_debut AND date_fin,'1','0')") == '0'){
 ?>
 <script language="JavaScript">

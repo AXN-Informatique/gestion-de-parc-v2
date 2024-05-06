@@ -35,7 +35,7 @@ a.aMenuG:visited	{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; 
 a.aMenuG:active		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #36A828; text-decoration : none; }
 a.aMenuG:hover		{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : bold; font-style : normal; font-size : 11px; li-ne-height : 20px; color : #36A828; text-decoration : none; }
 
-.modifications:link				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : #000080; text-decoration : none;	cursor:hand }
+.modifications:link				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : #000080; text-decoration : none;	cursor:pointer }
 .modifications:visited			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : #000080; text-decoration : none; }
 .modifications:active			{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : Black;}
 .modifications:hover				{ font-family : Verdana, Geneva, Arial, Helvetica, sans-serif; font-weight : normal; font-style : normal; font-size : 12px; li-ne-height : 20px; color : Black; text-decoration : underline; }

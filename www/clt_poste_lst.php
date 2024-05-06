@@ -312,7 +312,7 @@ if ($NbrEnregistrement > 1) {$s = "s";} else {$s = "";}
 ?>
                 <tr class="TDDataListTitre">
                     <td colspan="5" nowrap align="left">&nbsp;<?= $NbrEnregistrement;?> enregistrement<?= $s;?></td>
-                    <td colspan="3" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:hand;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
+                    <td colspan="3" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:pointer;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
                     </td>
                 </tr>
 <?
@@ -351,7 +351,7 @@ while ($data = mysql_fetch_array($result)){
     if (is_null($data["poste_actif"]) || $data["poste_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
     else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand" onclick="self.location.href='clt_poste_frm.php?id_poste=<?= $data["id_poste"];?>'">
+                <tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_poste_frm.php?id_poste=<?= $data["id_poste"];?>'">
                     <?php
                     if ($data["fiche_complete"] == 1) {
                         echo '<td nowrap style="background-color:green" width="10px"></td>';

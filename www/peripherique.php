@@ -157,7 +157,7 @@ while ($data = mysql_fetch_array($result))
 	if (is_null($data["t13_actif"]) || $data["t13_actif"] == 0) { $ImgActif = "&nbsp;"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_peripherique=<?= $data["id_peripherique"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_peripherique=<?= $data["id_peripherique"]; ?>'">
 					<td nowrap><?= $Marque; ?></td>
 					<td nowrap><?= $Type; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>

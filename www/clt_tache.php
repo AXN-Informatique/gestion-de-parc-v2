@@ -214,7 +214,7 @@ if ($_POST["submit"] != "") {
 				if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
 				$email_suppl  = getunicdata("t01_client", "id_client = ".$Log_id_client, "email_suppl");
 				$email_suppl  = ($email_suppl != "") ? ";".$email_suppl : "" ;
-				SendMailTache2("AXN", $CST_EmailAXN.$email_suppl, $TblClient, $TblTache, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
+				SendMailTache2("AXN", $CST_EmailAXN.$email_suppl, $TblClient, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 			//}
 		}
 		// /envoi du mail ----------
@@ -312,9 +312,9 @@ if ($_POST["submit"] != "") {
 			$Service = GetUnicData($TblService, "id_service = ".$id_service_fk, "nom_service");
 		}
 
-		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cochée "Envoyer l'intervention par mail" n'a pas été décochée
+		if ($_POST["chk_envoi_mail"] == "1") {		// la case à cocher "Envoyer l'intervention par mail" est cochée
 			if (getrecordcount($TblListe,"id_liste=".$id_etat_fk) != 0) $etat = getunicdata($TblListe,"id_liste=".$id_etat_fk,"libelle");
-			SendMailTache2($Format, $MailTo, $TblClient, $TblTache, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
+			SendMailTache2($Format, $MailTo, $TblClient, $Log_id_client, $id_demande_tache, $Materiel, $_POST["date_demande"], $_POST["demandeur"], $_POST["demandeur_axn"], $_POST["titre"], $_POST["site_geographique"], $_POST["lieu_intervention"], $Service, $_POST["probleme"], $_POST["description_tache"],$etat);
 		}
 
 		// /envoi du mail ----------
@@ -362,8 +362,19 @@ if ($_POST["hid_frm2"])
 	if ($_POST["sujet_maintenance"] 	== "") { $sujet_maintenance 	= "0"; 	  } else { $sujet_maintenance 	= "1"; }
 	if ($_POST["sujet_formation"] 		== "") { $sujet_formation 		= "0"; 	  } else { $sujet_formation 	= "1"; }
 	if ($_POST["commentaire_axn"] 		== "") { $commentaire_axn 		= ""; 	  } else { $commentaire_axn 	= $_POST["commentaire_axn"]; }
-	if ($_POST["id_site_fk"] 			== "") { $id_site_fk	 		= "0";	  } else { $id_site_fk	 		= $_POST["id_site_fk"]; }
-	if ($_POST["id_cm_fk"] 			    == "") { $id_cm_fk 			    = "NULL"; } else { $id_cm_fk 			= $_POST["id_cm_fk"]; 							}
+    if ($_POST["id_site_fk"] == "" || $_POST["id_site_fk"] == "0") {
+        $id_site_fk = "NULL";
+    } else {
+        $id_site_fk = $_POST["id_site_fk"];
+    }
+	if ($_POST["id_cm_fk"] == "" || $_POST["id_cm_fk"] == "0") {
+		$id_cm_fk = "NULL"; 
+		$hors_decompte_cm = '1';
+	} else { 
+		$id_cm_fk = $_POST["id_cm_fk"];
+		$hors_decompte_cm = '0';
+	}
+
 
 	// mise à jour
 	if ($id_intervention != "") {
@@ -371,22 +382,23 @@ if ($_POST["hid_frm2"])
 		verif_date_cm($id_cm_fk,$date_realisation);
 		// Verification de la date de l'intervention se situe bien dans les dates du CM
 		$query = 	"UPDATE ".$TblIntervention." SET
-					id_demande_tache_fk 	= ".$id_demande_tache.",
-					date_realisation 		= ".$date_realisation.",
+					id_demande_tache_fk 	=  ".$id_demande_tache.",
+					date_realisation 		=  ".$date_realisation.",
 					sujet 					= '".$_POST["sujet"]."',
-					id_client_logiciel_fk 	= ".$id_client_logiciel_fk.",
-					sujet_install 			= ".$sujet_install.",
-					sujet_maintenance 		= ".$sujet_maintenance.",
-					sujet_formation 		= ".$sujet_formation.",
-					id_objet_compte_rendu_fk= ".$id_objet_compte_rendu_fk.",
+					id_client_logiciel_fk 	=  ".$id_client_logiciel_fk.",
+					sujet_install 			=  ".$sujet_install.",
+					sujet_maintenance 		=  ".$sujet_maintenance.",
+					sujet_formation 		=  ".$sujet_formation.",
+					id_objet_compte_rendu_fk=  ".$id_objet_compte_rendu_fk.",
 					compte_rendu 			= '".$_POST["compte_rendu"]."',
-					temps_intervention 		= ".$temps_intervention.",
-					temps_trajet 			= ".$temps_trajet.",
+					temps_intervention 		=  ".$temps_intervention.",
+					temps_trajet 			=  ".$temps_trajet.",
 					pieces_vente 			= '".$_POST["pieces_vente"]."',
 					commentaire_axn 		= '".$commentaire_axn."',
-					id_site_fk 				= ".$id_site_fk." ,
-					id_cm_fk				= ".$id_cm_fk."
-					WHERE id_intervention 	= ".$id_intervention;
+					id_site_fk 				=  ".$id_site_fk." ,
+					id_cm_fk				=  ".$id_cm_fk." ,
+					hors_decompte_cm		= '".$hors_decompte_cm."' 
+					WHERE id_intervention 	=  ".$id_intervention;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
 	}
@@ -400,7 +412,7 @@ if ($_POST["hid_frm2"])
 			$num_intervention_demande = 1;
 		}
 		// Verification de la date de l'intervention se situe bien dans les dates du CM
-		verif_date_cm($id_cm_fk,$date_realisation);
+		verif_date_cm($id_cm_fk, $date_realisation);
 		// Verification de la date de l'intervention se situe bien dans les dates du CM
 		$query = 	"INSERT INTO ".$TblIntervention." (
 					id_demande_tache_fk,
@@ -417,8 +429,10 @@ if ($_POST["hid_frm2"])
 					pieces_vente,
 					commentaire_axn,
 					id_site_fk,
-					id_cm_fk)
-					VALUES (
+					id_cm_fk,
+					hors_decompte_cm
+				)
+				VALUES (
 					".$id_demande_tache.",
 					".$num_intervention_demande.",
 					".$date_realisation.",
@@ -433,7 +447,8 @@ if ($_POST["hid_frm2"])
 					'".$_POST["pieces_vente"]."',
 					'".$commentaire_axn."',
 					".$id_site_fk.",
-					".$id_cm_fk."
+					".$id_cm_fk." ,
+					".$hors_decompte_cm."
 					)";
 
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -558,47 +573,51 @@ if ($_POST["hid_frm2"])
 	// On a changé l'intervention de contrat, on met à jour les 2 contrats
 	if ($ancien_id_cm != $id_cm_fk)
 	{
-
-	  	$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$ancien_id_cm;
-    	$result_cm = mysql_query($query_cm);
-    	if (mysql_num_rows($result_cm) > 0){
-    	    $data = mysql_fetch_array($result_cm);
-    	    $DateDebut	       			= $data["date_debut"];
-    	    $Duree    	       			= $data["duree"];
-    	    $DateFin	       			= $data["date_fin"];
-    	    $quantite_cm				= $data["quantite"];
-    	    $quantite_H 				= strtok($quantite_cm,":");
-    	    $quantite_M 				= strtok(":");
-    	    $plafonner                  = $data["plafonner"];
-    	    $plafond                    = $data["plafond"];
-    	    $plafond_H                  = strtok($data["plafond"],":");
-    	    $plafond_M	                = strtok(":");
-    	    $solde_initial              = $data["solde_initial"];
-    	    $solde_initial_H            = strtok($data["solde_initial"],":");
-    	    $solde_initial_M	        = strtok(":");
-    	}
-		calcul_synthese_contrat($ancien_id_cm, $DateDebut, $Duree, $DateFin, array($solde_initial_H, $solde_initial_M), array($quantite_H, $quantite_M), $plafonner, array($plafond_H, $plafond_M));
+		if (!is_null($ancien_cm)){
+		  	$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$ancien_id_cm;
+	    	$result_cm = mysql_query($query_cm);
+	    	if (mysql_num_rows($result_cm) > 0){
+	    	    $data = mysql_fetch_array($result_cm);
+	    	    $DateDebut	       			= $data["date_debut"];
+	    	    $Duree    	       			= $data["duree"];
+	    	    $DateFin	       			= $data["date_fin"];
+	    	    $quantite_cm				= $data["quantite"];
+	    	    $quantite_H 				= strtok($quantite_cm,":");
+	    	    $quantite_M 				= strtok(":");
+	    	    $plafonner                  = $data["plafonner"];
+	    	    $plafond                    = $data["plafond"];
+	    	    $plafond_H                  = strtok($data["plafond"],":");
+	    	    $plafond_M	                = strtok(":");
+	    	    $solde_initial              = $data["solde_initial"];
+	    	    $solde_initial_H            = strtok($data["solde_initial"],":");
+	    	    $solde_initial_M	        = strtok(":");
+	    	}
+			calcul_synthese_contrat($ancien_id_cm, $DateDebut, $Duree, $DateFin, array($solde_initial_H, $solde_initial_M), array($quantite_H, $quantite_M), $plafonner, array($plafond_H, $plafond_M));
+		}
 	}
 
-	$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$id_cm_fk;
-	$result_cm = mysql_query($query_cm);
-	if (mysql_num_rows($result_cm) > 0){
-	    $data = mysql_fetch_array($result_cm);
-	    $DateDebut	       			= $data["date_debut"];
-	    $Duree    	       			= $data["duree"];
-	    $DateFin	       			= $data["date_fin"];
-	    $quantite_cm				= $data["quantite"];
-	    $quantite_H 				= strtok($quantite_cm,":");
-	    $quantite_M 				= strtok(":");
-	    $plafonner                  = $data["plafonner"];
-	    $plafond                    = $data["plafond"];
-	    $plafond_H                  = strtok($data["plafond"],":");
-	    $plafond_M	                = strtok(":");
-	    $solde_initial              = $data["solde_initial"];
-	    $solde_initial_H            = strtok($data["solde_initial"],":");
-	    $solde_initial_M	        = strtok(":");
+	if (!is_null($id_cm_fk))
+	{
+		$query_cm = "SELECT * FROM ".$TblCM." WHERE id_cm = ".$id_cm_fk;
+		$result_cm = mysql_query($query_cm);
+		if (mysql_num_rows($result_cm) > 0){
+		    $data = mysql_fetch_array($result_cm);
+		    $DateDebut	       			= $data["date_debut"];
+		    $Duree    	       			= $data["duree"];
+		    $DateFin	       			= $data["date_fin"];
+		    $quantite_cm				= $data["quantite"];
+		    $quantite_H 				= strtok($quantite_cm,":");
+		    $quantite_M 				= strtok(":");
+		    $plafonner                  = $data["plafonner"];
+		    $plafond                    = $data["plafond"];
+		    $plafond_H                  = strtok($data["plafond"],":");
+		    $plafond_M	                = strtok(":");
+		    $solde_initial              = $data["solde_initial"];
+		    $solde_initial_H            = strtok($data["solde_initial"],":");
+		    $solde_initial_M	        = strtok(":");
+		}
+		calcul_synthese_contrat($id_cm_fk, $DateDebut, $Duree, $DateFin, array($solde_initial_H, $solde_initial_M), array($quantite_H, $quantite_M), $plafonner, array($plafond_H, $plafond_M));
 	}
-	calcul_synthese_contrat($id_cm_fk, $DateDebut, $Duree, $DateFin, array($solde_initial_H, $solde_initial_M), array($quantite_H, $quantite_M), $plafonner, array($plafond_H, $plafond_M));
 ?>
 <SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
 <!--
@@ -636,6 +655,7 @@ if ( $id_demande_tache != "")
 		$temps_M				= substr($data["temps_total"], 3, 2);
 		$id_etat_fk 			= $data["id_etat_fk"];
 		$id_cm_fk				= $data["id_cm_fk"];
+		$hors_decompte_cm		= $data["hors_decompte_cm"];
 
 		$MsgErr = "";
 
@@ -1077,7 +1097,7 @@ if ($Log_ClientADM == 1){
                     <div
                         style="background-color: #FFEEC6; width: 300px; height: 40px; border: solid 1px #E0AD37; padding-top: 8px;">
                         <input type="checkbox" name="chk_envoi_mail"
-                            value="1" checked>
+                            value="1">
                         Envoyer l'intervention par e-mail
                     </div>
                 </div>
@@ -1214,6 +1234,7 @@ if ($id_intervention != ""){
 		$destinataires_mail			= $data["destinataires_mail"];
 		$id_site_fk					= $data["id_site_fk"];
 		$id_cm_fk					= $data["id_cm_fk"];
+		$hors_decompte_cm 			= $data["hors_decompte_cm"];
 
 		$MsgErr = "";
 	}else{
@@ -1247,6 +1268,7 @@ if ($id_intervention != "" || $new_intervention != ""){
 	}
 	if ($new_intervention != "") {
 		$title = "Création d'un nouveau compte rendu";
+		$id_cm_fk = '-1';
 	} else {
 		$title = "Modification du compte rendu N° ".$num_tache_client." - ".$num_intervention_demande;
 	}
@@ -1290,13 +1312,17 @@ if ($id_intervention != "" || $new_intervention != ""){
 	$query = "SELECT * FROM ".$TblCM.$SQL_WhereClient.$SQL_date.$SQL_OR_id_cm;
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result)){
-		if ($data["id_cm"] == $id_cm_fk || $id_cm_fk == "") { $Selected = " selected";} else { $Selected = "_"; }
+		if (
+			$data["id_cm"] == $id_cm_fk // cas id_cm_fk en bdd
+			|| $id_cm_fk == '-1' // cas nouveau compte-rendu, sélection du premier item de la liste
+			|| ( is_null($id_cm_fk) && $hors_decompte_cm = '0') // cas aucune sélection en bdd
+		) { $Selected = " selected";} else { $Selected = "_"; }
 ?>
 							<option value="<?= $data["id_cm"];?>" <?=$Selected;?>>N°<?= $data["num_cm"]; ?></option>
 <?
 	}
 ?>
-							<option value="0" <?if($id_cm_fk == "0"){?> selected <?}?>>Hors
+							<option value="0" <?if( (is_null($id_cm_fk)||$id_cm_fk == "") && $hors_decompte_cm = '1'){?> selected <?}?>>Hors
                                     CM</option>
                             </select>
                         </td>
@@ -1480,7 +1506,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                             style="text-align: center;"
                                             value="<?=$temps_trajet_H;?>"
                                             onKeyUp="heure(this.value);"
-                                            <?if ($LogProfil == "ADM" && $id_cm_fk == 0) {?>
+                                            <?if ($LogProfil == "ADM" && (is_null($id_cm_fk) && $hors_decompte_cm = '1')) {?>
                                             onFocus="sauvegarde_valeur(this.value,'trajet_H');"
                                             <?}?>
                                             onBlur="load_valeur(this.value,'trajet_H');">
@@ -1494,7 +1520,7 @@ if ($id_intervention != "" || $new_intervention != ""){
                                             style="text-align: center;"
                                             value="<?=$temps_trajet_M;?>"
                                             onKeyUp="minute(this.value);"
-                                            <?if ($LogProfil == "ADM" && $id_cm_fk == 0) {?>
+                                            <?if ($LogProfil == "ADM" && (is_null($id_cm_fk) && $hors_decompte_cm = '1')) {?>
                                             onFocus="sauvegarde_valeur(this.value,'trajet_M');"
                                             <?}?>
                                             onBlur="load_valeur(this.value,'trajet_M');">

@@ -161,7 +161,7 @@ while ($data = mysql_fetch_array($result))
 	if (is_null($data["t02_actif"]) || $data["t02_actif"] == 0) { $ImgActif = "&nbsp;"; $data["t02_actif"] = 0; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_utilisateur=<?= $data["id_utilisateur"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_utilisateur=<?= $data["id_utilisateur"]; ?>'">
 					<td nowrap><?= $data["nom"]; ?></td>
 					<td nowrap><?= $data["prenom"]; ?></td>
 					<td nowrap><?if ($ReadOnly == ""){echo $data["login_utilisateur"];}elseif ($data["login_utilisateur"] != ""){echo "****";}?></td>

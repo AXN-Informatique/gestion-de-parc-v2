@@ -1,7 +1,6 @@
 <?
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-include "immobilisations.php";
 
 WriteTitrePage("Éléments réseau", "ico_tache_element_reseau.gif");
 
@@ -22,9 +21,6 @@ if ($_POST["libelle_element"] != "")
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
-		// update immo (id_element,id_type_element_fk)
-		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"update");
-
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
@@ -36,9 +32,6 @@ if ($_POST["libelle_element"] != "")
 					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$_POST["caracteristiques_element"]."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
-
-		// insertion immo (id_element,id_type_element_fk)
-		operation_immo($id_element_reseau,TYPE_IMMO_RESEAU,"insert");
 
 		$RedirectFile = $FileName."id_element_reseau=".$id_element_reseau;
 	}
@@ -147,7 +140,17 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-	$query = "SELECT * FROM ".$TblTache." WHERE id_element_reseau_fk = ".$id_element_reseau." AND date_realisation IS NULL ORDER BY id_tache DESC";
+    $query = "
+        SELECT *
+        FROM ".$TblDemandeInter."
+        WHERE id_element_reseau_fk = ".$id_element_reseau."
+        AND id_client_fk = ".$Log_id_client."
+        AND (
+            id_etat_fk NOT IN (".id_etat_termine.",".id_etat_abandon.",".id_annule_interne.")
+            OR id_etat_fk IS NULL
+        )
+        ORDER BY id_demande_tache DESC
+    ";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))
 	{
@@ -159,7 +162,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>
@@ -171,7 +174,6 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 <?
 	}
 ?>
-					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'"></td> -->
 				</tr>
 <?
 	}
@@ -190,19 +192,47 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 					<td nowrap>Réalisation</td>
 					<td nowrap>Temps</td>
 					<td nowrap>État</td>
-					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
 <?
-	$query = "SELECT * FROM ".$TblTache." WHERE id_element_reseau_fk = ".$id_element_reseau." AND date_realisation IS NOT NULL ORDER BY id_tache DESC";
+    $query = "
+        SELECT *
+        FROM ".$TblDemandeInter."
+        WHERE id_element_reseau_fk = ".$id_element_reseau."
+        AND id_client_fk = ".$Log_id_client."
+        AND id_etat_fk = ".id_etat_termine."
+        ORDER BY id_demande_tache DESC
+    ";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	while ($data = mysql_fetch_array($result))
 	{
 		$Intervenant = "&nbsp;";
-		if (!is_null($data["id_intervenant_fk"]))
-		{
-			$Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$data["id_intervenant_fk"], "nom");
-			$Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$data["id_intervenant_fk"], "prenom");
-		}
+
+        $queryIntervention = "
+            SELECT * 
+            FROM ".$TblIntervention."
+            WHERE id_demande_tache_fk = ".$data['id_demande_tache']."
+        ";
+        $result = mysql_query($queryIntervention) or ERROR(mysql_error()."<br><br>".$queryIntervention);
+        $intervention = mysql_fetch_array($result);
+
+        if (isset($intervention[0])) {
+            $data["date_realisation"] = $intervention['date_realisation'];
+
+            $queryIntervenants = "
+                SELECT * 
+                FROM ".$TblInterTache."
+                WHERE id_intervention_fk = ".$intervention['id_intervention']."
+            ";
+            $result = mysql_query($queryIntervenants);
+            $intervenants = mysql_fetch_array($result);
+
+            if (isset($intervenants[0]))
+            {
+                $Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "nom");
+                $Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "prenom");
+            }
+        }
+
 		if (!is_null($data["id_etat_fk"]))
 		{
 			$Etat  = GetUnicData($TblListe, "id_liste = ".$data["id_etat_fk"], "libelle");
@@ -210,15 +240,14 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
 		$Class = "TDDataListTacheTerminee";
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td><?= $data["description_tache"]; ?></td>
 					<td nowrap><?= $Intervenant; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_realisation"]); ?></td>
-					<td><?= $data["temps"]; ?></td>
+					<td><?= $data["temps_total"]; ?></td>
 					<td><?= $Etat; ?></td>
-					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='clt_tache.php?id_element_reseau=<?=$id_element_reseau;?>&id_tache=<?= $data["id_tache"]; ?>'"></td> -->
 				</tr>
 <?
 	}
@@ -257,7 +286,7 @@ while ($data = mysql_fetch_array($result))
 	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
 					<td nowrap><?= $data["libelle_element"]; ?></td>
 					<td nowrap><?= nl2br($data["caracteristiques_element"]); ?></td>
 					<td nowrap><?= $data["adresse_ip"]; ?></td>

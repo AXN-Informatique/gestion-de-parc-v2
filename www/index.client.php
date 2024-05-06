@@ -46,6 +46,7 @@
 					</td>
 					<td valign="top">
 <?
+if ($_SESSION['role'] === $roles['Super-Administrateur']):
 			WriteBoxDataBegin("&nbsp;<img src=\"img/ico_acces_rapide.gif\" align=\"absmiddle\">&nbsp;Accès rapide", "");
 ?>
 						<table _width="100%" border="0" cellspacing="02" cellpadding="02">
@@ -106,17 +107,16 @@
 							</tr><tr>
 								<td class="TDFormTitre"><img src="img/ico_tache.gif" align="absmiddle">&nbsp;Interventions</td>
 								<td class="TDFormData">
-									<select name="id_tache" onchange="self.location.href='clt_tache.php?id_tache='+this.value">
+									<select name="id_demande_tache" onchange="self.location.href='clt_tache.php?id_demande_tache='+this.value">
 									<option value="">Choisissez une intervention&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</option>
 <?
-		$query = "SELECT * FROM ".$TblTache.$SQL_WhereClient." ORDER BY id_tache DESC";
+		$query = "SELECT * FROM ".$TblDemandeInter.$SQL_WhereClient." ORDER BY id_demande_tache DESC";
 		$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		while ($data = mysql_fetch_array($result))
 		{
 			(strlen($data["num_tache_client"]) == 1) ? $NumTacheClient = "0".$data["num_tache_client"] : $NumTacheClient = $data["num_tache_client"];
 ?>
-									<!-- <option value="<?//= $data["id_tache"]; ?>"><?//= "N°".$NumTacheClient." - ".dateUStoFR($data["date_demande"])." - ".substr($data["description_tache"], 0, 10)."..."; ?></option> -->
-									<option value="<?= $data["id_tache"]; ?>"><?= "Demande N°".$NumTacheClient." du ".dateUStoFR($data["date_demande"]); ?></option>
+									<option value="<?= $data["id_demande_tache"]; ?>"><?= "Demande N°".$NumTacheClient." du ".dateUStoFR($data["date_demande"]); ?></option>
 <?
 		}
 ?>
@@ -126,6 +126,7 @@
 						</table>
 <?
 			WriteBoxDataEnd();
+            endif;
 ?>
 					</td>
 				</tr>
@@ -194,7 +195,7 @@ while ($data = mysql_fetch_array($result))
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_demande_tache'] == $data["id_demande_tache"]){$Class = "TDDataListOver";}
 ?>
-				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
+				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
 					<td nowrap><?= $data["num_tache_client"]; ?></td>
 					<td nowrap><?= dateUStoFR($data["date_demande"]); ?></td>
 					<td nowrap><?= $Materiel; ?></td>

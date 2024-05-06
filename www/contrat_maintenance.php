@@ -36,6 +36,8 @@ if ($_POST["sub"] != ""){
 	$excedent_autorise		= $excedent_autorise_h.":".$excedent_autorise_m;
 	
 	($_POST["plafonner"] == 1) ? $plafonner = $_POST["plafonner"] : $plafonner = 0;
+    ($_POST["excedent_facturable"] == 1) ? $excedentFacturable = $_POST["excedent_facturable"] : $excedentFacturable = 0;
+
     $plafond_h 	= (empty($_POST["plafond_h"])) ? "00" : $_POST["plafond_h"];
     $plafond_m	= (empty($_POST["plafond_m"])) ? "00" : $_POST["plafond_m"];
     $plafond		= $plafond_h.":".$plafond_m;
@@ -62,8 +64,8 @@ if ($_POST["sub"] != ""){
 					paiement			  = '".$_POST["paiement"]."',
 					excedent_autorise	  = '".$excedent_autorise."',
 					plafonner             = '".$plafonner."',
+					excedent_facturable   = '".$excedentFacturable."',
 					plafond               = '".$plafond."',
-					id_site_cm_fk		  = '".$_POST["id_site_cm_fk"]."',
 					solde_initial		  = '".$solde."',
 					mode_envoi			  = '".$_POST["mode_envoi"]."',
 					telemaintenance		  = '".$_POST["telemaintenance"]."'
@@ -96,10 +98,10 @@ if ($_POST["sub"] != ""){
 					excedent_autorise,
 					plafonner,
 					plafond,
-					id_site_cm_fk,
 					solde_initial,
 					mode_envoi,
-					telemaintenance
+					telemaintenance,
+					excedent_facturable
 					)
 					VALUES(
 					'".$_POST["id_client_fk"]."',
@@ -121,10 +123,10 @@ if ($_POST["sub"] != ""){
 					'".$excedent_autorise."',
 					'".$_POST["plafonner"]."',
 					'".$plafond."',   
-					'".$_POST["id_site_cm_fk"]."',
 					'".$solde."',
 					'".$_POST["mode_envoi"]."',
-					'".$_POST["telemaintenance"]."'
+					'".$_POST["telemaintenance"]."',
+					'".$_POST["excedent_facturable"]."'
 					)";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_cm = mysql_insert_id();
@@ -193,8 +195,8 @@ if ( $id_cm != ""){
 		$paiement				= $data["paiement"];
 		$excedent_autorise		= $data["excedent_autorise"];
 		$plafonner              = $data["plafonner"];
+		$excedentFacturable     = $data["excedent_facturable"];
 		$plafond                = $data["plafond"];
-		$id_site_cm_fk			= $data["id_site_cm_fk"];
 		$solde_initial			= $data["solde_initial"];
 		$mode_envoi				= $data["mode_envoi"];
 		$telemaintenance		= $data["telemaintenance"];
@@ -221,7 +223,7 @@ WriteTitrePage("Contrats de maintenance", "");?>
 <?			WriteBoxData2Begin("", "&nbsp;Identification du contrat", "", "", "", "");?>
 						<table width="100%" border="0" cellspacing="0" cellpadding="2">
 							<tr>
-								<td class="TDFormTitre" nowrap align="right">Client</td>
+								<td class="TDFormTitre" nowrap align="right">Client*</td>
 								<td class="TDFormData">
 								<select name="id_client_fk">
 										<option value=""></option>
@@ -238,23 +240,23 @@ while ($data = mysql_fetch_array($result)){
 									</select>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">N° CM</td>
+								<td class="TDFormTitre" nowrap align="right">N° CM*</td>
 								<td><input type="text" name="num_cm" size="20" value="<?=$num_cm?>"></td>
 							</tr>
 								<tr>
 								<td class="TDFormTitre" nowrap align="right">Intitulé CM</td>
 								<td><input type="text" name="intitule" size="20" value="<?=$intitule?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Date début</td>
+								<td class="TDFormTitre" nowrap align="right">Date début*</td>
 								<td><input type="text" name="date_debut" size="8" value="<?=$date_debut?>" onblur="EndDate();"><?Descript("jj/mm/aaaa");?></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Durée</td>
+								<td class="TDFormTitre" nowrap align="right">Durée*</td>
 								<td class="TDFormData"><input type="text" name="duree" size="1" value="<?=$duree?>" onblur="EndDate();"> mois</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Date fin</td>
+								<td class="TDFormTitre" nowrap align="right">Date fin*</td>
 								<td><input type="text" name="date_fin" size="8" value="<?=$date_fin?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">Type de CM</td>
+								<td class="TDFormTitre" nowrap align="right">Type de CM*</td>
 								<td><select name="id_type_fk">
 										<option value=""></option>
 <?
@@ -271,7 +273,7 @@ while ($data = mysql_fetch_array($result))
 									</select>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre" nowrap align="right">État</td>
+								<td class="TDFormTitre" nowrap align="right">État*</td>
 								<td><select name="id_etat_fk">
 										<option value=""></option>
 <?
@@ -361,6 +363,12 @@ while ($data = mysql_fetch_array($result))
 									</select>
 								</td>
 							</tr>
+                            <tr>
+                                <td class="TDFormTitre" align="right">Excédent facturable</td>
+                                <td class="TDFormData">
+                                    <input type="checkbox" name="excedent_facturable" value="1" <? if ($excedentFacturable == 1 || !isset($excedentFacturable)) { ?>checked="checked"<? } ?>>
+                                </td>
+                            </tr>
 							<tr>
 								<td class="TDFormTitre" align="right">Excédent autorisé</td>
 								<td class="TDFormData" nowrap>
@@ -376,7 +384,7 @@ $excedent_autorise_m = strtok(":");
 							<tr>
 								<td class="TDFormTitre" align="right">Contrat plafonné</td>
 								<td class="TDFormData">
-								    <input type="checkbox" name="plafonner" value="1" <? if ($plafonner == 1) { ?>checked="checked"<? } ?>>
+								    <input type="checkbox" name="plafonner" value="1" <? if ($plafonner == 1 || !isset($plafonner)) { ?>checked="checked"<? } ?>>
 								    <?php if ($id_cm != "") { ?><img src="img/ico_info.gif" alt="Information" title="Attention, si le suivi mensuel a été consulté une fois, les mois ne seront pas automatiquement plafonnés. Merci de les saisir manuellement si besoin" /><?php } ?>
 								</td>
 							<tr>
@@ -563,7 +571,7 @@ while ($data = mysql_fetch_array($result))
 	$quantite_H = strtok($data["quantite"],":");
 	$quantite_M = strtok(":");
 ?>
-							<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:hand;">
+							<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;">
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'"><?= $data["raison_sociale"] ?></td>
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'" nowrap><?= $data["num_cm"] ?></td>
 								<td onclick="self.location.href='<?=$ShortFileName;?>?id_cm=<?= $data["id_cm"]; ?>'" nowrap><?= $data["type"] ?></td>
