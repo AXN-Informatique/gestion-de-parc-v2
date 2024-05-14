@@ -74,7 +74,7 @@ WHERE `poste`.`poste_actif` = 1
 AND (
     ISNULL(`poste`.`date_achat`) 
     OR 
-    `poste`.`date_achat` = _utf8'0000-00-00' 
+    (`poste`.`date_achat` IS NULL OR YEAR(`poste`.`date_achat`) = 0) 
     OR 
     ( to_days(curdate()) - to_days(`poste`.`date_achat`) ) / (365 / 12) >= 36
 )
@@ -123,8 +123,8 @@ SELECT
     ) AS `intervenants`
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     ((`t95_demande_intervention` `t95`
@@ -132,11 +132,21 @@ FROM
     JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
 
 WHERE 
-    `t96`.`id_cm_fk` = 0 -- cas "hors cm" dans le compte-rendu
-    AND 
-    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
-    AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    (
+        `t96`.`id_cm_fk` IS NULL -- cas "hors cm" dans le compte-rendu
+        AND 
+        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        AND 
+        `t96`.`date_realisation` >= '2023-01-01'
+    )
+    OR
+    (
+        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        AND 
+        (`t96`.`date_realisation` IS NULL OR year(`t96`.`date_realisation`) <= 1900) -- cas date non saisie dans le compte-rendu
+        AND 
+        (`t96`.`temps_intervention` + `t96`.`temps_trajet` <> 0)
+    )
 
 ORDER BY 
     YEAR(`t96`.`date_realisation`) DESC
@@ -177,8 +187,8 @@ SELECT
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
     ,`t90`.`num_cm` AS `cm_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     (((`t95_demande_intervention` `t95`
@@ -189,7 +199,7 @@ FROM
 WHERE 
     `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
     AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    `t96`.`date_realisation` >= '2023-01-01'
     AND 
     (
         (`t01`.`id_client` <> `t90`.`id_client_fk`) 
@@ -256,8 +266,8 @@ SELECT
     ) AS `intervenants`
     ,`t95`.`id_demande_tache` AS `id_demande_tache`
     ,`t96`.`id_intervention` AS `id_intervention`
-    , CONCAT('https://parc.axn.fr/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
-    , CONCAT('https://parc.axn.fr/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
+    , CONCAT('/index.php?connect_client=',`t01`.`id_client`) AS `connexion_client_gp`
+    , CONCAT('/clt_tache.php?id_demande_tache=',`t95`.`id_demande_tache`,'&id_intervention=',`t96`.`id_intervention`) AS `lien_fiche_gp`
 
 FROM 
     ((`t95_demande_intervention` `t95`
@@ -267,7 +277,7 @@ FROM
 WHERE 
     `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
     AND 
-    `t96`.`date_realisation` >= '2021-01-01'
+    `t96`.`date_realisation` >= '2023-01-01'
 
 ORDER BY 
     YEAR(`t96`.`date_realisation`) DESC
@@ -287,16 +297,16 @@ DROP VIEW IF EXISTS v06_intervention_controle_temps;
 CREATE VIEW v06_intervention_controle_temps AS
 
 SELECT 
-    if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `controle_1`
-    ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `controle_2`
-    ,IF((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `controle_3`
-    ,IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `controle_4`
-    ,IF((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `controle_5`
+    if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `anomalie_1`
+    ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `anomalie_2`
+    ,IF((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `anomalie_3`
+    ,IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `anomalie_4`
+    ,IF((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `anomalie_5`
     , IF(
       TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = TIME_TO_SEC(0)
       ,'temps intervention à zéro'
       ,''
-    ) AS `controle_6`
+    ) AS `anomalie_6`
     ,`v05`.`annee` AS `annee`
     ,`v05`.`client` AS `client`
     ,`v05`.`id_client` AS `id_client`

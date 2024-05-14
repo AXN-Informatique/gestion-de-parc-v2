@@ -1,6 +1,16 @@
 Changelog
 =========
 
+2.0.7 (2024-05-06)
+------------------
+
+* \#16677 - Correction et mise à jour des vues de contrôles
+
+2.0.6 (2024-04-18)
+------------------
+
+* \#15304 - Suppression du suivi CM dans la gestion de parc
+
 2.0.5 (2024-02-14)
 ------------------
 
