@@ -108,6 +108,7 @@ CREATE VIEW v03_intervention_hors_cm AS
 SELECT 
     YEAR(`t96`.`date_realisation`) AS `annee`
     ,`t01`.`raison_sociale` AS `client`
+    ,`t01`.`id_client` AS `id_client`
     ,`t96`.`date_realisation` AS `date_realisation`
     , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
     ,`t95`.`titre` AS `titre`
@@ -160,6 +161,7 @@ SELECT
     ,if((`t96`.`date_realisation` NOT BETWEEN `t90`.`date_debut` AND `t90`.`date_fin`),'CM hors période','') AS `anomalie_2`
     , YEAR(`t96`.`date_realisation`) AS `annee`
     ,`t01`.`raison_sociale` AS `client`
+    ,`t01`.`id_client` AS `id_client`
     ,`t96`.`date_realisation` AS `date_realisation`
     , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
     ,`t95`.`titre` AS `titre`
@@ -215,6 +217,7 @@ CREATE VIEW v05_intervention_controle_temps AS
 SELECT 
     YEAR(`t96`.`date_realisation`) AS `annee`
     ,`t01`.`raison_sociale` AS `client`
+    ,`t01`.`id_client` AS `id_client`
     ,`t96`.`date_realisation` AS `date_realisation`
     , CONCAT('FI ',`t95`.`num_tache_client`,'-',`t96`.`num_intervention_demande`) AS `no_fiche`
     ,`t95`.`titre` AS `titre`
@@ -296,6 +299,7 @@ SELECT
     ) AS `controle_6`
     ,`v05`.`annee` AS `annee`
     ,`v05`.`client` AS `client`
+    ,`v05`.`id_client` AS `id_client`
     ,`v05`.`date_realisation` AS `date_realisation`
     ,`v05`.`no_fiche` AS `no_fiche`
     ,`v05`.`titre` AS `titre`
