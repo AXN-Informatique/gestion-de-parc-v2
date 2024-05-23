@@ -5,6 +5,7 @@ Changelog
 ------------------
 
 * \#16552 - Connexion préalable au client lors de l'affichage d'une demande à l'écran
+* \#16822 - Restriction des accès aux interventions et postes à ceux du client
 
 2.0.7 (2024-05-06)
 ------------------

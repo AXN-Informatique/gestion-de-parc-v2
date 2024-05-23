@@ -14,10 +14,9 @@ $debut = getmicrotime();
 
 include_once "config.php";
 include_once "connexion.php";
+include_once "restrictions.php";
 
-if (FILE_NAME == "clt_tache.php") {
-    include ('reload_client_connect_of_intervention.php');
-}
+
 
 /**
  * Routage : redirection vers index si les droits ne sont pas suffisants
