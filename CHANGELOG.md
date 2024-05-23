@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.8-RC.1 (xxxx-xx-xx)
+------------------
+
+* \#16552 - Connexion préalable au client lors de l'affichage d'une demande à l'écran
+
 2.0.7 (2024-05-06)
 ------------------
 
