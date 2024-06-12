@@ -1,7 +1,12 @@
 Changelog
 =========
 
-2.0.8-RC.1 (xxxx-xx-xx)
+2.0.8-RC.2 (xxxx-xx-xx)
+------------------
+
+* \#17030 - Contrôles : exclusion du client `Z PRET AXN`
+
+2.0.8-RC.1 (2024-05-23)
 ------------------
 
 * \#16552 - Connexion préalable au client lors de l'affichage d'une demande à l'écran

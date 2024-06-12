@@ -135,13 +135,13 @@ WHERE
     (
         `t96`.`id_cm_fk` IS NULL -- cas "hors cm" dans le compte-rendu
         AND 
-        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        `t95`.`id_client_fk` NOT in (66,156,1,188) -- hors client 66 CLIENT HORS CM, 156 AXN SYSTEME, 1 AXN, 188 Z PRET AXN
         AND 
         `t96`.`date_realisation` >= '2023-01-01'
     )
     OR
     (
-        `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+        `t95`.`id_client_fk` NOT in (66,156,1,188) -- hors client 66 CLIENT HORS CM, 156 AXN SYSTEME, 1 AXN, 188 Z PRET AXN
         AND 
         (`t96`.`date_realisation` IS NULL OR year(`t96`.`date_realisation`) <= 1900) -- cas date non saisie dans le compte-rendu
         AND 
@@ -197,7 +197,7 @@ FROM
     JOIN `t90_contrat_maintenance` `t90` ON((`t90`.`id_cm` = `t96`.`id_cm_fk`)))
 
 WHERE 
-    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+    `t95`.`id_client_fk` NOT in (66,156,1,188) -- hors client 66 CLIENT HORS CM, 156 AXN SYSTEME, 1 AXN, 188 Z PRET AXN
     AND 
     `t96`.`date_realisation` >= '2023-01-01'
     AND 
@@ -275,7 +275,7 @@ FROM
     JOIN `t01_client` `t01` ON((`t01`.`id_client` = `t95`.`id_client_fk`)))
 
 WHERE 
-    `t95`.`id_client_fk` NOT in (66,156,1) -- hors client 66 CLIENT HORS CONTRAT DE MAINTENANCE, 156 AXN SYSTEME, 1 AXN
+    `t95`.`id_client_fk` NOT in (66,156,1,188) -- hors client 66 CLIENT HORS CM, 156 AXN SYSTEME, 1 AXN, 188 Z PRET AXN
     AND 
     `t96`.`date_realisation` >= '2023-01-01'
 
