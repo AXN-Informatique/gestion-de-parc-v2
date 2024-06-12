@@ -96,9 +96,7 @@ DROP VIEW IF EXISTS v02_postes_actifs_detailles_PFE;
 -- ----------
 -- v03_intervention_hors_cm
 -- #9001
--- Liste des compte-rendu où aucun CM n'est associé
--- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
--- pour une extraction manuelle
+-- Liste des compte-rendu où aucun CM n'est associé, utilisée dans Savane
 -- ----------
 
 DROP VIEW IF EXISTS v03_intervention_hors_cm;
@@ -157,9 +155,7 @@ ORDER BY
 -- ----------
 -- v04_intervention_anomalie_cm
 -- #9001
--- Liste des compte-rendu où le CM est erroné (mauvais client ou hors période)
--- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
--- pour une extraction manuelle
+-- Liste des compte-rendu où le CM est erroné (mauvais client ou hors période) utilisée dans Savane
 -- ----------
 
 DROP VIEW IF EXISTS v04_intervention_anomalie_cm;
@@ -213,16 +209,14 @@ ORDER BY
     ,`t96`.`date_realisation`;
 
 -- ----------
--- v05_intervention_controle_temps
+-- v05_01_intervention_controle_temps
 -- #9001
 -- Liste des compte-rendu avec potentielle anomalie (5 types)
--- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse
--- pour utilisation dans v06
 -- ----------
 
-DROP VIEW IF EXISTS v05_intervention_controle_temps;
+DROP VIEW IF EXISTS v05_01_intervention_controle_temps;
 
-CREATE VIEW v05_intervention_controle_temps AS
+CREATE VIEW v05_01_intervention_controle_temps AS
 
 SELECT 
     YEAR(`t96`.`date_realisation`) AS `annee`
@@ -285,22 +279,24 @@ ORDER BY
     ,`t96`.`date_realisation`;
 
 -- ----------
--- v06_intervention_controle_temps
+-- v05_02_intervention_controle_temps
 -- #9001
 -- Liste des compte-rendu avec potentielle anomalie (5 types)
--- Ne prend en compte que les interventions >= 2021 pour optimisation délai de réponse (filtre dans v05)
--- pour une extraction manuelle
 -- ----------
 
-DROP VIEW IF EXISTS v06_intervention_controle_temps;
+DROP VIEW IF EXISTS v05_02_intervention_controle_temps;
 
-CREATE VIEW v06_intervention_controle_temps AS
+CREATE VIEW v05_02_intervention_controle_temps AS
 
 SELECT 
     if(((`v05`.`temps_trajet` = 0) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de temps trajet','') AS `anomalie_1`
     ,if(((`v05`.`temps_trajet` > 0) AND (`v05`.`temps_bureau` > 0) AND (`v05`.`temps_site` = 0)),'temps bureau et temps trajet mais pas de temps sur site','') AS `anomalie_2`
     ,IF((ISNULL(`v05`.`site_intervention`) AND (`v05`.`temps_site` > 0)),'temps sur site mais pas de lieu d’intervention','') AS `anomalie_3`
-    ,IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','') AS `anomalie_4`
+    ,IF(
+          `v05`.`id_client`=11 OR `v05`.`id_client`=75
+        , IF(ISNULL(`v05`.`site_intervention`),'pas de lieu d’intervention','')
+        , '' 
+    ) AS `anomalie_4`
     ,IF((TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = ((TIME_TO_SEC(IFNULL(`v05`.`temps_site`,0)) + TIME_TO_SEC(IFNULL(`v05`.`temps_bureau`,0))) + TIME_TO_SEC(IFNULL(`v05`.`temps_trajet`,0)))),'','erreur de calcul sur le temps total') AS `anomalie_5`
     , IF(
       TIME_TO_SEC(IFNULL(`v05`.`temps_intervention`,0)) = TIME_TO_SEC(0)
@@ -326,5 +322,54 @@ SELECT
     ,`v05`.`connexion_client_gp` AS `connexion_client_gp`
     ,`v05`.`lien_fiche_gp` AS `lien_fiche_gp`
     
-FROM `v05_intervention_controle_temps` `v05`
+FROM `v05_01_intervention_controle_temps` `v05`
+;
+
+-- ----------
+-- v06_intervention_controle_temps
+-- #9001
+-- Liste des compte-rendu avec anomalie (5 types) utilisée dans Savane
+-- ----------
+
+DROP VIEW IF EXISTS v06_intervention_controle_temps;
+
+CREATE VIEW v06_intervention_controle_temps AS
+
+SELECT 
+      `v05`.`anomalie_1` AS `anomalie_1`
+    , `v05`.`anomalie_2` AS `anomalie_2`
+    , `v05`.`anomalie_3` AS `anomalie_3`
+    , `v05`.`anomalie_4` AS `anomalie_4`
+    , `v05`.`anomalie_5` AS `anomalie_5`
+    , `v05`.`anomalie_6` AS `anomalie_6`
+    ,`v05`.`annee` AS `annee`
+    ,`v05`.`client` AS `client`
+    ,`v05`.`id_client` AS `id_client`
+    ,`v05`.`date_realisation` AS `date_realisation`
+    ,`v05`.`no_fiche` AS `no_fiche`
+    ,`v05`.`titre` AS `titre`
+    ,`v05`.`temps_site` AS `temps_site`
+    ,`v05`.`temps_bureau` AS `temps_bureau`
+    ,`v05`.`temps_trajet` AS `temps_trajet`
+    ,`v05`.`temps_intervention` AS `temps_intervention`
+    ,`v05`.`site_intervention` AS `site_intervention`
+    ,`v05`.`temps_theorique_trajet` AS `temps_theorique_trajet`
+    ,`v05`.`commentaire_axn` AS `commentaire_axn`
+    ,`v05`.`intervenants` AS `intervenants`
+    ,`v05`.`id_demande_tache` AS `id_demande_tache`
+    ,`v05`.`id_intervention` AS `id_intervention`
+    ,`v05`.`connexion_client_gp` AS `connexion_client_gp`
+    ,`v05`.`lien_fiche_gp` AS `lien_fiche_gp`
+    
+FROM `v05_02_intervention_controle_temps` `v05`
+WHERE 
+    NOT(
+        `v05`.`anomalie_1` = ''
+        AND `v05`.`anomalie_2` = ''
+        AND `v05`.`anomalie_3` = ''
+        AND `v05`.`anomalie_4` = ''
+        AND `v05`.`anomalie_5` = ''
+        AND `v05`.`anomalie_6` = ''
+    )
+
 ;
