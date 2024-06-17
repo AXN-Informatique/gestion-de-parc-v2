@@ -24,7 +24,7 @@ if ($_SESSION['Log_id_client'] != $id_client_recherche) {
         "client_complexe"
     );
 
-    redirect("location:".$ShortFileName . $querystrings);
+    header("Location: " . $FileName);
 }
 
 

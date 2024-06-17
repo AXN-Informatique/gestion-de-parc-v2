@@ -1,12 +1,13 @@
 Changelog
 =========
 
-2.0.8-RC.2 (2024-06-12)
+2.0.8-RC.2 (2024-06-17)
 ------------------
 
 * \#17030 - Contrôles : exclusion du client `Z PRET AXN`
 * \#17029 - Contrôles : limitation à deux clients pour le contrôle des lieux lors d’intervention au bureau
 * \#17029 - Contrôles : limitation dans la vue v06 aux lignes avec anomalie, création d'une vue intermédiaire v05_02
+* \#16552 - Contrôles : Connexion préalable au client lors de l'affichage d'une demande à l'écran
 
 2.0.8-RC.1 (2024-05-23)
 ------------------
