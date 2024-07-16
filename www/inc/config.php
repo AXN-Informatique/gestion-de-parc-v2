@@ -38,6 +38,7 @@ $ShortFileName		= $_SERVER['SCRIPT_NAME'];
 define("FILE_NAME", substr ($_SERVER['PHP_SELF'], strrpos($_SERVER['PHP_SELF'], "/") +1));
 
 include_once "fonctions.php";
+include_once "fonctions_encrypter.php";
 
 if (empty($_SESSION["Log_login"])) {		// pas de session de connexion
 	if (FILE_NAME != "index.php") {				// l'utilisateur n'est pas sur la de formulaire de connexion
