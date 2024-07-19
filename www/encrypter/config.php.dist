@@ -1,11 +1,11 @@
 <?php
 
-/*  ---------------------
- *      /!\ ATTENTION
- *  ---------------------
+/*  ----------------------------------------------------
+ *  /!\                 ATTENTION                    /!\
+ *  ----------------------------------------------------
  *
  *  Si vous changez ces valeurs de configuration vous ne pourrez plus déchiffrer
- *  les donnés préalablement chiffrées avec les précédentes.
+ *  les donnés préalablement chiffrées avec les valeurs.
  *
  */
 
