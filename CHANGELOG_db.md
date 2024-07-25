@@ -1,9 +1,21 @@
 Gestion de parc AXN
 ===============
 
+2.0.9
+----------
+
+> -- #17170
+
+ALTER TABLE t02_utilisateur MODIFY pass_utilisateur VARCHAR(250);
+ALTER TABLE t01_client 
+    MODIFY app_password VARCHAR(250)
+    ,MODIFY app_password_adm VARCHAR(250)
+;
+UPDATE t01_client SET app_login = "systemeAXNsys2", app_login_adm = "systemeAXNsys3" WHERE id_client = 156;
+
 2.0.7
 ----------
-   - #16677
+> -- #16677
 
 Réexécution des vues selon fichier CHANGELOG_db_view.md
 

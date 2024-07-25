@@ -4,7 +4,6 @@
 }*/
 $CST_PageTitle = "Extranet de Gestion de Parc";
 include "inc/haut.php";
-
 // Maintenance site
 //include "inc/maintenance.php";
 //Fin Maintenance site

@@ -21,7 +21,7 @@ if ($_POST["nom_imprimante"] != ""){
                 , id_site_fk = ".$id_site."
                 , id_imprimante_modele_fk = ".$id_imprimante_modele_fk."
                 , chemin_reseau = '".$_POST["chemin_reseau"]."'
-                , commentaires = '".$_POST["commentaires"]."'". 
+                , commentaires = '".encrypt($_POST["commentaires"])."'".
             " WHERE id_imprimante = ".$id_imprimante;
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         
@@ -33,7 +33,7 @@ if ($_POST["nom_imprimante"] != ""){
     else
     {
         $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie, commentaires)
-                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".$_POST["commentaires"]."')";
+                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".encrypt($_POST["commentaires"])."')";
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $id_imprimante = mysql_insert_id();
         
@@ -63,7 +63,7 @@ if ( $id_imprimante != "")
         $num_serie                  = $data["num_serie"];
         $id_site                    = $data["id_site_fk"];
         $chemin_reseau              = $data["chemin_reseau"];
-        $commentaires               = $data["commentaires"];
+        $commentaires               = $data["commentaires"] ? decrypt($data["commentaires"]) : '';
         $t10_actif                  = $data["t10_actif"];
         
         $MsgErr = "";
@@ -143,7 +143,9 @@ while ($data = mysql_fetch_array($result))
             <?php if ($LogProfil == "ADM"){ ?>
                 <tr>
                     <td class="TDFormTitre">Commentaires AXN</td>
-                    <td class="TDFormData" nowrap><textarea cols="60" rows="8" name="commentaires" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea></td>
+                    <td class="TDFormData" nowrap>
+                        <textarea cols="60" rows="8" id="commentaires"  name="commentaires" data-hide <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea><br>
+                    </td>
                 </tr>
             <?php } ?>
             <tr>
@@ -151,6 +153,7 @@ while ($data = mysql_fetch_array($result))
                 <td class="TDFormData"><input type="checkbox" name="t10_actif" value="1"<? if($t10_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
             </tr>
         </table>
+        <?php include 'partials/forms/afficher_cacher_button.php' ?>
 <?
         if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
@@ -418,6 +421,8 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
+<script src="js/toggleVisibility.js"></script>
+
 
 <? include "inc/bas.php"; ?>
 

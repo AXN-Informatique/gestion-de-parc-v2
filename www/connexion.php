@@ -32,25 +32,34 @@ function deconnexion_clt(){
 // 3)Connexion administrateur AXN
 function Connexion_axn()
 {
-	$query = "	SELECT * FROM ".TblIntervenant." WHERE (login = '".$_POST["login"]."' AND password = '".$_POST["pass"]."') AND actif_axn = '1'";
+	$query = "	SELECT * FROM ".TblIntervenant." WHERE login = '".$_POST["login"]."' AND actif_axn = '1'";
 	$result = mysql_query($query) or ERROR(mysql_error());
-	//die("NBRE:".mysql_num_rows($result));
-	switch (mysql_num_rows($result))
-	{
-		case 0 	:
+
+	$matchCount = 0;
+	$dataOfResult = null;
+
+	while ($data = mysql_fetch_array($result)) {
+		$decryptedPassword = $data['password'] ? decrypt($data['password']) : null;
+		if ($decryptedPassword === $_POST["pass"]) {
+			$matchCount++;
+			$dataOfResult = $data;
+		}
+	}
+
+	switch ($matchCount) {
+		case 0:
 			connexion_clt();
 			break;
-		case 1 :
-			$data 							= mysql_fetch_array($result);
-			$_SESSION["Id_Intervenant"]		= $data["id_intervenant"];
-			$_SESSION["LogProfil"]			= "ADM";
-			$_SESSION["Log_login"] 			= "Administrateur";
-			$_SESSION["Log_client"]  		= "Client non choisi";
-			$_SESSION["Log_id_client"] 		= "0";
-            $_SESSION['role']               = 1;
+		case 1:
+			$_SESSION["Id_Intervenant"] = $dataOfResult["id_intervenant"];
+			$_SESSION["LogProfil"] = "ADM";
+			$_SESSION["Log_login"] = "Administrateur";
+			$_SESSION["Log_client"] = "Client non choisi";
+			$_SESSION["Log_id_client"] = "0";
+			$_SESSION['role'] = 1;
 			break;
-		default	:
-			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs intervenant AXN. Contactez l'administrateur AXN.");
+		default:
+			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs intervenants AXN. Contactez l'administrateur AXN.");
 			break;
 	}
 }
@@ -58,22 +67,33 @@ function Connexion_axn()
 
 // 4)Connexion client-utilisateur//client-administrateur
 function Connexion_clt(){
-
-	$query2 = "	SELECT * FROM ".TblClient." 
-			WHERE 
-				(app_login = '".$_POST["login"]."' AND app_password = '".$_POST["pass"]."')
-			OR 
-				(app_login_adm = '".$_POST["login"]."' AND app_password_adm = '".$_POST["pass"]."')";
+	$query2 = "	SELECT * FROM ".TblClient." WHERE (app_login = '".$_POST["login"]."') OR (app_login_adm = '".$_POST["login"]."')";
 	$result2 = mysql_query($query2) or ERROR(mysql_error());
-	//die("NBRE:".mysql_num_rows($result2));
-	switch (mysql_num_rows($result2))
+
+	$matchCount = 0;
+	$dataOfResult = null;
+
+	while ($data = mysql_fetch_array($result2)) {
+		$decryptedAppPassword = $data['app_password'] ? decrypt($data['app_password']) : null;
+		$decryptedAppPasswordAdmin = $data['app_password_adm'] ? decrypt($data['app_password_adm']) : null;
+
+		if ($decryptedAppPassword === $_POST["pass"] || $decryptedAppPasswordAdmin === $_POST["pass"]) {
+			$matchCount++;
+			$dataOfResult = $data;
+		}
+	}
+
+	switch ($matchCount)
 	{
 		case 0 	:
 			//ERROR("Login ou mot de passe non valide");
 			redirect("index.php?invalidlogin");
 			break;
 		case 1 	:
-			$data2 = mysql_fetch_array($result2);
+			$data2 = $dataOfResult;
+			$data2['app_password'] = decrypt($data2["app_password"]);
+			$data2['app_password_adm'] = decrypt($data2["app_password_adm"]);
+
 			if ($data2["app_login"] == $_POST["login"] && $data2["app_password"] == $_POST["pass"])				// Connexion UTILISATEUR CLIENT
 			{
 				$_SESSION["Log_login"] 		= $data2["app_login"];
@@ -110,7 +130,8 @@ function Connexion_clt(){
 
 			break;
 		default	:
-			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs clients. Contactez l'administrateur AXN.");
+			// ne devrait plus arriver ici depuis l'ajout du déclancheur before_update_t01_client
+			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs clients. Contactez Valérie ou Sylvain R. (problème déclancheur SQL before_update_t01_client).");
 			break;
 	}
 }

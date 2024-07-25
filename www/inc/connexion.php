@@ -1,4 +1,5 @@
 <?
+
 /*********************************************Définition des fonctions de connexion et déconnexion*********************************************/
 /*																																				
 	1) Déconnexion																																
@@ -8,6 +9,7 @@
 	5) axn déjà connecté se connectant pour un client																						  */
 
 function redirect($page) {
+
 	if (empty($page)) $page = $_SERVER["PHP_SELF"];
 ?>
 <SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">self.location.href = "<?php echo $page; ?>"</SCRIPT>
@@ -20,7 +22,8 @@ function deconnexion() { session_unset(); session_destroy(); }
 
 // 2)déconnexion client par adminsitrateur AXN
 function deconnexion_clt(){
-	$Log_id_client 					= "0";																		// identifiant client										
+
+	$Log_id_client 					= "0";																		// identifiant client
 	$Log_client  					= "Client non choisi";														// nom du client											
 	$_SESSION["Log_client"] 		= $Log_client;																// mise en session de l'id_client							
 	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client							
@@ -57,9 +60,9 @@ function Connexion_axn()
 function Connexion_clt(){
 	$query2 = "	SELECT * FROM ".TblClient." 
 			WHERE 
-				(app_login = '".$_POST["login"]."' AND app_password = '".$_POST["pass"]."')
+				(app_login = '".$_POST["login"]."' AND app_password = '".encrypt($_POST["pass"])."')
 			OR 
-				(app_login_adm = '".$_POST["login"]."' AND app_password_adm = '".$_POST["pass"]."')";
+				(app_login_adm = '".$_POST["login"]."' AND app_password_adm = '".encrypt($_POST["pass"])."')";
 	$result2 = mysql_query($query2) or ERROR(mysql_error());
 	
 	switch (mysql_num_rows($result2))
@@ -69,12 +72,12 @@ function Connexion_clt(){
 			break;
 		case 1 	:
 			$data2 = mysql_fetch_array($result2);
-			if ($data2["app_login"] == $_POST["login"] && $data2["app_password"] == $_POST["pass"])				// Connexion UTILISATEUR CLIENT
+			if ($data2["app_login"] == $_POST["login"] && $data2["app_password"] == encrypt($_POST["pass"]))				// Connexion UTILISATEUR CLIENT
 			{
 				$_SESSION["Log_login"] 		= $data2["app_login"];
 				$_SESSION["Log_ClientADM"]	= 0;
 			}
-			elseif ($data2["app_login_adm"] == $_POST["login"] && $data2["app_password_adm"] == $_POST["pass"])	// Connexion ADMINISTRATEUR CLIENT
+			elseif ($data2["app_login_adm"] == $_POST["login"] && $data2["app_password_adm"] == encrypt($_POST["pass"]))	// Connexion ADMINISTRATEUR CLIENT
 			{
 				$_SESSION["Log_login"] 		= $data2["app_login_adm"];
 				$_SESSION["Log_ClientADM"] 	= 1;
@@ -93,7 +96,7 @@ function Connexion_clt(){
 
 // 5)axn déjà connecté se connectant pour un client
 function connexion_axn_client(){
-	$Log_id_client 					= $_GET["connect_client"];													// identifiant client										
+	$Log_id_client 					= $_GET["connect_client"];													// identifiant client
 	$Log_client  					= GetUnicData(TblClient, "id_client = ".$Log_id_client, "raison_sociale");	// nom du client											
 	unset($_SESSION["Log_client"]);
 	unset($_SESSION["Log_id_client"]);

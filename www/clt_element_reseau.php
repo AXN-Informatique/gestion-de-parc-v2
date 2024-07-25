@@ -17,7 +17,7 @@ if ($_POST["libelle_element"] != "")
 	// mise à jour
 	if ( $id_element_reseau != "")
 	{
-		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".$_POST["caracteristiques_element"]."', adresse_ip = ".$AdressIP	.
+		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".encrypt($_POST["caracteristiques_element"])."', adresse_ip = ".$AdressIP	.
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
@@ -29,7 +29,7 @@ if ($_POST["libelle_element"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblElementReseau." (id_client_fk, libelle_element, caracteristiques_element, adresse_ip)
-					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$_POST["caracteristiques_element"]."', ".$AdressIP.")";
+					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".encrypt($_POST["caracteristiques_element"])."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
 
@@ -55,7 +55,7 @@ if ( $id_element_reseau != "")
 		$data = mysql_fetch_array($result);
 		$id_element_reseau 			= $data["id_element_reseau"];
 		$libelle_element 			= $data["libelle_element"];
-		$caracteristiques_element 	= $data["caracteristiques_element"];
+		$caracteristiques_element 	= $data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : '';
 		$adresse_ip					= $data["adresse_ip"];
 		$element_reseau_actif 		= $data["element_reseau_actif"];
 		$ArrayIP					= explode(".", $adresse_ip);
@@ -88,7 +88,9 @@ else
 					<td class="TDFormData"><input type="text" name="libelle_element" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$libelle_element;?>" size="53" maxlength="50"></td>
 			</tr><tr>
 				<td class="TDFormTitre">Caractéristiques</td>
-				<td class="TDFormData"><textarea cols="40" rows="10" name="caracteristiques_element" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea></td>
+				<td class="TDFormData">
+                    <textarea cols="40" rows="10" id="caracteristiques_element" name="caracteristiques_element" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre" nowrap>Adresse IP</td>
 				<td class="TDFormData" nowrap>
@@ -102,6 +104,7 @@ else
 				<td class="TDFormData"><input type="checkbox" name="element_reseau_actif" value="1"<? if($element_reseau_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
 			</tr>
 		</table>
+        <?php include 'partials/forms/afficher_cacher_button.php' ?>
 <?
 			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
@@ -285,10 +288,11 @@ while ($data = mysql_fetch_array($result))
 	if ($_GET['id_element_reseau'] == $data["id_element_reseau"]){$Class = "TDDataListOver";}
 	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
+
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
 					<td nowrap><?= $data["libelle_element"]; ?></td>
-					<td nowrap><?= nl2br($data["caracteristiques_element"]); ?></td>
+					<td nowrap><?= nl2br($data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : ''); ?></td>
 					<td nowrap><?= $data["adresse_ip"]; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<td nowrap align="center"><a href="clt_tache.php?id_element_reseau=<?= $data["id_element_reseau"];?>">Demande</a></td>
@@ -314,6 +318,7 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
+<script src="js/toggleVisibility.js"></script>
 
 <? include "inc/bas.php"; ?>
 

@@ -13,11 +13,11 @@ if ($_POST["nom"] != "")
 	if ( $id_utilisateur != "")
 	{
 		$query = 	"UPDATE ".$TblUser." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]. 
-					"', login_utilisateur = '".$_POST["login_utilisateur"]."', pass_utilisateur = '".$_POST["pass_utilisateur"].
+					"', login_utilisateur = '".$_POST["login_utilisateur"]."', pass_utilisateur = '".encrypt($_POST["pass_utilisateur"]).
 					"', adresse_mail = '".$_POST["adresse_mail"]."' , nom_compte = '".$_POST["nom_compte"].
-					"', mot_de_passe = '".$_POST["mot_de_passe"].  
-					"', commentaire_utilisateur = '".$_POST["commentaire_utilisateur"]."', mail_aliases = '".$_POST["mail_aliases"].
-					"', mail_redirections = '".$_POST["mail_redirections"]."', commentaire_mail = '".$_POST["commentaire_mail"].
+					"', mot_de_passe = '".encrypt($_POST["mot_de_passe"]).
+					"', commentaire_utilisateur = '".encrypt($_POST["commentaire_utilisateur"])."', mail_aliases = '".encrypt($_POST["mail_aliases"]).
+					"', mail_redirections = '".encrypt($_POST["mail_redirections"])."', commentaire_mail = '".encrypt($_POST["commentaire_mail"]).
 					"', t02_actif = '".$_POST["t02_actif"]."' 
 					WHERE id_utilisateur = ".$id_utilisateur;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -30,9 +30,9 @@ if ($_POST["nom"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblUser." (id_client_fk, nom, prenom, login_utilisateur, pass_utilisateur, adresse_mail, nom_compte, mot_de_passe, 
 					 commentaire_utilisateur, mail_aliases, mail_redirections, commentaire_mail) 
-					 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".$_POST["pass_utilisateur"]."', 
-					 '".$_POST["adresse_mail"]."', '".$_POST["nom_compte"]."', '".$_POST["mot_de_passe"]."', 
-					 '".$_POST["commentaire_utilisateur"]."', '".$_POST["mail_aliases"]."', '".$_POST["mail_redirections"]."', '".$_POST["commentaire_mail"]."')";
+					 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".encrypt($_POST["pass_utilisateur"])."', 
+					 '".$_POST["adresse_mail"]."', '".$_POST["nom_compte"]."', '".encrypt($_POST["mot_de_passe"])."', 
+					 '".encrypt($_POST["commentaire_utilisateur"])."', '".encrypt($_POST["mail_aliases"])."', '".encrypt($_POST["mail_redirections"])."', '".encrypt($_POST["commentaire_mail"])."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_utilisateur = mysql_insert_id();
 		
@@ -60,14 +60,14 @@ if ( $id_utilisateur != "")
 		$nom 						= $data["nom"];
 		$prenom 					= $data["prenom"];
 		$login_utilisateur 			= $data["login_utilisateur"];
-		$pass_utilisateur 			= $data["pass_utilisateur"];
+		$pass_utilisateur 			= $data["pass_utilisateur"] ? decrypt($data["pass_utilisateur"]) : '';
 		$adresse_mail	 			= $data["adresse_mail"];
 		$nom_compte 				= $data["nom_compte"];
-		$mot_de_passe 				= $data["mot_de_passe"];
-		$commentaire_utilisateur 	= $data["commentaire_utilisateur"];
-		$mail_aliases 				= $data["mail_aliases"];
-		$mail_redirections 			= $data["mail_redirections"];
-		$commentaire_mail 			= $data["commentaire_mail"];
+		$mot_de_passe 				= $data["mot_de_passe"] ? decrypt($data["mot_de_passe"]) : '';
+		$commentaire_utilisateur 	= $data["commentaire_utilisateur"] ? decrypt($data["commentaire_utilisateur"]) : '';
+		$mail_aliases 				= $data["mail_aliases"] ? decrypt($data["mail_aliases"]) : '';
+		$mail_redirections 			= $data["mail_redirections"] ? decrypt($data["mail_redirections"]) : '';
+		$commentaire_mail 			= $data["commentaire_mail"] ? decrypt($data["commentaire_mail"]) : '';
 		$t02_actif		 			= $data["t02_actif"];
 		
 		$MsgErr = "";
@@ -104,10 +104,14 @@ else
 				<td class="TDFormData"><input type="text" name="login_utilisateur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $login_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50"></td>
 			</tr><tr>
 				<td class="TDFormTitre">Password</td>
-				<td class="TDFormData"><input type="text" name="pass_utilisateur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $pass_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50"></td>
+				<td class="TDFormData">
+                    <input type="password" id="pass_utilisateur" name="pass_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $pass_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50">
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre">Commentaire utilisateur</td>
-				<td class="TDFormData"><textarea cols="40" rows="3" name="commentaire_utilisateur" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_utilisateur; ?></textarea></td>
+				<td class="TDFormData">
+                    <textarea cols="40" rows="3" id="commentaire_utilisateur" name="commentaire_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_utilisateur; ?></textarea>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre" colspan="2" style="border-top: solid 1 px;padding-top:10px;">Compte de messagerie</td>
 			</tr><tr>
@@ -118,16 +122,27 @@ else
 				<td class="TDFormData"><input type="text" name="nom_compte" size="50" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$nom_compte;?>" maxlength="50"></td>
 			</tr><tr>
 				<td class="TDFormTitre">Mot de passe</td>
-				<td class="TDFormData"><input type="text" name="mot_de_passe" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $mot_de_passe;}elseif ($id_utilisateur  !=  "" and $mot_de_passe != ""){echo "****";}?>" maxlength="50"></td>
+				<td class="TDFormData">
+                    <input type="password" id="mot_de_passe" name="mot_de_passe" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $mot_de_passe;}elseif ($id_utilisateur  !=  "" and $mot_de_passe != ""){echo "****";}?>" maxlength="50">
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre">Aliases</td>
-				<td class="TDFormData" style="font-size:10px;"><textarea cols="40" rows="3" name="mail_aliases" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $mail_aliases; ?></textarea><div>format : alias => user</div></td>
+				<td class="TDFormData" style="font-size:10px;">
+                    <textarea cols="40" rows="3" id="mail_aliases" name="mail_aliases" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $mail_aliases; ?></textarea>
+                    <div>format : alias => user</div>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre">Redirections</td>
-				<td class="TDFormData" style="font-size:10px;"><textarea cols="40" rows="3" name="mail_redirections" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $mail_redirections; ?></textarea><div>format : user => user@wanadoo.fr</div></td>
+				<td class="TDFormData" style="font-size:10px;">
+                    <textarea cols="40" rows="3" id="mail_redirections" name="mail_redirections" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $mail_redirections; ?></textarea>
+                    <div>format : user => user@wanadoo.fr</div>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre">Commentaire messagerie</td>
-				<td class="TDFormData" style="font-size:10px;"><textarea cols="40" rows="3" name="commentaire_mail" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_mail; ?></textarea><div>ou autres comptes pop</div></td>
+				<td class="TDFormData" style="font-size:10px;">
+                    <textarea cols="40" rows="3" id="commentaire_mail" name="commentaire_mail" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_mail; ?></textarea>
+                    <div>ou autres comptes pop</div>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="t02_actif"  value="1"<? if($t02_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
@@ -135,7 +150,9 @@ else
 		</table>
 		<br>
 <?
-			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
+    include 'partials/forms/afficher_cacher_button.php';
+
+if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
 		</form>
 <?
@@ -177,6 +194,7 @@ while ($data = mysql_fetch_array($result))
 		</td>
 	</tr>
 </table>
+
 <br>
 <SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
 <!--
@@ -190,6 +208,6 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
-
+<script src="js/toggleVisibility.js"></script>
 <? include "inc/bas.php"; ?>
 

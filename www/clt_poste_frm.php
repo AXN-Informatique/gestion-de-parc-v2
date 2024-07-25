@@ -1,7 +1,7 @@
 <?
 /**
  * PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
- * 
+ *
  * Lorsque le profil connecté est "administrateur client", il a la possibilité de saisir certaines informations
  * Jusqu'alors, la gestion de ces droits concernant les listes déroulante se basait sur l'attribut "disabled"
  * Cet attribut ne retourne pas de valeur dans les $_POST
@@ -10,11 +10,11 @@
  * Lorsque $Disabled = "disabled" (cf. config.php), on écrit la requête différenmment
  *  => on ne récupère QUE l'enregistrement associé à la liste
  *  => on enlève l'attribut "disabled" des listes de choix de cet écran (pas de modif du config)
- * 
+ *
  * Cas particulier pour la case à cocher "Poste actif" :
  *  => une fonction javascript non-intrusive coche systématiquement la case sur l'évènement onclick()
  *  => on enlève l'attribut "disabled" pour ce champ
- * 
+ *
  * @author PMN 2012-06-19
  */
 
@@ -99,17 +99,17 @@ if ($_POST["nom_poste"] != "")
 					num_serie_os            = '".$_POST["num_serie_os"]."',
 					date_achat 				= ".$date_achat.", 
 					duree_garantie 			= ".$duree_garantie.", 
-					details 				= '".$_POST["details"]."',
-					password_bios			= '".$_POST["password_bios"]."', 
+					details 				= '".encrypt($_POST["details"])."',
+					password_bios			= '".encrypt($_POST["password_bios"])."', 
 					poste_actif				= '".$_POST["poste_actif"]."',
 					fiche_complete			= '".$ficheComplete."'
 					WHERE id_poste = ".$id_poste;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
-		
+
 		$RedirectFile = $FileName;
 	}
 	// /mise à jour
-	
+
 	// ajout
 	else
 	{
@@ -156,14 +156,14 @@ if ($_POST["nom_poste"] != "")
 					 '".$_POST["num_serie_os"]."',
 					 ".$date_achat.", 
 					 ".$duree_garantie.", 
-					 '".$_POST["details"]."',
-					 '".$_POST["password_bios"]."',
+					 '".encrypt($_POST["details"])."',
+					 '".encrypt($_POST["password_bios"])."',
 					 '".$_POST["poste_actif"]."',
 					 '0'
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste = mysql_insert_id();
-		
+
 		$RedirectFile = $FileName."id_poste=".$id_poste;
 	}
 	// /ajout
@@ -197,13 +197,13 @@ if ( $id_poste != "")
 		$id_service_fk 			= $data["id_service_fk"];
 		$id_poste_modele_fk 	= $data["id_poste_modele_fk"];
 		$num_serie 				= $data["num_serie"];
-		$num_serie_os           = $data["num_serie_os"];		
+		$num_serie_os           = $data["num_serie_os"];
 		$date_achat 			= dateUStoFR($data["date_achat"]);
 		$duree_garantie 		= $data["duree_garantie"];
-		$details 				= $data["details"];
-		$password_bios			= $data["password_bios"];
-		$poste_actif			= $data["poste_actif"]; 
-		$immobilise				= $data["immobilise"]; 
+		$details 				= $data["details"] ? decrypt($data["details"]) : '';
+		$password_bios			= $data["password_bios"] ? decrypt($data["password_bios"]) : '';
+		$poste_actif			= $data["poste_actif"];
+		$immobilise				= $data["immobilise"];
 		$libelle_comptable		= $data["libelle_comptable"];
 		$num_immo_comptable    	= $data["num_immo_comptable"];
 		$commentaires			= $data["commentaires"];
@@ -223,7 +223,7 @@ if ( $id_poste != "")
 	{
 		$MsgErr = "<div align=\"center\" class=\"BOErr\">Erreur</div>";
 	}
-	
+
 	$SousTitreRub = " Modification";
 }
 else
@@ -396,7 +396,9 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie?>"></td>
 							</tr><tr>
 								<td class="TDFormTitre">Mot de passe bios</td>
-								<td class="TDFormData"><input type="text" name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$password_bios?>"></td>
+								<td class="TDFormData">
+                                    <input type="password" id="password_bios" data-hide name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$password_bios?>">
+                                </td>
 							</tr><tr>
 								<td class="TDFormTitre" valign="top">Poste actif</td>
 								<td class="TDFormData"><input type="checkbox" name="poste_actif" id="poste_actif" value="1"<? if($poste_actif == "1" || !isset($_GET["id_poste"])) { ?> checked<? } ?> <?//=$Disabled;?>></td>
@@ -419,14 +421,14 @@ while ($data = mysql_fetch_array($result))
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">
 							<tr>
 								<td class="TDFormTitre" align="right">
-									Détails / Chronologie <br><textarea cols="40" rows="10" name="details" <? if ($ReadOnly && $Log_ClientADM != "1"){echo $ReadOnly.' class="'.$ClassForm.'"';}?>><?=$details;?></textarea>
+                                    Détails / Chronologie <textarea cols="40" rows="10" id="details" name="details" data-hide <?php if ($ReadOnly && $Log_ClientADM != "1"){ echo $ReadOnly.' class="'.$ClassForm.'"'; } ?>><?=$details;?></textarea>
 								</td>
 							</tr>
 						</table>
 					</td>
 				</tr>
 			</table>
-<?
+            <?
 			WriteBoxDataEnd();
 ?>
 		</td>
@@ -532,6 +534,7 @@ while ($data = mysql_fetch_array($result))
 		<td width="50%" valign="top" height="100%">
 <?
 			WriteBoxData2Begin("", "&nbsp;Système d'exploitation", "", "", "", "");
+
 ?>
 			<table width="100%" border="0" cellspacing="02" cellpadding="0">
 				<tr>
@@ -563,7 +566,7 @@ while ($data = mysql_fetch_array($result))
 					</td>
 				</tr><tr>
 				    <td class="TDFormTitre" nowrap>N° de série OS</td>
-                    <td class="TDFormData" nowrap><input type="text" name="num_serie_os" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie_os;?>"></td> 
+                    <td class="TDFormData" nowrap><input type="text" name="num_serie_os" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie_os;?>"></td>
 				</tr>
 			</table>
 <?
@@ -575,7 +578,8 @@ while ($data = mysql_fetch_array($result))
 		<td colspan="2" align="right">
 <?
 if ($ReadOnly == "" || $Log_ClientADM == "1") {
-?>
+    include 'partials/forms/afficher_cacher_button.php';
+    ?>
 				<div align="center">
 					<input type="submit" name="valider" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
 					<input type="reset" name="reset" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">
@@ -600,13 +604,13 @@ if ($ReadOnly == "" || $Log_ClientADM == "1") {
 <!--
 function CheckForm()
 {
-	
+
 	if (frm.nom_poste.value == "")
 	{
 		alert("Merci de saisir le nom du poste");
 		return false;
 	}
-	
+
 }
 //-->
 </SCRIPT>
@@ -935,7 +939,7 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 			if (is_null($data["validation_adm_client"]) || $data["validation_adm_client"] == 0) { $ImgColor = "&nbsp;"; }
 			else { $ImgColor = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Demande validée\">"; }
 		}
-		
+
 		if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
@@ -991,10 +995,10 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		{
 			$Etat  = GetUnicData($TblListe, "id_liste = ".$data["id_etat_fk"], "libelle");
 		}
-		
+
 		$date_realisation = GetUnicData($TblIntervention, "id_demande_tache_fk =".$data["id_demande_tache"], "Max(date_realisation)");
 		$date_mail = GetUnicData($TblIntervention, "id_demande_tache_fk =".$data["id_demande_tache"], "Max(date_mail)");
-		
+
 		$Class = "TDDataListTacheTerminee";
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer" onclick="self.location.href='clt_tache.php?id_demande_tache=<?= $data["id_demande_tache"]; ?>'">
@@ -1041,7 +1045,9 @@ DisplayIt('TR_carte', 'updownTR_carte')
 */
 //-->
 </SCRIPT>
-<?
+<script src="js/toggleVisibility.js"></script>
+
+    <?
 }
 ?>
 
