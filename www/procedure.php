@@ -142,7 +142,7 @@ else
 				<td class="TDFormTitre">Titre de la procédure</td>
 				<td class="TDFormData"><input type="text" name="titre_procedure" size="53" value="<?=$titre_procedure;?>" class="<?=$ClassForm;?>" <?=$ReadOnly;?>></td>
 			</tr><tr>
-				<td class="TDFormTitre" valign="top">Description</td>
+				<td class="TDFormTitre" valign="top">Description <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
 					<table width="100%" border="0" cellspacing="0" cellpadding="0">
 						<tr>

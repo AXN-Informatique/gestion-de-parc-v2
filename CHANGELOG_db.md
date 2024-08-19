@@ -11,7 +11,7 @@ ALTER TABLE t01_client
     MODIFY app_password VARCHAR(250)
     ,MODIFY app_password_adm VARCHAR(250)
 ;
-UPDATE t01_client SET app_login = "systemeAXNsys2", app_login_adm = "systemeAXNsys3" WHERE id_client = 156;
+UPDATE t01_client SET app_login = "systemeAXNsys1", app_login_adm = "systemeAXNsys2" WHERE id_client = 156;
 
 2.0.7
 ----------

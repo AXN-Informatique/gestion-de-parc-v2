@@ -4,8 +4,12 @@ var isVisible = false;
 /**
  * Toggle the visibility of all password and textarea fields with data-hide attribute.
  */
-function toggleAllFields() {
-    isVisible = !isVisible;  // Inverse l'état de visibilité
+function toggleAllFields(display) {
+    if (display === true) {
+        isVisible = display;
+    } else {
+        isVisible = !isVisible;  // Inverse l'état de visibilité
+    }
 
     // Sélectionner tous les champs 'password' et 'textarea' avec l'attribut data-hide
     var fields = document.querySelectorAll('input[type="password"][data-hide], input[type="text"][data-hide], textarea[data-hide]');
@@ -32,10 +36,14 @@ function toggleAllFields() {
                     field.value = field.getAttribute('data-orig-value');
                     field.removeAttribute('data-orig-value');
                 }
+
+                field.disabled = false;
+
             } else {
                 // Masquer le texte avec des astérisques
                 if (!field.getAttribute('data-orig-value')) {
                     field.setAttribute('data-orig-value', field.value);
+                    field.disabled = true;
                 }
                 field.value = "*".repeat(field.value.length);
             }
@@ -43,7 +51,9 @@ function toggleAllFields() {
     });
 
     // Mettre à jour le texte du bouton
-    document.getElementById('toggleButton').textContent = isVisible ? "Masquer les champs sensibles" : "Afficher les champs masqués";
+    document.getElementById('toggleButton').innerHTML =
+        `<img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"> ` +
+        (isVisible ? "Masquer les données sensibles" : "Afficher les données masquées");
 }
 
 /**
@@ -55,6 +65,7 @@ function initializeTextareas() {
         if (textarea.value) {
             textarea.setAttribute('data-orig-value', textarea.value);
             textarea.value = "*".repeat(textarea.value.length);
+            textarea.disabled = true;
         }
     });
 }
@@ -65,4 +76,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Attacher l'événement de clic au bouton
     document.getElementById('toggleButton').addEventListener('click', toggleAllFields);
+
+
+    var validerButton = document.getElementsByName('valider')[0] ||
+        document.getElementsByName('submit')[0] ||
+        document.getElementsByName('Enregistrer')[0];
+
+    validerButton.addEventListener('click', function() {
+        toggleAllFields(true);
+    });
 });

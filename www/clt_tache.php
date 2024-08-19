@@ -27,7 +27,6 @@ function sauvegarde_valeur(valeur,element){
 
 function load_valeur(valeur,element){
 	if(document.getElementById(element).value==''){
-        console.log(old_valeur);
 		document.getElementById(element).value	=	old_valeur;
 		add_time();
 	}

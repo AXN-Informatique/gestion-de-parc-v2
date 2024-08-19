@@ -1,11 +1,11 @@
 <?
-/*********************************************Définition des fonctions de connexion et déconnexion*********************************************/
+/*********************************************Dï¿½finition des fonctions de connexion et dï¿½connexion*********************************************/
 /*																																				
-	1) Déconnexion																																
+	1) Dï¿½connexion																																
 	2) Deconnexion client par administrateur AXN																								
 	3) Connexion administrateur AXN (0 : client-utilisateur, 1 : connexion AXN, ++ : doublons)													
 	4) client-utilisateur // client administrateur (0 : Mot de passe invalide, 1 : connexion client, ++ : doublons)	  							
-	5) axn déjà connecté se connectant pour un client																						  */
+	5) axn dï¿½jï¿½ connectï¿½ se connectant pour un client																						  */
 /*
 function redirect($page) {
 	if (empty($page)) $page = $_SERVER["PHP_SELF"];
@@ -14,11 +14,11 @@ function redirect($page) {
 <?php
 }
 */
-// 1)déconnexion
+// 1)dï¿½connexion
 function deconnexion() { session_unset(); session_destroy(); }
-// /déconnexion
+// /dï¿½connexion
 
-// 2)déconnexion client par adminsitrateur AXN
+// 2)dï¿½connexion client par adminsitrateur AXN
 function deconnexion_clt(){
 	$Log_id_client 					= "0";																		// identifiant client
 	$Log_client  					= "Client non choisi";														// nom du client
@@ -27,7 +27,7 @@ function deconnexion_clt(){
 	$_SESSION["Log_ClientComplexe"]	= 0;																			// mode d'utilisation du client (Admin + user ou user seul)
     $_SESSION['role'] = null;
 }
-// /déconnexion client par adminsitrateur AXN
+// /dï¿½connexion client par adminsitrateur AXN
 
 // 3)Connexion administrateur AXN
 function Connexion_axn()
@@ -59,7 +59,7 @@ function Connexion_axn()
 			$_SESSION['role'] = 1;
 			break;
 		default:
-			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs intervenants AXN. Contactez l'administrateur AXN.");
+			ERROR("Ce couple Login/Mot de passe est affectï¿½ ï¿½ plusieurs intervenants AXN. Contactez l'administrateur AXN.");
 			break;
 	}
 }
@@ -67,7 +67,7 @@ function Connexion_axn()
 
 // 4)Connexion client-utilisateur//client-administrateur
 function Connexion_clt(){
-	$query2 = "	SELECT * FROM ".TblClient." WHERE (app_login = '".$_POST["login"]."') OR (app_login_adm = '".$_POST["login"]."')";
+	$query2 = "	SELECT * FROM ".TblClient." WHERE (app_login = '".$_POST["login"]."') OR (app_login_adm = '".$_POST["login"]."') AND actif = '1'";
 	$result2 = mysql_query($query2) or ERROR(mysql_error());
 
 	$matchCount = 0;
@@ -130,14 +130,14 @@ function Connexion_clt(){
 
 			break;
 		default	:
-			// ne devrait plus arriver ici depuis l'ajout du déclancheur before_update_t01_client
-			ERROR("Ce couple Login/Mot de passe est affecté à plusieurs clients. Contactez Valérie ou Sylvain R. (problème déclancheur SQL before_update_t01_client).");
+			// ne devrait plus arriver ici depuis l'ajout du dï¿½clancheur before_update_t01_client
+			ERROR("Ce couple Login/Mot de passe est affectï¿½ ï¿½ plusieurs clients. Contactez Valï¿½rie ou Sylvain R. (problï¿½me dï¿½clancheur SQL before_update_t01_client).");
 			break;
 	}
 }
 // /Connexion client-utilisateur//client-administrateur
 
-// 5)axn déjà connecté se connectant pour un client
+// 5)axn dï¿½jï¿½ connectï¿½ se connectant pour un client
 function connexion_axn_client(){
 	$Log_id_client 					= $_GET["connect_client"];													// identifiant client
 	$Log_client  					= GetUnicData(TblClient, "id_client = ".$Log_id_client, "raison_sociale");	// nom du client
@@ -148,7 +148,7 @@ function connexion_axn_client(){
 	$_SESSION["Log_id_client"] 		= $Log_id_client;															// mise en session du nom client
 	$_SESSION["Log_ClientComplexe"]	= GetUnicData(TblClient, "id_client = ".$Log_id_client, "client_complexe");// mode d'utilisation du client (Admin + user ou user seul)
 }
-// /axn déjà connecté se connectant pour un client
+// /axn dï¿½jï¿½ connectï¿½ se connectant pour un client
 
 /**********************************************************************************************************************************************/
 
@@ -159,19 +159,19 @@ function connexion_axn_client(){
 $LogProfil = (isset($_SESSION["LogProfil"]) ? $_SESSION["LogProfil"] : '');
 ?>
 <?php
-//  1)déconnexion
+//  1)dï¿½connexion
 if (isset($_GET["log"]) && $_GET["log"] == "delog"){
 	deconnexion();
 	redirect();
 }
-// /1)déconnexion
+// /1)dï¿½connexion
 
-//  2)déconnexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
+//  2)dï¿½connexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
 if (isset($_GET["deconnect_client"]) && $_GET["deconnect_client"] == "delog" && $LogProfil == "ADM"){
 	deconnexion_clt();
 	redirect();
 }
-// /2)déconnexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
+// /2)dï¿½connexion client par adminsitrateur AXN puis redirection page d'accueil AXN administrateur
 
 //  3)connexion administrateur AXN
 if (isset($_POST["login"]) && $_POST["login"] != ""){
@@ -180,7 +180,7 @@ if (isset($_POST["login"]) && $_POST["login"] != ""){
 }
 // /3)connexion administrateur AXN
 
-//  5)administrateur déjà connecté se connectant pour un client
+//  5)administrateur dï¿½jï¿½ connectï¿½ se connectant pour un client
 if (isset($_GET["connect_client"]) && $_GET["connect_client"] != "" && $LogProfil == "ADM"){
 	deconnexion_clt();
 	connexion_axn_client();
@@ -189,10 +189,10 @@ if (isset($_GET["connect_client"]) && $_GET["connect_client"] != "" && $LogProfi
 	else					redirect();
 	//redirect("index.php");
 }
-// /5)administrateur déjà connecté se connectant pour un client
+// /5)administrateur dï¿½jï¿½ connectï¿½ se connectant pour un client
 
 //  Erreur
-if (isset($_GET["err"]) && $_GET["err"] == "log"){ERROR("Un problème de connexion est survenu.<br>Votre login est incorrect ou votre session a expirée.<br><br>Merci de vous reconnecter.");}
+if (isset($_GET["err"]) && $_GET["err"] == "log"){ERROR("Un problï¿½me de connexion est survenu.<br>Votre login est incorrect ou votre session a expirï¿½e.<br><br>Merci de vous reconnecter.");}
 // /Erreur
 
 /************************************************************************* FIN Programme  *****************************************************/

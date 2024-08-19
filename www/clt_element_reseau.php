@@ -87,7 +87,7 @@ else
 				<td class="TDFormTitre">Libellé de l'élément</td>
 					<td class="TDFormData"><input type="text" name="libelle_element" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$libelle_element;?>" size="53" maxlength="50"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Caractéristiques</td>
+				<td class="TDFormTitre">Caractéristiques <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
                     <textarea cols="40" rows="10" id="caracteristiques_element" name="caracteristiques_element" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea>
                 </td>

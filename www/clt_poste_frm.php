@@ -395,7 +395,7 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormTitre">N° série <span style="color: red">&#42;</span></td>
 								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie?>"></td>
 							</tr><tr>
-								<td class="TDFormTitre">Mot de passe bios</td>
+								<td class="TDFormTitre">Mot de passe bios <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 								<td class="TDFormData">
                                     <input type="password" id="password_bios" data-hide name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$password_bios?>">
                                 </td>
@@ -421,7 +421,8 @@ while ($data = mysql_fetch_array($result))
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">
 							<tr>
 								<td class="TDFormTitre" align="right">
-                                    Détails / Chronologie <textarea cols="40" rows="10" id="details" name="details" data-hide <?php if ($ReadOnly && $Log_ClientADM != "1"){ echo $ReadOnly.' class="'.$ClassForm.'"'; } ?>><?=$details;?></textarea>
+                                    Détails / Chronologie <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                                    <textarea cols="40" rows="10" id="details" name="details" data-hide <?php if ($ReadOnly && $Log_ClientADM != "1"){ echo $ReadOnly.' class="'.$ClassForm.'"'; } ?>><?=$details;?></textarea>
 								</td>
 							</tr>
 						</table>

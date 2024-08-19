@@ -6,10 +6,22 @@
  *  Pour l'utiliser veuillez commenter la ligne ci-dessous.
  */
 
-//exit("Mais qu'est-ce que tu fais là Doudou dis donc ?");
-
 $CST_PageTitle = "Encryption des données de la gestion de parc";
 include "inc/haut.php";
+
+$_SESSION['Id_Intervenant'];
+
+$query = "SELECT DISTINCT id_poste, nom_poste, raison_sociale
+FROM t03_poste
+LEFT JOIN t03_05_poste_carte ON id_poste_fk = id_poste
+LEFT JOIN t01_client ON id_client = t03_poste.id_client_fk
+WHERE id_carte_fk = ".$id_carte." ORDER BY raison_sociale, nom_poste";
+$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+
+if ($LogProfil != 'ADM') {
+    echo 'Permission refusée';
+    exit();
+}
 
 $encrypteT03 = $encrypteT10 = $encrypteT15 = $encrypteT0108 = $encrypteT02 = $encrypteT01 = $encrypteT16 = $encrypteT98 = false;
 

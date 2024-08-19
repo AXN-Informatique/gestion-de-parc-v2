@@ -92,7 +92,7 @@ else
 				<td class="TDFormTitre">Login</td>
 				<td class="TDFormData"><input type="text" name="user" size="53" value="<?=$login;?>"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Mot de passe</td>
+				<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
                     <input type="password" id="password" name="password" size="53" data-hide value="<?=$password;?>">
                 </td>

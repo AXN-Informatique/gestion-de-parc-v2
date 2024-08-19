@@ -103,12 +103,12 @@ else
 				<td class="TDFormTitre">Login</td>
 				<td class="TDFormData"><input type="text" name="login_utilisateur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $login_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Password</td>
+				<td class="TDFormTitre">Password <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
                     <input type="password" id="pass_utilisateur" name="pass_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $pass_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50">
                 </td>
 			</tr><tr>
-				<td class="TDFormTitre">Commentaire utilisateur</td>
+				<td class="TDFormTitre">Commentaire utilisateur <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
                     <textarea cols="40" rows="3" id="commentaire_utilisateur" name="commentaire_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_utilisateur; ?></textarea>
                 </td>
@@ -121,12 +121,12 @@ else
 				<td class="TDFormTitre">Compte</td>
 				<td class="TDFormData"><input type="text" name="nom_compte" size="50" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$nom_compte;?>" maxlength="50"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Mot de passe</td>
+				<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
                     <input type="password" id="mot_de_passe" name="mot_de_passe" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $mot_de_passe;}elseif ($id_utilisateur  !=  "" and $mot_de_passe != ""){echo "****";}?>" maxlength="50">
                 </td>
 			</tr><tr>
-				<td class="TDFormTitre">Aliases</td>
+				<td class="TDFormTitre">Aliases <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData" style="font-size:10px;">
                     <textarea cols="40" rows="3" id="mail_aliases" name="mail_aliases" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $mail_aliases; ?></textarea>
                     <div>format : alias => user</div>
@@ -138,7 +138,7 @@ else
                     <div>format : user => user@wanadoo.fr</div>
                 </td>
 			</tr><tr>
-				<td class="TDFormTitre">Commentaire messagerie</td>
+				<td class="TDFormTitre">Commentaire messagerie <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData" style="font-size:10px;">
                     <textarea cols="40" rows="3" id="commentaire_mail" name="commentaire_mail" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><? echo $commentaire_mail; ?></textarea>
                     <div>ou autres comptes pop</div>

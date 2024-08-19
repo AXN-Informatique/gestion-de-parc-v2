@@ -260,7 +260,7 @@ if ($id_client != ""){
 							<td class="TDFormTitre">Login</td>
 							<td class="TDFormData"><input type="text" name="app_login" class="<?=$ClassForm;?>" value="<?=$app_login;?>" maxlength="20"></td>
 						</tr><tr>
-							<td class="TDFormTitre">Mot de passe</td>
+							<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 							<td class="TDFormData">
                                 <input type="password" id="app_password" name="app_password" data-hide class="<?=$ClassForm;?>" value="<?=$app_password;?>" maxlength="20">
                             </td>
@@ -280,7 +280,7 @@ if ($id_client != ""){
 							<td class="TDFormTitre">Login</td>
 							<td class="TDFormData"><input type="text" name="app_login_adm" class="<?=$ClassForm;?>" value="<?=$app_login_adm;?>" maxlength="20"></td>
 						</tr><tr>
-							<td class="TDFormTitre">Mot de passe</td>
+							<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 							<td class="TDFormData">
                                 <input type="password" id="app_password_adm" name="app_password_adm" data-hide class="<?=$ClassForm;?>" value="<?=$app_password_adm;?>" maxlength="20">
                             </td>

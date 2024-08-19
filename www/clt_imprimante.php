@@ -142,7 +142,7 @@ while ($data = mysql_fetch_array($result))
             </tr>
             <?php if ($LogProfil == "ADM"){ ?>
                 <tr>
-                    <td class="TDFormTitre">Commentaires AXN</td>
+                    <td class="TDFormTitre">Commentaires AXN <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
                     <td class="TDFormData" nowrap>
                         <textarea cols="60" rows="8" id="commentaires"  name="commentaires" data-hide <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea><br>
                     </td>
