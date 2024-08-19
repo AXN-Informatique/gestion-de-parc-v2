@@ -72,17 +72,18 @@ function initializeTextareas() {
 
 // Appeler la fonction d'initialisation au chargement de la page
 document.addEventListener('DOMContentLoaded', function () {
-    initializeTextareas();
+    if (document.getElementById('toggleButton')) {
+        initializeTextareas();
+        // Attacher l'événement de clic au bouton
+        document.getElementById('toggleButton').addEventListener('click', toggleAllFields);
 
-    // Attacher l'événement de clic au bouton
-    document.getElementById('toggleButton').addEventListener('click', toggleAllFields);
 
+        var validerButton = document.getElementsByName('valider')[0] ||
+            document.getElementsByName('submit')[0] ||
+            document.getElementsByName('Enregistrer')[0];
 
-    var validerButton = document.getElementsByName('valider')[0] ||
-        document.getElementsByName('submit')[0] ||
-        document.getElementsByName('Enregistrer')[0];
-
-    validerButton.addEventListener('click', function() {
-        toggleAllFields(true);
-    });
+        validerButton.addEventListener('click', function() {
+            toggleAllFields(true);
+        });
+    }
 });
