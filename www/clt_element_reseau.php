@@ -271,10 +271,28 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		WriteBoxData2End();
 ?>
 			<br>
-			<table width="100%" border="0" cellspacing="01" cellpadding="0">
+            <?
+            if (!isset($_GET['liste_masque']) || (isset($_GET['liste_masque']) && $_GET['liste_masque'] == false)) {
+            ?>
+                <a href="clt_element_reseau.php?liste_masque=false">
+                    <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                    Afficher les données de la liste
+                </a>
+            <?
+            } else {
+            ?>
+                <a href="clt_element_reseau.php">
+                    <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                    Masquer les données de la liste
+                </a>
+            <?
+            }
+            ?>
+
+			<table width="100%" border="0" cellspacing="01" cellpadding="0" style="margin-top: 8px">
 				<tr class="TDDataListTitre">
 					<td nowrap>Libellé</td>
-					<td nowrap>Caractéristiques</td>
+					<td nowrap>Caractéristiques <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 					<td nowrap>Adresse IP</td>
 					<td nowrap align="center">Actif</td>
 					<td nowrap align="center">Interventions</td>
@@ -292,7 +310,13 @@ while ($data = mysql_fetch_array($result))
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
 					<td nowrap><?= $data["libelle_element"]; ?></td>
-					<td nowrap><?= nl2br($data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : ''); ?></td>
+                    <?
+                    if (isset($_GET["liste_masque"]) && $_GET["liste_masque"] == true) {
+                    ?><td nowrap><?= nl2br($data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : ''); ?></td><?
+                    } else {
+                    ?><td nowrap>***************</td><?
+                    }
+                    ?>
 					<td nowrap><?= $data["adresse_ip"]; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<td nowrap align="center"><a href="clt_tache.php?id_element_reseau=<?= $data["id_element_reseau"];?>">Demande</a></td>
