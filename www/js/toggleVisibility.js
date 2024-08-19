@@ -53,7 +53,7 @@ function toggleAllFields(display) {
     // Mettre à jour le texte du bouton
     document.getElementById('toggleButton').innerHTML =
         `<img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"> ` +
-        (isVisible ? "Masquer les données sensibles" : "Afficher les données masquées");
+        (isVisible ? "Masquer les données masquées" : "Afficher les données masquées");
 }
 
 /**
