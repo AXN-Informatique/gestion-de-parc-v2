@@ -153,7 +153,7 @@ while ($data = mysql_fetch_array($result))
                 <td class="TDFormData"><input type="checkbox" name="t10_actif" value="1"<? if($t10_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
             </tr>
         </table>
-        <?php include 'partials/forms/afficher_cacher_button.php' ?>
+        <? if ($id_imprimante) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 <?
         if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>

@@ -104,7 +104,7 @@ else
 				<td class="TDFormData"><input type="checkbox" name="element_reseau_actif" value="1"<? if($element_reseau_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
 			</tr>
 		</table>
-        <?php include 'partials/forms/afficher_cacher_button.php' ?>
+        <? if ($id_element_reseau) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 <?
 			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>

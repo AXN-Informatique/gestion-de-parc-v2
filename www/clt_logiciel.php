@@ -239,7 +239,7 @@ while ($data = mysql_fetch_array($result))
 	}
 ?>
 	</table>
-    <?php include 'partials/forms/afficher_cacher_button.php' ?>
+    <? if ($id_client_logiciel) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 
 <?
 if ($ReadOnly == "") {

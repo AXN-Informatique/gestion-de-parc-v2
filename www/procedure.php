@@ -239,9 +239,9 @@ if ($id_procedure) {
 		</table>
 		<br>
 <?
-            include 'partials/forms/afficher_cacher_button.php';
+if ($id_procedure) { include 'partials/forms/afficher_cacher_button.php'; }
 
-			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
+if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
 		</form>
 <?

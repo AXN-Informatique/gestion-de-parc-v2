@@ -65,8 +65,8 @@ function initializeTextareas() {
         if (textarea.value) {
             textarea.setAttribute('data-orig-value', textarea.value);
             textarea.value = "*".repeat(textarea.value.length);
-            textarea.disabled = true;
         }
+        textarea.disabled = true;
     });
 }
 

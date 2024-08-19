@@ -579,8 +579,8 @@ while ($data = mysql_fetch_array($result))
 		<td colspan="2" align="right">
 <?
 if ($ReadOnly == "" || $Log_ClientADM == "1") {
-    include 'partials/forms/afficher_cacher_button.php';
     ?>
+        <? if ($id_poste) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 				<div align="center">
 					<input type="submit" name="valider" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
 					<input type="reset" name="reset" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">

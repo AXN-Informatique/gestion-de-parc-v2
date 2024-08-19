@@ -303,7 +303,8 @@ if ($id_client != ""){
 			</tr>
 		</table>
 		<br>
-        <?php include 'partials/forms/afficher_cacher_button.php' ?>
+        <? if ($id_client) { include 'partials/forms/afficher_cacher_button.php'; } ?>
+
 		<div align="center">
 			<input type="submit" name="Enregistrer" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
 			<input type="reset" name="Annuler" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">

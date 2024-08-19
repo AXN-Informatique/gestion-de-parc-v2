@@ -101,7 +101,7 @@ else
 				<td class="TDFormData"><input type="checkbox" name="actif_axn" value="1"<? if($actif_axn == "1") { ?> checked<? } ?>></td>
 			</tr>
 		</table>
-        <?php include 'partials/forms/afficher_cacher_button.php' ?>
+        <? if ($id_intervenant) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 
 <?
 			WriteBTNForm(true, $ShortFileName);

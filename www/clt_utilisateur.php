@@ -150,7 +150,7 @@ else
 		</table>
 		<br>
 <?
-    include 'partials/forms/afficher_cacher_button.php';
+if ($id_utilisateur) { include 'partials/forms/afficher_cacher_button.php'; }
 
 if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>

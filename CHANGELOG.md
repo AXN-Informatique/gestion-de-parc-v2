@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.10-DEV (2024-08-19)
+------------------
+
+* \#17170 - Cryptage des données critiques (ajustements)
+
+
 2.0.9 (2024-08-19)
 ------------------
 
