@@ -6,6 +6,7 @@ Changelog
 
 * \#17170 - Cryptage des données critiques (ajustements)
 * \#17436 - Eléments réseaux : masquer les caractéristiques dans la liste
+* \#17364 - Fiche élément réseau & imprimantes : affichage intervenant est NOK
 
 
 2.0.9 (2024-08-19)

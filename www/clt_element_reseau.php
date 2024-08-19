@@ -231,8 +231,8 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
             if (isset($intervenants[0]))
             {
-                $Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "nom");
-                $Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "prenom");
+                $Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[1], "nom");
+                $Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[1], "prenom");
             }
         }
 
