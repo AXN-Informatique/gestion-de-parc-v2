@@ -1,7 +1,7 @@
 Changelog
 =========
 
-2.0.9-DEV (2024-07-25)
+2.0.9 (2024-08-19)
 ------------------
 
 * \#17170 - Cryptage des données critiques
