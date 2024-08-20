@@ -629,10 +629,10 @@ if ($id_poste != "")
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_users">
 				<tr class="TDDataListTitre">
+                    <td nowrap>Fiche</td>
 					<td nowrap>Nom</td>
 					<td nowrap>Prénom</td>
 					<td nowrap>Login</td>
-					<td nowrap>Password</td>
 				</tr>
 <?
 	//$query = "SELECT * FROM ".$TblUser." RIGHT JOIN ".$TblPosteUser." ON id_utilisateur_fk = id_utilisateur AND id_poste_fk = ".$id_poste." ORDER BY nom";
@@ -643,10 +643,14 @@ if ($id_poste != "")
 ?>
 				<!-- <tr class="TDDataList1"> -->
 				<tr class="TDDataList1" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='TDDataList1'">
+                    <td nowrap>
+                        <a href="clt_utilisateur.php?id_utilisateur=<?= $data['id_utilisateur'] ?>">
+                            <img src="img/ico_link.gif">
+                        </a>
+                    </td>
 					<td nowrap><?= $data["nom"]; ?></td>
 					<td nowrap><?= $data["prenom"]; ?></td>
 					<td nowrap><? if ($ReadOnly == ""){echo $data["login_utilisateur"];}else{echo "****";} ?></td>
-					<td nowrap><? if ($ReadOnly == ""){echo $data["pass_utilisateur"];}else{echo "****";} ?></td>
 				</tr>
 <?
 	}
