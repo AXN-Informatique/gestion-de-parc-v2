@@ -94,10 +94,10 @@ else
 			</tr><tr>
 				<td class="TDFormTitre" nowrap>Adresse IP</td>
 				<td class="TDFormData" nowrap>
-					<input type="text" name="adresse_ip_1" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[0];?>">
-					<input type="text" name="adresse_ip_2" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[1];?>">
-					<input type="text" name="adresse_ip_3" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[2];?>">
-					<input type="text" name="adresse_ip_4" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[3];?>">
+					<input type="text" name="adresse_ip_1" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[0];?>">
+					<input type="text" name="adresse_ip_2" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[1];?>">
+					<input type="text" name="adresse_ip_3" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[2];?>">
+					<input type="text" name="adresse_ip_4" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[3];?>">
 				</td>
 			</tr><tr>
 				<td class="TDFormTitre" valign="top">Actif</td>

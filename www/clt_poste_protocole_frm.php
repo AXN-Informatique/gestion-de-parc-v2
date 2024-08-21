@@ -4,7 +4,6 @@ include "inc/haut_pop.php";
 
 $id_poste 			= $_GET["id_poste"];
 $id_protocole_fk 	= $_GET["id_protocole_fk"];
-
 $query = "SELECT nom_poste FROM t03_poste WHERE id_poste = ".$id_poste;
 $result = mysql_query($query);
 if (mysql_num_rows($result) > 0) {
@@ -186,10 +185,10 @@ while ($data = mysql_fetch_array($result))
 			</tr><tr>
 				<td class="TDFormTitre" nowrap>Adresse IP <span style='color: red'>&#42;</span></td>
 				<td class="TDFormData" nowrap>
-					<input type="text" name="adresse_ip_1" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[0];?>">
-					<input type="text" name="adresse_ip_2" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[1];?>">
-					<input type="text" name="adresse_ip_3" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[2];?>">
-					<input type="text" name="adresse_ip_4" size="1" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[3];?>">
+					<input type="text" name="adresse_ip_1" size="3" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[0];?>">
+					<input type="text" name="adresse_ip_2" size="3" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[1];?>">
+					<input type="text" name="adresse_ip_3" size="3" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[2];?>">
+					<input type="text" name="adresse_ip_4" size="3" style="text-align:center;" maxlength="3" value="<?=$ArrayIP[3];?>">
 					<?= spacer(10, 1) ?>
 					<input type="checkbox" name="dhcp" value="1" onclick="CheckIP(this.checked)"<? if ($dhcp == 1){ echo " checked"; }?>>&nbsp;DHCP
 				</td>
