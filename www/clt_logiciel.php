@@ -22,7 +22,7 @@ if ($_POST["id_logiciel_fk"] != "")
 				, date_achat = ".$date_achat."
 				, id_type_licence_fk = ".$id_type_licence_fk."
 				, nb_licence_poste = ".$nb_licence_poste."
-				, commentaires = '".$_POST["commentaires"]."'
+				, commentaires = '".encrypt($_POST["commentaires"])."'
 				, t01_08_actif = '".$_POST["t01_08_actif"]."' 
 			WHERE id_client_logiciel = ".$id_client_logiciel;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -36,7 +36,7 @@ if ($_POST["id_logiciel_fk"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblCLTLogiciel." (id_client_fk, id_logiciel_fk, num_serie, date_achat, id_type_licence_fk, nb_licence_poste, commentaires)
 					 VALUES(".$Log_id_client.", ".$_POST["id_logiciel_fk"].", '".$_POST["num_serie"]."', ".$date_achat."".
-					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.", '".$_POST["commentaires"]."')";
+					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.", '".encrypt($_POST["commentaires"])."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
 		$id_client_logiciel = mysql_insert_id();
@@ -67,7 +67,7 @@ if ( $id_client_logiciel != "")
 		$date_achat 		= $data["date_achat"];
 		$id_type_licence_fk = $data["id_type_licence_fk"];
 		$nb_licence_poste 	= $data["nb_licence_poste"];
-		$commentaires 	    = $data["commentaires"];
+		$commentaires 	    = $data["commentaires"] ? decrypt($data["commentaires"]) : '';
 		$t01_08_actif	 	= $data["t01_08_actif"];
 
 		$MsgErr = "";
@@ -141,8 +141,10 @@ while ($data = mysql_fetch_array($result))
 
             <?php if ($LogProfil == "ADM"){ ?>
                 <tr>
-                    <td class="TDFormTitre">Commentaires AXN</td>
-                    <td class="TDFormData" nowrap><textarea cols="60" rows="8" name="commentaires" <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea></td>
+                    <td class="TDFormTitre">Commentaires AXN <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+                    <td class="TDFormData" nowrap>
+                        <textarea cols="60" rows="8" id="commentaires" name="commentaires" data-hide <?=$ReadOnly;?> class="<?=$ClassForm;?>"><?=$commentaires;?></textarea>
+                    </td>
                 </tr>
             <?php } ?>
 
@@ -237,6 +239,8 @@ while ($data = mysql_fetch_array($result))
 	}
 ?>
 	</table>
+    <? if ($id_client_logiciel) { include 'partials/forms/afficher_cacher_button.php'; } ?>
+
 <?
 if ($ReadOnly == "") {
 ?>
@@ -330,6 +334,8 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
+
+<script src="js/toggleVisibility.js"></script>
 
 <? include "inc/bas.php"; ?>
 

@@ -60,7 +60,7 @@ if ($_POST["titre_procedure"] != "")
 	// mise à jour
 	if ( $id_procedure != "")
 	{
-		$query = 	"UPDATE ".$TblProcedure." SET id_client_fk = ".$Log_id_client.", titre_procedure = '".$_POST["titre_procedure"]."', description = '".$_POST["description"]."', 
+		$query = 	"UPDATE ".$TblProcedure." SET id_client_fk = ".$Log_id_client.", titre_procedure = '".$_POST["titre_procedure"]."', description = '".encrypt($_POST["description"])."', 
 					visible_client = '".$visible_client."', date_revision = NOW(), id_intervenant_fk_modificateur = ".$_SESSION["Id_Intervenant"]." 
 					WHERE id_procedure = ".$id_procedure;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -72,7 +72,7 @@ if ($_POST["titre_procedure"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblProcedure." (id_client_fk, titre_procedure, description, visible_client, date_creation, id_intervenant_fk_createur)
-					 VALUES(".$Log_id_client.", '".$_POST["titre_procedure"]."', '".$_POST["description"]."', '".$visible_client."', NOW(), ".$_SESSION["Id_Intervenant"].")";
+					 VALUES(".$Log_id_client.", '".$_POST["titre_procedure"]."', '".encrypt($_POST["description"])."', '".$visible_client."', NOW(), ".$_SESSION["Id_Intervenant"].")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_procedure = mysql_insert_id();
 		
@@ -99,7 +99,7 @@ if ( $id_procedure != "")
 		$id_procedure 					= $data["id_procedure"];
 		$titre_procedure 				= $data["titre_procedure"];
 		$id_client_fk 					= $data["id_client_fk"];
-		$description 					= $data["description"];
+		$description 					= $data["description"] ? decrypt($data["description"]) : '';
 		$visible_client 				= $data["visible_client"];
 		$date_creation 					= $data["date_creation"];
 		$id_intervenant_fk_createur 	= $data["id_intervenant_fk_createur"];
@@ -142,11 +142,13 @@ else
 				<td class="TDFormTitre">Titre de la procédure</td>
 				<td class="TDFormData"><input type="text" name="titre_procedure" size="53" value="<?=$titre_procedure;?>" class="<?=$ClassForm;?>" <?=$ReadOnly;?>></td>
 			</tr><tr>
-				<td class="TDFormTitre" valign="top">Description</td>
+				<td class="TDFormTitre" valign="top">Description <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
 					<table width="100%" border="0" cellspacing="0" cellpadding="0">
 						<tr>
-							<td><textarea cols="40" rows="10" name="description" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$description;?></textarea></td>
+							<td>
+                                <textarea cols="40" rows="10" id="description" name="description" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$description;?></textarea>
+                            </td>
 							<td _class="Description" class="TDFormData" width="100%" valign="bottom" style="padding-left:10px;">
 <?php
 if ($id_procedure) {
@@ -237,7 +239,9 @@ if ($id_procedure) {
 		</table>
 		<br>
 <?
-			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
+if ($id_procedure) { include 'partials/forms/afficher_cacher_button.php'; }
+
+if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
 		</form>
 <?
@@ -321,6 +325,6 @@ function description_print() {
 }
 //-->
 </SCRIPT>
-
+<script src="js/toggleVisibility.js"></script>
 <? include "inc/bas.php"; ?>
 

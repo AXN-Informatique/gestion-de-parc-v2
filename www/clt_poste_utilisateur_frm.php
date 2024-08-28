@@ -118,7 +118,6 @@ self.close();
 					<td nowrap>Nom</td>
 					<td nowrap>Prénom</td>
 					<td nowrap>Login</td>
-					<td nowrap>Password</td>
 					<td nowrap align="center"><img src="img/ico_checkbox_titre.gif" alt="" border="0"></td>
 				</tr>
 <?
@@ -134,7 +133,6 @@ while ($data = mysql_fetch_array($result))
 					<td nowrap><?= GetUnicData($TblUser,"id_utilisateur = ".$data["id_utilisateur"],"nom"); ?></td>
 					<td nowrap><?= GetUnicData($TblUser,"id_utilisateur = ".$data["id_utilisateur"],"prenom"); ?></td>
 					<td nowrap><?= GetUnicData($TblUser,"id_utilisateur = ".$data["id_utilisateur"],"login_utilisateur");?></td>
-					<td nowrap><?= GetUnicData($TblUser,"id_utilisateur = ".$data["id_utilisateur"],"pass_utilisateur"); ?></td>
 					<td nowrap align="center"><input name="<?= $data["id_utilisateur"]; ?>" type="checkbox" value="<?= $data["id_utilisateur"]; ?>"<?=$Checked;?>></td>
 				</tr>
 <?

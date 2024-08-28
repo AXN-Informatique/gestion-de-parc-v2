@@ -17,7 +17,7 @@ if ($_POST["libelle_element"] != "")
 	// mise à jour
 	if ( $id_element_reseau != "")
 	{
-		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".$_POST["caracteristiques_element"]."', adresse_ip = ".$AdressIP	.
+		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".encrypt($_POST["caracteristiques_element"])."', adresse_ip = ".$AdressIP	.
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
@@ -29,7 +29,7 @@ if ($_POST["libelle_element"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblElementReseau." (id_client_fk, libelle_element, caracteristiques_element, adresse_ip)
-					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$_POST["caracteristiques_element"]."', ".$AdressIP.")";
+					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".encrypt($_POST["caracteristiques_element"])."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
 
@@ -55,7 +55,7 @@ if ( $id_element_reseau != "")
 		$data = mysql_fetch_array($result);
 		$id_element_reseau 			= $data["id_element_reseau"];
 		$libelle_element 			= $data["libelle_element"];
-		$caracteristiques_element 	= $data["caracteristiques_element"];
+		$caracteristiques_element 	= $data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : '';
 		$adresse_ip					= $data["adresse_ip"];
 		$element_reseau_actif 		= $data["element_reseau_actif"];
 		$ArrayIP					= explode(".", $adresse_ip);
@@ -87,21 +87,24 @@ else
 				<td class="TDFormTitre">Libellé de l'élément</td>
 					<td class="TDFormData"><input type="text" name="libelle_element" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$libelle_element;?>" size="53" maxlength="50"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Caractéristiques</td>
-				<td class="TDFormData"><textarea cols="40" rows="10" name="caracteristiques_element" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea></td>
+				<td class="TDFormTitre">Caractéristiques <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+				<td class="TDFormData">
+                    <textarea cols="40" rows="10" id="caracteristiques_element" name="caracteristiques_element" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$caracteristiques_element;?></textarea>
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre" nowrap>Adresse IP</td>
 				<td class="TDFormData" nowrap>
-					<input type="text" name="adresse_ip_1" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[0];?>">
-					<input type="text" name="adresse_ip_2" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[1];?>">
-					<input type="text" name="adresse_ip_3" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[2];?>">
-					<input type="text" name="adresse_ip_4" size="1" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[3];?>">
+					<input type="text" name="adresse_ip_1" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[0];?>">
+					<input type="text" name="adresse_ip_2" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[1];?>">
+					<input type="text" name="adresse_ip_3" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[2];?>">
+					<input type="text" name="adresse_ip_4" size="3" style="text-align:center;" maxlength="3" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$ArrayIP[3];?>">
 				</td>
 			</tr><tr>
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="element_reseau_actif" value="1"<? if($element_reseau_actif == "1") { ?> checked<? } ?> <?=$Disabled;?> ></td>
 			</tr>
 		</table>
+        <? if ($id_element_reseau) { include 'partials/forms/afficher_cacher_button.php'; } ?>
 <?
 			if ($ReadOnly == "") { WriteBTNForm(true, $ShortFileName); }
 ?>
@@ -228,8 +231,8 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 
             if (isset($intervenants[0]))
             {
-                $Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "nom");
-                $Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[0]['id_intervenant_fk'], "prenom");
+                $Intervenant  = GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[1], "nom");
+                $Intervenant .= " ".GetUnicData($TblIntervenant, "id_intervenant = ".$intervenants[1], "prenom");
             }
         }
 
@@ -268,10 +271,28 @@ if ($Log_ClientComplexe == 1)	// on est en mode Admin/User chez le client
 		WriteBoxData2End();
 ?>
 			<br>
-			<table width="100%" border="0" cellspacing="01" cellpadding="0">
+            <?
+            if (!isset($_GET['liste_masque']) || (isset($_GET['liste_masque']) && $_GET['liste_masque'] == false)) {
+            ?>
+                <a href="clt_element_reseau.php?liste_masque=false">
+                    <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                    Afficher les données de la liste
+                </a>
+            <?
+            } else {
+            ?>
+                <a href="clt_element_reseau.php">
+                    <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                    Masquer les données de la liste
+                </a>
+            <?
+            }
+            ?>
+
+			<table width="100%" border="0" cellspacing="01" cellpadding="0" style="margin-top: 8px">
 				<tr class="TDDataListTitre">
 					<td nowrap>Libellé</td>
-					<td nowrap>Caractéristiques</td>
+					<td nowrap>Caractéristiques <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 					<td nowrap>Adresse IP</td>
 					<td nowrap align="center">Actif</td>
 					<td nowrap align="center">Interventions</td>
@@ -285,10 +306,17 @@ while ($data = mysql_fetch_array($result))
 	if ($_GET['id_element_reseau'] == $data["id_element_reseau"]){$Class = "TDDataListOver";}
 	if (is_null($data["element_reseau_actif"]) || $data["element_reseau_actif"] == 0) { $ImgActif = "&nbsp;"; $Class = "TDDataListInactif"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
+
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_element_reseau=<?= $data["id_element_reseau"]; ?>'">
 					<td nowrap><?= $data["libelle_element"]; ?></td>
-					<td nowrap><?= nl2br($data["caracteristiques_element"]); ?></td>
+                    <?
+                    if (isset($_GET["liste_masque"]) && $_GET["liste_masque"] == true) {
+                    ?><td nowrap><?= nl2br($data["caracteristiques_element"] ? decrypt($data["caracteristiques_element"]) : ''); ?></td><?
+                    } else {
+                    ?><td nowrap>***************</td><?
+                    }
+                    ?>
 					<td nowrap><?= $data["adresse_ip"]; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<td nowrap align="center"><a href="clt_tache.php?id_element_reseau=<?= $data["id_element_reseau"];?>">Demande</a></td>
@@ -314,6 +342,7 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
+<script src="js/toggleVisibility.js"></script>
 
 <? include "inc/bas.php"; ?>
 

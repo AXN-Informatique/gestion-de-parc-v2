@@ -13,7 +13,7 @@ if ($_POST["nom"] != "")
 	if ( $id_intervenant != "")
 	{
 		$query = 	"UPDATE ".$TblIntervenant." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]."', ".
-					" mail = '".$_POST["mail"]."',login = '".$_POST["user"]."',password = '".$_POST["password"]."', actif_axn = '".$actif_axn."'".
+					" mail = '".$_POST["mail"]."',login = '".$_POST["user"]."',password = '".encrypt($_POST["password"])."', actif_axn = '".$actif_axn."'".
 					" WHERE id_intervenant = ".$id_intervenant;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
@@ -24,7 +24,7 @@ if ($_POST["nom"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblIntervenant." (nom, prenom, mail, actif_axn, login, password)
-					 VALUES('".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["mail"]."', ".$actif_axn.", '".$_POST["user"]."', '".$_POST["password"]."')";
+					 VALUES('".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["mail"]."', ".$actif_axn.", '".$_POST["user"]."', '".encrypt($_POST["password"])."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_intervenant = mysql_insert_id();
 
@@ -54,7 +54,7 @@ if ( $id_intervenant != "")
 		$mail 			= $data["mail"];
 		$actif_axn 		= $data["actif_axn"];
 		$login	 		= $data["login"];
-		$password 		= $data["password"];
+		$password 		= $data["password"] ? decrypt($data["password"]) : '';
 
 		$MsgErr = "";
 	}
@@ -92,13 +92,17 @@ else
 				<td class="TDFormTitre">Login</td>
 				<td class="TDFormData"><input type="text" name="user" size="53" value="<?=$login;?>"></td>
 			</tr><tr>
-				<td class="TDFormTitre">Mot de passe</td>
-				<td class="TDFormData"><input type="text" name="password" size="53" value="<?=$password;?>"></td>
+				<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+				<td class="TDFormData">
+                    <input type="password" id="password" name="password" size="53" data-hide value="<?=$password;?>">
+                </td>
 			</tr><tr>
 				<td class="TDFormTitre">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="actif_axn" value="1"<? if($actif_axn == "1") { ?> checked<? } ?>></td>
 			</tr>
 		</table>
+        <? if ($id_intervenant) { include 'partials/forms/afficher_cacher_button.php'; } ?>
+
 <?
 			WriteBTNForm(true, $ShortFileName);
 ?>
@@ -157,6 +161,6 @@ function CheckForm()
 }
 //-->
 </SCRIPT>
-
+<script src="js/toggleVisibility.js"></script>
 <? include "inc/bas.php"; ?>
 

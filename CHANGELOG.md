@@ -1,6 +1,57 @@
 Changelog
 =========
 
+2.0.12 (2024-08-21)
+------------------
+
+* \#17444 - Affichage plus large des adresses IP
+
+
+2.0.11 (2024-08-20)
+------------------
+
+* \#17437 - Fiche poste : supprimer la colonne mot de passe
+
+
+2.0.10 (2024-08-19)
+------------------
+
+* \#17170 - Cryptage des données critiques (ajustements)
+* \#17436 - Eléments réseaux : masquer les caractéristiques dans la liste
+* \#17364 - Fiche élément réseau & imprimantes : affichage intervenant est NOK
+
+
+2.0.9 (2024-08-19)
+------------------
+
+* \#17170 - Cryptage des données critiques
+
+
+2.0.8 (2024-06-17)
+------------------
+
+* Déploiement en production
+
+
+2.0.8-RC.2 (2024-06-17)
+------------------
+
+* \#17030 - Contrôles : exclusion du client `Z PRET AXN`
+* \#17029 - Contrôles : limitation à deux clients pour le contrôle des lieux lors d’intervention au bureau
+* \#17029 - Contrôles : limitation dans la vue v06 aux lignes avec anomalie, création d'une vue intermédiaire v05_02
+* \#16552 - Contrôles : Connexion préalable au client lors de l'affichage d'une demande à l'écran
+
+2.0.8-RC.1 (2024-05-23)
+------------------
+
+* \#16552 - Connexion préalable au client lors de l'affichage d'une demande à l'écran
+* \#16822 - Restriction des accès aux interventions et postes à ceux du client
+
+2.0.7 (2024-05-06)
+------------------
+
+* \#16677 - Correction et mise à jour des vues de contrôles
+
 2.0.6 (2024-04-18)
 ------------------
 

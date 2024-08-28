@@ -27,9 +27,9 @@ if ($_POST["Enregistrer"] != "")
 	// mise à jour
 
     $app_login = $_POST["app_login"] ?"'" . $_POST["app_login"] . "'": 'null';
-    $app_password = $_POST["app_password"] ?"'" . $_POST["app_password"] . "'": 'null';
+    $app_password = $_POST["app_password"] ?"'" . encrypt($_POST["app_password"]) . "'": 'null';
     $app_login_adm = $_POST["app_login_adm"] ?"'" . $_POST["app_login_adm"] . "'": 'null';
-    $app_password_adm = $_POST["app_password_adm"] ?"'" . $_POST["app_password_adm"] . "'": 'null';
+    $app_password_adm = $_POST["app_password_adm"] ?"'" . encrypt($_POST["app_password_adm"]) . "'": 'null';
 
 
 	if ( $id_client != "")
@@ -90,9 +90,9 @@ if ( $id_client != "")
 		$actif              = $data["actif"];
 		$client_complexe	= $data["client_complexe"];
 		$app_login 			= $data["app_login"];
-		$app_password 		= $data["app_password"];
+		$app_password 		= $data["app_password"] ? decrypt($data["app_password"]) : '';
 		$app_login_adm 		= $data["app_login_adm"];
-		$app_password_adm	= $data["app_password_adm"];
+		$app_password_adm	= $data["app_password_adm"] ? decrypt($data["app_password_adm"]) : '';
 		$mail_adm_client	= $data["mail_adm_client"];
 		$id_tech_validation	= $data["id_tech_validation"];
 		$date_validation	= dateUStoFR($data["date_validation"]);
@@ -260,8 +260,10 @@ if ($id_client != ""){
 							<td class="TDFormTitre">Login</td>
 							<td class="TDFormData"><input type="text" name="app_login" class="<?=$ClassForm;?>" value="<?=$app_login;?>" maxlength="20"></td>
 						</tr><tr>
-							<td class="TDFormTitre">Mot de passe</td>
-							<td class="TDFormData"><input type="text" name="app_password" class="<?=$ClassForm;?>" value="<?=$app_password;?>" maxlength="20"></td>
+							<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+							<td class="TDFormData">
+                                <input type="password" id="app_password" name="app_password" data-hide class="<?=$ClassForm;?>" value="<?=$app_password;?>" maxlength="20">
+                            </td>
 						</tr>
 					</table>
 <?
@@ -278,8 +280,10 @@ if ($id_client != ""){
 							<td class="TDFormTitre">Login</td>
 							<td class="TDFormData"><input type="text" name="app_login_adm" class="<?=$ClassForm;?>" value="<?=$app_login_adm;?>" maxlength="20"></td>
 						</tr><tr>
-							<td class="TDFormTitre">Mot de passe</td>
-							<td class="TDFormData"><input type="text" name="app_password_adm" class="<?=$ClassForm;?>" value="<?=$app_password_adm;?>" maxlength="20"></td>
+							<td class="TDFormTitre">Mot de passe <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+							<td class="TDFormData">
+                                <input type="password" id="app_password_adm" name="app_password_adm" data-hide class="<?=$ClassForm;?>" value="<?=$app_password_adm;?>" maxlength="20">
+                            </td>
 						</tr><tr>
 							<td class="TDFormTitre">Mail</td>
 							<td class="TDFormData"><input type="text" name="mail_adm_client" class="<?=$ClassForm;?>" value="<?=$mail_adm_client;?>" maxlength="100"></td>
@@ -299,6 +303,8 @@ if ($id_client != ""){
 			</tr>
 		</table>
 		<br>
+        <? if ($id_client) { include 'partials/forms/afficher_cacher_button.php'; } ?>
+
 		<div align="center">
 			<input type="submit" name="Enregistrer" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
 			<input type="reset" name="Annuler" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">
@@ -413,5 +419,6 @@ function CheckForm()
 	</tr>
 </table>
 <br>
+<script src="js/toggleVisibility.js"></script>
 <? include "inc/bas.php"; ?>
 

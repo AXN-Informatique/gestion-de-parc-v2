@@ -14,6 +14,9 @@ $debut = getmicrotime();
 
 include_once "config.php";
 include_once "connexion.php";
+include_once "restrictions.php";
+
+
 
 /**
  * Routage : redirection vers index si les droits ne sont pas suffisants
