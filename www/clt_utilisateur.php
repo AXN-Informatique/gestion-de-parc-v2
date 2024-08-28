@@ -92,6 +92,7 @@ else
 		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un utilisateur de poste", "", "ico_new.gif", "Nouvel utilisateur de poste", "self.location.href='".$ShortFileName."'");
 ?>
 		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
+		<input type="password" hidden></input> <!-- ajout pour palier à l'autocomplete sur le champ password dans ce formulaire -->
 		<table width="100%" border="0" cellspacing="02" cellpadding="0">
 			<tr>
 				<td class="TDFormTitre">Nom</td>
@@ -105,7 +106,7 @@ else
 			</tr><tr>
 				<td class="TDFormTitre">Password <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 				<td class="TDFormData">
-                    <input type="password" id="pass_utilisateur" name="pass_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $pass_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50">
+                    <input type="password" autocomplete="off" id="pass_utilisateur" name="pass_utilisateur" data-hide class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?if ($ReadOnly == ""){echo $pass_utilisateur;}elseif ($id_utilisateur  !=  "" and $login_utilisateur != ""){echo "****";}?>" maxlength="50">
                 </td>
 			</tr><tr>
 				<td class="TDFormTitre">Commentaire utilisateur <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>

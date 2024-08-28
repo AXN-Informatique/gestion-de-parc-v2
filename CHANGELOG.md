@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.13 (2024-08-28)
+------------------
+
+* \#17439 - Ne pas autocompléter le mot de passe sur les fiches contenant un champ de type password
+
 2.0.12 (2024-08-21)
 ------------------
 

@@ -26,8 +26,8 @@ if ($_POST["nom_carte"] != "")
 					 VALUES('".$_POST["nom_carte"]."', '".$_POST["debit_carte"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_carte = mysql_insert_id();
-		
-		$RedirectFile = $FileName."id_carte=".$id_carte;
+
+        $RedirectFile = $FileName."id_carte=".$id_carte;
 	}
 	// /ajout
 ?>
@@ -143,4 +143,3 @@ function CheckForm()
 </SCRIPT>
 
 <? include "inc/bas.php"; ?>
-
