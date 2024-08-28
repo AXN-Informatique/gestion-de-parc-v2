@@ -147,6 +147,7 @@ while ($data = mysql_fetch_array($result))
 		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un client", "", "ico_new.gif", "Nouveau client", "self.location.href='".$ShortFileName."'");
 ?>
 		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
+		<input type="password" hidden></input> <!-- ajout pour palier à l'autocomplete sur le champ password dans ce formulaire -->
 		<table width="100%" border="0" cellspacing="02" cellpadding="0">
 			<tr>
 				<td class="TDFormTitre">Raison sociale</td>

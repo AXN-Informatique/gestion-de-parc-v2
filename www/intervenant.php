@@ -78,6 +78,7 @@ else
 		WriteBoxData2Begin("", "&nbsp;".$SousTitreRub." d'un intervenant DGT", "", "ico_new.gif", "Nouvel intervenant DGT", "self.location.href='".$ShortFileName."'");
 ?>
 		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
+			<input type="password" hidden></input> <!-- ajout pour palier à l'autocomplete sur le champ password dans ce formulaire -->
 		<table width="50%" border="0" cellspacing="02" cellpadding="0">
 			<tr>
 				<td class="TDFormTitre">Nom</td>
