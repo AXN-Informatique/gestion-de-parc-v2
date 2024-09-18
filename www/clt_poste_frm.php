@@ -37,7 +37,7 @@ if ($_POST["nom_poste"] != "")
 	if ($_POST["date_achat"] 		 	== "") { $date_achat 			= "NULL"; } else { $date_achat		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
 	if ($_POST["duree_garantie"] 		== "") { $duree_garantie 		= "NULL"; } else { $duree_garantie		= $_POST["duree_garantie"];					}
 
-	// mise é jour
+	// mise à jour
 	if ( $id_poste != "")
 	{
         $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
@@ -108,7 +108,7 @@ if ($_POST["nom_poste"] != "")
 
 		$RedirectFile = $FileName;
 	}
-	// /mise é jour
+	// /mise à jour
 
 	// ajout
 	else
