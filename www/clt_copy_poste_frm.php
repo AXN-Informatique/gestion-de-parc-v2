@@ -492,13 +492,6 @@ if ($ReadOnly == "" || $Log_ClientADM == "1") {
 				<div align="center">
 					<input type="submit" name="submit" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
 					<input type="reset" name="reset" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">
-<?
-					if ($ReadOnly == "") {
-?>
-						<input type="button" name="new" value="Nouveau" class="BTNNewOff" onMouseOver="this.className='BTNNewOver';" onMouseOut="this.className='BTNNewOff';" onclick="self.location.href='<?=$ShortFileName;?>'">
-<?
-					}
-?>
 				</div>
 <?
 }
