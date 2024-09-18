@@ -1,19 +1,19 @@
 <?
 /**
- * PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+ * PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
  *
  * Lorsque le profil connecté est "administrateur client", il a la possibilité de saisir certaines informations
  * Jusqu'alors, la gestion de ces droits concernant les listes déroulante se basait sur l'attribut "disabled"
  * Cet attribut ne retourne pas de valeur dans les $_POST
  * Cela vidait donc les données inscrites dans les listes de choix
  * Solution :
- * Lorsque $Disabled = "disabled" (cf. config.php), on écrit la requête différenmment
- *  => on ne récupère QUE l'enregistrement associé à la liste
- *  => on enlève l'attribut "disabled" des listes de choix de cet écran (pas de modif du config)
+ * Lorsque $Disabled = "disabled" (cf. config.php), on écrit la requéte différenmment
+ *  => on ne récupére QUE l'enregistrement associé é la liste
+ *  => on enléve l'attribut "disabled" des listes de choix de cet écran (pas de modif du config)
  *
- * Cas particulier pour la case à cocher "Poste actif" :
- *  => une fonction javascript non-intrusive coche systématiquement la case sur l'évènement onclick()
- *  => on enlève l'attribut "disabled" pour ce champ
+ * Cas particulier pour la case é cocher "Poste actif" :
+ *  => une fonction javascript non-intrusive coche systématiquement la case sur l'événement onclick()
+ *  => on enléve l'attribut "disabled" pour ce champ
  *
  * @author PMN 2012-06-19
  */
@@ -37,7 +37,7 @@ if ($_POST["nom_poste"] != "")
 	if ($_POST["date_achat"] 		 	== "") { $date_achat 			= "NULL"; } else { $date_achat		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
 	if ($_POST["duree_garantie"] 		== "") { $duree_garantie 		= "NULL"; } else { $duree_garantie		= $_POST["duree_garantie"];					}
 
-	// mise à jour
+	// mise é jour
 	if ( $id_poste != "")
 	{
         $query = "SELECT * FROM type_poste_avec_ecran WHERE id_type_poste_fk = (SELECT id_type_poste_fk FROM ".$TblPosteModel . " WHERE id_poste_modele = " . $id_poste_modele_fk . ")";
@@ -108,7 +108,7 @@ if ($_POST["nom_poste"] != "")
 
 		$RedirectFile = $FileName;
 	}
-	// /mise à jour
+	// /mise é jour
 
 	// ajout
 	else
@@ -258,7 +258,7 @@ while ($data = mysql_fetch_array($result))
 			</table>
 		</td>
 	</tr><tr>
-		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()">
+		<form action="<?= $FileName ?>" method="post" name="frm" onsubmit="return CheckForm()" autocomplete="off">
 		<td valign="top">
 <?
 			WriteBoxDataBegin("<img src=\"img/ico_tache_poste.gif\" align=\"absmiddle\">&nbsp;Identification du poste", "center");
@@ -315,7 +315,7 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormData">
 									<select name="id_poste_modele_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_poste_modele_fk) ? $id_poste_modele_fk : 0;
     $query = "SELECT * FROM ".$TblPosteModel." WHERE id_poste_modele = ".$query_id;
@@ -323,7 +323,7 @@ if ($Disabled == "disabled") {
     $query = "SELECT * FROM ".$TblPosteModel." ORDER BY id_type_poste_fk, id_marque_fk, modele_poste";
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -344,7 +344,7 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormData">
 									<select name="id_site_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_site_fk) ? $id_site_fk : 0;
     $query = "SELECT * FROM ".$TblSite." WHERE id_site = ".$query_id;
@@ -352,7 +352,7 @@ if ($Disabled == "disabled") {
     $query = "SELECT * FROM ".$TblSite." WHERE id_client_fk = ".$Log_id_client." AND site_actif = '1' ORDER BY nom_site";
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result)){
 	if ($data["id_site"] == $id_site_fk) {$Selected = " selected";}else{$Selected = "";}
@@ -368,7 +368,7 @@ while ($data = mysql_fetch_array($result)){
 								<td class="TDFormData">
 									<select name="id_service_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_service_fk) ? $id_service_fk : 0;
     $query = "SELECT * FROM ".$TblService." WHERE id_service = ".$query_id;
@@ -377,7 +377,7 @@ if ($Disabled == "disabled") {
     echo '<option value="">Non attribué</option>';
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -393,11 +393,12 @@ while ($data = mysql_fetch_array($result))
 								</td>
 							</tr><tr>
 								<td class="TDFormTitre">N° série <span style="color: red">&#42;</span></td>
-								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie?>"></td>
+								<td class="TDFormData"><input type="text" name="num_serie" autocomplete="new-num-serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie?>"></td>
 							</tr><tr>
 								<td class="TDFormTitre">Mot de passe bios <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
 								<td class="TDFormData">
-                                    <input type="password" id="password_bios" data-hide name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$password_bios?>">
+									<input type="password" name="password_bios" style="display:none" value="fake input" /> 
+                                    <input type="password" id="password_bios" autocomplete="none" data-hide name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$password_bios?>">
                                 </td>
 							</tr><tr>
 								<td class="TDFormTitre" valign="top">Poste actif</td>
@@ -439,7 +440,7 @@ while ($data = mysql_fetch_array($result))
 <script type="text/javascript">
 <!--
 <?php
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") :
 ?>
 if (document.getElementById('poste_actif')) {
@@ -449,7 +450,7 @@ if (document.getElementById('poste_actif')) {
 }
 <?php
 endif;
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 ?>
 //-->
 </script>
@@ -466,7 +467,7 @@ endif;
 					<td class="TDFormData" nowrap>
 						<select name="id_processeur_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_processeur_fk) ? $id_processeur_fk : 0;
     $query = "SELECT * FROM ".$TblProcesseur." WHERE id_processeur = ".$query_id;
@@ -474,7 +475,7 @@ if ($Disabled == "disabled") {
     $query = "SELECT * FROM ".$TblProcesseur." ORDER BY nom_processeur";
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -498,7 +499,7 @@ while ($data = mysql_fetch_array($result))
 						<input type="text" name="taille_memoire" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" value="<?=$taille_memoire;?>">
 						<select name="id_type_memoire_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_type_memoire_fk) ? $id_type_memoire_fk : 0;
     $query = "SELECT * FROM ".$TblListe." WHERE id_liste = ".$query_id;
@@ -506,7 +507,7 @@ if ($Disabled == "disabled") {
     $query = "SELECT * FROM ".$TblListe." WHERE famille = 'type_memoire' ORDER BY ordre, libelle";
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -543,7 +544,7 @@ while ($data = mysql_fetch_array($result))
 					<td class="TDFormData" nowrap>
 					<select name="id_os_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 if ($Disabled == "disabled") {
     $query_id = ($id_os_fk) ? $id_os_fk : 0;
     $query = "SELECT * FROM ".$TblListe." WHERE id_liste = ".$query_id;
@@ -551,7 +552,7 @@ if ($Disabled == "disabled") {
     $query = "SELECT * FROM ".$TblListe." WHERE famille = 'os' ORDER BY ordre, libelle";
     echo '<option value="">____________</option>';
 }
-// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -908,7 +909,7 @@ if ($id_poste != "")
 <a name="a_taches" id="a_taches"></a>
 <table border="0" width="95%" cellspacing="02" cellpadding="02" align="center">
 	<tr>
-		<form action="<?= $FileName ?>" method="post" name="frmTaches" _onsubmit="return CheckFormTaches()">
+		<form action="<?= $FileName ?>" method="post" name="frmTaches" _onsubmit="return CheckFormTaches()" autocomplete="off">
 		<td valign="top">
 <?
 			WriteBoxDataBegin("<img src=\"img/ico_tache.gif\" align=\"absmiddle\">&nbsp;Demandes d'intervention", "center");
