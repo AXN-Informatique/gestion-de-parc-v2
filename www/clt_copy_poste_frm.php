@@ -22,7 +22,7 @@ if ($_POST["nom_poste"] != "")
 	if ($_POST["date_achat"] 		 	== "") { $date_achat 			= "NULL"; } else { $date_achat		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
 	if ($_POST["duree_garantie"] 		== "") { $duree_garantie 		= "NULL"; } else { $duree_garantie		= $_POST["duree_garantie"];					}
 	
-	// mise ‡ jour
+	// mise ù jour
 	if ( $_POST["submit"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblPoste." 
@@ -65,8 +65,8 @@ if ($_POST["nom_poste"] != "")
 					 '".$_POST["num_serie"]."', 
 					 ".$date_achat.", 
 					 ".$duree_garantie.", 
-					 '".$_POST["details"]."',
-					 '".$_POST["password_bios"]."',
+					 '".encrypt($_POST["details"])."',
+					 '".encrypt($_POST["password_bios"])."',
 					 '".$_POST["poste_actif"]."'
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -241,7 +241,9 @@ while ($data = mysql_fetch_array($result))
 								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value=""></td>
 							</tr><tr>
 								<td class="TDFormTitre">Mot de passe bios</td>
-								<td class="TDFormData"><input type="text" name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value=""></td>
+								<td class="TDFormData">
+									<input type="text" name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="" autocomplete="new-password">
+								</td>
 							</tr><tr>
 								<td class="TDFormTitre" valign="top">Poste actif</td>
 								<td class="TDFormData"><input type="checkbox" name="poste_actif" value="1"<? if($poste_actif == "1") { ?> checked<? } ?> <?=$Disabled;?>></td>
@@ -254,7 +256,7 @@ while ($data = mysql_fetch_array($result))
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">
 							<tr>
 								<td class="TDFormTitre" align="right">
-									DÈtails<br><textarea cols="40" rows="10" name="details" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$details;?></textarea>
+									DÈtails<br><textarea cols="40" rows="10" name="details" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=decrypt($details);?></textarea>
 								</td>
 							</tr>
 						</table>
@@ -294,7 +296,7 @@ while ($data = mysql_fetch_array($result))
 }
 ?>
 						</select><?=WriteIcoPopAddToCommon("processeur_pop.php", 450, 150);?>
-						<input type="text" name="frequence_processeur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" title="FrÈquence processeur" value="<?=$frequence_processeur;?>">Mhz
+						<input type="text" name="frequence_processeur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" title="Frùquence processeur" value="<?=$frequence_processeur;?>">Mhz
 					</td>
 				</tr><tr>
 					<td class="TDFormTitre" nowrap>Disque dur</td>
@@ -385,7 +387,9 @@ while ($data = mysql_fetch_array($result))
 				</tr>
 <?
     if ($id_poste) {
+	$query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+	
 	while ($data = mysql_fetch_array($result))
 	{
 ?>
@@ -407,7 +411,7 @@ while ($data = mysql_fetch_array($result))
 		<td colspan="2">
 <?
 
-			WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installÈs", "", "", "", "");
+			WriteBoxData2Begin("TR_logiciel", "&nbsp;Logiciels installùs", "", "", "", "");
 ?>
 			<table width="100%" border="0" cellspacing="01" cellpadding="0" id="TR_logiciel">
 				<tr class="TDDataListTitre">
