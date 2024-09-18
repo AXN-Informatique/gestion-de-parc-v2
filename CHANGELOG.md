@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.14 (2024-09-18)
+-------------------
+
+* \#17550 - Ne pas autocompléter le mot de passe sur les fiches contenant un champ de type password (fiche poste)
+* \#17551 - Révision fonction copie de poste et son formulaire
+
 2.0.13 (2024-08-28)
 ------------------
 

@@ -45,7 +45,8 @@ if ($_POST["nom_poste"] != "")
 					 duree_garantie, 
 					 details,
 					 password_bios,
-					 poste_actif
+					 poste_actif,
+					 num_serie_os
 					 )
 					 VALUES
 					 (
@@ -65,9 +66,10 @@ if ($_POST["nom_poste"] != "")
 					 '".$_POST["num_serie"]."', 
 					 ".$date_achat.", 
 					 ".$duree_garantie.", 
-					 '".$_POST["details"]."',
-					 '".$_POST["password_bios"]."',
-					 '".$_POST["poste_actif"]."'
+					 '".encrypt($_POST["details"])."',
+					 '".encrypt($_POST["password_bios"])."',
+					 '".$_POST["poste_actif"]."',
+					 '".$_POST["num_serie_os"]."'
 					 )";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_poste_new = mysql_insert_id();
@@ -172,17 +174,64 @@ while ($data = mysql_fetch_array($result))
 			<table width="100%" border="0" cellspacing="02" cellpadding="0" bgcolor="#FFF6E4">
 				<tr>
 					<td _valign="top">
+                        <style>
+                            .div-color-success {
+                                background-color: #36A828;
+                                color: white;
+                                border: 1px white solid;
+                                border-radius: 5px;
+                                padding: 5px;
+                                margin: 5px;
+                                width: 200px;
+                                text-align: center;
+                            }
+                            .div-color-danger {
+                                background-color: #d91644;
+                                color: white;
+                                border: 1px white solid;
+                                border-radius: 5px;
+                                padding: 5px;
+                                margin: 5px;
+                                width: 200px;
+                                text-align: center;
+                            }
+                        </style>
+
 						<table width="100%" border="0" cellspacing="02" cellpadding="0" bgcolor="#FFF6E4">
-							<tr>
-								<td class="TDFormTitre">Nom poste</td>
+                            <?
+                            if ($id_poste) {
+                            ?>
+                                <tr>
+                                <td class="TDFormTitre" colspan="2">
+                                    <?
+                                    if ($fiche_complete == 1) {
+                                        echo '<div class="div-color-success">Fiche complète</div>';
+                                    } else {
+                                        echo '<div class="div-color-danger">Fiche non complète</div>';
+                                    }
+                                    ?>
+                                </td>
+                            </tr>
+                            <?
+                            }
+                            ?>
+                            <tr>
+								<td class="TDFormTitre">Nom poste <span style="color: red">&#42;</span></td>
 								<td colspan="2"><input type="text" name="nom_poste" onchange="change_valeur(this.value,'libelle_comptable');" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="40" value=""></td>
 							</tr><tr>
-								<td class="TDFormTitre">Modèle</td>
+								<td class="TDFormTitre">Modèle <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
-									<select name="id_poste_modele_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-										<option value="">____________</option>
+									<select name="id_poste_modele_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblPosteModel." ORDER BY id_type_poste_fk, id_marque_fk, modele_poste";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_poste_modele_fk) ? $id_poste_modele_fk : 0;
+    $query = "SELECT * FROM ".$TblPosteModel." WHERE id_poste_modele = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblPosteModel." ORDER BY id_type_poste_fk, id_marque_fk, modele_poste";
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -199,12 +248,19 @@ while ($data = mysql_fetch_array($result))
 									</select><?=WriteIcoPopAddToCommon("modele_poste_pop.php", 450, 200);?>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre">Site</td>
+							<td class="TDFormTitre">Site <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
-									<select name="id_site_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-										<option value="">____________</option>
+									<select name="id_site_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblSite." WHERE id_client_fk = ".$Log_id_client." AND site_actif = '1' ORDER BY nom_site";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_site_fk) ? $id_site_fk : 0;
+    $query = "SELECT * FROM ".$TblSite." WHERE id_site = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblSite." WHERE id_client_fk = ".$Log_id_client." AND site_actif = '1' ORDER BY nom_site";
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result)){
 	if ($data["id_site"] == $id_site_fk) {$Selected = " selected";}else{$Selected = "";}
@@ -213,16 +269,23 @@ while ($data = mysql_fetch_array($result)){
 <?
 }
 ?>
-									</select><?=WriteIcoPopAddToCommon("clt_site_pop.php?id_client=1", 450, 200);?>
+									</select><?=WriteIcoPopAddToCommon("clt_site_pop.php?id_client=".$Log_id_client, 450, 200);?>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre">Service</td>
+								<td class="TDFormTitre">Service <span style="color: red">&#42;</span></td>
 								<td class="TDFormData">
-									<select name="id_service_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-										<option value="">Non attribué</option>
-										<option value="">____________</option>
+									<select name="id_service_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblService.$SQL_WhereClient." ORDER BY nom_service";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_service_fk) ? $id_service_fk : 0;
+    $query = "SELECT * FROM ".$TblService." WHERE id_service = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblService.$SQL_WhereClient." ORDER BY nom_service";
+    echo '<option value="">Non attribué</option>';
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -237,36 +300,68 @@ while ($data = mysql_fetch_array($result))
 									</select><?=WriteIcoPopAddToCommon("clt_service_pop.php", 450, 150);?>
 								</td>
 							</tr><tr>
-								<td class="TDFormTitre">N° série</td>
-								<td class="TDFormData"><input type="text" name="num_serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value=""></td>
+								<td class="TDFormTitre">N° série <span style="color: red">&#42;</span></td>
+								<td class="TDFormData"><input type="text" name="num_serie" autocomplete="new-num-serie" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value=""></td>
 							</tr><tr>
-								<td class="TDFormTitre">Mot de passe bios</td>
-								<td class="TDFormData"><input type="text" name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value=""></td>
+								<td class="TDFormTitre">Mot de passe bios <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px"></td>
+								<td class="TDFormData">
+									<input type="password" name="password_bios" style="display:none" value="fake input" /> 
+                                    <input type="password" id="password_bios" autocomplete="none" data-hide name="password_bios" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="">
+                                </td>
 							</tr><tr>
 								<td class="TDFormTitre" valign="top">Poste actif</td>
-								<td class="TDFormData"><input type="checkbox" name="poste_actif" value="1"<? if($poste_actif == "1") { ?> checked<? } ?> <?=$Disabled;?>></td>
+								<td class="TDFormData"><input type="checkbox" name="poste_actif" id="poste_actif" value="1"<? if($poste_actif == "1" || !isset($_GET["id_poste"])) { ?> checked<? } ?> <?//=$Disabled;?>></td>
 							</tr><tr>
+			                    <td class="TDFormTitre" nowrap>Date d'achat <span style="color: red">&#42;</span></td>
+			                    <td class="TDFormData" nowrap><input type="text" name="date_achat" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="10" style="text-align:right;" value="<?=$date_achat;?>"></td>
+			                </tr><tr>
+			                    <td class="TDFormTitre" nowrap>Durée garantie <span style="color: red">&#42;</span></td>
+			                    <td class="TDFormData" nowrap><input type="text" name="duree_garantie" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$duree_garantie;?>"> mois</td>
+			                </tr><tr>
 								<td class="TDFormTitre" colspan="2"><?= spacer(1, 40) ?></td>
 							</tr>
 						</table>
+                        <small style="color: red">
+                            Dans le cas d'une VM, reporter les informations de la machine physique <br>
+                            (n° de série, date d'achat et durée de garantie)
+                        </small>
 					</td>
 					<td>
 						<table width="100%" border="0" cellspacing="02" cellpadding="0">
 							<tr>
 								<td class="TDFormTitre" align="right">
-									Détails<br><textarea cols="40" rows="10" name="details" class="<?=$ClassForm;?>" <?=$ReadOnly;?>><?=$details;?></textarea>
+                                    Détails / Chronologie <img src="img/shield-alt-solid.svg" alt="Accueil" border="0" width="12px">
+                                    <textarea cols="40" rows="10" id="details" name="details" data-hide <?php if ($ReadOnly && $Log_ClientADM != "1"){ echo $ReadOnly.' class="'.$ClassForm.'"'; } ?>><?=decrypt($details);?></textarea>
 								</td>
 							</tr>
 						</table>
 					</td>
 				</tr>
 			</table>
-<?
+            <?
 			WriteBoxDataEnd();
 ?>
 		</td>
 	</tr>
 </table>
+
+<script type="text/javascript">
+<!--
+<?php
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") :
+?>
+if (document.getElementById('poste_actif')) {
+    document.getElementById('poste_actif').onclick = function() {
+    	document.getElementById('poste_actif').checked = true;
+    }
+}
+<?php
+endif;
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste à option unique car enregistrement utilisateur vide la donnée
+?>
+//-->
+</script>
 
 <table border="0" width="95%" cellspacing="1" cellpadding="2" align="center" _style="border:solid 1px #ECE9D8;">
 	<tr>
@@ -276,12 +371,19 @@ while ($data = mysql_fetch_array($result))
 ?>
 			<table width="100%" border="0" cellspacing="2" cellpadding="0">
 				<tr>
-					<td class="TDFormTitre" nowrap>Processeur</td>
+					<td class="TDFormTitre" nowrap>Processeur <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
-						<select name="id_processeur_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-							<option value="">____________</option>
+						<select name="id_processeur_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblProcesseur." ORDER BY nom_processeur";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_processeur_fk) ? $id_processeur_fk : 0;
+    $query = "SELECT * FROM ".$TblProcesseur." WHERE id_processeur = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblProcesseur." ORDER BY nom_processeur";
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -297,16 +399,23 @@ while ($data = mysql_fetch_array($result))
 						<input type="text" name="frequence_processeur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" title="Fréquence processeur" value="<?=$frequence_processeur;?>">Mhz
 					</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Disque dur</td>
+					<td class="TDFormTitre" nowrap>Disque dur <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap><input type="text" name="taille_disque_dur" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" value="<?=$taille_disque_dur;?>"> Go</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Mémoire</td>
+					<td class="TDFormTitre" nowrap>Mémoire <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
 						<input type="text" name="taille_memoire" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="5" style="text-align:right;" value="<?=$taille_memoire;?>">
-						<select name="id_type_memoire_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-							<option value="">____________</option>
+						<select name="id_type_memoire_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblListe." WHERE famille = 'type_memoire' ORDER BY ordre, libelle";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_type_memoire_fk) ? $id_type_memoire_fk : 0;
+    $query = "SELECT * FROM ".$TblListe." WHERE id_liste = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblListe." WHERE famille = 'type_memoire' ORDER BY ordre, libelle";
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -334,16 +443,24 @@ while ($data = mysql_fetch_array($result))
 		</td>
 		<td width="50%" valign="top" height="100%">
 <?
-			WriteBoxData2Begin("", "&nbsp;Système d'exploitation & Achat", "", "", "", "");
+			WriteBoxData2Begin("", "&nbsp;Système d'exploitation", "", "", "", "");
+
 ?>
 			<table width="100%" border="0" cellspacing="02" cellpadding="0">
 				<tr>
-					<td class="TDFormTitre" nowrap>Système</td>
+					<td class="TDFormTitre" nowrap>Système <span style="color: red">&#42;</span></td>
 					<td class="TDFormData" nowrap>
-					<select name="id_os_fk" class="<?=$ClassForm;?>" <?=$Disabled;?>>
-							<option value="">____________</option>
+					<select name="id_os_fk" class="<?=$ClassForm;?>" <?//=$Disabled;?>>
 <?
-$query = "SELECT * FROM ".$TblListe." WHERE famille = 'os' ORDER BY ordre, libelle";
+// PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
+if ($Disabled == "disabled") {
+    $query_id = ($id_os_fk) ? $id_os_fk : 0;
+    $query = "SELECT * FROM ".$TblListe." WHERE id_liste = ".$query_id;
+} else {
+    $query = "SELECT * FROM ".$TblListe." WHERE famille = 'os' ORDER BY ordre, libelle";
+    echo '<option value="">____________</option>';
+}
+// /PMN 2012-06-19 remplacement de l'attribut "disabled" au profit d'une liste é option unique car enregistrement utilisateur vide la donnée
 $result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 while ($data = mysql_fetch_array($result))
 {
@@ -358,11 +475,8 @@ while ($data = mysql_fetch_array($result))
 						</select><? WriteIcoPopAddToListe("os", "frm.id_os_fk"); ?>
 					</td>
 				</tr><tr>
-					<td class="TDFormTitre" nowrap>Date d'achat</td>
-					<td class="TDFormData" nowrap><input type="text" name="date_achat" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="10" style="text-align:right;" value="<?=$date_achat;?>"></td>
-				</tr><tr>
-					<td class="TDFormTitre" nowrap>Durée garantie</td>
-					<td class="TDFormData" nowrap><input type="text" name="duree_garantie" class="<?=$ClassForm;?>" <?=$ReadOnly;?> size="1" style="text-align:right;" value="<?=$duree_garantie;?>"> an(s)</td>
+				    <td class="TDFormTitre" nowrap>N° de série OS</td>
+                    <td class="TDFormData" nowrap><input type="text" name="num_serie_os" size="40" class="<?=$ClassForm;?>" <?=$ReadOnly;?> value="<?=$num_serie_os;?>"></td>
 				</tr>
 			</table>
 <?
@@ -370,6 +484,33 @@ while ($data = mysql_fetch_array($result))
 ?>
 		</td>
 	</tr><tr>
+<!-- 		<td width="100%">&nbsp;</td> -->
+		<td colspan="2" align="right">
+<?
+if ($ReadOnly == "" || $Log_ClientADM == "1") {
+    ?>
+				<div align="center">
+					<input type="submit" name="submit" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
+					<input type="reset" name="reset" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">
+<?
+					if ($ReadOnly == "") {
+?>
+						<input type="button" name="new" value="Nouveau" class="BTNNewOff" onMouseOver="this.className='BTNNewOver';" onMouseOut="this.className='BTNNewOff';" onclick="self.location.href='<?=$ShortFileName;?>'">
+<?
+					}
+?>
+				</div>
+<?
+}
+?>
+		</td>
+		</form>
+	</tr>
+</table>
+
+
+<table>
+	<tr>
 		<td colspan="2" width="50%" valign="top" height="100%">
 		</td>
 	</tr><tr>
@@ -385,7 +526,9 @@ while ($data = mysql_fetch_array($result))
 				</tr>
 <?
     if ($id_poste) {
+	$query = "SELECT * FROM ".$TblEcran." INNER JOIN ".$TblPosteEcran." ON id_ecran_fk = id_ecran AND id_poste_fk = ".$id_poste." LEFT JOIN ".$TblListe." ON id_liste = id_marque_ecran_fk ORDER BY libelle, modele_ecran";
 	$result = mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
+	
 	while ($data = mysql_fetch_array($result))
 	{
 ?>
@@ -445,14 +588,6 @@ while ($data = mysql_fetch_array($result))
 <?
 			WriteBoxData2End();
 ?>
-		</td>
-	</tr><tr>
-		<td width="100%">&nbsp;</td>
-		<td colspan="2" align="right">
-				<div align="center">
-					<input type="submit" name="submit" value="Enregistrer" class="BTNValidOff" onMouseOver="this.className='BTNValidOver';" onMouseOut="this.className='BTNValidOff';">
-					<input type="reset" name="reset" value="Annuler" class="BTNAnnulOff" onMouseOver="this.className='BTNAnnulOver';" onMouseOut="this.className='BTNAnnulOff';">
-				</div>
 		</td>
 		</form>
 	</tr>
