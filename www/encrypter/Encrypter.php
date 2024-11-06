@@ -41,6 +41,11 @@ class Encrypter
 
     public static function decrypt($string)
     {
+        // #18033
+        if (empty($string)) {
+            return;
+        }
+
         $c = base64_decode($string);
 
         $ivlen = openssl_cipher_iv_length(self::cipher());

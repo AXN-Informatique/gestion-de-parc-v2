@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.15 (2024-11-06)
+-------------------
+
+* \#18033 - Résolution de la connexion client lors d'un changement de mot de passe sur la fiche client
+
+
 2.0.14 (2024-09-18)
 -------------------
 
