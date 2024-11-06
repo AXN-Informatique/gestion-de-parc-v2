@@ -82,7 +82,17 @@ if ($_POST["nom_poste"] != "")
             $ficheComplete = 0;
         }
 
-		$query = 	"UPDATE ".$TblPoste." SET 
+        $query = "SELECT * FROM ".$TblPoste." WHERE id_poste = ".$id_poste;
+        $result = mysql_query($query);
+        $poste = mysql_fetch_array($result);
+
+        $details = $poste["details"];
+        $passwordBios = $poste["password_bios"];
+
+        if (isset($_POST["details"])) { $details = encrypt($_POST["details"]); }
+        if (isset($_POST["password_bios"])) { $passwordBios = encrypt($_POST["password_bios"]); }
+
+        $query = 	"UPDATE ".$TblPoste." SET 
 					id_processeur_fk 		= ".$id_processeur_fk.", 
 					id_site_fk				= ".$id_site_fk.",
 					frequence_processeur 	= '".$_POST["frequence_processeur"]."', 
@@ -99,8 +109,8 @@ if ($_POST["nom_poste"] != "")
 					num_serie_os            = '".$_POST["num_serie_os"]."',
 					date_achat 				= ".$date_achat.", 
 					duree_garantie 			= ".$duree_garantie.", 
-					details 				= '".encrypt($_POST["details"])."',
-					password_bios			= '".encrypt($_POST["password_bios"])."', 
+					details 				= '".$details."',
+					password_bios			= '".$passwordBios."', 
 					poste_actif				= '".$_POST["poste_actif"]."',
 					fiche_complete			= '".$ficheComplete."'
 					WHERE id_poste = ".$id_poste;

@@ -5,6 +5,7 @@ Changelog
 -------------------
 
 * \#18033 - Résolution de la connexion client lors d'un changement de mot de passe sur la fiche client
+* \#18039 - Résolution de la perte des informations détails sur ajout d'item dans les mini-listes
 
 
 2.0.14 (2024-09-18)
