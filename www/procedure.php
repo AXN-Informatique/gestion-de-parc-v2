@@ -57,10 +57,13 @@ if ($_POST["titre_procedure"] != "")
 {
 	//if ($_POST["id_editeur_fk"] == "") { $id_editeur_fk = "NULL"; } else { $id_editeur_fk = $_POST["id_editeur_fk"]; }
 	if ($_POST["visible_client"] == "") { $visible_client = "0"; } else { $visible_client = "1"; }
+
+    $description = encrypt(stripslashes($_POST["description"]));
+
 	// mise à jour
 	if ( $id_procedure != "")
 	{
-		$query = 	"UPDATE ".$TblProcedure." SET id_client_fk = ".$Log_id_client.", titre_procedure = '".$_POST["titre_procedure"]."', description = '".encrypt($_POST["description"])."', 
+		$query = 	"UPDATE ".$TblProcedure." SET id_client_fk = ".$Log_id_client.", titre_procedure = '".$_POST["titre_procedure"]."', description = '".$description."', 
 					visible_client = '".$visible_client."', date_revision = NOW(), id_intervenant_fk_modificateur = ".$_SESSION["Id_Intervenant"]." 
 					WHERE id_procedure = ".$id_procedure;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -72,7 +75,7 @@ if ($_POST["titre_procedure"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblProcedure." (id_client_fk, titre_procedure, description, visible_client, date_creation, id_intervenant_fk_createur)
-					 VALUES(".$Log_id_client.", '".$_POST["titre_procedure"]."', '".encrypt($_POST["description"])."', '".$visible_client."', NOW(), ".$_SESSION["Id_Intervenant"].")";
+					 VALUES(".$Log_id_client.", '".$_POST["titre_procedure"]."', '".$description."', '".$visible_client."', NOW(), ".$_SESSION["Id_Intervenant"].")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_procedure = mysql_insert_id();
 		

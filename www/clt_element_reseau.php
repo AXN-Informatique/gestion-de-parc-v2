@@ -14,10 +14,13 @@ if ($_POST["libelle_element"] != "")
 	}else{
 		$AdressIP = "'".$_POST["adresse_ip_1"].".".$_POST["adresse_ip_2"].".".$_POST["adresse_ip_3"].".".$_POST["adresse_ip_4"]."'";
 	}
+
+    $caracteristique = encrypt(stripslashes($_POST["caracteristiques_element"]));
+
 	// mise à jour
 	if ( $id_element_reseau != "")
 	{
-		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".encrypt($_POST["caracteristiques_element"])."', adresse_ip = ".$AdressIP	.
+		$query = 	"UPDATE ".$TblElementReseau." SET libelle_element = '".$_POST["libelle_element"]."', element_reseau_actif = '".$_POST["element_reseau_actif"]."', caracteristiques_element = '".$caracteristique."', adresse_ip = ".$AdressIP	.
 					" WHERE id_element_reseau = ".$id_element_reseau;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
@@ -29,7 +32,7 @@ if ($_POST["libelle_element"] != "")
 	else
 	{
 		$query = 	"INSERT INTO ".$TblElementReseau." (id_client_fk, libelle_element, caracteristiques_element, adresse_ip)
-					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".encrypt($_POST["caracteristiques_element"])."', ".$AdressIP.")";
+					 VALUES(".$Log_id_client.", '".$_POST["libelle_element"]."', '".$caracteristique."', ".$AdressIP.")";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_element_reseau = mysql_insert_id();
 

@@ -27,9 +27,9 @@ if ($_POST["Enregistrer"] != "")
 	// mise à jour
 
     $app_login = $_POST["app_login"] ?"'" . $_POST["app_login"] . "'": 'null';
-    $app_password = $_POST["app_password"] ?"'" . encrypt($_POST["app_password"]) . "'": 'null';
+    $app_password = $_POST["app_password"] ?"'" . encrypt(stripslashes($_POST["app_password"])) . "'": 'null';
     $app_login_adm = $_POST["app_login_adm"] ?"'" . $_POST["app_login_adm"] . "'": 'null';
-    $app_password_adm = $_POST["app_password_adm"] ?"'" . encrypt($_POST["app_password_adm"]) . "'": 'null';
+    $app_password_adm = $_POST["app_password_adm"] ?"'" . encrypt(stripslashes($_POST["app_password_adm"])) . "'": 'null';
 
 
 	if ( $id_client != "")

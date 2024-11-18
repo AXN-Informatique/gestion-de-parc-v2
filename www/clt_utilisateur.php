@@ -9,15 +9,21 @@ $id_utilisateur = $_GET["id_utilisateur"];
 // validation du formulaire
 if ($_POST["nom"] != "")
 {
+    $passUtilisateur = encrypt(stripslashes($_POST["pass_utilisateur"]));
+    $commentaireUtilisateur = encrypt(stripslashes($_POST["commentaire_utilisateur"]));
+    $motDePasse = encrypt(stripslashes($_POST["mot_de_passe"]));
+    $mailAliases = encrypt(stripslashes($_POST["mail_aliases"]));
+    $commentaireMail = encrypt(stripslashes($_POST["commentaire_mail"]));
+
 	// mise à jour
 	if ( $id_utilisateur != "")
 	{
 		$query = 	"UPDATE ".$TblUser." SET nom = '".$_POST["nom"]."', prenom = '".$_POST["prenom"]. 
-					"', login_utilisateur = '".$_POST["login_utilisateur"]."', pass_utilisateur = '".encrypt($_POST["pass_utilisateur"]).
+					"', login_utilisateur = '".$_POST["login_utilisateur"]."', pass_utilisateur = '".$passUtilisateur.
 					"', adresse_mail = '".$_POST["adresse_mail"]."' , nom_compte = '".$_POST["nom_compte"].
-					"', mot_de_passe = '".encrypt($_POST["mot_de_passe"]).
-					"', commentaire_utilisateur = '".encrypt($_POST["commentaire_utilisateur"])."', mail_aliases = '".encrypt($_POST["mail_aliases"]).
-					"', mail_redirections = '".encrypt($_POST["mail_redirections"])."', commentaire_mail = '".encrypt($_POST["commentaire_mail"]).
+					"', mot_de_passe = '".$motDePasse.
+					"', commentaire_utilisateur = '".$commentaireUtilisateur."', mail_aliases = '".$mailAliases.
+					"', mail_redirections = '".encrypt($_POST["mail_redirections"])."', commentaire_mail = '".$commentaireMail.
 					"', t02_actif = '".$_POST["t02_actif"]."' 
 					WHERE id_utilisateur = ".$id_utilisateur;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -30,9 +36,9 @@ if ($_POST["nom"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblUser." (id_client_fk, nom, prenom, login_utilisateur, pass_utilisateur, adresse_mail, nom_compte, mot_de_passe, 
 					 commentaire_utilisateur, mail_aliases, mail_redirections, commentaire_mail) 
-					 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".encrypt($_POST["pass_utilisateur"])."', 
-					 '".$_POST["adresse_mail"]."', '".$_POST["nom_compte"]."', '".encrypt($_POST["mot_de_passe"])."', 
-					 '".encrypt($_POST["commentaire_utilisateur"])."', '".encrypt($_POST["mail_aliases"])."', '".encrypt($_POST["mail_redirections"])."', '".encrypt($_POST["commentaire_mail"])."')";
+					 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".$passUtilisateur."', 
+					 '".$_POST["adresse_mail"]."', '".$_POST["nom_compte"]."', '".$motDePasse."', 
+					 '".$commentaireUtilisateur."', '".$mailAliases."', '".encrypt($_POST["mail_redirections"])."', '".$commentaireMail."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_utilisateur = mysql_insert_id();
 		

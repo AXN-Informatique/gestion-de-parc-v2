@@ -12,6 +12,9 @@ if ($_POST["id_logiciel_fk"] != "")
 	if ($_POST["id_type_licence_fk"] == "") { $id_type_licence_fk 	= "NULL"; } else { $id_type_licence_fk 	= $_POST["id_type_licence_fk"]; 			}
 	if ($_POST["nb_licence_poste"] 	 == "") { $nb_licence_poste 	= "NULL"; } else { $nb_licence_poste 	= $_POST["nb_licence_poste"]; 	 			}
 	if ($_POST["date_achat"] 		 == "") { $date_achat 			= "NULL"; } else { $date_achat 		 	= "'".dateFRtoUS($_POST["date_achat"])."'";	}
+
+    $commentaire = encrypt(stripslashes($_POST["commentaires"]));
+
 	// mise à jour
 	if ( $id_client_logiciel != "")
 	{
@@ -22,7 +25,7 @@ if ($_POST["id_logiciel_fk"] != "")
 				, date_achat = ".$date_achat."
 				, id_type_licence_fk = ".$id_type_licence_fk."
 				, nb_licence_poste = ".$nb_licence_poste."
-				, commentaires = '".encrypt($_POST["commentaires"])."'
+				, commentaires = '".$commentaire."'
 				, t01_08_actif = '".$_POST["t01_08_actif"]."' 
 			WHERE id_client_logiciel = ".$id_client_logiciel;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -36,7 +39,7 @@ if ($_POST["id_logiciel_fk"] != "")
 	{
 		$query = 	"INSERT INTO ".$TblCLTLogiciel." (id_client_fk, id_logiciel_fk, num_serie, date_achat, id_type_licence_fk, nb_licence_poste, commentaires)
 					 VALUES(".$Log_id_client.", ".$_POST["id_logiciel_fk"].", '".$_POST["num_serie"]."', ".$date_achat."".
-					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.", '".encrypt($_POST["commentaires"])."')";
+					 ", ".$id_type_licence_fk.", ".$nb_licence_poste.", '".$commentaire."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 
 		$id_client_logiciel = mysql_insert_id();

@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.16 (2024-11-18)
+-------------------
+
+* \#18100 - Cryptage des données critiques : Suppression des antislashs d'échappement
+
 2.0.15 (2024-11-06)
 -------------------
 

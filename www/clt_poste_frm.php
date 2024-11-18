@@ -89,8 +89,8 @@ if ($_POST["nom_poste"] != "")
         $details = $poste["details"];
         $passwordBios = $poste["password_bios"];
 
-        if (isset($_POST["details"])) { $details = encrypt($_POST["details"]); }
-        if (isset($_POST["password_bios"])) { $passwordBios = encrypt($_POST["password_bios"]); }
+        if (isset($_POST["details"])) { $details = encrypt(stripslashes($_POST["details"])); }
+        if (isset($_POST["password_bios"])) { $passwordBios = encrypt(stripslashes($_POST["password_bios"])); }
 
         $query = 	"UPDATE ".$TblPoste." SET 
 					id_processeur_fk 		= ".$id_processeur_fk.", 

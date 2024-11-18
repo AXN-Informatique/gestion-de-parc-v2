@@ -10,6 +10,8 @@ $id_imprimante = $_GET["id_imprimante"];
 if ($_POST["nom_imprimante"] != ""){
     if ($_POST["id_imprimante_modele_fk"] == "") { $id_imprimante_modele_fk = "NULL"; } else { $id_imprimante_modele_fk = $_POST["id_imprimante_modele_fk"]; }
     if ($_POST["id_site"] == "") { $id_site = "NULL"; } else { $id_site = $_POST["id_site"]; }
+
+    $commentaire = encrypt(stripslashes($_POST["commentaires"]));
     // mise à jour
     if ( $id_imprimante != "")
     {
@@ -21,7 +23,7 @@ if ($_POST["nom_imprimante"] != ""){
                 , id_site_fk = ".$id_site."
                 , id_imprimante_modele_fk = ".$id_imprimante_modele_fk."
                 , chemin_reseau = '".$_POST["chemin_reseau"]."'
-                , commentaires = '".encrypt($_POST["commentaires"])."'".
+                , commentaires = '".$commentaire."'".
             " WHERE id_imprimante = ".$id_imprimante;
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         
@@ -33,7 +35,7 @@ if ($_POST["nom_imprimante"] != ""){
     else
     {
         $query =    "INSERT INTO ".$TblCLTImprim." (id_client_fk, id_site_fk, nom_imprimante, id_imprimante_modele_fk, chemin_reseau, num_serie, commentaires)
-                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".encrypt($_POST["commentaires"])."')";
+                     VALUES(".$Log_id_client.", ".$id_site.", '".$_POST["nom_imprimante"]."', ".$id_imprimante_modele_fk.", '".$_POST["chemin_reseau"]."', '".$_POST["num_serie"]."', '".$commentaire."')";
         mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
         $id_imprimante = mysql_insert_id();
         
