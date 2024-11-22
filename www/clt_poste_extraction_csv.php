@@ -61,7 +61,7 @@ while($data = mysql_fetch_array($result)){
 	$csv .= $data["poste_actif"].";".$data["date_achat"].";".$data["nom_poste"].";".$data["marque"].";".$data["type"]
 		.";".$data["nom_service"].";".GetRecordCount($TblDemandeInter, "id_poste_fk = ".$data["id_poste"]).";".$temps_global
 		.";".$data["num_serie"].";".$duree_garantie.";".$nom_processeur.";".$processeur.";".$dd.";".$memoire.";".$os.";".$logiciels
-		.";".$imprimantes.";".$site_client.";".$utilisateurs.';'.'"' .$data["details"]. '"'.";"
+		.";".$imprimantes.";".$site_client.";".$utilisateurs.';'.'"' .decrypt($data["details"]). '"'.";"
 		."\n";
 }
 print($csv);
