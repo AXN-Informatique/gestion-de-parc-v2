@@ -9,6 +9,24 @@ Gestion de parc AXN
 ALTER TABLE `t01_client`
 ADD COLUMN `code_prospect` VARCHAR(255) NULL AFTER `id_client`;
 
+> -- #18281
+
+DROP VIEW IF EXISTS v90_client_contrats_en_cours ;
+CREATE VIEW v90_client_contrats_en_cours AS
+SELECT
+t90.id_client_fk AS client_id
+, GROUP_CONCAT(t90.num_cm ORDER BY t90.date_debut, t90.date_fin, t90.id_cm  SEPARATOR ' | ') AS contrats_en_cours
+, GROUP_CONCAT(t90.intitule ORDER BY t90.date_debut, t90.date_fin, t90.id_cm  SEPARATOR ' | ') AS `contrats_en_cours_intitule`
+, MIN(t90.date_debut) AS `contrats_en_cours_min_date_debut`
+, MAX(t90.date_fin) AS `contrats_en_cours_max_date_fin`
+
+FROM t90_contrat_maintenance t90
+
+WHERE
+date_format(NOW(), '%Y-%m-%d') between t90.date_debut AND t90.date_fin
+GROUP BY t90.id_client_fk
+ORDER BY t90.id_client_fk;
+
 2.0.10
 ----------
 
