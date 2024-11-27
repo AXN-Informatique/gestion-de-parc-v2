@@ -1,6 +1,14 @@
 Gestion de parc AXN
 ===============
 
+2.0.10
+----------
+
+> -- #18279
+
+ALTER TABLE t04_processeur
+ADD COLUMN compatible_windows_11 BOOLEAN DEFAULT FALSE;
+
 2.0.9
 ----------
 

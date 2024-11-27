@@ -12,7 +12,7 @@ if ($_POST["nom_processeur"] != "")
 	// mise à jour
 	if ( $id_processeur != "")
 	{
-		$query = 	"UPDATE ".$TblProcesseur." SET nom_processeur = '".$_POST["nom_processeur"]."', t04_actif = '".$_POST["t04_actif"]."'". 
+		$query = 	"UPDATE ".$TblProcesseur." SET nom_processeur = '".$_POST["nom_processeur"]."', t04_actif = '".$_POST["t04_actif"]."', compatible_windows_11 = '".$_POST["compatible_windows_11"]."'".
 					" WHERE id_processeur = ".$id_processeur;
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$RedirectFile = $FileName;
@@ -50,7 +50,8 @@ if ( $id_processeur != "")
 		$id_processeur 	= $data["id_processeur"];
 		$nom_processeur 	= $data["nom_processeur"];
 		$t04_actif          = $data["t04_actif"];
-		
+		$compatible_windows_11 = $data["compatible_windows_11"];
+
 		$MsgErr = "";
 	}
 	else
@@ -80,6 +81,9 @@ else
 			</tr><tr>
 				<td class="TDFormTitre" valign="top">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="t04_actif" value="1"<? if($t04_actif == "1") { ?> checked<? } ?>></td>
+			</tr><tr>
+				<td class="TDFormTitre" valign="top">Compatible Windows 11</td>
+				<td class="TDFormData"><input type="checkbox" name="compatible_windows_11" value="1"<? if($compatible_windows_11 == "1") { ?> checked<? } ?>></td>
 			</tr>
 		</table>
 		<div align="center">
@@ -96,6 +100,7 @@ else
 			<table width="100%" border="0" cellspacing="01" cellpadding="0">
 				<tr class="TDDataListTitre">
 					<td nowrap>Nom processeur</td>
+					<td nowrap align="center">Compatible Windows 11</td>
 					<td nowrap align="center">Actif</td>
 					<!-- <td nowrap align="center">Modif.</td> -->
 				</tr>
@@ -106,11 +111,14 @@ while ($data = mysql_fetch_array($result))
 {
 	if ($Class == "TDDataList1") { $Class = "TDDataList2"; } else { $Class = "TDDataList1"; }
 	if ($_GET['id_processeur'] == $data["id_processeur"]){$Class = "TDDataListOver";}
+    if (is_null($data["compatible_windows_11"]) || $data["compatible_windows_11"] == 0) { $ImgCompatibleWindows = "&nbsp;"; }
+    else { $ImgCompatibleWindows = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 	if (is_null($data["t04_actif"]) || $data["t04_actif"] == 0) { $ImgActif = "&nbsp;"; }
 	else { $ImgActif = "<img src=\"img/ico_checkbox_titre.gif\" alt=\"Actif\">"; }
 ?>
 				<tr class="<?=$Class;?>" onMouseOver="this.className='TDDataListOver'" onMouseOut="this.className='<?=$Class;?>'" style="cursor:pointer;" onclick="self.location.href='<?=$ShortFileName;?>?id_processeur=<?= $data["id_processeur"]; ?>'">
 					<td nowrap><?= $data["nom_processeur"]; ?></td>
+					<td nowrap align="center"><?= $ImgCompatibleWindows; ?></td>
 					<td nowrap align="center"><?= $ImgActif; ?></td>
 					<!-- <td nowrap align="center"><img src="img/ico_modif.gif" alt="Modifier" class="imgClick" onclick="self.location.href='<?=$ShortFileName;?>?id_processeur=<?= $data["id_processeur"]; ?>'"></td> -->
 				</tr>
