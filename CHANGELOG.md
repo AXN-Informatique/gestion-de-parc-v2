@@ -5,6 +5,7 @@ Changelog
 -------------------
 
 * \#18281 - Extractions des postes avec plus de champs
+* \#18280 - Ajout d'un champ pour saisie du code prospect dans la fiche client
 
 2.0.17 (2024-11-22)
 -------------------

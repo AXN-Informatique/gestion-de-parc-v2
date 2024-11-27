@@ -39,7 +39,7 @@ if ($_POST["Enregistrer"] != "")
 					"mail = '".$_POST["mail"]."', site = '".$_POST["site"]."', actif = '".$post_actif."', client_complexe = ".$_POST["client_complexe"].", ".
 					"app_login = " . $app_login . " , app_password = " . $app_password . ", ".
 					"app_login_adm = " . $app_login_adm . ", app_password_adm = " . $app_password_adm . ", mail_adm_client = '".$_POST["mail_adm_client"]."',
-					id_tech_validation = ".$id_tech_validation.", date_validation = ".$date_validation.", email_suppl = '".$_POST["email_suppl"]."'
+					id_tech_validation = ".$id_tech_validation.", date_validation = ".$date_validation.", email_suppl = '".$_POST["email_suppl"]."', code_prospect = '".$_POST["code_prospect"]."'
 					 WHERE id_client = ".$id_client;
 
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
@@ -50,11 +50,11 @@ if ($_POST["Enregistrer"] != "")
 	// ajout
 	else
 	{
-		$query = 	"INSERT INTO ".$TblClient." (raison_sociale, adresse, cp, ville, tel, fax, mail, site, client_complexe, app_login, app_password, app_login_adm, app_password_adm, mail_adm_client, date_creation, actif, id_tech_validation, date_validation, email_suppl)
+		$query = 	"INSERT INTO ".$TblClient." (raison_sociale, adresse, cp, ville, tel, fax, mail, site, client_complexe, app_login, app_password, app_login_adm, app_password_adm, mail_adm_client, date_creation, actif, id_tech_validation, date_validation, email_suppl, code_prospect)
 					 VALUES('".$_POST["raison_sociale"]."', '".$_POST["adresse"]."', '".$_POST["cp"]."', '".$_POST["ville"]."', ". 
 					 "'".$_POST["tel"]."', '".$_POST["fax"]."', '".$_POST["mail"]."', '".$_POST["site"]."', ".$_POST["client_complexe"].", 
 					 $app_login , $app_password, $app_login_adm, $app_password_adm, ".
-					 "'".$_POST["mail_adm_client"]."', '".dateFRtoUS(date("d/m/Y"))."', '".$post_actif."',".$id_tech_validation.", ".$date_validation.", '".$_POST["email_suppl"]."')";
+					 "'".$_POST["mail_adm_client"]."', '".dateFRtoUS(date("d/m/Y"))."', '".$post_actif."',".$id_tech_validation.", ".$date_validation.", '".$_POST["email_suppl"]."', '".$_POST["code_prospect"]."')";
 		mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 		$id_client = mysql_insert_id();
 		
@@ -98,6 +98,7 @@ if ( $id_client != "")
 		$date_validation	= dateUStoFR($data["date_validation"]);
 		$date_creation 		= dateUStoFR($data["date_creation"]);
 		$email_suppl		= $data["email_suppl"];
+		$code_prospect		= $data["code_prospect"];
 		
 		$MsgErr = "";
 	}
@@ -179,6 +180,9 @@ while ($data = mysql_fetch_array($result))
 			</tr><tr>
 				<td class="TDFormTitre">Actif</td>
 				<td class="TDFormData"><input type="checkbox" name="actif" value="1"<?php if($actif == "1") { ?> checked <?php } ?>></td>
+			</tr><tr>
+				<td class="TDFormTitre">Code prospect</td>
+				<td class="TDFormData"><input type="text" name="code_prospect" size="53" value="<?=$code_prospect;?>"></td>
 			</tr><tr>
 				<td class="TDFormTitre">Email suppl.<br>(envoi des<br>interventions)</td>
 				<td class="TDFormData"><input type="text" name="email_suppl" size="53" value="<?=$email_suppl;?>"></td>

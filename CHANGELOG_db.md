@@ -1,6 +1,14 @@
 Gestion de parc AXN
 ===============
 
+2.0.11
+----------
+
+> -- #18280
+
+ALTER TABLE `t01_client`
+ADD COLUMN `code_prospect` VARCHAR(255) NULL AFTER `id_client`;
+
 2.0.10
 ----------
 
