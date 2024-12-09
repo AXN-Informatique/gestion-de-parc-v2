@@ -50,8 +50,8 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
         LEFT JOIN `t01_client` ON `t01_client`.`id_client` = `poste`.`id_client_fk`
         LEFT JOIN `t17_site` ON `t17_site`.`id_site` = `poste`.`id_site_fk`
         LEFT JOIN `t12_service` ON `t12_service`.`id_service` = `poste`.`id_service_fk`
-        LEFT JOIN `t14_poste_modele` ON `t14_poste_modele`.`id_poste_modele` = `poste`.`id_processeur_fk`
-        LEFT JOIN `t04_processeur` ON `t04_processeur`.`id_processeur` = `poste`.`id_poste_modele_fk`
+        LEFT JOIN `t04_processeur` ON `t04_processeur`.`id_processeur` = `poste`.`id_processeur_fk`
+        LEFT JOIN `t14_poste_modele` ON `t14_poste_modele`.`id_poste_modele` = `poste`.`id_poste_modele_fk`
         LEFT JOIN `t00_liste` `liste_marque` ON `liste_marque`.`id_liste` = `t14_poste_modele`.`id_marque_fk`
         LEFT JOIN `t00_liste` `liste_type_poste` ON `liste_type_poste`.`id_liste` = `t14_poste_modele`.`id_type_poste_fk`
         LEFT JOIN `t00_liste` `liste_os` ON `liste_os`.`id_liste` = `poste`.`id_os_fk`

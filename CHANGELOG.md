@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.0.20 (2024-12-09)
+-------------------
+
+* \#18281 - Extractions des postes : correction jointures processeurs
+
+
 2.0.19 (2024-12-09)
 -------------
 
