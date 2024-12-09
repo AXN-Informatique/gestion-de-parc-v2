@@ -1,6 +1,13 @@
 Changelog
 =========
 
+2.0.19 (2024-12-09)
+-------------
+
+* Infogérance > Contrôles
+  * Mise à jour de la source de la vue v05_02 dans le fichier du dépôt
+  * Mise à jour de la règle sur l'anomalie n°6 `temps d’intervention à zéro` : ne prend plus en compte le temps de trajet
+
 2.0.18 (2024-11-27)
 -------------------
 
