@@ -41,7 +41,7 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
         IFNULL(`liste_type_memoire`.`libelle`, '') AS `Mémoire : type`,
         IFNULL(`t04_processeur`.`nom_processeur`, '') AS `Processeur`,
         IFNULL(`poste`.`frequence_processeur`, '') AS `Processeur : Fréquence Mhz`,
-        IF(ISNULL(`t04_processeur`.`compatible_windows_11`), '', IF(`t04_processeur`.`compatible_windows_11` = '1', 'COMPATIBLE W11', 'NON COMPATIBLE W11')) AS `Processeur : OK pour W11`,
+        IF(ISNULL(`t04_processeur`.`compatible_windows_11`), '', IF(`t04_processeur`.`compatible_windows_11` = '1', 'COMPATIBLE W11*', 'NON COMPATIBLE W11')) AS `Processeur : OK pour W11`,
         IFNULL(`t17_site`.`nom_site`, '') AS `Site`,
         IFNULL(`t12_service`.`nom_service`, '') AS `Service`,
         IFNULL(`poste`.`duree_garantie`, '') AS `Garantie`
