@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.21 (2024-12-16)
+-------------------
+
+* \#18281 - Extractions des postes : ajout des champs manquants présents en requête mais pas dans l’excel
+
 2.0.20 (2024-12-09)
 -------------------
 
