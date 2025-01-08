@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.22 (2025-01-08)
+-------------------
+
+* \#18281 - Extractions des postes : correction source de la colonne `Système exploitation`
+
 2.0.21 (2024-12-16)
 -------------------
 

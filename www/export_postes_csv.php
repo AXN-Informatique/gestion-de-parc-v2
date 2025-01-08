@@ -124,7 +124,7 @@ if (!empty($_SESSION["Log_login"]) && $LogProfil == "ADM"){
 			$text .= "<td>". $data["Ancienneté en années"] ."</td>";
 			$text .= "<td>". $data["Marque"] ."</td>";
 			$text .= "<td>". $data["Type de poste"] ."</td>";
-			$text .= "<td>". $data["Système d'exploitation"] ."</td>";
+			$text .= "<td>". $data["Système exploitation"] ."</td>";
 			$text .= "<td>". $data["Modèle"] ."</td>";
 			$text .= "<td>". $data["N° série"] ."</td>";
 			$text .= "<td>". $data["Mémoire en Go"] ."</td>";
