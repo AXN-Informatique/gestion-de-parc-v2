@@ -1,6 +1,11 @@
 Changelog
 =========
 
+2.0.19 (2025-01-13)
+-------------------
+
+* \#18541 - Cryptage de la saisie des utilisateurs depuis le formulaire des postes client
+
 2.0.18 (2024-11-27)
 -------------------
 

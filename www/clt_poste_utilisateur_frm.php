@@ -153,8 +153,10 @@ WriteBTNFormPop($ShortFileName);
 // validation du formulaire
 if ($_POST["submitAdd"] != "")
 {
-	$query = 	"INSERT INTO ".$TblUser." (id_client_fk, nom, prenom, login_utilisateur, pass_utilisateur)
-				 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".$_POST["pass_utilisateur"]."')";
+    $passUtilisateur = encrypt(stripslashes($_POST["pass_utilisateur"]));
+
+    $query = 	"INSERT INTO ".$TblUser." (id_client_fk, nom, prenom, login_utilisateur, pass_utilisateur)
+				 VALUES(".$Log_id_client.", '".$_POST["nom"]."', '".$_POST["prenom"]."', '".$_POST["login_utilisateur"]."', '".$passUtilisateur."')";
 	mysql_query($query) or ERROR(mysql_error()."<br><br>".$query);
 	$id_utilisateur = mysql_insert_id();
 	
