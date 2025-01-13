@@ -1,10 +1,33 @@
 Changelog
 =========
 
-2.0.19 (2025-01-13)
+2.0.23 (2025-01-13)
 -------------------
 
 * \#18541 - Cryptage de la saisie des utilisateurs depuis le formulaire des postes client
+
+2.0.22 (2025-01-08)
+-------------------
+
+* \#18281 - Extractions des postes : correction source de la colonne `Système exploitation`
+
+2.0.21 (2024-12-16)
+-------------------
+
+* \#18281 - Extractions des postes : ajout des champs manquants présents en requête mais pas dans l’excel
+
+2.0.20 (2024-12-09)
+-------------------
+
+* \#18281 - Extractions des postes : correction jointures processeurs
+
+
+2.0.19 (2024-12-09)
+-------------
+
+* Infogérance > Contrôles
+  * Mise à jour de la source de la vue v05_02 dans le fichier du dépôt
+  * Mise à jour de la règle sur l'anomalie n°6 `temps d’intervention à zéro` : ne prend plus en compte le temps de trajet
 
 2.0.18 (2024-11-27)
 -------------------
