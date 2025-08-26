@@ -16,7 +16,7 @@ $poste_actif        = $_POST["chx_poste_actif"];
 $fiche_complete     = $_POST["chx_fiche_complete"];
 $id_site            = $_POST["id_site"];
 
-if($id_utilisateur      != "") { $JOIN = " LEFT JOIN ".$TblPosteUser." ON id_utilisateur_fk = ".$id_utilisateur; $AND = " AND id_poste = ".$TblPosteUser.".id_poste_fk"; }
+if($id_utilisateur      != "") { $AND = " AND ".$TblPoste.".id_poste IN (SELECT id_poste_fk FROM ".$TblPosteUser." as stpu WHERE stpu.id_utilisateur_fk = ".$id_utilisateur.")"; }
 if($id_imprimante       != "") { $JOIN = $JOIN." LEFT JOIN ".$TblPosteImprim." ON ".$TblPosteImprim.".id_imprimante_fk = ".$id_imprimante; $AND = $AND." AND id_poste = ".$TblPosteImprim.".id_poste_fk"; }
 if($id_client_logiciel  != "") { $JOIN = $JOIN." LEFT JOIN ".$TblPosteLogiciel." ON id_client_logiciel_fk = ".$id_client_logiciel; $AND = $AND." AND id_poste = ".$TblPosteLogiciel.".id_poste_fk"; }
 if($id_site         != "") { $AND .= " AND ".$TblPoste.".id_site_fk = ".$id_site;}
@@ -42,28 +42,11 @@ if($fiche_complete     != 1 && $fiche_complete !="")  {
 
 ////////////////////////////  Paramétrage de la requete filtre /////////////////////////////////////////////
 if ($OrderBy == "") {$OrderBy = "nom_poste"; }
-/*
-$requete_filtre =   "SELECT DISTINCT id_poste, nom_poste, poste_actif, modele_poste, TblMarque.libelle AS marque,
-                    TblType.libelle AS type, nom_service, num_serie , frequence_processeur, id_service_fk, 
-                    taille_disque_dur, taille_memoire, id_os_fk
-                    FROM ".$TblPoste."
-                    LEFT JOIN ".$TblPosteModel."
-                    ON id_poste_modele = id_poste_modele_fk
-                    LEFT JOIN ".$TblListe." TblMarque
-                    ON TblMarque.id_liste = id_marque_fk
-                    LEFT JOIN ".$TblListe." TblType
-                    ON TblType.id_liste = id_type_poste_fk
-                    LEFT JOIN ".$TblService."
-                    ON id_service = id_service_fk
-                    ".$JOIN."
-                    WHERE ".$TblPoste.".id_client_fk = ".$Log_id_client."
-                    ".$AND."
-                    ORDER BY poste_actif DESC, ".$OrderBy;
-*/
 $requete_filtre =   "SELECT id_poste, nom_poste, poste_actif, modele_poste, TblMarque.libelle AS marque,
                     TblType.libelle AS type, nom_service, num_serie , details, frequence_processeur, ".$TblPoste.".id_service_fk, 
                     taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk,  
-                    count(id_demande_tache) as nb_demande, fiche_complete
+                    count(id_demande_tache) as nb_demande, fiche_complete, ".$TblSite.".nom_site as site
+                    , GROUP_CONCAT(DISTINCT TRIM(CONCAT(IFNULL(tu.nom, ''), ' ', IFNULL(tu.prenom, ''))) ORDER BY tu.nom, tu.prenom SEPARATOR '</br>'  ) as utilisateurs
                     FROM ".$TblPoste."
                     LEFT JOIN ".$TblPosteModel."
                     ON id_poste_modele = id_poste_modele_fk
@@ -75,13 +58,19 @@ $requete_filtre =   "SELECT id_poste, nom_poste, poste_actif, modele_poste, TblM
                     ON id_service = ".$TblPoste.".id_service_fk
                     LEFT JOIN ".$TblDemandeInter."
                     ON ".$TblDemandeInter.".id_poste_fk = id_poste
+                    LEFT JOIN ". $TblSite ." 
+                    ON ". $TblSite .".id_site = ".$TblPoste.".id_site_fk
+                    LEFT JOIN ".$TblPosteUser." as tpu
+                    ON tpu.id_poste_fk = ".$TblPoste.".id_poste
+                    LEFT JOIN ".$TblUser." as tu
+                    ON tu.id_utilisateur = tpu.id_utilisateur_fk
                     ".$JOIN."
                     WHERE ".$TblPoste.".id_client_fk = ".$Log_id_client."
                     ".$AND."
                     GROUP BY 
                         id_poste, nom_poste, poste_actif, modele_poste, TblMarque.libelle,
                         TblType.libelle, nom_service, num_serie , frequence_processeur, ".$TblPoste.".id_service_fk, 
-                        taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk
+                        taille_disque_dur, taille_memoire, id_os_fk, date_achat, id_processeur_fk, duree_garantie, id_site_fk, ".$TblSite.".nom_site
                     ORDER BY poste_actif DESC, ".$OrderBy;
 
 ////////////////////////////  Paramétrage de la requete filtre /////////////////////////////////////////////
@@ -311,8 +300,8 @@ if ($NbrEnregistrement > 1) {$s = "s";} else {$s = "";}
 
 ?>
                 <tr class="TDDataListTitre">
-                    <td colspan="5" nowrap align="left">&nbsp;<?= $NbrEnregistrement;?> enregistrement<?= $s;?></td>
-                    <td colspan="3" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:pointer;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
+                    <td colspan="6" nowrap align="left">&nbsp;<?= $NbrEnregistrement;?> enregistrement<?= $s;?></td>
+                    <td colspan="4" align="right"><?if ($Log_ClientADM != 0 || $LogProfil == "ADM"){?><span onclick="frm_excel.submit();" style="cursor:pointer;cursor:pointer;"><img src="img/ext_xls.gif" border="0" align="absmiddle">&nbsp;Export CSV<?}?></span>
                     </td>
                 </tr>
 <?
@@ -336,6 +325,8 @@ else
                         <INPUT type="hidden" id="OrderBy" name="OrderBy" value="">
                         <? SetOrderBy($ShortFileName."?", "nom_poste", "Nom du poste")?>
                     </td>
+                    <td nowrap><? SetOrderBy($ShortFileName."?", "site", "Site")?></td>
+                    <td nowrap>Utilisateur(s)</td>
                     <td nowrap><? SetOrderBy($ShortFileName."?", "marque", "Modèle")?></td>
                     <td nowrap><? SetOrderBy($ShortFileName."?", "type", "Type")?></td>
                     <td nowrap><? SetOrderBy($ShortFileName."?", "nom_service", "Service")?></td>
@@ -360,6 +351,8 @@ while ($data = mysql_fetch_array($result)){
                     }
                     ?>
                     <td nowrap><?= $data["nom_poste"]; ?></td>
+                    <td nowrap><?= $data["site"]; ?></td>
+                    <td nowrap><?= $data["utilisateurs"]; ?></td>
                     <td nowrap><?= $Modele; ?></td>
                     <td nowrap><?= $data["type"]; ?></td>
                     <td nowrap><?= $data["nom_service"]; ?></td>

@@ -1,6 +1,13 @@
 Changelog
 =========
 
+2.0.24 (2025-08-26)
+-------------------
+
+* \#20481 - Liste des postes : ajout colonnes site client et utilisateur(s)
+* Liste des postes : changement valeur poste_actif dans l'extraction (texte au lieu de 0/1)
+
+
 2.0.23 (2025-01-13)
 -------------------
 
