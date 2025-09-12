@@ -87,9 +87,35 @@ if (!empty($_SESSION["Log_login"])) {
 <?php
 } else echo '&nbsp;';
 ?>
+<?php
+// ---------------- Message pour les clients DEV qui n'ont plus de suivi dans la gestion de parc à partir du 01/09/2025 -------------------------------
+$listeClientIdPoleDeveloppement = array(260, 208, 208, 318, 9, 359, 185, 200, 213, 165, 166, 54, 216, 192, 205, 124, 315, 139, 161, 160, 253, 253, 350, 173, 346, 352, 128, 223, 341, 310, 368, 335, 219, 125, 252, 326, 163, 327, 218, 222, 300);
+if (!empty($_SESSION["Log_login"])) {
+	if(in_array($_SESSION["Log_id_client"], $listeClientIdPoleDeveloppement)){
+?>
+<div style="text-align: left;font-family: Arial, sans-serif; background-color: #f5821f; padding: 5px; border: 1px solid #ddd;">
+  <h2 style="color: #333;font-size: 16px;">&#128276; Information importante à nos clients</h2>
+  <p style="font-size: 14px; margin: 5px 0px 0px 0px">
+    Nous sommes actuellement en <strong>phase de refonte</strong> de notre système pour vous offrir un <strong>meilleur suivi</strong> et optimiser les <strong>délais </strong> concernant vos contrats du <em>pôle développement</em>.
+  </p>
+  <p style="font-size: 14px; margin: 5px 0px 0px 0px;">
+    Vos accès restent ouverts en 2025 afin de vous permettre de consulter l'historique <strong>jusqu'au 31 août</strong> de vos contrats.
+  </p>
+  
+  <p style="font-size: 12px; margin: 5px 0px 0px 0px">
+    &#128233; Pendant cette période de transition, vous pouvez recevoir vos <strong>suivis mensuels sur simple demande par courriel</strong> adressé à votre interlocuteur habituel.
+  </p>
+  <p style="text-align:right; font-size: 11px; margin: 5px 0px 0px 0px">
+    Merci de votre confiance et de votre compréhension.
+  </p>
+</div>
+<?php
+	}
+}
+?>
 
 
-<?
+<?php
 // ---------- menu du haut ----------
 if (!empty($_SESSION["Log_login"])) {
 ?>
