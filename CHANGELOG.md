@@ -1,6 +1,16 @@
 Changelog
 =========
 
+2.0.26 (2026-09-11)
+-------------------
+
+* \#26799 - Gestion des apostrophes dans les valeurs de recherche et de connexion
+
+2.0.25 (2025-09-12)
+-------------------
+
+* SAVA19775 - Ajout message pour les clients DEV qui ne sont plus gérés dans la gestion de parc (en fonction d'une liste d'id client) vlcaxn 12/09/2025 15:34
+
 2.0.24 (2025-08-26)
 -------------------
 
