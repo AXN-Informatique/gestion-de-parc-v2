@@ -53,7 +53,7 @@ switch ($_GET["filtre"]){
 		$filtre = "AND actif='1'";
 		break;
 }
-$filtre .= ($_GET["recherche_client"]) ? " AND raison_sociale LIKE '%".$_GET["recherche_client"]."%'" : "";
+$filtre .= ($_GET["recherche_client"]) ? " AND raison_sociale LIKE '%".mysql_real_escape_string($_GET["recherche_client"])."%'" : "";
 $NB_Clients = GetRecordCount($TblClient, "1=1 ".$filtre);
 WriteBoxData2Begin("TR_Clients", "&nbsp;Liste des clients (".$NB_Clients.")", "", "ico_new.gif", "Nouveau client", "self.location.href='clt.php'");
 ?>

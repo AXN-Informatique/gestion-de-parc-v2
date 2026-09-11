@@ -122,8 +122,8 @@ function Connexion_clt(){
             $now = new DateTime('now');
 
             $sql_insert = ("
-                INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `created_at`) 
-                VALUES ('".$_SESSION["Log_login"]."', '".$client["id_client"]."', '".$client["raison_sociale"]."', '".$now->format('Y-m-d H:i:s')."')
+                INSERT INTO `logs` (`utilisateur_login`, `client_id`, `client_designation`, `created_at`)
+                VALUES ('".mysql_real_escape_string($_SESSION["Log_login"])."', '".$client["id_client"]."', '".mysql_real_escape_string($client["raison_sociale"])."', '".$now->format('Y-m-d H:i:s')."')
             ");
 
             mysql_query($sql_insert) or ERROR(mysql_error()."<br><br>".$sql_insert);
