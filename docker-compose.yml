@@ -1,0 +1,75 @@
+services:
+  app:
+    image: axndeveloppement/php5.6-node8:${DOCKER_PHP_NODE_IMAGE_TAG:-latest}
+    pull_policy: always
+    container_name: ${DOCKER_APP_NAME}
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./.docker/php/conf.d/zz-mysql-compat.ini:/usr/local/etc/php/conf.d/zz-mysql-compat.ini
+      # Identifiants DB docker-only : ne remplace jamais le connect.php versionné sur le disque
+      - ./www/inc/connect.docker.php:/var/www/html/www/inc/connect.php
+    environment:
+      XDEBUG_MODE: ${XDEBUG:-off}
+    depends_on:
+      - db
+    networks:
+      app-network:
+        aliases:
+          - ${APP_HOST}-app
+      db-network:
+
+  # MySQL 8 de appli4 impose caching_sha2_password, incompatible avec le vieux
+  # client mysqlnd de PHP 5.6 -> base dédiée, seedée depuis un dump de "parc".
+  db:
+    image: mariadb:10.11
+    container_name: ${DOCKER_APP_NAME}-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: parc
+    volumes:
+      - ./.docker/mysql/data:/var/lib/mysql
+      - ./.docker/mysql-init:/docker-entrypoint-initdb.d
+    networks:
+      db-network:
+        aliases:
+          - db
+
+  apache:
+    image: axndeveloppement/apache-2.4.57:latest
+    container_name: ${DOCKER_APACHE_NAME}
+    volumes:
+      - ./:/var/www/html/
+      - ./.docker/apache.conf:/usr/local/apache2/conf/app.apache.conf
+    environment:
+      DOCKER_APP_NAME: ${DOCKER_APP_NAME}
+    labels:
+      # Ajout dans traefik
+      - "traefik.enable=true"
+
+      # HTTP
+      - "traefik.http.routers.${DOCKER_APP_NAME}.rule=Host(`${APP_HOST}`)"
+      - "traefik.http.routers.${DOCKER_APP_NAME}.entrypoints=http"
+
+      # HTTPS
+      - "traefik.http.routers.${DOCKER_APP_NAME}-secure.rule=Host(`${APP_HOST}`)"
+      - "traefik.http.routers.${DOCKER_APP_NAME}-secure.entrypoints=https"
+      - "traefik.http.routers.${DOCKER_APP_NAME}-secure.tls=true"
+
+      # Redirection
+      - "traefik.http.middlewares.${DOCKER_APP_NAME}-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.${DOCKER_APP_NAME}-redirect.redirectscheme.permanent=true"
+      - "traefik.http.routers.${DOCKER_APP_NAME}.middlewares=${DOCKER_APP_NAME}-redirect"
+
+      # Port interne
+      - "traefik.http.services.${DOCKER_APP_NAME}-web-secure.loadbalancer.server.port=80"
+    networks:
+      app-network:
+        aliases:
+          - ${APP_HOST}
+
+networks:
+  app-network:
+    name: ${DOCKER_LOCAL_SERVER}_local-server-network
+    external: true
+  db-network:
