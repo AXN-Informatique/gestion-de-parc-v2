@@ -1,0 +1,69 @@
+//==============================================================================
+// COMPONENTS - Composants d'interface
+//==============================================================================
+//
+// Variables pour personnaliser les composants Bootstrap étendus par SB-Admin.
+//
+// Composants disponibles :
+// - Cards     : .card, .card-outline, .card-outline-tabs
+// - Alerts    : .alert-outline-{color}
+// - Badges    : .badge-outline-{color}
+// - Modals    : .modal-outline-{color}, .modal-{color}
+//
+//------------------------------------------------------------------------------
+
+
+//------------------------------------------------------------------------------
+// CARDS
+//------------------------------------------------------------------------------
+
+// Ombre des cartes
+// @type Shadow
+// @example $sb-card-shadow: $box-shadow;
+// @example $sb-card-shadow: none;
+$sb-card-shadow: $box-shadow-sm !default;
+
+// Largeur de la bordure accentuée (pour .card-outline)
+// @type Length
+// @example $sb-card-accent-border-width: 5px;
+$sb-card-accent-border-width: 3px !default;
+
+
+//------------------------------------------------------------------------------
+// ALERTS
+//------------------------------------------------------------------------------
+
+// Largeur de la bordure gauche (pour .alert-outline-{color})
+// @type Length
+// @example $sb-alert-accent-border-width: 5px;
+$sb-alert-accent-border-width: 3px !default;
+
+
+//------------------------------------------------------------------------------
+// BADGES
+//------------------------------------------------------------------------------
+
+// Largeur de la bordure (pour .badge-outline-{color})
+// @type Length
+$sb-badge-outline-border-width: 1px !default;
+
+
+//------------------------------------------------------------------------------
+// MODALS
+//------------------------------------------------------------------------------
+
+// Taille de police du titre des modales
+// @type Length
+// @example $sb-modal-title-font-size: $h5-font-size;
+$sb-modal-title-font-size: $font-size-lg !default;
+
+
+//------------------------------------------------------------------------------
+// UTILITIES
+//------------------------------------------------------------------------------
+
+// Offset de scroll pour les liens ancrés (#anchor)
+// Évite que le contenu soit caché sous la topnav fixe
+// @type Length
+// @example $sb-scroll-offset: 4rem;
+$sb-scroll-offset: 5rem !default;

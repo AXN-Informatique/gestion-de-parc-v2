@@ -1,0 +1,26 @@
+.safety-alerts {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    margin: 0.5rem auto;
+
+    >*+* {
+        margin-left: 0.75rem;
+    }
+
+    &__icon {
+        display: block;
+        height: 100%;
+        width: 2.813rem;
+        color: $danger;
+    }
+
+    &__rounded-pill {
+        display: block;
+        font-size: 1.125rem;
+        color: $white;
+        background-color: $danger;
+        border-radius: $border-radius-pill;
+        padding: 2px 1rem;
+    }
+}

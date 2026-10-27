@@ -1,0 +1,381 @@
+// Educational Page Styles - SB Admin Theme (Bootstrap 5.3)
+// ========================
+
+.app-informations-educational-page {
+
+    .intro {
+        padding: 0 1rem;
+        margin-top: 1rem;
+        margin-bottom: 2.5rem;
+        margin-right: 6rem;
+    }
+
+    .alert-info {
+        width: fit-content;
+
+        p {
+            padding: 0.5rem;
+            margin-bottom: 0;
+        }
+    }
+
+    .row {
+        margin: 0;
+        padding: 0;
+    }
+
+    .card {
+        .section {
+            position: relative;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1rem;
+
+            &::before {
+                position: absolute;
+                content: '';
+                left: 1.3rem;
+                right: 1.3rem;
+                bottom: 0;
+                height: 1px;
+                background-color: var(--app-info-tertiary);
+            }
+
+            &__title {
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: $dark;
+                background-color: transparent;
+                border-bottom: none;
+                padding: 1rem 1.25rem;
+                margin-bottom: 0;
+
+                i,
+                svg {
+                    font-size: 1.2rem;
+                    color: var(--app-info-primary);
+                }
+            }
+
+            &__subtitle {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: var(--app-info-primary) !important;
+                background-color: transparent;
+                border-bottom: none;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+
+            &__body {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+                margin-right: 4rem;
+
+                .offset-1 {
+                    margin-left: 3rem !important;
+                }
+
+                // Toutes les classes commençant par col
+                [class^="col-"] {
+                    padding-left: 0;
+                    padding-right: 0;
+                }
+
+                h1,
+                h2,
+                h3,
+                h4,
+                h5,
+                h6 {
+                    margin-bottom: 1rem;
+                }
+
+                p {
+                    line-height: 1.6;
+                    margin-bottom: 1rem;
+                }
+
+                ul,
+                ol {
+                    padding-left: 1.5rem;
+                    margin-bottom: 1rem;
+
+                    li {
+                        line-height: 1.5;
+                        margin-bottom: 0.5rem;
+                    }
+                }
+
+                code {
+                    font-size: 0.875rem;
+                    color: $dark;
+                    background-color: $light;
+                    border-radius: var(--app-info-border-radius-sm);
+                    padding: 0.2rem 0.4rem;
+                }
+
+                pre {
+                    background-color: $light;
+                    border: 1px solid var(--bs-border-color);
+                    border-radius: var(--app-info-border-radius);
+                    padding: 1rem;
+                    margin-bottom: 1rem;
+                    overflow-x: auto;
+
+                    code {
+                        color: $dark;
+                        background-color: transparent;
+                        padding: 0;
+                    }
+                }
+
+                .alert {
+                    @extend .alert;
+                    padding: 0.5rem;
+
+                    p {
+                        margin-bottom: 0;
+                    }
+                }
+
+                .btn {
+                    font-weight: 500;
+                    border-radius: var(--app-info-border-radius);
+                    transition: var(--app-info-transition);
+
+                    &:focus {
+                        box-shadow: var(--app-info-focus-shadow);
+                    }
+                }
+            }
+
+            &:last-child {
+                margin-bottom: 0;
+
+                &::before {
+                    display: none;
+                }
+            }
+
+            // Section-specific styles
+            //------------------------
+
+            &__disk-usage {
+                .section__subtitle {
+                    margin-bottom: 0.5rem;
+                }
+
+                .progress {
+                    height: 1.5rem;
+                    border-radius: 4rem;
+                    margin-top: 1.5rem;
+                    margin-bottom: 1.5rem;
+                }
+            }
+
+            &__updates {
+                .section__body {
+                    position: relative;
+                    padding-left: 13.5rem;
+
+                    &::after {
+                        position: absolute;
+                        content: "";
+                        height: 100%;
+                        min-width: 11.25rem;
+                        left: 1rem;
+                        top: 1rem;
+                        background: $img_updates_ok no-repeat top center/contain;
+                        margin-bottom: 1rem;
+                    }
+
+                    .bg-warning-subtle {
+                        width: initial;
+                        border: none;
+                        padding-right: 0.5rem;
+                        padding-left: 0.5rem;
+                    }
+                }
+
+                .safety-alerts {
+                    @extend .safety-alerts;
+                }
+            }
+
+            &__mode-maintenance {
+                position: relative;
+                padding-right: 6.25rem;
+                background: $img_pedago_mode_maintenance no-repeat calc(100% - 8%) 0 / 19%;
+
+                .section__subtitle {
+                    margin-bottom: 0.7rem;
+                }
+
+                .section__body {
+                    margin-right: 0;
+                }
+
+                &::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    background-color: $shadow-white;
+                    z-index: 0;
+                }
+
+                // Le texte et le before restent au dessus du fond blanc pour créer une opacité.
+                >* {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                &::before {
+                    z-index: 1;
+                }
+            }
+
+            &__maintenance {
+                .section__body {
+                    position: relative;
+                    overflow: hidden;
+                    padding-left: 20.25rem;
+                    margin-left: 1.5rem;
+                    margin-right: 6rem;
+
+                    &::after {
+                        content: "";
+                        position: absolute;
+                        left: 1.5rem;
+                        width: 18.75rem;
+                        inset: 0;
+                        z-index: 0;
+                        background: center/cover no-repeat $img_maintenance;
+                        border-radius: 0.5rem;
+                    }
+                }
+            }
+
+            &__referents {
+                .section__body {
+                     margin-right: 5.5rem;
+
+                     p{
+                        padding-left: 0;
+                     }
+                }
+
+                .app-info-referents-list {
+                    width: 50rem;
+                    margin : 0 1.5rem 1.5rem;
+                }
+
+                .app-info-referent-name {
+                    margin-bottom: 0;
+                }
+
+            }
+
+            &__dashboard {
+                position: relative;
+                min-height: 17rem;
+
+                .section__body {
+                    padding-right: 28rem;
+                }
+
+                &::after {
+                    position: absolute;
+                    content: "";
+                    height: 100%;
+                    width: 25rem;
+                    top: -1.125rem;
+                    right: 4.5rem;
+                    background: $img_pedago_dashboard no-repeat center / contain;
+                }
+            }
+
+            &__business {
+                .section{
+                    &__subtitle {
+                        margin-bottom: 0.7rem;
+                    }
+
+                    &__body {
+                        margin-right: 5.5rem;
+                    }
+
+                    &__content{
+                        padding-left: 0;
+                    }
+                }
+
+                .communication-axn {
+                    max-width: max-content;
+                    padding: 1rem 3rem 1rem 22.5rem;
+                    margin-bottom: 1rem;
+
+                    &__title {
+                        font-size: 2.5rem;
+                    }
+
+                    &__advice {
+                        margin-bottom: 0;
+                    }
+
+                    &::after {
+                        width: 100%;
+                        max-width: 21rem;
+                        height: 100%;
+                        left: 0;
+                        top: 0;
+                    }
+                }
+            }
+        }
+    }
+
+    .card-link {
+        display: block;
+        width: fit-content;
+        padding: 0.5rem 2rem;
+        margin : 0 auto;
+
+        @extend .green-button;
+    }
+}
+
+
+// Responsive adjustments - Standby, non prioritaire
+@media (max-width: 576px) {
+    .app-informations-educational-page {
+        .card {
+            margin-bottom: 1rem;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .app-informations-educational-page {
+        .row {
+            margin-bottom: 1.5rem;
+        }
+    }
+}
+
+// Print styles - Standby, non prioritaire
+@media print {
+    .app-informations-educational-page {
+        .card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+            break-inside: avoid;
+            margin-bottom: 1rem;
+
+            &:hover {
+                transform: none;
+                box-shadow: none;
+            }
+        }
+    }
+}

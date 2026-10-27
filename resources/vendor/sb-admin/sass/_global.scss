@@ -1,0 +1,18 @@
+//
+// Global
+//
+
+html,
+body {
+    height: 100%;
+    background-color: $sb-content-background-color;
+}
+
+//
+// Utility classes
+//
+
+// Scroll offset for anchor links to prevent content from being hidden under fixed topnav
+.scroll-offset {
+    scroll-margin-top: $sb-scroll-offset;
+}

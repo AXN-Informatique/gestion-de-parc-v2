@@ -1,0 +1,56 @@
+//
+// Content
+//
+
+#sb-sidenav_content {
+    header .container-fluid,
+    main .container-fluid,
+    footer .container-fluid {
+        padding-left: $sb-content-y-padding;
+        padding-right: $sb-content-y-padding;
+    }
+
+    header {
+        background-color: $sb-header-background-color;
+        border: $sb-header-border;
+        border-top: 0;
+        padding-top: $sb-header-padding-top;
+        padding-bottom: $sb-header-padding-bottom;
+        margin-bottom: $sb-header-margin-bottom;
+        margin-left: $sb-content-y-padding;
+        margin-right: $sb-content-y-padding;
+
+        h1 {
+            color: $sb-header-h1-color;
+            font-size: $sb-header-h1-font-size;
+            margin-bottom: 0;
+        }
+
+        ol.breadcrumb {
+            margin-bottom: 0;
+        }
+    }
+
+    footer {
+        color: $sb-footer-color;
+        background-color: $sb-footer-background-color;
+        border-top: $sb-footer-border-top;
+        padding-top: $sb-footer-y-padding;
+        padding-bottom: $sb-footer-y-padding;
+    }
+}
+
+[data-app-env="preprod"] {
+    #sb-sidenav_content {
+        header {
+            background-color: $sb-header-background-color-preprod;
+            border: $sb-header-border-preprod;
+        }
+
+        footer {
+            color: $sb-footer-color-preprod;
+            background-color: $sb-footer-background-color-preprod;
+            border-top: $sb-footer-border-top-preprod;
+        }
+    }
+}

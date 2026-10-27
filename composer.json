@@ -1,0 +1,216 @@
+{
+    "name": "axn/gestion-parc-v2",
+    "description": "The version 13 of Laravel Framework at AXN Informatique.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "8.4.*",
+        "axn/cached-valuestore": "^2.0.4",
+        "axn/laravel-app-informations": "^11.1.0",
+        "axn/laravel-authentication-logs": "^4.2.2",
+        "axn/laravel-axn-announcements": "^3.0.1",
+        "axn/laravel-axn-deployment-info-sender": "^4.1.1",
+        "axn/laravel-changelog": "^11.1.0",
+        "axn/laravel-components": "^1.1.1",
+        "axn/laravel-database-extension": "^5.1.2",
+        "axn/laravel-eloquent-authorable": "^7.1.1",
+        "axn/laravel-glide": "^4.0.1",
+        "axn/laravel-medialibrary-helpers": "^9.6.4",
+        "axn/laravel-multilingual-helpers": "^9.0.0",
+        "axn/laravel-notifier": "^6.2.1",
+        "axn/laravel-sb-admin": "^7.3.2",
+        "axn/laravel-search-helpers": "^5.1.1",
+        "axn/laravel-user-notifications": "^2.0.0",
+        "axn/laravel-users-access": "^27.0.2",
+        "axn/livewire-upload-handler": "^1.5.2",
+        "axn/mailcatcher-for-laravel": "^2.3.2",
+        "axn/start-end-artisan-command-helpers": "^2.2.1",
+        "axn/tool-kit-for-laravel": "^11.7.1",
+        "barryvdh/laravel-dompdf": "^3.1",
+        "diglactic/laravel-breadcrumbs": "^10.1",
+        "forxer/blade-ui-kit-bootstrap": "^3.0.2",
+        "laravel/framework": "^13.24.0",
+        "laravel/sanctum": "^4.3.3",
+        "laravel/tinker": "^3.0.2",
+        "livewire/livewire": "^3.8.4",
+        "maatwebsite/excel": "^4.0",
+        "propaganistas/laravel-phone": "^6.0.3",
+        "spatie/laravel-medialibrary": "^11.23.5",
+        "tightenco/ziggy": "^2.6.3"
+    },
+    "require-dev": {
+        "albertoarena/laravel-truss": "^1.8",
+        "axn/laravel-crud-generator": "^11.0.0",
+        "axn/laravel-models-scanner": "^1.1.1",
+        "barryvdh/laravel-debugbar": "^4.4.1",
+        "barryvdh/laravel-ide-helper": "^3.7.0",
+        "driftingly/rector-laravel": "^2.5.0",
+        "fakerphp/faker": "^1.24.1",
+        "forxer/blade-components-ide-helper": "^2.0",
+        "forxer/generic-term-translations-for-laravel": "^1.12.0",
+        "laracademy/interactive-make": "^1.6",
+        "laravel-lang/common": "^6.8.0",
+        "laravel/boost": "^2.5.3",
+        "laravel/pail": "^1.2.7",
+        "laravel/pao": "^1.1.4",
+        "laravel/pint": "^1.30.5",
+        "mockery/mockery": "^1.6.12",
+        "nunomaduro/collision": "^8.9.5",
+        "pestphp/pest": "^5.1.0",
+        "pestphp/pest-plugin-laravel": "^5.0.1",
+        "phpunit/phpunit": "^13.3.0",
+        "rector/rector": "^2.6.1",
+        "roave/security-advisories": "dev-latest"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "app/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"@unlink('bootstrap/cache/packages.php');\""
+        ],
+        "post-update-cmd": [
+            "@php -r \"@unlink('bootstrap/cache/packages.php');\"",
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan lang:update --quiet"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan boost:update --ansi || true",
+            "@php artisan blade-components-ide-helper:generate --json --ide-json --ansi --no-interaction || true",
+            "@php artisan ide-helper:generate || true",
+            "@php artisan ide-helper:models --nowrite --write-mixin || true"
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@php vendor/bin/pest"
+        ],
+        "test:unit": [
+            "@php vendor/bin/pest --testsuite=Unit"
+        ],
+        "test:feature": [
+            "@php vendor/bin/pest --testsuite=Feature"
+        ],
+        "test:parallel": [
+            "@php vendor/bin/pest --parallel"
+        ],
+        "test:coverage": [
+            "@php vendor/bin/pest --coverage"
+        ],
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/package-versions-deprecated": true,
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "repositories": {
+        "laravel-adminlte3-template": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-adminlte3-template.git"
+        },
+        "laravel-app-informations": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-app-informations.git"
+        },
+        "laravel-authentication-logs": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-authentication-logs.git"
+        },
+        "laravel-axn-announcements": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-axn-announcements.git"
+        },
+        "laravel-axn-deployment-info-sender": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-axn-deployment-info-sender.git"
+        },
+        "laravel-changelog": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-changelog.git"
+        },
+        "laravel-components": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-components.git"
+        },
+        "laravel-crud-generator": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-crud-generator.git"
+        },
+        "laravel-medialibrary-helpers": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-medialibrary-helpers.git"
+        },
+        "laravel-multilingual-helpers": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-multilingual-helpers.git"
+        },
+        "laravel-notifier": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-notifier.git"
+        },
+        "laravel-sb-admin": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-sb-admin.git"
+        },
+        "laravel-search-helpers": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-search-helpers.git"
+        },
+        "laravel-users-access": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-users-access.git"
+        },
+        "laravel-user-notifications": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/laravel-user-notifications.git"
+        },
+        "mailcatcher-for-laravel": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/mailcatcher-for-laravel.git"
+        },
+        "milkdown-editor": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/milkdown-editor.git"
+        },
+        "start-end-artisan-command-helpers": {
+            "type": "vcs",
+            "url": "git@github.com:AXN-Informatique/start-end-artisan-command-helpers.git"
+        }
+    }
+}

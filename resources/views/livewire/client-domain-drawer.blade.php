@@ -1,0 +1,59 @@
+<div>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="client-domain-drawer" aria-labelledby="client-domain-drawer-label" style="width: 460px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="client-domain-drawer-label">
+                @if ($definition)
+                    <i class="fa-light fa-{{ $definition['icone'] }}"></i> {{ $definition['label'] }}
+                @endif
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer" wire:click="fermer"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            @if ($definition)
+                <div class="input-group input-group-sm mb-3">
+                    <span class="input-group-text"><i class="fa-light fa-magnifying-glass"></i></span>
+                    <input type="search" class="form-control" wire:model.live.debounce.300ms="recherche"
+                        placeholder="Rechercher par nom…">
+                    <span class="input-group-text" wire:loading wire:target="recherche">
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    </span>
+                </div>
+
+                <div class="table-responsive flex-grow-1">
+                    <table class="table table-hover table-sm align-middle">
+                        <thead>
+                            <tr>
+                                @foreach ($definition['colonnes'] as $libelle)
+                                    <th scope="col">{{ $libelle }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($lignes as $ligne)
+                                <tr>
+                                    @foreach (array_keys($definition['colonnes']) as $cle)
+                                        <td>{{ $ligne[$cle] }}</td>
+                                    @endforeach
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ count($definition['colonnes']) }}" class="text-center text-body-secondary">
+                                        Aucun résultat.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="border-top pt-3 mt-auto small">
+                    @if ($total > $lignes->count())
+                        {{ $total - $lignes->count() }} de plus ·
+                    @endif
+                    <a href="{{ $definition['route'] }}">Ouvrir la liste complète</a>
+                    <span class="text-body-secondary">(filtres avancés, export, pagination)</span>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>

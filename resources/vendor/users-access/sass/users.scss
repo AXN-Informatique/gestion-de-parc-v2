@@ -1,0 +1,48 @@
+.password-checklist {
+    li[data-rule] {
+        color: var(--bs-secondary-color, #6c757d);
+        padding-left: 1.25rem;
+        position: relative;
+
+        &::before {
+            content: '○';
+            position: absolute;
+            left: 0;
+        }
+
+        &.is-valid {
+            color: var(--bs-success);
+
+            &::before {
+                content: '✓';
+            }
+        }
+
+        &.is-invalid {
+            color: var(--bs-danger);
+
+            &::before {
+                content: '✗';
+            }
+        }
+
+        &[data-info] {
+            color: var(--bs-info);
+
+            &::before {
+                content: 'ℹ';
+            }
+        }
+    }
+}
+
+.permissions-collapse-trigger {
+    .collapse-icon {
+        transition: 0.15s ease;
+    }
+    &:not(.collapsed) {
+        .collapse-icon {
+            transform: rotate(90deg);
+        }
+    }
+}

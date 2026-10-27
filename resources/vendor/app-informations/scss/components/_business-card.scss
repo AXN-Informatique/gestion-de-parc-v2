@@ -1,0 +1,61 @@
+// // Business Card Component - SB Admin Theme (Bootstrap 5.3)
+// // ========================================================
+
+.app-info-business-card {
+    padding-bottom: 0 !important;
+
+    .card {
+        &-body {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        &-footer {
+            position: absolute;
+            left: 0;
+            bottom: 0.5rem;
+        }
+    }
+
+    .communication-axn {
+        flex-grow: 1;
+        padding-top : 70%;
+        padding-right : 1rem;
+        padding-left : 1rem;
+
+        &__title {
+            font-size: 2.1rem;
+        }
+
+        &__advice {
+            padding-bottom: 1.5rem;
+        }
+
+        &::after {
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background-position-x: left;
+            background-position-y: top;
+        }
+    }
+
+    @media (max-width: 1863px) {
+        .communication-axn {
+            &__title {
+                font-size: 1.9rem;
+            }
+        }
+    }
+
+    @media (max-width: 1700px) {
+        .communication-axn {
+            &__title {
+                font-size: 1.6rem;
+            }
+        }
+    }
+}

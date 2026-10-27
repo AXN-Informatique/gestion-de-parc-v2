@@ -1,0 +1,72 @@
+.communication-axn {
+    position: relative;
+    color: $white;
+    font-weight: 600;
+    border-radius: var(--app-info-border-radius);
+
+    &__title,
+    &__description {
+        text-transform: uppercase;
+    }
+
+    &__title {
+        margin-bottom: 2rem;
+    }
+
+    &__typology {
+        display: inline-block;
+        font-weight: 700;
+    }
+
+    &__description {
+        width: fit-content;
+        background-color: $white;
+        padding: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    &::after {
+        position: absolute;
+        content: "";
+    }
+
+    &__logiciel {
+        background-color: $blue-communication;
+
+        &:after {
+            background: $img_communication_logiciel no-repeat left/contain;
+        }
+
+        .communication-axn {
+
+            &__title,
+            &__advice {
+                text-shadow: 1px 1px 1px $primary-darker;
+            }
+
+            &__description {
+                color: var(--app-info-primary);
+            }
+        }
+    }
+
+    &__web {
+        background-color: $red-communication;
+
+        &:after {
+            background: $img_communication_web no-repeat left/contain;
+        }
+
+        .communication-axn {
+
+            &__title,
+            &__advice {
+                text-shadow: 1px 1px 1px darken($red-communication, 30%);
+            }
+
+            &__description {
+                color: darken($red-communication, 10%);
+            }
+        }
+    }
+}

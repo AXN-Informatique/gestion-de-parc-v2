@@ -1,0 +1,22 @@
+; Configuration PHP locale — à copier en mon-php.ini (gitignorée)
+; Ce fichier est monté dans le container via docker-compose.override.yml
+; et surcharge la configuration PHP par défaut.
+;
+; Pour l'activer :
+;   1. Copier ce fichier : cp mon-php.ini.example mon-php.ini
+;   2. Décommenter le volume dans docker-compose.override.yml :
+;        - ./mon-php.ini:/usr/local/etc/php/conf.d/mon-php.ini
+;   3. Redémarrer le container : docker-compose up -d
+
+; Taille maximale des fichiers uploadés
+; upload_max_filesize = 6M
+
+; Limite mémoire PHP
+; memory_limit = 256M
+
+; Durée maximale d'exécution d'un script (en secondes)
+; max_execution_time = 30
+
+; Affichage des erreurs (développement uniquement)
+; display_errors = On
+; error_reporting = E_ALL

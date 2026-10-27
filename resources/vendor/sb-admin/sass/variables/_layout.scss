@@ -1,0 +1,32 @@
+//==============================================================================
+// LAYOUT - Dimensions et positionnement
+//==============================================================================
+//
+// Ces variables contrôlent les dimensions principales et le positionnement
+// des éléments de l'interface d'administration.
+//
+//------------------------------------------------------------------------------
+
+// Hauteur de la barre de navigation supérieure
+// @type Length
+// @example $sb-topnav-base-height: 64px;
+$sb-topnav-base-height: 56px !default;
+
+// Largeur du menu latéral
+// @type Length
+// @example $sb-sidenav-base-width: 280px;
+$sb-sidenav-base-width: 225px !default;
+
+//------------------------------------------------------------------------------
+// Z-INDEX
+// L'ordre croissant assure l'empilement : content < sidenav < topnav
+//------------------------------------------------------------------------------
+
+// Z-index de la zone de contenu
+$sb-content-zindex: 1037 !default;
+
+// Z-index du menu latéral
+$sb-sidenav-zindex: 1038 !default;
+
+// Z-index de la barre supérieure (au-dessus de tout)
+$sb-topnav-zindex: 1039 !default;

@@ -1,0 +1,25 @@
+
+{{--
+<div class="sb-sidenav-menu-heading">
+    Exemple titre menu
+</div> --}}
+
+
+<a class="nav-link {!! Route::is('admin.dashboard') ? 'active' : '' !!}" href="{!! route('admin.dashboard') !!}">
+    <div class="sb-nav-link-icon"><i class="fa-light fa-tachometer-alt"></i></div>
+    {!! trans('navigation.dashboard') !!}
+</a>
+
+{{-- <div class="sb-sidenav-menu-heading">
+    Exemple titre menu
+</div> --}}
+
+@include('layouts.partials.admin.menu.clients')
+
+@include('layouts.partials.admin.menu.parameters')
+
+@include('layouts.partials.admin.menu.access')
+
+@include('layouts.partials.admin.menu.tools')
+
+@include('layouts.partials.admin.menu.kitchen')

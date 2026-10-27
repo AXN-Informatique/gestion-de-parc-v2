@@ -1,0 +1,19 @@
+//==============================================================================
+// MAIN CONTENT - Zone de contenu principale
+//==============================================================================
+//
+// La zone de contenu principale est l'espace central où s'affiche
+// le contenu des pages (entre le header et le footer).
+//
+//------------------------------------------------------------------------------
+
+// Couleur de fond de la zone de contenu
+// @type Color
+// @example $sb-content-background-color: $white;
+// @example $sb-content-background-color: $gray-100;
+$sb-content-background-color: tint-color($gray-200, 25%) !default;
+
+// Padding vertical du contenu (haut et bas)
+// @type Length
+// @example $sb-content-y-padding: ($spacer * 2);
+$sb-content-y-padding: ($spacer * 1.5) !default;

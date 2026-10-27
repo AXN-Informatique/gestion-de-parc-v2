@@ -1,0 +1,19 @@
+//==============================================================================
+// TOPNAV - Mode pré-production
+//==============================================================================
+//
+// Ces variables s'appliquent uniquement quand data-app-env="preprod"
+// est présent sur l'élément <html>.
+//
+// Par défaut, elles héritent des valeurs standard.
+// Surchargez-les pour différencier visuellement l'environnement preprod.
+//
+// @example
+//   $sb-topnav-background-color-preprod: $warning;
+//   $sb-topnav-border-bottom-preprod: 2px solid shade-color($warning, 20%);
+//
+//------------------------------------------------------------------------------
+
+$sb-topnav-background-color-preprod: $sb-topnav-background-color !default;
+$sb-topnav-border-bottom-preprod: $sb-topnav-border-bottom !default;
+$sb-topnav-toggler-color-preprod: $sb-topnav-toggler-color !default;

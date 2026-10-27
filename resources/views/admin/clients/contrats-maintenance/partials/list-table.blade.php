@@ -1,0 +1,80 @@
+<div class="table-responsive">
+    <table class="table table-hover bg-white border with-sortable-columns">
+        <thead>
+            <tr class="text-nowrap">
+                <th scope="col" data-sortable-column="numero_contrat">N° de contrat</th>
+                <th scope="col" data-sortable-column="intitule">Intitulé</th>
+                <th scope="col">Type</th>
+                <th scope="col" data-sortable-column="date_debut">Début</th>
+                <th scope="col" data-sortable-column="date_fin">Fin</th>
+                <th scope="col">Forfait mensuel</th>
+                <th scope="col">État</th>
+                <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+            </tr>
+
+            {{-- Recherche avancée --}}
+            <tr id="advanced-search" class="collapse {!! request('as') ? 'show' : '' !!}">
+                <td>
+                    <input type="text" name="s[numero_contrat]" value="{{ $search['numero_contrat'] ?? '' }}"
+                        class="form-control form-control-sm search-input" />
+                </td>
+                <td>
+                    <input type="text" name="s[intitule]" value="{{ $search['intitule'] ?? '' }}"
+                        class="form-control form-control-sm search-input" />
+                </td>
+                <td>
+                    <select name="s[type_id]" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tous</option>
+                        @foreach ($types as $typeId => $typeLibelle)
+                            <option value="{{ $typeId }}" @selected(($search['type_id'] ?? '') == $typeId)>{{ $typeLibelle }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                    <select name="s[etat_id]" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tous</option>
+                        @foreach ($etats as $etatId => $etatLibelle)
+                            <option value="{{ $etatId }}" @selected(($search['etat_id'] ?? '') == $etatId)>{{ $etatLibelle }}</option>
+                        @endforeach
+                    </select>
+                </td>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody class="align-middle">
+            @forelse ($contratsMaintenance as $contratMaintenance)
+                <tr>
+                    <td>
+                        <a href="{!! route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]) !!}">
+                            {!! highlight_search($contratMaintenance->numero_contrat, $search, 'numero_contrat') !!}
+                        </a>
+                    </td>
+                    <td>{!! highlight_search($contratMaintenance->intitule, $search, 'intitule') !!}</td>
+                    <td>{{ $contratMaintenance->type?->libelle }}</td>
+                    <td class="text-nowrap">{{ $contratMaintenance->date_debut?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap">{{ $contratMaintenance->date_fin?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap">{{ duree_heures_minutes($contratMaintenance->duree_forfait_minutes) }}</td>
+                    <td>{{ $contratMaintenance->etat?->libelle }}</td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{!! route('admin.clients.contrats-maintenance.synthese', [$client, $contratMaintenance]) !!}"
+                                class="btn btn-outline-secondary" title="Suivi du solde">
+                                <i class="fa-light fa-chart-line"></i>
+                            </a>
+                            <x-btn-edit
+                                :url="route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance])"
+                                :title="'Modifier le contrat '.e($contratMaintenance->numero_contrat)" />
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="text-center text-body-secondary">Aucun contrat de maintenance.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div><!-- .table-responsive -->

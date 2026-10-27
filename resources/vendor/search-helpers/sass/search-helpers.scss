@@ -1,0 +1,27 @@
+mark.highlight-search {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+th.sortable {
+    padding-right: 1.7em;
+    cursor: pointer;
+
+    background-position: right .5em center;
+    background-repeat: no-repeat;
+    background-size: .7em;
+
+    &-default {
+        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgNTEyIj48ZGVmcz48c3R5bGU+LmZhLXNlY29uZGFyeXtvcGFjaXR5Oi40fTwvc3R5bGU+PC9kZWZzPjxwYXRoIGQ9Ik0yNzkuMDUgMjg4LjA1aC0yMzhjLTIxLjQgMC0zMi4wNyAyNS45NS0xNyA0MWwxMTkuMSAxMTkgLjEuMWEyMy45IDIzLjkgMCAwIDAgMzMuOC0uMWwxMTktMTE5YzE1LjEtMTUuMDUgNC40LTQxLTE3LTQxem0tMjM4LTY0aDIzOGMyMS40IDAgMzIuMS0yNS45IDE3LTQxbC0xMTktMTE5YS45NC45NCAwIDAgMC0uMS0uMSAyMy45IDIzLjkgMCAwIDAtMzMuOC4xbC0xMTkuMSAxMTljLTE1LjA1IDE1LjEtNC40IDQxIDE3IDQxeiIgY2xhc3M9ImZhLXNlY29uZGFyeSIvPjwvc3ZnPg==");
+    }
+
+    &-asc {
+        background-color: $gray-200;
+        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgNTEyIj48ZGVmcz48c3R5bGU+LmZhLXNlY29uZGFyeXtvcGFjaXR5Oi40fTwvc3R5bGU+PC9kZWZzPjxwYXRoIGQ9Ik00MS4wNSAyODguMDVoMjM4YzIxLjQgMCAzMi4xIDI1LjkgMTcgNDFsLTExOSAxMTlhMjMuOSAyMy45IDAgMCAxLTMzLjguMWwtLjEtLjEtMTE5LjEtMTE5Yy0xNS4wNS0xNS4wNS00LjQtNDEgMTctNDF6IiBjbGFzcz0iZmEtc2Vjb25kYXJ5Ii8+PHBhdGggZD0iTTI0LjA1IDE4My4wNWwxMTkuMS0xMTlBMjMuOSAyMy45IDAgMCAxIDE3NyA2NGEuOTQuOTQgMCAwIDEgLjEuMWwxMTkgMTE5YzE1LjEgMTUuMSA0LjQgNDEtMTcgNDFoLTIzOGMtMjEuNDUtLjA1LTMyLjEtMjUuOTUtMTcuMDUtNDEuMDV6IiBjbGFzcz0iZmEtcHJpbWFyeSIvPjwvc3ZnPg==");
+    }
+
+    &-desc {
+        background-color: $gray-200;
+        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgNTEyIj48ZGVmcz48c3R5bGU+LmZhLXNlY29uZGFyeXtvcGFjaXR5Oi40fTwvc3R5bGU+PC9kZWZzPjxwYXRoIGQ9Ik0yNzkuMDcgMjI0LjA1aC0yMzhjLTIxLjQgMC0zMi4xLTI1LjktMTctNDFsMTE5LTExOWEyMy45IDIzLjkgMCAwIDEgMzMuOC0uMWwuMS4xIDExOS4xIDExOWMxNS4wNyAxNS4wNSA0LjQgNDEtMTcgNDF6IiBjbGFzcz0iZmEtc2Vjb25kYXJ5Ii8+PHBhdGggZD0iTTI5Ni4wNyAzMjkuMDVMMTc3IDQ0OC4wNWEyMy45IDIzLjkgMCAwIDEtMzMuOC4xbC0uMS0uMS0xMTktMTE5Yy0xNS4xLTE1LjEtNC40LTQxIDE3LTQxaDIzOGMyMS4zNyAwIDMyLjA0IDI1Ljk1IDE2Ljk3IDQxeiIgY2xhc3M9ImZhLXByaW1hcnkiLz48L3N2Zz4=");
+    }
+}

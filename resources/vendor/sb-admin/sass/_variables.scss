@@ -1,0 +1,37 @@
+//==============================================================================
+// SB-Admin Variables
+//==============================================================================
+//
+// Ce fichier centralise toutes les variables SASS du package SB-Admin.
+// Toutes les variables utilisent le flag !default, permettant de les
+// surcharger dans vos fichiers de personnalisation.
+//
+// UTILISATION :
+// Définissez vos surcharges dans /resources/sass/admin/sb-admin/_variables.scss
+// AVANT l'import de ce package.
+//
+// SECTIONS :
+// - Layout    : Dimensions et z-index (topnav, sidenav, content)
+// - Header    : En-tête de la zone de contenu
+// - Main      : Zone de contenu principale
+// - Footer    : Pied de page
+// - Topnav    : Barre de navigation supérieure
+// - Sidenav   : Menu latéral
+// - Components: Cartes, alertes, badges, modales
+//
+//------------------------------------------------------------------------------
+
+// Layout : dimensions et positionnement
+@import "./variables/layout";
+
+// Zones de contenu
+@import "./variables/header";
+@import "./variables/main";
+@import "./variables/footer";
+
+// Navigation
+@import "./variables/topnav";
+@import "./variables/sidenav";
+
+// Composants
+@import "./variables/components";

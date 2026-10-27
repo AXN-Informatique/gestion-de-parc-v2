@@ -1,0 +1,90 @@
+// Laravel App Informations - SB Admin Theme (Bootstrap 5.3)
+// ==========================================================
+
+// Import Bootstrap 5 variables if needed
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+
+// --------------------------
+// App Informations Variables
+// --------------------------
+
+// Bootstrap 5 Customed Variables
+// ------------------------------
+
+$font-family-base: "Segoe UI", sans-serif;
+$font-size-base: 1rem; // 16px
+
+$h1-font-size: $font-size-base * 2.25; // 36
+$h2-font-size: $font-size-base * 1.875; // 30
+$h3-font-size: $font-size-base * 1.5; // 24
+$h4-font-size: $font-size-base * 1.375; // 22
+$h5-font-size: $font-size-base * 1.25; // 20
+$h6-font-size: $font-size-base * 1.125; // 18
+
+$headings-font-family: "Segoe UI", sans-serif;
+$headings-color: $black;
+$headings-font-weight: 600;
+
+$box-shadow: 0 .5rem 1rem rgba($dark, .15);
+
+$primary: #0d6efd;
+$secondary: #6c757d;
+$success: #198754;
+$info: #0dcaf0;
+$warning: #ffc107;
+$danger: #dc3545;
+$light: #f8f9fa;
+$dark: #212529;
+
+
+// Custom Color Variables
+// ----------------------
+
+:root {
+  --app-info-primary: #007FAD;
+  --app-info-secondary: #DAEEFF;
+  --app-info-tertiary: #DBD35E;
+  --app-info-quaternary: #212529;
+  --app-info-box-shadow-item: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --app-info-border-radius: 6px;
+  --app-info-transition: all 0.2s ease-in-out;
+}
+
+$shadow-white : rgba(255, 255, 255, 0.78);
+$shadow-white-btn : rgba(255, 255, 255, 0.88);
+$secondary-darker : #a4d1f7;
+$primary-darker : #096685;
+$blue-communication : #009fe3;
+$red-communication : #EA5742;
+
+// 1. Base Import
+// --------------
+@import "base/card";
+@import "base/encoded-images";
+
+// 2. Layout Import
+// ---------------
+@import "layout/header";
+
+// 3. Pages Import
+// ---------------
+@import "pages/educational-page";
+@import "pages/logs-viewer";
+
+// 4. Components Import
+// --------------------
+@import "components/business-card";
+@import "components/dashboard-card";
+@import "components/disk-usage-card";
+@import "components/maintenance-card";
+@import "components/mode-maintenance-card";
+@import "components/referents-card";
+@import "components/updates-card";
+
+// 5. Application components
+// --------------------
+@import "components/alert";
+@import "components/safety-alerts";
+@import "components/button";
+@import "components/communication-axn";

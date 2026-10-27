@@ -1,0 +1,43 @@
+//==============================================================================
+// Styles communs à différents emplacements
+//------------------------------------------------------------------------------
+
+// indicateurs de champs requis
+@import "./../common/required-field-marker";
+
+// utilities for cursors
+@import "./../common/cursors";
+
+// utilities for BS Tooltips
+@import "./../common/tooltips";
+
+// permet de fixer une en-tête de contenu
+.sticky-top-content-header {
+    position: sticky;
+    top: $sb-topnav-base-height;
+    z-index: $zindex-sticky;
+    padding: $spacer;
+    margin-top: -$spacer;
+    margin-right: -$spacer;
+    margin-bottom: 0;
+    margin-left: -$spacer;
+    background-color: $sb-content-background-color;
+}
+
+.bg-transparency-symbol {
+    background: transparent url(../../img/bg-transparency-symbol.png) repeat 0 0;
+}
+
+.card.no-shadow {
+    box-shadow: none !important;
+}
+
+// carte de domaine cliquable (fiche client) : retour visuel au survol,
+// cohérent avec le stretched-link qui couvre toute la carte.
+.card-domain {
+    transition: box-shadow 0.15s ease-in-out;
+
+    &:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    }
+}

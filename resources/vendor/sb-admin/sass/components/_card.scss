@@ -1,0 +1,99 @@
+.card {
+    margin-bottom: $spacer;
+
+    @if $enable-shadows {
+        @include box-shadow($sb-card-shadow);
+    }
+
+    // Masquer le contenu des cards collapsed avant l'exécution du JS
+    // pour éviter le flash de contenu visible puis replié (FOUC)
+    // La classe .collapse-initialized est ajoutée par le JS après l'init
+    &.card-sb-collapse.collapsed-card:not(.collapse-initialized) {
+        > .card-header {
+            border-bottom: none;
+        }
+
+        // Cible tous les frères suivants du header
+        > .card-header ~ * {
+            display: none !important;
+        }
+    }
+
+    .card-header {
+        display: flex;
+
+        .card-title {
+            flex-grow: 1;
+            font-size: $font-size-base * 1.1;
+            margin: 0;
+        }
+
+        .card-tools {
+            flex-grow: 0;
+
+            .btn-tool {
+                background-color: transparent;
+                font-size: $font-size-sm;
+                margin: -0.75rem 0;
+                padding: .25rem .5rem;
+                border: 0;
+            }
+        }
+    }
+
+    .table {
+        margin-bottom: .25rem;
+        & > tbody > tr:last-child > * {
+            border-bottom: none;
+        }
+    }
+}
+
+@each $color, $value in $theme-colors {
+    // Card outline: bordure top d'accentuation sur la carte (sauf si tabs)
+    .card-outline.card-#{$color}:not(.card-outline-tabs) {
+        border-top: $sb-card-accent-border-width solid var(--#{$prefix}#{$color});
+    }
+
+    // Cards avec header coloré (ni outline, ni outline-tabs)
+    .card-#{$color}:not(.card-outline):not(.card-outline-tabs) {
+        .card-header {
+            color: color-contrast($value) if($enable-important-utilities, !important, null);
+            background-color: RGBA(var(--#{$prefix}#{$color}-rgb), var(--#{$prefix}bg-opacity, 1)) if($enable-important-utilities, !important, null);
+        }
+    }
+
+    // Card outline tabs: bordure top sur les onglets actifs
+    .card-outline-tabs.card-#{$color} {
+        > .card-header {
+            // Pas de padding pour que les onglets soient alignés avec les bords
+            padding: 0;
+            // Bordure bottom sur toute la largeur du header (sous les onglets)
+            border-bottom: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+        }
+
+        .nav-tabs {
+            // Supprime la bordure par défaut des nav-tabs pour éviter doublon
+            border-bottom: 0;
+
+            .nav-item {
+                .nav-link {
+                    border-top: $sb-card-accent-border-width solid transparent;
+
+                    &.active {
+                        border-top-color: var(--#{$prefix}#{$color});
+                    }
+
+                    &:hover:not(.active) {
+                        border-top-color: RGBA(var(--#{$prefix}#{$color}-rgb), 0.3);
+                    }
+                }
+
+                // Supprime la bordure start du premier onglet (toujours, pas seulement actif)
+                &:first-child .nav-link {
+                    border-inline-start: 0;
+                }
+            }
+        }
+    }
+}

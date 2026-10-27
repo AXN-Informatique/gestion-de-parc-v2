@@ -1,0 +1,25 @@
+// Styles spécifiques pour l'interface de visualisation des logs
+
+.app-informations-logs {
+  // Messages de log - style monospace pour le code
+  .log-message pre {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  // Stack traces et contextes - limitation de hauteur
+  .card-body pre {
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 0.875rem;
+  }
+
+  // Mise en évidence des termes recherchés
+  mark {
+    padding: 0;
+  }
+}

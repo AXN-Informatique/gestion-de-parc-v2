@@ -1,0 +1,144 @@
+//
+// Sidenav "Theme"
+//
+.sb-sidenav {
+    background-color: $sb-sidenav-background-color;
+    color: $sb-sidenav-color;
+
+    &-header {
+        background-color: $sb-sidenav-header-bg;
+        color: $sb-sidenav-header-color;
+    }
+
+    a {
+        color: $sb-sidenav-link-color;
+
+        &:hover,
+        &:focus {
+            color: $sb-sidenav-link-hover-color;
+        }
+    }
+
+    .sb-sidenav-menu {
+        .sb-sidenav-menu-heading {
+            color: $sb-sidenav-heading-color;
+            background-color: $sb-sidenav-heading-background-color;
+            padding: $sb-sidenav-heading-padding;
+            font-size: $sb-sidenav-heading-font-size;
+            font-weight: $sb-sidenav-heading-font-weight;
+            text-transform: $sb-sidenav-heading-text-transform;
+            letter-spacing: $sb-sidenav-heading-letter-spacing;
+            border-radius: $sb-sidenav-heading-border-radius;
+        }
+
+        &-level-1 {
+            >.nav-link {
+                color: $sb-sidenav-level-1-link-color;
+                border-left: 5px solid transparent;
+
+                &:hover,
+                &:focus {
+                    color: $sb-sidenav-level-1-link-hover-color;
+                }
+
+                &.active {
+                    color: $sb-sidenav-level-1-link-active-color;
+                    background-color: $sb-sidenav-level-1-link-active-bg-color;
+                    border-color: $sb-sidenav-level-1-link-hover-color;
+                    border-radius: 3px 0 0 3px;
+                }
+            }
+        }
+
+        &-nested {
+            background-image: linear-gradient(to bottom, $sb-sidenav-link-color, $sb-sidenav-link-color);
+            background-position: left center;
+            background-repeat: no-repeat;
+            background-size: 1px calc(100% - 15px);
+        }
+
+        .nav:not(.sb-sidenav-menu-level-1) {
+            .nav-link {
+                &.active {
+                    color: $sb-sidenav-link-active-color;
+                }
+            }
+        }
+    }
+
+    .sb-sidenav-footer {
+        background-color: $sb-sidenav-footer-bg;
+    }
+}
+
+[data-app-env="preprod"] {
+    .sb-sidenav {
+        background-color: $sb-sidenav-background-color-preprod;
+        color: $sb-sidenav-color-preprod;
+    
+        &-header {
+            background-color: $sb-sidenav-header-bg-preprod;
+            color: $sb-sidenav-header-color-preprod;
+        }
+    
+        a {
+            color: $sb-sidenav-link-color-preprod;
+    
+            &:hover,
+            &:focus {
+                color: $sb-sidenav-link-hover-color-preprod;
+            }
+        }
+    
+        .sb-sidenav-menu {
+            .sb-sidenav-menu-heading {
+                color: $sb-sidenav-heading-color-preprod;
+                background-color: $sb-sidenav-heading-background-color-preprod;
+                padding: $sb-sidenav-heading-padding-preprod;
+                font-size: $sb-sidenav-heading-font-size-preprod;
+                font-weight: $sb-sidenav-heading-font-weight-preprod;
+                text-transform: $sb-sidenav-heading-text-transform-preprod;
+                letter-spacing: $sb-sidenav-heading-letter-spacing-preprod;
+                border-radius: $sb-sidenav-heading-border-radius-preprod;
+            }
+
+            &-level-1 {
+                >.nav-link {
+                    color: $sb-sidenav-level-1-link-color-preprod;
+                    border-left: 5px solid transparent;
+    
+                    &:hover,
+                    &:focus {
+                        color: $sb-sidenav-level-1-link-hover-color-preprod;
+                    }
+    
+                    &.active {
+                        color: $sb-sidenav-level-1-link-active-color-preprod;
+                        background-color: $sb-sidenav-level-1-link-active-bg-color-preprod;
+                        border-color: $sb-sidenav-level-1-link-hover-color-preprod;
+                        border-radius: 3px 0 0 3px;
+                    }
+                }
+            }
+    
+            &-nested {
+                background-image: linear-gradient(to bottom, $sb-sidenav-link-color, $sb-sidenav-link-color-preprod);
+                background-position: left center;
+                background-repeat: no-repeat;
+                background-size: 1px calc(100% - 15px);
+            }
+    
+            .nav:not(.sb-sidenav-menu-level-1) {
+                .nav-link {
+                    &.active {
+                        color: $sb-sidenav-link-active-color-preprod;
+                    }
+                }
+            }
+        }
+    
+        .sb-sidenav-footer {
+            background-color: $sb-sidenav-footer-bg-preprod;
+        }
+    }
+}

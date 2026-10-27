@@ -1,0 +1,54 @@
+//==============================================================================
+// HEADER - En-tête de la zone de contenu
+//==============================================================================
+//
+// Le header contient le titre de la page (H1) et le fil d'Ariane.
+// Il est situé en haut de la zone de contenu, sous la topnav.
+//
+//------------------------------------------------------------------------------
+
+// Couleur de fond du header
+// @type Color
+// @example $sb-header-background-color: tint-color($primary, 90%);
+$sb-header-background-color: $white !default;
+
+// Bordure du header (généralement en bas)
+// @type Border
+// @example $sb-header-border: 2px solid $primary;
+$sb-header-border: 1px solid $gray-300 !default;
+
+//------------------------------------------------------------------------------
+// ESPACEMENTS
+//------------------------------------------------------------------------------
+
+// Padding supérieur du header
+// @type Length
+$sb-header-padding-top: ($spacer * .5) !default;
+
+// Padding inférieur du header
+// @type Length
+$sb-header-padding-bottom: ($spacer * .5) !default;
+
+// Marge inférieure du header (espace avant le contenu)
+// @type Length
+$sb-header-margin-bottom: $spacer !default;
+
+//------------------------------------------------------------------------------
+// TITRE H1
+//------------------------------------------------------------------------------
+
+// Couleur du titre H1
+// @type Color
+// @example $sb-header-h1-color: $primary-text-emphasis;
+$sb-header-h1-color: inherit !default;
+
+// Taille de police du titre H1
+// @type Length
+// @example $sb-header-h1-font-size: $h2-font-size;
+$sb-header-h1-font-size: $h3-font-size !default;
+
+//------------------------------------------------------------------------------
+// MODE PRÉ-PRODUCTION
+// Variables pour différencier visuellement l'environnement preprod
+//------------------------------------------------------------------------------
+@import "./preprod/header";

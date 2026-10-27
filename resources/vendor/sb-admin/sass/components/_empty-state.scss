@@ -1,0 +1,34 @@
+//
+// Empty state component
+//
+// Used to display empty states when no data is available
+//
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--#{$prefix}secondary-color);
+
+    .empty-state-icon {
+        font-size: 4rem;
+        color: var(--#{$prefix}secondary-color);
+        opacity: 0.5;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-title {
+        font-size: $font-size-lg;
+        font-weight: 600;
+        color: var(--#{$prefix}body-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state-description {
+        color: var(--#{$prefix}secondary-color);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state-action {
+        margin-top: 1rem;
+    }
+}

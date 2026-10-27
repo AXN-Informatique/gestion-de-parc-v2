@@ -1,4 +1,0 @@
-#Redirection des noms de domaines
-RewriteCond %{HTTP_HOST} !^parc.axn.fr$
-RewriteRule ^(.*)  http://parc.axn.fr/$1  [QSA,L,R=301]
-AddDefaultCharset ISO-8859-1

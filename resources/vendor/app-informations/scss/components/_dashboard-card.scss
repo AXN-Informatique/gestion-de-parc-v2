@@ -1,0 +1,41 @@
+// Dashboard Card Component - SB Admin Theme (Bootstrap 5.3)
+// ========================================================
+
+.app-info-dashboard-card {
+  background-color: var(--app-info-primary);
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+
+  // .card-body {}
+
+  .card-title {
+    color: $white !important;
+    text-transform: uppercase !important;
+
+    i,
+    svg {
+      color: $white !important;
+      font-size: 2.5rem !important;
+      margin-right: 1rem !important;
+    }
+  }
+
+  .card-subtitle {
+    color: $white !important;
+  }
+
+  .card-text {
+    color: $white !important;
+  }
+
+  .card-footer {
+    padding-right: 0;
+    padding-left: 0;
+
+    .card-link {
+      width: 100%;
+       @extend .green-button;
+      padding: 0.5rem !important;
+    }
+  }
+}

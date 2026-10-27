@@ -1,0 +1,38 @@
+//
+// Breadcrumb component
+//
+// Styling for breadcrumbs (used with diglactic/laravel-breadcrumbs)
+//
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+    margin-bottom: 1rem;
+
+    .breadcrumb-item {
+        font-size: $font-size-sm;
+
+        a {
+            color: var(--#{$prefix}secondary-color);
+            text-decoration: none;
+
+            &:hover {
+                color: var(--#{$prefix}link-hover-color);
+                text-decoration: underline;
+            }
+        }
+
+        &.active {
+            color: var(--#{$prefix}body-color);
+        }
+
+        + .breadcrumb-item::before {
+            color: var(--#{$prefix}secondary-color);
+        }
+    }
+}
+
+// When breadcrumb is in a card header
+.card-header .breadcrumb {
+    margin-bottom: 0;
+}

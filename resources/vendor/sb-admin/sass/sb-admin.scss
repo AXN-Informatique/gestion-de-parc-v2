@@ -1,0 +1,66 @@
+//==============================================================================
+// SB-Admin - Point d'entrée SASS
+//==============================================================================
+//
+// Ce fichier est le point d'entrée principal des styles SB-Admin.
+// Il importe tous les modules dans l'ordre requis.
+//
+// IMPORTANT : Ce fichier doit être importé APRÈS Bootstrap dans votre
+// fichier SASS principal :
+//
+//   @import 'bootstrap';
+//   @import 'sb-admin';
+//
+// PERSONNALISATION :
+// Pour surcharger les variables, définissez-les AVANT l'import de sb-admin :
+//
+//   // Vos surcharges
+//   $sb-sidenav-background-color: #1a1a2e;
+//   $sb-topnav-background-color: #1a1a2e;
+//
+//   // Puis importez
+//   @import 'bootstrap';
+//   @import 'sb-admin';
+//
+//==============================================================================
+
+//------------------------------------------------------------------------------
+// VARIABLES
+// Toutes les variables personnalisables (avec !default)
+//------------------------------------------------------------------------------
+@import "variables";
+
+//------------------------------------------------------------------------------
+// GLOBAL
+// Styles de base appliqués à html/body et classes utilitaires
+//------------------------------------------------------------------------------
+@import "global";
+
+//------------------------------------------------------------------------------
+// LAYOUT
+// Disposition générale : sidenav + content, topnav fixe
+//------------------------------------------------------------------------------
+@import "layout/default";
+@import "layout/topnav-fixed";
+
+//------------------------------------------------------------------------------
+// PARTIALS
+// Éléments structurels : navigation, contenu, topnav, sidenav
+//------------------------------------------------------------------------------
+@import "partials/nav";
+@import "partials/content";
+@import "partials/topnav";
+@import "partials/sidenav/sidenav";
+@import "partials/sidenav/sidenav-theme";
+
+//------------------------------------------------------------------------------
+// COMPONENTS
+// Composants d'interface : cards, modales, alertes, badges, etc.
+//------------------------------------------------------------------------------
+@import "components/card";
+@import "components/modal";
+@import "components/alert";
+@import "components/badge";
+@import "components/breadcrumb";
+@import "components/empty-state";
+@import "components/pagination";

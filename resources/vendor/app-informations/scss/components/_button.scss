@@ -1,0 +1,16 @@
+.green-button {
+    text-decoration: none;
+    color: var(--app-info-quaternary) !important;
+    background-color: var(--app-info-tertiary) !important;
+    border: 1px solid var(--app-info-quaternary) !important;
+    border-radius: 6.25rem;
+    transition: var(--app-info-transition) !important;
+
+    &:hover {
+        color: var(--app-info-transition) !important;
+        background-color: $light !important;
+        border-color: var(--app-info-transition) !important;
+        box-shadow: var(--app-info-box-shadow-item);
+        transition: var(--app-info-transition) !important;
+    }
+}

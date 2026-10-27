@@ -1,0 +1,164 @@
+//==============================================================================
+// SIDENAV - Menu latéral
+//==============================================================================
+//
+// Le sidenav est le menu de navigation vertical à gauche de l'écran.
+// Il contient les liens vers les différentes sections de l'administration.
+//
+// Structure :
+// - Header (logo/titre en haut)
+// - Liens de navigation (niveau 1 et sous-niveaux)
+// - Footer (informations en bas)
+//
+//------------------------------------------------------------------------------
+
+
+//------------------------------------------------------------------------------
+// FOND ET COULEURS GÉNÉRALES
+//------------------------------------------------------------------------------
+
+// Couleur de fond du sidenav
+// @type Color
+// @example $sb-sidenav-background-color: $primary-bg-subtle-dark;
+// @example $sb-sidenav-background-color: shade-color($primary, 80%);
+$sb-sidenav-background-color: $gray-900 !default;
+
+// Couleur de texte générale (semi-transparente par défaut)
+// @type Color
+$sb-sidenav-color: rgba($white, 0.5) !default;
+
+//------------------------------------------------------------------------------
+// HEADINGS DE SECTION
+// Titres des groupes de liens dans le menu (ex: "Administration", "Paramètres")
+//------------------------------------------------------------------------------
+
+// Couleur des titres de section
+// @type Color
+// @example $sb-sidenav-heading-color: $white;
+// @example $sb-sidenav-heading-color: rgba($white, 0.7);
+$sb-sidenav-heading-color: rgba($white, 0.8) !default;
+
+// Couleur de fond des headings
+// @type Color
+// @example $sb-sidenav-heading-background-color: transparent;
+// @example $sb-sidenav-heading-background-color: shade-color($primary, 70%);
+$sb-sidenav-heading-background-color: rgba($white, 0.1) !default;
+
+// Espacement interne des headings
+// @type Length
+// @example $sb-sidenav-heading-padding: 1rem;
+// @example $sb-sidenav-heading-padding: 1rem 1.5rem;
+$sb-sidenav-heading-padding: .5rem 1rem !default;
+
+// Taille de police des headings
+// @type Length
+// @example $sb-sidenav-heading-font-size: $font-size-sm;
+// @example $sb-sidenav-heading-font-size: 0.75rem;
+$sb-sidenav-heading-font-size: $font-size-base !default;
+
+// Graisse de police des headings
+// @type String
+// @example $sb-sidenav-heading-font-weight: bold;
+// @example $sb-sidenav-heading-font-weight: 600;
+$sb-sidenav-heading-font-weight: normal !default;
+
+// Transformation du texte des headings
+// @type String
+// @example $sb-sidenav-heading-text-transform: none;
+// @example $sb-sidenav-heading-text-transform: capitalize;
+$sb-sidenav-heading-text-transform: uppercase !default;
+
+// Espacement des lettres des headings
+// @type Length
+// @example $sb-sidenav-heading-letter-spacing: normal;
+// @example $sb-sidenav-heading-letter-spacing: 0.1em;
+$sb-sidenav-heading-letter-spacing: 0.05em !default;
+
+// Arrondi des coins des headings
+// @type Length
+// @example $sb-sidenav-heading-border-radius: 0;
+// @example $sb-sidenav-heading-border-radius: $border-radius;
+$sb-sidenav-heading-border-radius: $border-radius 0 0 $border-radius !default;
+
+
+//------------------------------------------------------------------------------
+// HEADER DU SIDENAV
+//------------------------------------------------------------------------------
+
+// Couleur de fond du header (logo/titre en haut)
+// @type Color
+$sb-sidenav-header-bg: $sb-sidenav-background-color !default;
+
+// Couleur de texte du header
+// @type Color
+$sb-sidenav-header-color: $sb-sidenav-color !default;
+
+
+//------------------------------------------------------------------------------
+// LIENS DE NAVIGATION
+//------------------------------------------------------------------------------
+
+// Couleur des liens
+// @type Color
+$sb-sidenav-link-color: #fff !default;
+
+// Couleur des liens au survol
+// @type Color
+// @example $sb-sidenav-link-hover-color: $white;
+$sb-sidenav-link-hover-color: tint-color($primary, 35) !default;
+
+// Couleur des liens actifs
+// @type Color
+$sb-sidenav-link-active-color: $sb-sidenav-link-hover-color !default;
+
+// Couleur de fond au survol
+// @type Color
+// @example $sb-sidenav-link-hover-bg-color: rgba($white, 0.1);
+$sb-sidenav-link-hover-bg-color: #EFF1F3 !default;
+
+// Couleur de fond du lien actif
+// @type Color
+$sb-sidenav-link-active-bg-color: $sb-sidenav-link-hover-bg-color !default;
+
+// Padding vertical des liens
+// @type Length
+// @example $sb-sidenav-link-y-padding: .75rem;
+$sb-sidenav-link-y-padding: .5rem !default;
+
+
+//------------------------------------------------------------------------------
+// LIENS DE NIVEAU 1 (premier niveau du menu)
+// Permet de différencier visuellement les entrées principales
+//------------------------------------------------------------------------------
+
+// Couleur des liens niveau 1
+// @type Color
+$sb-sidenav-level-1-link-color: $sb-sidenav-link-color !default;
+
+// Couleur des liens niveau 1 au survol
+// @type Color
+$sb-sidenav-level-1-link-hover-color: $sb-sidenav-link-hover-color !default;
+
+// Couleur des liens niveau 1 actifs
+// @type Color
+$sb-sidenav-level-1-link-active-color: $gray-900 !default;
+
+// Couleur de fond des liens niveau 1 actifs
+// @type Color
+$sb-sidenav-level-1-link-active-bg-color: $sb-sidenav-link-active-bg-color !default;
+
+
+//------------------------------------------------------------------------------
+// FOOTER DU SIDENAV
+//------------------------------------------------------------------------------
+
+// Couleur de fond du footer (zone en bas du sidenav)
+// @type Color
+$sb-sidenav-footer-bg: $sb-sidenav-background-color !default;
+
+
+//------------------------------------------------------------------------------
+// MODE PRÉ-PRODUCTION
+// Variables pour différencier visuellement l'environnement preprod
+//------------------------------------------------------------------------------
+@import "./preprod/sidenav";

@@ -1,0 +1,31 @@
+//==============================================================================
+// TOPNAV - Barre de navigation supérieure
+//==============================================================================
+//
+// La topnav est la barre horizontale fixe en haut de l'écran.
+// Elle contient le logo, le bouton hamburger et le menu utilisateur.
+//
+//------------------------------------------------------------------------------
+
+// Couleur de fond de la topnav
+// @type Color
+// @example $sb-topnav-background-color: $primary;
+// @example $sb-topnav-background-color: shade-color($primary, 70%);
+// @example $sb-topnav-background-color: #1a1a2e;
+$sb-topnav-background-color: $gray-900 !default;
+
+// Bordure inférieure de la topnav
+// @type Border
+// @example $sb-topnav-border-bottom: 2px solid $primary;
+$sb-topnav-border-bottom: 1px solid rgba($white, 0.5) !default;
+
+// Couleur du bouton hamburger (toggle sidenav)
+// @type Color
+// @example $sb-topnav-toggler-color: $white;
+$sb-topnav-toggler-color: rgba($white, 0.5) !default;
+
+//------------------------------------------------------------------------------
+// MODE PRÉ-PRODUCTION
+// Variables pour différencier visuellement l'environnement preprod
+//------------------------------------------------------------------------------
+@import "./preprod/topnav";

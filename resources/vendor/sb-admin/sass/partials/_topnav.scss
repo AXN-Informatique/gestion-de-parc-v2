@@ -1,0 +1,39 @@
+//
+// Topnav
+//
+
+.sb-topnav {
+    padding-left: 0;
+    height: $sb-topnav-base-height;
+    z-index: $sb-topnav-zindex;
+    background-color: $sb-topnav-background-color;
+    border-bottom: $sb-topnav-border-bottom;
+
+    .navbar-brand {
+        width: $sb-sidenav-base-width;
+        padding-left: $navbar-padding-x;
+        padding-right: $navbar-padding-x;
+        margin: 0;
+        img{
+            max-width: 90%;
+            margin: 0 5%;
+        }
+    }
+
+    #sidebarToggle {
+        color: $sb-topnav-toggler-color;
+    }
+}
+
+[data-app-env="preprod"] {
+    .sb-topnav {
+        background-color: $sb-topnav-background-color-preprod;
+        border-bottom: $sb-topnav-border-bottom-preprod;
+
+        #sidebarToggle {
+            color: $sb-topnav-toggler-color-preprod;
+        }
+    }
+}
+
+@import "./topnav/topnav-user-dropdown";

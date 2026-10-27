@@ -1,0 +1,89 @@
+//
+// Default dashboard layout
+//
+
+// Default behavior for the sidenav layout
+// The default positioning for the sidenav is a static position
+
+#sb-sidenav {
+    display: flex;
+
+    // Wraps the .sb-sidenav element and sets the size
+    #sb-sidenav_nav {
+        flex-basis: $sb-sidenav-base-width;
+        flex-shrink: 0;
+        transition: transform 0.15s ease-in-out;
+        z-index: $sb-sidenav-zindex;
+        // Mobile first transform - by default the sidenav will be moved off-canvas
+        transform: translateX(-$sb-sidenav-base-width);
+    }
+
+    // Wraps the content when using the sidenav layout
+    #sb-sidenav_content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        flex-grow: 1;
+        min-height: calc(100vh - #{$sb-topnav-base-height});
+        margin-left: -$sb-sidenav-base-width;
+    }
+}
+
+// Default behavior for the static sidenav collapse
+.sb-sidenav-toggled {
+    #sb-sidenav {
+        #sb-sidenav_nav {
+            transform: translateX(0);
+        }
+
+        #sb-sidenav_content {
+            &:before {
+                content: "";
+                display: block;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: $black;
+                z-index: $sb-content-zindex;
+                opacity: 0.5;
+                transition: opacity 0.3s ease-in-out;
+            }
+        }
+    }
+}
+
+// Responsive styling for the sidenav layout
+@include media-breakpoint-up(lg) {
+    #sb-sidenav {
+        #sb-sidenav_nav {
+            transform: translateX(0);
+        }
+
+        #sb-sidenav_content {
+            margin-left: 0;
+            transition: margin 0.15s ease-in-out;
+        }
+    }
+
+    // Behavior for the sidenav collapse on screens larger than the med breakpoint
+    .sb-sidenav-toggled {
+        #sb-sidenav {
+            #sb-sidenav_nav {
+                transform: translateX(-$sb-sidenav-base-width);
+            }
+
+            #sb-sidenav_content {
+                margin-left: -$sb-sidenav-base-width;
+
+                // Removes the sidenav overlay on screens larger than the med breakpoint
+                &:before {
+                    display: none;
+                }
+            }
+        }
+    }
+}

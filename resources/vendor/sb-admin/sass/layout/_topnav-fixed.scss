@@ -1,0 +1,32 @@
+//
+// Fixed dashboard layout
+//
+
+.sb-nav-fixed {
+    .sb-topnav {
+        @extend .fixed-top;
+        z-index: $sb-topnav-zindex;
+    }
+
+    #sb-sidenav {
+        #sb-sidenav_nav {
+            @extend .fixed-top;
+            width: $sb-sidenav-base-width;
+            height: 100vh;
+            z-index: $sb-sidenav-zindex;
+
+            .sb-sidenav {
+                padding-top: $sb-topnav-base-height;
+
+                .sb-sidenav-menu {
+                    overflow-y: auto;
+                }
+            }
+        }
+
+        #sb-sidenav_content {
+            padding-left: $sb-sidenav-base-width;
+            top: $sb-topnav-base-height;
+        }
+    }
+}

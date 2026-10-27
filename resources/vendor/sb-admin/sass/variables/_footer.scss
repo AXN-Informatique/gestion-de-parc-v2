@@ -1,0 +1,34 @@
+//==============================================================================
+// FOOTER - Pied de page de la zone de contenu
+//==============================================================================
+//
+// Le footer est situé en bas de la zone de contenu.
+// Il contient généralement les informations de copyright et liens utiles.
+//
+//------------------------------------------------------------------------------
+
+// Couleur du texte du footer
+// @type Color
+// @example $sb-footer-color: $gray-600;
+$sb-footer-color: $body-secondary-color !default;
+
+// Couleur de fond du footer
+// @type Color
+// @example $sb-footer-background-color: $gray-100;
+$sb-footer-background-color: $white !default;
+
+// Bordure supérieure du footer
+// @type Border
+// @example $sb-footer-border-top: 2px solid $primary;
+$sb-footer-border-top: 1px solid $gray-300 !default;
+
+// Padding vertical du footer (haut et bas)
+// @type Length
+// @example $sb-footer-y-padding: ($spacer * 1.5);
+$sb-footer-y-padding: $spacer !default;
+
+//------------------------------------------------------------------------------
+// MODE PRÉ-PRODUCTION
+// Variables pour différencier visuellement l'environnement preprod
+//------------------------------------------------------------------------------
+@import "./preprod/footer";

@@ -1,17 +1,61 @@
-www/.htaccess
+# Dépendances
+/vendor
+/node_modules
+
+# Fichiers d'environnement
 .env
-/sessions/
-www/inc/connect.docker.php
-/.docker/mysql-init/*.sql
-/.docker/mysql/data/
-www/_procedure_fichier/*
-!www/_procedure_fichier/.gitkeep
-!www/_procedure_fichier/.htaccess
-www/stats/*
-www/_demande_intervention_fichier/51.md
-www/_demande_intervention_fichier/52.md
-www/_intervention_fichier/83.md
-www/_intervention_fichier/84.md
-www/inc/connect.php
-www/.htaccess
-/.idea
+.env.backup
+.env.production
+auth.json
+
+# Fichiers générés / compilés
+/public/assets
+/public/fonts
+/public/build
+/public/hot
+/public/mix-manifest.json
+/public/storage
+/public/images/vendor
+/public/sitemap.xml
+/storage/*.key
+/storage/pail
+
+# Tests
+/.phpunit.cache
+.phpunit.result.cache
+/tests/.pest/cache
+/.pest.cache
+/coverage
+
+# IDE & éditeurs
+.fleet/
+.idea/
+.nova/
+.vscode/
+.devcontainer/
+
+# Laravel IDE helpers
+_ide_helper.php
+_ide_helper_models.php
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# Docker — surcharges locales
+docker-compose.override.yml
+mon-php.ini
+
+# Outils IA & CI
+.agents/
+.claude/
+.codex/
+.github/
+.junie/
+.mcp.json
+boost.json
+
+# Fichiers de sauvegarde
+*.bak
+.vscode/
+.devcontainer/

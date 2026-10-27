@@ -1,0 +1,106 @@
+<div class="table-responsive">
+    <table class="table table-hover bg-white border with-sortable-columns">
+        <thead>
+            <tr class="text-nowrap">
+                <th scope="col" data-sortable-column="logiciel_nom">Logiciel</th>
+                <th scope="col" data-sortable-column="numero_serie">Clé produit</th>
+                <th scope="col">Type de licence</th>
+                <th scope="col">Utilisation</th>
+                <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+            </tr>
+
+            {{-- Recherche avancée --}}
+            <tr id="advanced-search" class="collapse {!! request('as') ? 'show' : '' !!}">
+                <td>
+                    <input type="text" name="s[logiciel_nom]" value="{{ $search['logiciel_nom'] ?? '' }}"
+                        placeholder="Nom du logiciel"
+                        class="form-control form-control-sm search-input" />
+                </td>
+                <td>
+                    <input type="text" name="s[numero_serie]" value="{{ $search['numero_serie'] ?? '' }}"
+                        class="form-control form-control-sm search-input" />
+                </td>
+                <td>
+                    <select name="s[type_licence_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                        <option value="">Tous</option>
+                        @foreach ($typesLicence as $typeId => $typeLibelle)
+                            <option value="{{ $typeId }}" @selected(($search['type_licence_id'] ?? '') == $typeId)>
+                                {{ $typeLibelle }}
+                            </option>
+                        @endforeach
+                    </select>
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody class="align-middle">
+            @php $logicielPrecedent = null; @endphp
+            @forelse ($clientsLogiciels as $clientLogiciel)
+                @if ($clientLogiciel->logiciel_nom !== $logicielPrecedent)
+                    <tr class="table-light">
+                        <th scope="colgroup" colspan="5" class="small text-body-secondary text-uppercase">
+                            {{ $clientLogiciel->logiciel_nom }}
+                        </th>
+                    </tr>
+                    @php $logicielPrecedent = $clientLogiciel->logiciel_nom; @endphp
+                @endif
+                <tr>
+                    <td>
+                        <a href="{!! route('admin.clients.logiciels.edit', [$client, $clientLogiciel]) !!}" class="fw-semibold text-decoration-none">
+                            {!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}
+                        </a>
+                        <div class="small text-body-secondary">{{ $clientLogiciel->logiciel?->editeur?->libelle ?: '—' }}</div>
+                    </td>
+                    <td>
+                        @if (! $clientLogiciel->numero_serie)
+                            <span class="fst-italic text-body-secondary">— non renseignée</span>
+                        @elseif (auth()->user()?->can('view license keys'))
+                            {!! highlight_search($clientLogiciel->numero_serie, $search, 'numero_serie') !!}
+                            <x-btn-copy :string="$clientLogiciel->numero_serie" hide-text sm title="Copier la clé complète" />
+                        @else
+                            {{-- Pas de bouton copier ici : la valeur complète ne doit jamais
+                                atteindre le HTML (même masquée à l'écran, un data-attribute
+                                de copie resterait lisible depuis l'inspecteur du navigateur). --}}
+                            <span class="font-monospace text-body-secondary" title="Clé masquée — permission « voir les clés de licence » requise">
+                                •••• {{ mb_substr($clientLogiciel->numero_serie, -4) }}
+                            </span>
+                        @endif
+                    </td>
+                    <td>
+                        @if ($clientLogiciel->typeLicence?->libelle)
+                            <span class="badge text-bg-light text-body-secondary">{{ $clientLogiciel->typeLicence->libelle }}</span>
+                        @else
+                            <span class="fst-italic text-body-secondary">—</span>
+                        @endif
+                    </td>
+                    <td>
+                        @php $conformite = $clientLogiciel->conformite(); @endphp
+                        <span class="font-monospace">{{ $clientLogiciel->postes_count }} / {{ $clientLogiciel->nombre_licences ?? '—' }}</span>
+                        @if ($conformite === 'depassement')
+                            <span class="badge rounded-pill text-bg-danger">dépassement</span>
+                        @elseif ($conformite === 'jamais_installee')
+                            <span class="badge rounded-pill text-bg-warning">jamais installée</span>
+                        @endif
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <x-btn-edit
+                                :url="route('admin.clients.logiciels.edit', [$client, $clientLogiciel])"
+                                :title="'Modifier '.e($clientLogiciel->logiciel?->nom)" />
+                            <x-btn-archive
+                                :url="route('admin.clients.logiciels.archive', [$client, $clientLogiciel])"
+                                :form-id="'client-logiciel-'.$clientLogiciel->id"
+                                :title="'Archiver '.e($clientLogiciel->logiciel?->nom)"
+                                :confirm="'Archiver la licence « '.e($clientLogiciel->logiciel?->nom).' » ? Elle ne sera plus proposée à la saisie.'" />
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="text-center text-body-secondary">Aucune licence.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div><!-- .table-responsive -->

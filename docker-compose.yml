@@ -1,46 +1,41 @@
 services:
   app:
-    image: axndeveloppement/php5.6-node8:${DOCKER_PHP_NODE_IMAGE_TAG:-latest}
+    image: axndeveloppement/php8.4-node22:${DOCKER_PHP_NODE_IMAGE_TAG:-latest}
     pull_policy: always
     container_name: ${DOCKER_APP_NAME}
-    working_dir: /var/www/html
+    working_dir: /var/www/${APP_BASE_DIR:-html}
+    #command: bash -c "/usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf"
+    labels:
+      # WDS
+      - "traefik.http.routers.${DOCKER_APP_NAME}-wds.rule=Host(`wds.${APP_HOST}`)"
+      - "traefik.http.routers.${DOCKER_APP_NAME}-wds.entrypoints=https"
+      - "traefik.http.routers.${DOCKER_APP_NAME}-wds.tls=true"
+
+      # Port interne
+      - "traefik.http.services.${DOCKER_APP_NAME}-wds.loadbalancer.server.port=443"
+      - "traefik.http.services.${DOCKER_APP_NAME}-wds.loadbalancer.server.scheme=https"
     volumes:
+      # /var/www/html reste requis : Apache proxye PHP-FPM avec ce chemin (apache.conf commun).
+      # Le montage ${APP_BASE_DIR} donne un répertoire de travail unique par projet,
+      # pour cloisonner les outils qui indexent leurs données par chemin de travail.
       - ./:/var/www/html
-      - ./.docker/php/conf.d/zz-mysql-compat.ini:/usr/local/etc/php/conf.d/zz-mysql-compat.ini
-      # Identifiants DB docker-only : ne remplace jamais le connect.php versionné sur le disque
-      - ./www/inc/connect.docker.php:/var/www/html/www/inc/connect.php
+      - ./:/var/www/${APP_BASE_DIR:-html}
+      - ~/docker-local-servers/.composer/:/home/axn_user/.composer
+      - ~/.ssh:/home/axn_user/.ssh
     environment:
       XDEBUG_MODE: ${XDEBUG:-off}
-    depends_on:
-      - db
+      NPM_AXN_AUTH: ${NPM_AXN_AUTH:-}
     networks:
       app-network:
         aliases:
-          - ${APP_HOST}-app
-      db-network:
-
-  # MySQL 8 de appli4 impose caching_sha2_password, incompatible avec le vieux
-  # client mysqlnd de PHP 5.6 -> base dédiée, seedée depuis un dump de "parc".
-  db:
-    image: mariadb:10.11
-    container_name: ${DOCKER_APP_NAME}-db
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: parc
-    volumes:
-      - ./.docker/mysql/data:/var/lib/mysql
-      - ./.docker/mysql-init:/docker-entrypoint-initdb.d
-    networks:
-      db-network:
-        aliases:
-          - db
+          - wds.${APP_HOST}
 
   apache:
     image: axndeveloppement/apache-2.4.57:latest
     container_name: ${DOCKER_APACHE_NAME}
     volumes:
       - ./:/var/www/html/
-      - ./.docker/apache.conf:/usr/local/apache2/conf/app.apache.conf
+      - ~/docker-local-servers/common/apache.conf:/usr/local/apache2/conf/app.apache.conf
     environment:
       DOCKER_APP_NAME: ${DOCKER_APP_NAME}
     labels:
@@ -72,4 +67,3 @@ networks:
   app-network:
     name: ${DOCKER_LOCAL_SERVER}_local-server-network
     external: true
-  db-network:

@@ -1,0 +1,40 @@
+{
+    "remote": {
+        "user": "",
+        "host": "",
+        "port": ""
+    },
+    "rsync": [
+        {
+            "src": "./",
+            "dest": "/var/www/vhosts/laravel.axn.fr/preprod-laravel.axn.fr",
+            "filters": [
+                "- .git*",
+                "+ /app/",
+                "+ /bootstrap/",
+                "- /bootstrap/cache/",
+                "+ /breadcrumbs/",
+                "+ /config/",
+                "+ /database/",
+                "+ /lang/",
+                "+ /menus-types-links/",
+                "+ /public/",
+                "- /public/sitemap.xml",
+                "- /public/storage",
+                "+ /resources/",
+                "+ /routes/",
+                "+ /vendor/",
+                "- /vendor/**/spec/",
+                "- /vendor/**/test/",
+                "- /vendor/**/tests/",
+                "- /vendor/**/Tests/",
+                "+ /artisan",
+                "+ /CHANGELOG.md",
+                "+ /composer.json",
+                "+ /composer.lock",
+                "+ /version",
+                "- /*"
+            ]
+        }
+    ]
+}

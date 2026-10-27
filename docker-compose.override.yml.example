@@ -1,0 +1,15 @@
+# Surcharges Docker locales — à copier en docker-compose.override.yml (gitignorée)
+# Ce fichier est chargé automatiquement par Docker Compose et fusionne avec docker-compose.yml.
+# Chaque développeur peut y ajouter ses propres volumes et variables selon son environnement.
+
+services:
+  app:
+    volumes:
+      # Exemple : monter le dossier Claude Code local pour accéder au CLAUDE.md global
+      # - ~/.claude:/home/axn_user/.claude
+
+      # Exemple : monter le dossier VS Code Server local (extensions, settings)
+      # - ~/.vscode-server:/home/axn_user/.vscode-server
+
+      # Exemple : surcharger la configuration PHP locale (voir mon-php.ini.example)
+      # - ./mon-php.ini:/usr/local/etc/php/conf.d/mon-php.ini

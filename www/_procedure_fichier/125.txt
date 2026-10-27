@@ -1,6 +1,0 @@
-SELECT raison_sociale, `num_tache_client` 
-FROM `t95_demande_intervention` 
-INNER JOIN t01_client ON id_client = id_client_fk
-INNER JOIN t96_intervention ON id_demande_tache_fk = id_demande_tache
-WHERE id_cm_fk =0
-ORDER BY `t01_client`.`raison_sociale` DESC 

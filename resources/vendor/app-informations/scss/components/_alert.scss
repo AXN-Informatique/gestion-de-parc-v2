@@ -1,0 +1,37 @@
+// Alert enhancements - SB Admin Theme
+.app-informations-content-wrapper .alert {
+    background: none;
+    border-width: 0;
+    border-left: 0.25rem solid transparent;
+    border-radius: var(--app-info-border-radius);
+    transition: var(--app-info-transition);
+
+    i,
+    svg {
+        margin-right: 0.5rem !important;
+    }
+
+    &.alert-info {
+        background-color: rgba(var(--bs-info-rgb), 0.1);
+        border-left-color: rgba(var(--bs-info-rgb), 0.2);
+        color: var(--bs-info-text-emphasis);
+    }
+
+    &.alert-success {
+        background-color: rgba(var(--bs-success-rgb), 0.1);
+        border-left-color: rgba(var(--bs-success-rgb), 0.2);
+        color: var(--bs-success-text-emphasis);
+    }
+
+    &.alert-warning {
+        background-color: lighten($warning, 40%);
+        border-left-color: $warning;
+        color: darken($warning, 30%);
+    }
+
+    &.alert-danger {
+        background-color: lighten($danger, 35%);
+        border-left-color: darken($danger, 10%);
+        color: darken($danger, 25%);
+    }
+}

@@ -1,0 +1,11 @@
+//==============================================================================
+// SB ADMIN files
+//------------------------------------------------------------------------------
+
+// Include variables
+@import "./variables";
+@import "./variables-preprod";
+
+// SB Admin
+// @import 'resources/vendor/sb-admin/sass/sb-admin.scss';
+@import './../../../vendor/sb-admin/sass/sb-admin.scss';

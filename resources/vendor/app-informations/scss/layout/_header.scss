@@ -1,0 +1,22 @@
+// Educational Page Styles - SB Admin Theme
+// =========================================
+
+.app-informations-educational-page #sb-sidenav_content header {
+    background-color: var(--app-info-secondary);
+    box-shadow: 0 2px 0.25rem rgba(0, 0, 0, 0.2);
+    padding: 1.5rem 0rem;
+    margin-bottom: 0.5rem;
+
+    .container-fluid {
+        padding-left: 1rem;
+    }
+
+    h1 {
+        font-weight: 600;
+        color: var(--app-info-quaternary);
+    }
+
+    .text-secondary {
+        color: var(--app-info-quaternary) !important;
+    }
+}

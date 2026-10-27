@@ -1,0 +1,13 @@
+//
+// Badge outline variants
+//
+// Badges with outline style matching theme colors
+//
+
+@each $color, $value in $theme-colors {
+    .badge-outline-#{$color} {
+        color: var(--#{$prefix}#{$color});
+        background-color: transparent;
+        border: $sb-badge-outline-border-width solid var(--#{$prefix}#{$color});
+    }
+}

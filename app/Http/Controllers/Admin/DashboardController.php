@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\ClientLogiciel;
+use App\Models\ContratMaintenance;
+use App\Models\DemandeIntervention;
+use App\Models\Poste;
+use Illuminate\View\View;
+
+class DashboardController
+{
+    public function index(): View
+    {
+        $contratsARenouvelerQuery = ContratMaintenance::query()
+            ->whereBetween('date_fin', [now(), now()->addDays(30)]);
+
+        // « Ouverte depuis longtemps » : même logique que DemandeIntervention::
+        // scopeEnCours() (état non renseigné compté comme ouvert), restreinte aux
+        // demandes créées il y a plus de 48h pour ne remonter que celles qui
+        // traînent réellement.
+        $demandesAttentionQuery = DemandeIntervention::query()
+            ->where(function ($query): void {
+                $query->whereNull('etat_id')
+                    ->orWhere('created_at', '<=', now()->subHours(48));
+            });
+
+        return view('admin.dashboard', [
+            // Comptés tous clients confondus (visibles seulement si l'utilisateur
+            // a « manage clients », cf. la vue) : ce sont les seuls signaux
+            // ajoutés au tableau de bord jusqu'ici, tous issus de constats faits
+            // sur des données réelles pendant la conception des écrans clients.
+            'nombreDemandesSansEtat' => DemandeIntervention::whereNull('etat_id')->count(),
+            'nombreContratsARenouveler' => (clone $contratsARenouvelerQuery)->count(),
+            'nombreLicencesEnDepassement' => ClientLogiciel::enDepassement()->count(),
+            'nombrePostesGarantieBientotExpiree' => Poste::query()->actifs()->garantieBientotExpiree()->count(),
+
+            // Signaux détaillés, tous clients confondus, pour le bloc « Nécessite
+            // votre attention » : limités en nombre, ce sont des pointeurs vers le
+            // détail (fiche client), pas un remplacement des listings dédiés.
+            'demandesNecessitantAttention' => (clone $demandesAttentionQuery)
+                ->with('client')
+                ->latest()
+                ->limit(5)
+                ->get(),
+            'contratsAEcheance' => (clone $contratsARenouvelerQuery)
+                ->with('client')
+                ->orderBy('date_fin')
+                ->limit(5)
+                ->get(),
+            'demandesRecentes' => DemandeIntervention::query()
+                ->with(['client', 'etat'])
+                ->latest()
+                ->limit(6)
+                ->get(),
+        ]);
+    }
+}

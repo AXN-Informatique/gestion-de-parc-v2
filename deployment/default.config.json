@@ -1,0 +1,35 @@
+{
+    "remote": {
+        "php": "/opt/plesk/php/8.4/bin/php",
+        "dest": "{{rsync.0.dest}}",
+        "artisan": "{{remote.dest}}/artisan",
+        "log": "{{remote.dest}}/deployments.log"
+    },
+    "information_message": "",
+    "commands": {
+        "local_pre_rsync": [
+            "docker compose exec app composer install --no-dev --no-scripts -o",
+            "docker compose exec app npm run prod"
+        ],
+        "remote_pre_rsync": [
+            "{{remote.php}} {{remote.artisan}} down --render=\"errors::503\" --secret=\"axn\"",
+            "{{remote.php}} {{remote.artisan}} optimize:clear"
+        ],
+        "remote_post_rsync": [
+            "{{remote.php}} {{remote.artisan}} package:discover",
+            "{{remote.php}} {{remote.artisan}} optimize",
+            "{{remote.php}} {{remote.artisan}} event:cache",
+            "{{remote.php}} {{remote.artisan}} migrate --force",
+            "{{remote.php}} {{remote.artisan}} up",
+            "{{remote.php}} {{remote.artisan}} axn-deployment-info-sender:send"
+        ],
+        "local_post_rsync": [
+            "docker compose exec app composer install --no-scripts -o",
+            "docker compose exec app npm run dev"
+        ],
+        "checks": [
+            "{{remote.php}} {{remote.artisan}} users-access:audit-middlewares",
+            "{{remote.php}} {{remote.artisan}} changelog:validate --strict"
+        ]
+    }
+}

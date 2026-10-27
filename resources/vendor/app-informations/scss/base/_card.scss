@@ -1,0 +1,96 @@
+// ------------------
+// Common Card Styles
+// ------------------
+
+.app-info-business-card.card,
+.app-info-dashboard-card.card,
+.app-info-disk-usage-card.card,
+.app-info-maintenance-card.card,
+.app-info-mode-maintenance-card.card,
+.app-info-referents-card.card,
+.app-info-updates-card.card {
+  img {
+    height: auto;
+    width: 100%;
+  }
+
+  border-radius: var(--app-info-border-radius);
+  box-shadow: none;
+  overflow: hidden;
+  padding-bottom: .5rem;
+  transition: $transition-base;
+
+  &:hover {
+    box-shadow: $box-shadow;
+    transition: $transition-base;
+  }
+
+  // .card-body {}
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    font-size: $h4-font-size;
+    font-weight: 600;
+    color: $dark;
+    margin-bottom: 1rem;
+
+    i,
+    svg {
+      color: var(--app-info-primary);
+      font-size: 1.375rem;
+      margin-right: 0.5rem;
+    }
+  }
+
+  .card-subtitle {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--app-info-primary) !important;
+    margin-top: 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-text {
+    margin-top: 1rem;
+    color: $dark;
+
+    p {
+      margin-bottom: 0.75rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .card-footer {
+    background-color: transparent;
+    border: none;
+
+    .card-link {
+      display: inline-block;
+      font-weight: 500;
+      text-align: center;
+      text-decoration: none;
+      color: $primary;
+      background-color: $shadow-white-btn;
+      border: 1px solid $primary;
+      border-radius: $border-radius-pill;
+      padding: 2px 0.5rem;
+      transition: $transition-base;
+
+      &:hover {
+        color: darken($primary, 20%);
+        border-color: darken($primary, 20%);
+        transition: $transition-base;
+      }
+
+      i,
+      svg {
+        margin-right: 0.25rem;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+// Mode Maintenance Card Component - SB Admin Theme (Bootstrap 5.3)
+// ===============================================================
+
+.app-info-mode-maintenance-card {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+
+  .card-body {
+    flex: initial;
+    padding-bottom: 0.5rem;
+
+    // .card-title {}
+    .card-subtitle {
+      width: max-content;
+    }
+
+    .card-text {
+      background-color: $shadow-white;
+      box-shadow: 0 0 2.5rem 1.56rem $shadow-white;
+    }
+  }
+
+  // Décoration de la card
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      $img_mode_maintenance no-repeat center calc(100% - 1rem) / 40%,
+      $logo_axn no-repeat 1rem calc(100% - 1rem) / 3.75rem;
+  }
+
+  .ring {
+    position: absolute;
+    bottom: 0;
+    left: 40%;
+    height: 22.37rem;
+    width: 62.5rem;
+    transform: translateY(62%);
+    border: 3.125rem solid #ef9726;
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  .card-footer {
+    padding-bottom: 6.87rem;
+    // .card-link {}
+  }
+}

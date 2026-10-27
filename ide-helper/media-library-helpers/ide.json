@@ -1,0 +1,47 @@
+{
+    "$schema": "https://laravel-ide.com/schema/laravel-ide-v2.json",
+    "blade": {
+        "components": [
+            {
+                "name": "x-media-library-helpers-banner-single-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\BannerSingle"
+            },
+            {
+                "name": "x-media-library-helpers-banners-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\Banners"
+            },
+            {
+                "name": "x-media-library-helpers-featured-image-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\FeaturedImage"
+            },
+            {
+                "name": "x-media-library-helpers-file-single-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\FileSingle"
+            },
+            {
+                "name": "x-media-library-helpers-files-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\Files"
+            },
+            {
+                "name": "x-media-library-helpers-image-single-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\ImageSingle"
+            },
+            {
+                "name": "x-media-library-helpers-images-manager",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Manager\\Images"
+            },
+            {
+                "name": "x-media-library-helpers-banner",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Banner"
+            },
+            {
+                "name": "x-media-library-helpers-featured-image",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\FeaturedImage"
+            },
+            {
+                "name": "x-media-library-helpers-image",
+                "class": "Axn\\MediaLibraryHelpers\\View\\Components\\Image"
+            }
+        ]
+    }
+}

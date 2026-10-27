@@ -1,0 +1,24 @@
+.modal {
+    .modal-header {
+        h1.modal-title {
+            font-size: $sb-modal-title-font-size;
+        }
+    }
+
+    @each $color, $value in $theme-colors {
+        &.modal-outline-#{$color} {
+            .modal-content {
+                border-top: 3px solid var(--#{$prefix}#{$color}) if($enable-important-utilities, !important, null);
+                .modal-title {
+                    color: RGBA(var(--#{$prefix}#{$color}-rgb), var(--#{$prefix}bg-opacity, 1)) if($enable-important-utilities, !important, null);
+                }
+            }
+        }
+        &.modal-#{$color} {
+            .modal-header {
+                color: color-contrast($value) if($enable-important-utilities, !important, null);
+                background-color: RGBA(var(--#{$prefix}#{$color}-rgb), var(--#{$prefix}bg-opacity, 1)) if($enable-important-utilities, !important, null);
+            }
+        }
+    }
+}

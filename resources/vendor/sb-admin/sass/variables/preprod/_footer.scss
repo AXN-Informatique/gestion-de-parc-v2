@@ -1,0 +1,19 @@
+//==============================================================================
+// FOOTER - Mode pré-production
+//==============================================================================
+//
+// Ces variables s'appliquent uniquement quand data-app-env="preprod"
+// est présent sur l'élément <html>.
+//
+// Par défaut, elles héritent des valeurs standard.
+// Surchargez-les pour différencier visuellement l'environnement preprod.
+//
+// @example
+//   $sb-footer-background-color-preprod: $warning-bg-subtle;
+//   $sb-footer-border-top-preprod: 1px solid $warning-border-subtle;
+//
+//------------------------------------------------------------------------------
+
+$sb-footer-color-preprod: $sb-footer-color !default;
+$sb-footer-background-color-preprod: $sb-footer-background-color !default;
+$sb-footer-border-top-preprod: $sb-footer-border-top !default;
