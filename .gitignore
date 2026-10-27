@@ -62,3 +62,6 @@ boost.json
 .env.testing
 .playwright-mcp/
 *:Zone.Identifier
+
+# Impeccable (état local du mode live)
+.impeccable/
