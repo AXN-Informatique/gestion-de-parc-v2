@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Client;
 use App\Models\DemandeIntervention;
+use App\Models\Imprimante;
 use App\Models\Poste;
 
 /*
@@ -11,8 +12,8 @@ use App\Models\Poste;
 | Fiche client (admin) — vue d'ensemble
 |--------------------------------------------------------------------------
 |
-| La refonte remplace 12 cartes identiques par une liste triée par volume
-| (les domaines renseignés en tête) et replie les domaines sans donnée.
+| Sommaire vertical à 7 onglets, panneau central, colonne de contexte et tiroir
+| d'édition. Les domaines sont listés par volume décroissant dans leur onglet.
 |
 */
 
@@ -21,12 +22,12 @@ it('trie les domaines renseignés du plus au moins fourni', function (): void {
 
     $client = Client::factory()->create();
 
-    Poste::factory()->for($client)->count(2)->create();
-    DemandeIntervention::factory()->for($client)->count(5)->create();
+    Poste::factory()->for($client)->create();
+    Imprimante::factory()->for($client)->count(3)->create();
 
     $this->get(route('admin.clients.edit', $client))
         ->assertSuccessful()
-        ->assertSeeInOrder(['Demandes d’intervention', 'Postes']);
+        ->assertSeeInOrder(['fiche-pane-parc', 'Imprimantes', 'Postes']);
 });
 
 it('signale les demandes d’intervention sans état comme une alerte', function (): void {
@@ -44,7 +45,7 @@ it('signale les demandes d’intervention sans état comme une alerte', function
         ->assertSee('card-domain__icon--alert', false);
 });
 
-it('affiche les chiffres clés réels du client dans la colonne d’identité', function (): void {
+it('affiche les chiffres clés réels du client dans la colonne de contexte', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
@@ -52,10 +53,10 @@ it('affiche les chiffres clés réels du client dans la colonne d’identité', 
 
     $this->get(route('admin.clients.edit', $client))
         ->assertSuccessful()
-        ->assertSee('<div class="card-facts__label">Demandes</div>', false)
-        ->assertSee('<div class="card-facts__value font-monospace">4</div>', false)
-        ->assertSee('<div class="card-facts__label">Sans état</div>', false)
-        ->assertSee('<div class="card-facts__label">Client depuis</div>', false);
+        ->assertSee('<div><dt>Demandes</dt><dd>4</dd></div>', false)
+        ->assertSee('<div><dt>Sans état</dt><dd>4</dd></div>', false)
+        ->assertSee('<div><dt>Contrats en cours</dt><dd>0</dd></div>', false)
+        ->assertSee('<dt>Client depuis</dt>', false);
 });
 
 it('n’affiche aucun marqueur de démonstration sur la fiche client', function (): void {
@@ -101,7 +102,7 @@ it('conserve le mot de passe actuel quand le champ est laissé vide', function (
         ->assertSee('name="mot_de_passe"', false);
 });
 
-it('replie les domaines sans donnée pour ce client', function (): void {
+it('garde l’accès aux domaines sans donnée, marqués « Aucun »', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
@@ -110,7 +111,9 @@ it('replie les domaines sans donnée pour ce client', function (): void {
 
     $this->get(route('admin.clients.edit', $client))
         ->assertSuccessful()
-        ->assertSee('Afficher aussi les domaines sans données pour ce client (11)');
+        ->assertSee('Aucun')
+        ->assertSee(route('admin.clients.logiciels.list', $client), false)
+        ->assertSee(route('admin.clients.sites.list', $client), false);
 });
 
 it('regroupe les domaines sous « support & contrats » avant « parc informatique »', function (): void {
@@ -136,7 +139,7 @@ it('propose la création d’une demande d’intervention depuis la fiche client
         ->assertSee(route('admin.clients.demandes-interventions.create', $client), false);
 });
 
-it('affiche le statut et les coordonnées du client dans le bandeau d’identité', function (): void {
+it('affiche le statut et les coordonnées du client dans la colonne de contexte', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create([
@@ -150,7 +153,7 @@ it('affiche le statut et les coordonnées du client dans le bandeau d’identit�
         ->assertSee('Client actif')
         ->assertSee('Tours')
         ->assertSee('0247000000')
-        ->assertSee('<div class="card-facts__value">'.$client->date_creation->format('Y').'</div>', false);
+        ->assertSee('<dt>Client depuis</dt><dd>'.$client->date_creation->format('d/m/Y').'</dd>', false);
 });
 
 it('liste les derniers événements du client dans l’historique récent', function (): void {
@@ -165,7 +168,7 @@ it('liste les derniers événements du client dans l’historique récent', func
         ->assertSee('Panne imprimante étage 2');
 });
 
-it('affiche le formulaire partagé sur la création, sans colonne d’identité', function (): void {
+it('affiche le formulaire partagé sur la création, sans colonne de contexte ni tiroir', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $this->get(route('admin.clients.create'))
@@ -173,6 +176,109 @@ it('affiche le formulaire partagé sur la création, sans colonne d’identité'
         ->assertSee('Coordonnées')
         ->assertSee('Validation de la gestion de parc')
         ->assertSee('form-savebar', false)
-        ->assertDontSee('card-facts', false)
+        ->assertDontSee('fiche-edition', false)
         ->assertDontSee('Client depuis');
+});
+
+it('crée un client depuis le formulaire partagé', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $this->post(route('admin.clients.store'), [
+        'raison_sociale' => 'Sarl Nouvelle Création',
+        'identifiant_connexion' => 'nouveau-client',
+        'mot_de_passe' => 'MotDePasse-Solide-123',
+    ])->assertRedirect();
+
+    expect(Client::where('raison_sociale', 'Sarl Nouvelle Création')->exists())->toBeTrue();
+});
+
+it('affiche les 7 onglets du sommaire avec leurs compteurs réels', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    Poste::factory()->for($client)->count(2)->create();
+    DemandeIntervention::factory()->for($client)->count(2)->create();
+
+    $reponse = $this->get(route('admin.clients.edit', $client))->assertSuccessful();
+
+    foreach (['vue-ensemble', 'support', 'parc', 'historique', 'coordonnees', 'acces-extranet', 'validation'] as $onglet) {
+        $reponse->assertSee('id="fiche-tab-'.$onglet.'"', false)
+            ->assertSee('id="fiche-pane-'.$onglet.'"', false);
+    }
+
+    // Support : demandes seulement (1 domaine renseigné) ; parc : postes seulement (1) ; historique : 2 demandes.
+    $reponse->assertSee('aria-label="Support &amp; contrats, 1"', false)
+        ->assertSee('aria-label="Parc informatique, 1"', false)
+        ->assertSee('aria-label="Historique, 2"', false)
+        ->assertSee('fv-count--alert', false);
+});
+
+it('poste le formulaire du tiroir vers la mise à jour avec méthode PUT et jeton CSRF', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('id="fiche-edition"', false)
+        ->assertSee('action="'.route('admin.clients.update', $client).'"', false)
+        ->assertSee('name="_method" value="PUT"', false)
+        ->assertSee('name="_token"', false)
+        ->assertDontSee('data-fiche-rouvrir="', false);
+});
+
+it('inclut le tiroir Livewire des domaines une seule fois', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    expect(substr_count($this->get(route('admin.clients.edit', $client))->getContent(), 'id="client-domain-drawer"'))->toBe(1);
+});
+
+it('rouvre le tiroir sur la section en erreur après un échec de validation', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->from(route('admin.clients.edit', $client))
+        ->put(route('admin.clients.update', $client), [
+            'raison_sociale' => '',
+            'identifiant_connexion' => $client->identifiant_connexion,
+        ])
+        ->assertRedirect(route('admin.clients.edit', $client))
+        ->assertSessionHasErrors('raison_sociale');
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('data-fiche-rouvrir="coordonnees"', false)
+        ->assertSee('is-invalid', false);
+});
+
+it('rouvre le tiroir sur la section accès extranet quand seule celle-ci est en erreur', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->from(route('admin.clients.edit', $client))
+        ->put(route('admin.clients.update', $client), [
+            'raison_sociale' => $client->raison_sociale,
+            'identifiant_connexion' => '',
+        ])
+        ->assertSessionHasErrors('identifiant_connexion');
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSee('data-fiche-rouvrir="acces-extranet"', false);
+});
+
+it('redirige vers la fiche après une mise à jour valide', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->put(route('admin.clients.update', $client), [
+        'raison_sociale' => 'Sarl Renommée',
+        'identifiant_connexion' => $client->identifiant_connexion,
+    ])->assertRedirect(route('admin.clients.edit', $client));
+
+    expect($client->refresh()->raison_sociale)->toBe('Sarl Renommée');
 });

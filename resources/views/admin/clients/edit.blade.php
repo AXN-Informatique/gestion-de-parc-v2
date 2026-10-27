@@ -18,10 +18,8 @@
 
 @section('content')
     @php
-        // Un seul point de vérité pour les 12 domaines de la fiche client : évite
-        // de répéter la même structure de carte 12 fois. « alerte » signale un
-        // sous-compteur qui mérite d'être vu tout de suite (ex. demandes sans
-        // état), par opposition aux sous-compteurs neutres (ex. « actif(s) »).
+        // Un seul point de vérité pour les 12 domaines de la fiche : « alerte » signale un
+        // sous-compteur à voir tout de suite (demandes sans état), par opposition aux neutres.
         $domaines = collect([
             [
                 'label' => 'Services internes',
@@ -127,171 +125,314 @@
             ],
         ])->map(fn (array $domaine): array => $domaine + ['alerte' => false, 'tiroir' => false]);
 
-        $domainesRenseignes = $domaines->where('total', '>', 0);
-        $domainesVides = $domaines->where('total', 0);
-
-        // Deux sections plutôt qu'une grille plate : ce qui relève du suivi
-        // client (support, contrats) remonte avant l'inventaire du parc, sans
-        // perdre le tri par volume à l'intérieur de chaque section.
-        $sections = [
-            'Support & contrats' => $domainesRenseignes->where('section', 'support')->sortByDesc('total'),
-            'Parc informatique' => $domainesRenseignes->where('section', 'parc')->sortByDesc('total'),
+        $sectionsDomaines = [
+            'support' => ['titre' => 'Support & contrats', 'icone' => 'life-ring', 'meta' => 'Suivi du client : demandes, contrats, utilisateurs'],
+            'parc' => ['titre' => 'Parc informatique', 'icone' => 'server', 'meta' => 'Inventaire du matériel, des logiciels et des procédures'],
         ];
 
-        // Initiales pour l'avatar de l'en-tête de fiche : deux premiers mots
-        // de la raison sociale, sans dépendre d'un champ « contact » qui
-        // n'existe pas sur ce modèle.
         $initiales = collect(preg_split('/\s+/', trim((string) $client->raison_sociale)))
             ->filter()
             ->take(2)
             ->map(fn (string $mot): string => mb_strtoupper(mb_substr($mot, 0, 1)))
             ->implode('');
+
+        $nombreRenseignes = fn (string $section): int => $domaines->where('section', $section)->where('total', '>', 0)->count();
+
+        // Entrées du sommaire : l'ordre est celui de la page.
+        $entrees = [
+            ['id' => 'vue-ensemble', 'label' => 'Vue d’ensemble', 'icone' => 'gauge', 'compteur' => null],
+            ['id' => 'support', 'label' => 'Support & contrats', 'icone' => 'life-ring', 'compteur' => $nombreRenseignes('support'), 'alerte' => $nombreDemandesInterventionsSansEtat > 0],
+            ['id' => 'parc', 'label' => 'Parc informatique', 'icone' => 'server', 'compteur' => $nombreRenseignes('parc')],
+            ['id' => 'historique', 'label' => 'Historique', 'icone' => 'clock-rotate-left', 'compteur' => $historiqueRecent->count()],
+            ['id' => 'coordonnees', 'label' => 'Coordonnées', 'icone' => 'address-card', 'compteur' => null],
+            ['id' => 'acces-extranet', 'label' => 'Accès extranet', 'icone' => 'key', 'compteur' => null],
+            ['id' => 'validation', 'label' => 'Validation gestion de parc', 'icone' => 'badge-check', 'compteur' => null],
+        ];
     @endphp
 
-    <div class="row g-3">
-        {{-- Colonne gauche : identité et chiffres clés, collée sous le topnav --}}
-        <div class="col-lg-4">
-            <div class="sticky-identity">
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="client-avatar" aria-hidden="true">{{ $initiales }}</div>
-                            <div class="client-identity__text">
-                                <div class="fs-5 fw-semibold client-name text-break">{{ $client->raison_sociale }}</div>
-                                <span @class(['status-dot', 'status-dot--success' => $client->actif])>
-                                    {{ $client->actif ? 'Client actif' : 'Archivé' }}
-                                </span>
-                            </div>
-                        </div>
-                        @if ($client->ville || $client->telephone || $client->email)
-                            <ul class="list-unstyled small text-body-secondary mt-3 mb-0 d-grid gap-1">
-                                @if ($client->ville)
-                                    <li><i class="fa-light fa-location-dot fa-fw"></i> {{ $client->code_postal }} {{ $client->ville }}</li>
-                                @endif
-                                @if ($client->telephone)
-                                    <li><i class="fa-light fa-phone fa-fw"></i> {{ $client->telephone }}</li>
-                                @endif
-                                @if ($client->email)
-                                    <li class="text-break"><i class="fa-light fa-envelope fa-fw"></i> {{ $client->email }}</li>
-                                @endif
-                            </ul>
-                        @endif
+    @php
+        $fvValidateur = $client->intervenant_validateur_id ? ($intervenants[$client->intervenant_validateur_id] ?? null) : null;
+        $fvSiteWeb = $client->site_web ? (preg_match('#^https?://#i', $client->site_web) ? $client->site_web : 'https://'.$client->site_web) : null;
+    @endphp
+    @php
+        // Première section du tiroir qui contient une erreur de validation (par défaut : coordonnées)
+        $champsParSection = [
+            'coordonnees' => ['raison_sociale', 'code_prospect', 'adresse', 'code_postal', 'ville', 'telephone', 'fax', 'site_web', 'email', 'email_complementaire'],
+            'acces-extranet' => ['identifiant_connexion', 'mot_de_passe', 'est_complexe', 'identifiant_connexion_administrateur', 'mot_de_passe_administrateur', 'email_administrateur'],
+            'validation' => ['intervenant_validateur_id', 'date_validation'],
+        ];
+        $sectionErreur = collect($champsParSection)->keys()->first(fn (string $cle): bool => $errors->hasAny($champsParSection[$cle])) ?? 'coordonnees';
+    @endphp
+    <div class="fiche-contexte">
+        <div class="nav fv-tabs" role="tablist" aria-orientation="vertical" aria-label="Sections de la fiche client">
+            @foreach ($entrees as $entree)
+                <button type="button" role="tab" id="fiche-tab-{{ $entree['id'] }}" @class(['nav-link', 'active' => $loop->first])
+                    data-bs-toggle="pill" data-bs-target="#fiche-pane-{{ $entree['id'] }}" aria-controls="fiche-pane-{{ $entree['id'] }}"
+                    aria-selected="{{ $loop->first ? 'true' : 'false' }}" @if (! $loop->first) tabindex="-1" @endif
+                    @if ($entree['compteur'] !== null) aria-label="{{ $entree['label'] }}, {{ $entree['compteur'] }}" @endif>
+                    <i class="fa-light fa-{{ $entree['icone'] }} fa-fw" aria-hidden="true"></i>
+                    <span class="fv-tab-label">{{ $entree['label'] }}</span>
+                    @if ($entree['compteur'] !== null)
+                        <span @class(['fv-count', 'fv-count--alert' => $entree['alerte'] ?? false]) aria-hidden="true">{{ $entree['compteur'] }}</span>
+                    @endif
+                </button>
+            @endforeach
+        </div>
+        <div class="tab-content fv-main">
+            <div class="tab-pane active" id="fiche-pane-vue-ensemble" role="tabpanel" aria-labelledby="fiche-tab-vue-ensemble" tabindex="0">
+                @php $fvAlertes = $domaines->where('alerte', true); @endphp
+                <div class="card">
+                    <div class="card-header card-section-header align-items-center">
+                        <h2 class="card-title h5 mb-0">Points d’attention</h2>
+                        <span class="card-meta">Demandes et contrats à surveiller</span>
                     </div>
-                    <div class="card-facts">
-                        <div>
-                            <div class="card-facts__label">Demandes</div>
-                            <div class="card-facts__value font-monospace">{{ $nombreDemandesInterventions }}</div>
-                        </div>
-                        <div>
-                            <div class="card-facts__label">Sans état</div>
-                            <div class="card-facts__value font-monospace">{{ $nombreDemandesInterventionsSansEtat }}</div>
-                        </div>
-                        <div>
-                            <div class="card-facts__label">Client depuis</div>
-                            <div class="card-facts__value">{{ $client->date_creation?->format('Y') ?? '—' }}</div>
-                        </div>
+                    @if ($fvAlertes->isNotEmpty())
+                        <ul class="list-group list-group-flush">
+                            @foreach ($fvAlertes as $d)
+                                <li class="list-group-item d-flex flex-wrap align-items-center gap-2 gap-md-3">
+                                    <i class="fa-light fa-{{ $d['icone'] }} fa-fw" aria-hidden="true"></i>
+                                    <span class="fw-semibold">{{ $d['label'] }}</span>
+                                    <span class="status-dot status-dot--warning">{{ $d['detail'] ?? $d['total'] }}</span>
+                                    <a href="{{ $d['route'] }}" class="ms-auto text-decoration-none">Ouvrir <i class="fa-light fa-arrow-right" aria-hidden="true"></i></a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="card-body text-body-secondary">Rien à signaler sur les demandes d’intervention et les contrats.</div>
+                    @endif
+                </div>
+                <div class="card mt-3">
+                    <div class="card-header card-section-header align-items-center">
+                        <h2 class="card-title h5 mb-0">Derniers événements</h2>
+                        <span class="card-meta">Dossier du client</span>
                     </div>
+                    @if ($historiqueRecent->isNotEmpty())
+                        <ul class="list-group list-group-flush">
+                            @foreach ($historiqueRecent->take(5) as $evenement)
+                                <li class="fv-histo__item list-group-item d-flex">
+                                    <span class="fv-histo__date font-monospace">{{ $evenement['date']?->format('d/m/Y') }}</span>
+                                    <a href="{{ $evenement['route'] }}" class="text-decoration-none">{{ $evenement['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="card-body text-body-secondary">Aucun événement récent pour ce client.</div>
+                    @endif
                 </div>
             </div>
-        </div>
-
-        {{-- Colonne droite : domaines, historique puis formulaire --}}
-        <div class="col-lg-8">
-            @foreach ($sections as $titreSection => $domainesSection)
-                @continue($domainesSection->isEmpty())
-                <div class="text-uppercase text-body-secondary small fw-semibold mb-2 mt-3">{{ $titreSection }}</div>
-                <div class="row g-3 mb-3">
-                    @foreach ($domainesSection as $domaine)
-                        <div class="col-md-6 col-xl-4">
-                            {{-- z-2 sur le bouton Aperçu : le pseudo-élément ::after du
-                                 stretched-link a un z-index:1 explicite (Bootstrap),
-                                 position-relative seul ne suffit donc pas à repasser
-                                 le bouton au-dessus. --}}
-                            <div @class([
-                                'card card-domain h-100 position-relative',
-                                'border-warning' => $domaine['alerte'],
-                            ])>
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span @class(['card-domain__icon', 'card-domain__icon--alert' => $domaine['alerte']])>
-                                            <i class="fa-light fa-{{ $domaine['icone'] }}"></i>
-                                        </span>
-                                        <a href="{{ $domaine['route'] }}" class="fw-semibold text-decoration-none stretched-link">
-                                            {{ $domaine['label'] }}
-                                        </a>
-                                    </div>
-                                    <div class="card-domain__value">{{ $domaine['total'] }}</div>
-                                    @if ($domaine['detail'])
-                                        @if ($domaine['alerte'])
-                                            <span class="status-dot status-dot--warning">{{ $domaine['detail'] }}</span>
-                                        @else
-                                            <div class="card-domain__detail">{{ $domaine['detail'] }}</div>
-                                        @endif
-                                    @endif
-                                    @if ($domaine['tiroir'])
-                                        <div class="mt-2">
-                                            <button type="button" class="btn btn-sm btn-outline-secondary position-relative z-2"
-                                                data-bs-toggle="offcanvas" data-bs-target="#client-domain-drawer"
-                                                onclick="Livewire.dispatch('ouvrir-domaine-client', { domaine: '{{ $domaine['cle'] }}' })">
-                                                <i class="fa-light fa-eye"></i> Aperçu
-                                            </button>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div><!-- .card -->
-                        </div>
-                    @endforeach
-                </div><!-- .row -->
-            @endforeach
-
-            @if ($historiqueRecent->isNotEmpty())
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h2 class="card-title h5 mb-0">Historique récent</h2>
-                    </div>
-                    <ul class="list-group list-group-flush">
-                        @foreach ($historiqueRecent as $evenement)
-                            <li class="list-group-item d-flex align-items-center gap-3">
-                                <span class="text-body-secondary font-monospace small text-nowrap">
-                                    {{ $evenement['date']?->format('d/m/Y') }}
-                                </span>
-                                <a href="{{ $evenement['route'] }}" class="text-decoration-none">{{ $evenement['label'] }}</a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div><!-- .card -->
-            @endif
-
-            <livewire:client-domain-drawer :client="$client" />
-
-            @if ($domainesVides->isNotEmpty())
-                <button type="button" class="btn btn-link btn-sm text-body-secondary ps-0 mb-2"
-                    data-bs-toggle="collapse" data-bs-target="#domaines-vides" aria-expanded="false" aria-controls="domaines-vides">
-                    <i class="fa-light fa-chevron-down"></i>
-                    Afficher aussi les domaines sans données pour ce client ({{ $domainesVides->count() }})
-                </button>
-
-                <div class="collapse mb-3" id="domaines-vides">
+            @foreach ($sectionsDomaines as $fvSecId => $fvSec)
+                @php
+                    $fvDom = $domaines->where('section', $fvSecId);
+                    $fvRens = $fvDom->where('total', '>', 0)->sortByDesc('total');
+                    $fvVides = $fvDom->where('total', 0);
+                @endphp
+                <div class="tab-pane" id="fiche-pane-{{ $fvSecId }}" role="tabpanel" aria-labelledby="fiche-tab-{{ $fvSecId }}" tabindex="0">
                     <div class="card">
-                        <ul class="list-group list-group-flush">
-                            @foreach ($domainesVides as $domaine)
-                                <li class="list-group-item d-flex align-items-center gap-3 text-body-secondary">
-                                    <i class="fa-light fa-{{ $domaine['icone'] }} client-domain-empty__icon"></i>
-                                    <span class="flex-shrink-0">{{ $domaine['label'] }}</span>
-                                    <span class="fst-italic">aucun</span>
-                                    <a href="{{ $domaine['route'] }}" class="ms-auto">+ ajouter</a>
+                        <div class="card-header card-section-header align-items-center">
+                            <h2 class="card-title h5 mb-0">{{ $fvSec['titre'] }}</h2>
+                            <span class="card-meta">{{ $fvSec['meta'] }}</span>
+                        </div>
+                        <ul class="fv-rows">
+                            @foreach ($fvDom->sortByDesc('total') as $d)
+                                <li @class(['fv-rows__item', 'fv-rows__item--vide' => $d['total'] === 0])>
+                                    <span @class(['card-domain__icon', 'card-domain__icon--alert' => $d['alerte']])><i class="fa-light fa-{{ $d['icone'] }}" aria-hidden="true"></i></span>
+                                    <div class="fv-rows__txt">
+                                        <a href="{{ $d['route'] }}" class="fw-semibold text-decoration-none">{{ $d['label'] }}</a>
+                                        @if ($d['detail'])
+                                            <span @class(['status-dot', 'status-dot--warning' => $d['alerte']])>{{ $d['detail'] }}</span>
+                                        @elseif ($d['total'] === 0)
+                                            <span class="small text-body-secondary">Aucun</span>
+                                        @endif
+                                    </div>
+                                    <span class="fv-rows__n">{{ $d['total'] }}</span>
+                                    @if ($d['tiroir'])
+                                        <button type="button" class="btn btn-sm btn-outline-secondary position-relative z-2"
+                                            data-bs-toggle="offcanvas" data-bs-target="#client-domain-drawer" aria-label="Aperçu : {{ $d['label'] }}"
+                                            onclick="Livewire.dispatch('ouvrir-domaine-client', { domaine: '{{ $d['cle'] }}' })">
+                                            <i class="fa-light fa-eye" aria-hidden="true"></i> Aperçu
+                                        </button>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
                     </div>
                 </div>
-            @endif
-
-            <form action="{{ route('admin.clients.update', $client) }}" method="POST" accept-charset="UTF-8" novalidate>
-                @csrf
-                @method('PUT')
-                @include('admin.clients.partials.form')
-            </form>
+            @endforeach
+            <div class="tab-pane" id="fiche-pane-historique" role="tabpanel" aria-labelledby="fiche-tab-historique" tabindex="0">
+                <div class="card">
+                    <div class="card-header card-section-header align-items-center">
+                        <h2 class="card-title h5 mb-0">Historique récent</h2>
+                        <span class="card-meta">Derniers événements du dossier</span>
+                    </div>
+                    @if ($historiqueRecent->isNotEmpty())
+                        <ul class="list-group list-group-flush">
+                            @foreach ($historiqueRecent as $evenement)
+                                <li class="fv-histo__item list-group-item d-flex">
+                                    <span class="fv-histo__date font-monospace">{{ $evenement['date']?->format('d/m/Y') }}</span>
+                                    <a href="{{ $evenement['route'] }}" class="text-decoration-none">{{ $evenement['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="card-body text-body-secondary">Aucun événement récent pour ce client.</div>
+                    @endif
+                </div>
+            </div>
+            <div class="tab-pane" id="fiche-pane-coordonnees" role="tabpanel" aria-labelledby="fiche-tab-coordonnees" tabindex="0">
+                <div class="card">
+                    <div class="card-header card-section-header align-items-center">
+                        <div><h2 class="card-title h5 mb-0">Coordonnées</h2><span class="card-meta d-block">Identité et moyens de contact du client</span></div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#fiche-edition" aria-controls="fiche-edition" data-fiche-section="coordonnees"><i class="fa-light fa-pen" aria-hidden="true"></i> Modifier</button>
+                    </div>
+                    <div class="card-body">
+                        <dl class="fv-dl">
+                            <div><dt>Raison sociale</dt><dd>{{ $client->raison_sociale }}</dd></div>
+                            <div><dt>Code prospect</dt><dd>{{ $client->code_prospect ?: '—' }}</dd></div>
+                            <div><dt>Adresse</dt><dd>@if ($client->adresse || $client->code_postal || $client->ville)@if ($client->adresse){{ $client->adresse }}<br>@endif{{ $client->code_postal }} {{ $client->ville }}@else—@endif</dd></div>
+                            <div><dt>Téléphone</dt><dd>{{ $client->telephone ?: '—' }}</dd></div>
+                            <div><dt>Fax</dt><dd>{{ $client->fax ?: '—' }}</dd></div>
+                            <div><dt>Site internet</dt><dd>@if ($fvSiteWeb)<a href="{{ $fvSiteWeb }}" target="_blank" rel="noopener noreferrer">{{ $client->site_web }}</a>@else—@endif</dd></div>
+                            <div><dt>E-mail</dt><dd>@if ($client->email)<a href="mailto:{{ $client->email }}">{{ $client->email }}</a>@else—@endif</dd></div>
+                            <div><dt>E-mail complémentaire</dt><dd>{{ $client->email_complementaire ?: '—' }}</dd></div>
+                            <div><dt>Date de création</dt><dd>{{ $client->date_creation?->format('d/m/Y') ?? '—' }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane" id="fiche-pane-acces-extranet" role="tabpanel" aria-labelledby="fiche-tab-acces-extranet" tabindex="0">
+                <div class="card">
+                    <div class="card-header card-section-header align-items-center">
+                        <div><h2 class="card-title h5 mb-0">Accès extranet</h2><span class="card-meta d-block">Comptes de connexion du client</span></div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#fiche-edition" aria-controls="fiche-edition" data-fiche-section="acces-extranet"><i class="fa-light fa-pen" aria-hidden="true"></i> Modifier</button>
+                    </div>
+                    <div class="card-body">
+                        <dl class="fv-dl">
+                            <div><dt>Identifiant de connexion</dt><dd>{{ $client->identifiant_connexion ?: '—' }}</dd></div>
+                            <div><dt>Mode d’utilisation</dt><dd>{{ $client->est_complexe ? 'Administrateur + Utilisateur' : 'Utilisateur seulement' }}</dd></div>
+                            <div><dt>Identifiant administrateur</dt><dd>{{ $client->identifiant_connexion_administrateur ?: '—' }}</dd></div>
+                            <div><dt>E-mail administrateur</dt><dd>{{ $client->email_administrateur ?: '—' }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane" id="fiche-pane-validation" role="tabpanel" aria-labelledby="fiche-tab-validation" tabindex="0">
+                <div class="card">
+                    <div class="card-header card-section-header align-items-center">
+                        <div><h2 class="card-title h5 mb-0">Validation gestion de parc</h2><span class="card-meta d-block">Intervenant AXN et date de validation</span></div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#fiche-edition" aria-controls="fiche-edition" data-fiche-section="validation"><i class="fa-light fa-pen" aria-hidden="true"></i> Modifier</button>
+                    </div>
+                    <div class="card-body">
+                        <dl class="fv-dl">
+                            <div><dt>Intervenant AXN validateur</dt><dd>{{ $fvValidateur ?: '—' }}</dd></div>
+                            <div><dt>Date de validation</dt><dd>{{ $client->date_validation?->format('d/m/Y') ?? 'Non validé' }}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
         </div>
+        <aside class="fv-ctx" aria-label="Contexte du client">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="client-avatar" aria-hidden="true">{{ $initiales }}</div>
+                        <div class="client-identity__text">
+                            <div class="fw-semibold client-name text-break">{{ $client->raison_sociale }}</div>
+                            <span @class(['status-dot', 'status-dot--success' => $client->actif])>{{ $client->actif ? 'Client actif' : 'Archivé' }}</span>
+                        </div>
+                    </div>
+                    <dl class="fv-stack">
+                        <div><dt>Adresse</dt><dd>@if ($client->adresse || $client->code_postal || $client->ville)@if ($client->adresse){{ $client->adresse }}<br>@endif{{ $client->code_postal }} {{ $client->ville }}@else—@endif</dd></div>
+                        <div><dt>Téléphone</dt><dd>{{ $client->telephone ?: '—' }}</dd></div>
+                        <div><dt>E-mail</dt><dd>@if ($client->email)<a href="mailto:{{ $client->email }}">{{ $client->email }}</a>@else—@endif</dd></div>
+                        <div><dt>Client depuis</dt><dd>{{ $client->date_creation?->format('d/m/Y') ?? '—' }}</dd></div>
+                        <div><dt>Validation du parc</dt><dd>@if ($client->date_validation || $fvValidateur){{ $client->date_validation?->format('d/m/Y') }}@if ($fvValidateur) <span class="text-body-secondary">({{ $fvValidateur }})</span>@endif@else Non validé @endif</dd></div>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <button type="button" id="fiche-modifier" class="btn btn-primary w-100" data-bs-toggle="offcanvas" data-bs-target="#fiche-edition" aria-controls="fiche-edition" data-fiche-section="coordonnees"><i class="fa-light fa-pen" aria-hidden="true"></i> Modifier la fiche</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <dl class="fv-kpis">
+                        <div><dt>Demandes</dt><dd>{{ $nombreDemandesInterventions }}</dd></div>
+                        <div><dt>Sans état</dt><dd>{{ $nombreDemandesInterventionsSansEtat }}</dd></div>
+                        <div><dt>Contrats en cours</dt><dd>{{ $nombreContratsMaintenanceEnCours }}</dd></div>
+                        <div><dt>Postes actifs</dt><dd>{{ $nombrePostesActifs }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </aside>
     </div>
+
+    <div class="offcanvas offcanvas-end fv-drawer" tabindex="-1" id="fiche-edition" aria-labelledby="fiche-edition-titre"
+        @if ($errors->any()) data-fiche-rouvrir="{{ $sectionErreur }}" @endif>
+        <div class="offcanvas-header border-bottom">
+            <h2 class="offcanvas-title h5 text-break" id="fiche-edition-titre">Modifier la fiche · {{ $client->raison_sociale }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+        </div>
+        <form action="{{ route('admin.clients.update', $client) }}" method="POST" accept-charset="UTF-8" novalidate class="fv-form">
+            @csrf
+            @method('PUT')
+            <div class="offcanvas-body">
+                @include('admin.clients.partials.form-sections', ['niveauTitre' => 3])
+            </div>
+            <div class="form-savebar">
+                <div class="btn-group me-auto" role="group">
+                    <x-btn-save />
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Annuler</button>
+                </div>
+                <div class="small text-body-secondary">{!! trans('misc.info_required_fields') !!} <x-required-field-marker /></div>
+            </div>
+        </form>
+    </div>
+
+    {{-- Tiroir Livewire (aperçu des postes et imprimantes) : une seule fois, hors des onglets --}}
+    <livewire:client-domain-drawer :client="$client" />
 @endsection
+
+@push('onload')
+    (function () {
+        var tiroir = document.getElementById('fiche-edition');
+        var onglets = document.querySelectorAll('.fiche-contexte [role="tab"]');
+
+        // L'onglet actif est conservé dans le fragment d'URL (#parc, #coordonnees…)
+        var hash = window.location.hash.slice(1);
+        var cible = hash ? document.getElementById('fiche-tab-' + hash) : null;
+        if (cible && cible.getAttribute('role') === 'tab') {
+            cible.click();
+        }
+        onglets.forEach(function (onglet) {
+            onglet.addEventListener('shown.bs.tab', function () {
+                window.history.replaceState(null, '', '#' + onglet.id.replace('fiche-tab-', ''));
+            });
+        });
+
+        if (!tiroir) {
+            return;
+        }
+
+        // À l'ouverture : on se place sur la section demandée, ou sur la première en erreur
+        tiroir.addEventListener('shown.bs.offcanvas', function (evenement) {
+            var cle = tiroir.getAttribute('data-fiche-rouvrir')
+                || (evenement.relatedTarget && evenement.relatedTarget.getAttribute('data-fiche-section'));
+            tiroir.removeAttribute('data-fiche-rouvrir');
+            var section = cle ? document.getElementById('fiche-edit-' + cle) : null;
+            if (!section) {
+                return;
+            }
+            var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            section.scrollIntoView({ block: 'start', behavior: reduit ? 'auto' : 'smooth' });
+            var champ = section.querySelector('.is-invalid')
+                || section.querySelector('input:not([disabled]):not([type=hidden]), select');
+            if (champ) {
+                champ.focus({ preventScroll: true });
+            }
+        });
+
+        // Validation en échec : la page est rechargée, le tiroir se rouvre sur ses erreurs
+        if (tiroir.hasAttribute('data-fiche-rouvrir')) {
+            document.getElementById('fiche-modifier').click();
+        }
+    })();
+@endpush

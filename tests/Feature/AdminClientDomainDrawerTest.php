@@ -93,3 +93,16 @@ it('ignore un domaine inconnu sans planter', function (): void {
         ->call('ouvrir', 'domaine-qui-n-existe-pas')
         ->assertOk();
 });
+
+it('est ouvert depuis les lignes Parc de la fiche avec les clés de domaine attendues', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    Poste::factory()->for($client)->create();
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('data-bs-target="#client-domain-drawer"', false)
+        ->assertSee("Livewire.dispatch('ouvrir-domaine-client', { domaine: 'postes' })", false)
+        ->assertSee("Livewire.dispatch('ouvrir-domaine-client', { domaine: 'imprimantes' })", false);
+});
