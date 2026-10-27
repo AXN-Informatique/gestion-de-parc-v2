@@ -8,11 +8,12 @@ use App\Models\ClientLogiciel;
 use App\Models\ContratMaintenance;
 use App\Models\DemandeIntervention;
 use App\Models\Poste;
+use App\Services\Dashboard\StatistiquesDemandesInterventions;
 use Illuminate\View\View;
 
 class DashboardController
 {
-    public function index(): View
+    public function index(StatistiquesDemandesInterventions $statistiques): View
     {
         $contratsARenouvelerQuery = ContratMaintenance::query()
             ->whereBetween('date_fin', [now(), now()->addDays(30)]);
@@ -36,6 +37,7 @@ class DashboardController
             'nombreContratsARenouveler' => (clone $contratsARenouvelerQuery)->count(),
             'nombreLicencesEnDepassement' => ClientLogiciel::enDepassement()->count(),
             'nombrePostesGarantieBientotExpiree' => Poste::query()->actifs()->garantieBientotExpiree()->count(),
+            'nombreDemandesCreeesSur7Jours' => $statistiques->nombreCreeesDepuis(7),
 
             // Signaux détaillés, tous clients confondus, pour le bloc « Nécessite
             // votre attention » : limités en nombre, ce sont des pointeurs vers le
@@ -55,6 +57,10 @@ class DashboardController
                 ->latest()
                 ->limit(6)
                 ->get(),
+
+            // Agrégats réels pour les graphiques (une requête GROUP BY chacun).
+            'histogrammeDemandesParMois' => $statistiques->histogrammeParMois(),
+            'repartitionDemandesParEtat' => $statistiques->repartitionParEtat(),
         ]);
     }
 }

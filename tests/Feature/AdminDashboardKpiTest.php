@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\ClientLogiciel;
 use App\Models\ContratMaintenance;
 use App\Models\DemandeIntervention;
+use App\Models\Liste;
 use App\Models\Poste;
 
 /*
@@ -29,18 +31,61 @@ it('affiche les indicateurs à un utilisateur autorisé à gérer les clients', 
     $content = $this->get(route('admin.dashboard'))->assertSuccessful()->getContent();
 
     expect($content)
-        ->toContain('intervention sans état')
-        ->toContain('contrat(s) de maintenance expirant sous 30 jours')
-        ->toContain('licence(s) logicielle(s) en dépassement')
-        ->toContain('en fin de garantie sous 30 jours');
+        ->toContain('Demandes sans état')
+        ->toContain('Contrats à renouveler')
+        ->toContain('Licences en dépassement')
+        ->toContain('Postes en fin de garantie')
+        ->toContain('Demandes d’intervention par mois')
+        ->toContain('Répartition par état');
 });
 
-it('masque les indicateurs à un utilisateur sans « manage clients »', function (): void {
+it('masque les indicateurs et les graphiques à un utilisateur sans « manage clients »', function (): void {
     actingAsUserWith(['access admin']);
 
     $content = $this->get(route('admin.dashboard'))->assertSuccessful()->getContent();
 
-    expect($content)->not->toContain('intervention sans état');
+    expect($content)
+        ->not->toContain('Demandes sans état')
+        ->not->toContain('Demandes d’intervention par mois')
+        ->not->toContain('Répartition par état')
+        ->not->toContain('Nécessite votre attention');
+});
+
+it('n’affiche aucune donnée de démonstration ni badge « Démo »', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $content = $this->get(route('admin.dashboard'))->assertSuccessful()->getContent();
+
+    expect($content)
+        ->not->toContain('Démo')
+        ->not->toContain('badge-demo');
+});
+
+it('affiche le nombre de demandes créées sur 7 jours, sans les plus anciennes', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    DemandeIntervention::factory()->for($client)->create(['created_at' => now()->subDays(2)]);
+    DemandeIntervention::factory()->for($client)->create(['created_at' => now()->subDays(8)]);
+
+    $this->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertSee('1 créée(s) sur 7 j., tous états', false);
+});
+
+it('affiche la répartition par état et le total dans la carte dédiée', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $nonTraitee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Non traitée']);
+    $client = Client::factory()->create();
+    DemandeIntervention::factory()->for($client)->count(2)->create(['etat_id' => $nonTraitee->id]);
+    DemandeIntervention::factory()->for($client)->create(['etat_id' => null]);
+
+    $this->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertSee('3 demande(s)', false)
+        ->assertSee('Non traitée')
+        ->assertSee('Sans état');
 });
 
 it('compte les demandes sans état tous clients confondus', function (): void {
