@@ -1,0 +1,41 @@
+//==============================================================================
+// Mobile : plus aucun débordement horizontal de la page
+//------------------------------------------------------------------------------
+// Les groupes de boutons d'en-tête de page (zones context-zone-first/second du
+// package sb-admin) tiennent sur une ligne ($btn-white-space: nowrap) : au-delà
+// de 3 boutons ils dépassaient la largeur de l'écran. En dessous de md, le
+// groupe passe à la ligne et ses boutons deviennent autonomes (coins arrondis,
+// bordures séparées, cibles tactiles de 44 px). En bureau, le groupe soudé de
+// Bootstrap reste intact.
+//------------------------------------------------------------------------------
+
+$header-zones: "main > .container-fluid:first-child > .d-flex > div";
+$touch-target: 2.75rem;
+
+@include media-breakpoint-down(md) {
+    // Une zone peut rétrécir sous la largeur de son contenu au lieu de la dépasser
+    #{$header-zones} {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #{$header-zones} > .btn-group {
+        flex-wrap: wrap;
+        gap: .5rem;
+
+        > .btn,
+        > .btn-group > .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: $touch-target;
+            margin-left: 0;
+            border-radius: var(--#{$prefix}btn-border-radius);
+        }
+
+        // Groupes imbriqués (menus déroulants) : à plat dans la rangée
+        > .btn-group {
+            display: contents;
+        }
+    }
+}

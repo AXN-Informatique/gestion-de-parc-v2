@@ -88,3 +88,18 @@ it('affiche l’état d’une demande en pastille, sans marqueur de démonstrati
         ->assertSee('<span class="status-dot">En cours</span>', false)
         ->assertDontSee('Démo');
 });
+
+it('présente la liste dans une carte de listing comme les autres domaines du client', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande en carte']);
+
+    $this->get(route('admin.clients.demandes-interventions.list', $client))
+        ->assertSuccessful()
+        ->assertSee('card listing-card', false)
+        ->assertSee('table-responsive', false)
+        ->assertSee('Demande en carte')
+        ->assertSee('Filtres rapides')
+        ->assertSee('Affichage de 1 à 1 sur 1');
+});

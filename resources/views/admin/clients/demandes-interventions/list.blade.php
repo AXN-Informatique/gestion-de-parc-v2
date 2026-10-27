@@ -38,25 +38,11 @@
             </a>
         </div>
 
-        <x-search-helpers::advanced-search :action="route('admin.clients.demandes-interventions.list', $client)">
-            @include('admin.clients.demandes-interventions.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($demandes instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $demandes->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.demandes-interventions.list', $client)"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $demandes->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$demandes" :action="route('admin.clients.demandes-interventions.list', $client)" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.demandes-interventions.list', $client)">
+                @include('admin.clients.demandes-interventions.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #demandes-interventions-list-content-wrapper -->
 @endsection
 
