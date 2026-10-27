@@ -9,6 +9,7 @@ use App\Models\ContratMaintenance;
 use App\Models\DemandeIntervention;
 use App\Models\Liste;
 use App\Models\Poste;
+use Illuminate\Support\Str;
 
 /*
 |--------------------------------------------------------------------------
@@ -167,6 +168,45 @@ it('signale les demandes d’intervention sans état dans le bloc « nécessite 
         ->assertSee('Nécessite votre attention')
         ->assertSee('Serveur de fichiers inaccessible')
         ->assertSee('Sarl Dupont Informatique');
+});
+
+it('ne remonte pas dans le bloc « nécessite votre attention » les demandes terminées ou annulées', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $termine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $annule = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Annulé interne']);
+    $planifiee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Planifiée']);
+    $client = Client::factory()->create();
+    $ancienne = now()->subDays(5);
+
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande close terminee', 'etat_id' => $termine->id, 'created_at' => $ancienne]);
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande close annulee', 'etat_id' => $annule->id, 'created_at' => $ancienne]);
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande ouverte ancienne', 'etat_id' => $planifiee->id, 'created_at' => $ancienne]);
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande ouverte recente', 'etat_id' => $planifiee->id, 'created_at' => now()->subHours(2)]);
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande sans etat', 'etat_id' => null, 'created_at' => now()->subHours(2)]);
+
+    $contenu = $this->get(route('admin.dashboard'))->assertSuccessful()->getContent();
+    $bloc = Str::between($contenu, 'Nécessite votre attention', 'Échéances contrats');
+
+    expect($bloc)
+        ->toContain('Demande ouverte ancienne')
+        ->toContain('Demande sans etat')
+        ->not->toContain('Demande close terminee')
+        ->not->toContain('Demande close annulee')
+        ->not->toContain('Demande ouverte recente');
+});
+
+it('compte toujours les demandes sans état, closes ou non, dans le KPI', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $termine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $client = Client::factory()->create();
+    DemandeIntervention::factory()->for($client)->count(2)->create(['etat_id' => null]);
+    DemandeIntervention::factory()->for($client)->create(['etat_id' => $termine->id, 'created_at' => now()->subDays(5)]);
+
+    $this->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertSee('>2<', false);
 });
 
 it('liste les demandes créées récemment dans le bloc activité récente', function (): void {

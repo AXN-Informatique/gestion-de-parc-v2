@@ -18,11 +18,12 @@ class DashboardController
         $contratsARenouvelerQuery = ContratMaintenance::query()
             ->whereBetween('date_fin', [now(), now()->addDays(30)]);
 
-        // « Ouverte depuis longtemps » : même logique que DemandeIntervention::
-        // scopeEnCours() (état non renseigné compté comme ouvert), restreinte aux
-        // demandes créées il y a plus de 48h pour ne remonter que celles qui
-        // traînent réellement.
+        // Demande encore ouverte (scopeEnCours() : ni « Terminé », ni « Annulé /
+        // Refusé », ni « Annulé interne », comme le filtre « En cours » de la
+        // liste des demandes), sans état ou créée il y a plus de 48h : les
+        // demandes closes ne remontent plus, même anciennes.
         $demandesAttentionQuery = DemandeIntervention::query()
+            ->enCours()
             ->where(function ($query): void {
                 $query->whereNull('etat_id')
                     ->orWhere('created_at', '<=', now()->subHours(48));
