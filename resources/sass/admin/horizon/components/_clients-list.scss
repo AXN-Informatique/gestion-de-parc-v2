@@ -1,0 +1,33 @@
+//==============================================================================
+// Liste des clients : carte du tableau, nom tronqué, dates alignées
+//------------------------------------------------------------------------------
+// Le tableau reste celui de components/_tables ; ce partiel ne porte que ce
+// qui est propre à l'écran liste et à ses archives.
+//------------------------------------------------------------------------------
+
+.clients-list {
+    // Coins de la carte nets autour de l'en-tête de tableau
+    overflow: hidden;
+
+    // Raison sociale et ligne d'adresse : une seule ligne, ellipse au-delà
+    &__name {
+        display: block;
+        max-width: 28rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Dates : chiffres à chasse fixe pour une colonne qui s'aligne
+    &__date {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Groupe de gauche du pied : par page puis compteur, sur une ligne
+    &__footer-start {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem 1rem;
+    }
+}

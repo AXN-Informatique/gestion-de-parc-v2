@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="raison_sociale">Client</th>
@@ -34,28 +34,30 @@
             @forelse ($clients as $client)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.edit', $client) !!}" class="fw-semibold text-decoration-none">
+                        <a href="{!! route('admin.clients.edit', $client) !!}"
+                            class="table-title clients-list__name"
+                            title="{{ $client->raison_sociale }}">
                             {!! highlight_search($client->raison_sociale, $search, 'raison_sociale') !!}
                         </a>
                         @if ($client->ville)
-                            <div class="small text-body-secondary">
+                            <div class="clients-list__name small text-body-secondary">
                                 {{ $client->code_postal }}
                                 {!! highlight_search($client->ville, $search, 'ville') !!}
                             </div>
                         @endif
                     </td>
-                    <td>{{ $client->telephone }}</td>
-                    <td>{!! highlight_search($client->identifiant_connexion, $search, 'identifiant_connexion') !!}</td>
-                    <td>
+                    <td class="text-nowrap">{{ $client->telephone }}</td>
+                    <td class="text-nowrap">{!! highlight_search($client->identifiant_connexion, $search, 'identifiant_connexion') !!}</td>
+                    <td class="text-nowrap">
                         @if ($client->a_contrat_proche_echeance)
-                            <span class="badge text-bg-warning">Échéance proche</span>
+                            <span class="status-dot status-dot--warning">Échéance proche</span>
                         @elseif ($client->contrats_actifs_count > 0)
-                            <span class="badge text-bg-success">{{ $client->contrats_actifs_count }} actif(s)</span>
+                            <span class="status-dot status-dot--success">{{ $client->contrats_actifs_count }} actif(s)</span>
                         @else
-                            <span class="badge text-bg-light text-body-secondary">Aucun contrat</span>
+                            <span class="status-dot">Aucun contrat</span>
                         @endif
                     </td>
-                    <td>{{ $client->date_creation?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap clients-list__date">{{ $client->date_creation?->format('d/m/Y') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-edit

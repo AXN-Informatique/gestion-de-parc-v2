@@ -94,3 +94,83 @@ it('filtre les clients sans aucun contrat de maintenance', function (): void {
         ->assertSee('Étude Notariale Voisin')
         ->assertDontSee('Garage Moreau');
 });
+
+it('affiche le nombre de contrats actifs du client', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create(['raison_sociale' => 'Garage Moreau']);
+    ContratMaintenance::factory()->for($client)->count(2)->create([
+        'date_debut' => now()->subYear(),
+        'date_fin' => now()->addYear(),
+    ]);
+
+    $this->get(route('admin.clients.list'))
+        ->assertSuccessful()
+        ->assertSee('2 actif(s)');
+});
+
+it('trie les clients par raison sociale par défaut', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->create(['raison_sociale' => 'Zèbre Informatique']);
+    Client::factory()->create(['raison_sociale' => 'Alpha Bureautique']);
+
+    $this->get(route('admin.clients.list'))
+        ->assertSuccessful()
+        ->assertSeeInOrder(['Alpha Bureautique', 'Zèbre Informatique'])
+        ->assertSee('data-sortable-column="raison_sociale"', false);
+});
+
+it('filtre la liste par la recherche rapide', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->create(['raison_sociale' => 'Garage Moreau']);
+    Client::factory()->create(['raison_sociale' => 'Cabinet Lemoine']);
+
+    $this->get(route('admin.clients.list', ['s' => 'Garage Moreau']))
+        ->assertSuccessful()
+        ->assertSee('Garage Moreau')
+        ->assertDontSee('Cabinet Lemoine');
+});
+
+it('affiche le compteur et le pied de pagination réels', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->count(2)->create();
+
+    $this->get(route('admin.clients.list'))
+        ->assertSuccessful()
+        ->assertSee('Affichage de 1 à 2 sur 2');
+});
+
+it('renvoie vers les archives avec leur compteur', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->create();
+    Client::factory()->count(2)->trashed()->create();
+
+    $this->get(route('admin.clients.list'))
+        ->assertSuccessful()
+        ->assertSee(route('admin.clients.archives'))
+        ->assertSeeHtml('<span class="badge text-bg-light">2</span>');
+});
+
+it('n’affiche aucune donnée de démonstration sur la liste', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->create(['raison_sociale' => 'Garage Moreau']);
+
+    $this->get(route('admin.clients.list'))
+        ->assertSuccessful()
+        ->assertDontSee('Démo');
+});
+
+it('affiche le pied de pagination sur l’écran des archives', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Client::factory()->trashed()->create(['raison_sociale' => 'Client archivé']);
+
+    $this->get(route('admin.clients.archives'))
+        ->assertSuccessful()
+        ->assertSee('Affichage de 1 à 1 sur 1');
+});

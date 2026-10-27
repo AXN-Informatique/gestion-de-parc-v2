@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="raison_sociale">Client</th>
@@ -33,11 +33,11 @@
             @forelse ($clients as $client)
                 <tr class="text-body-secondary">
                     <td>
-                        <span class="fw-semibold">
+                        <span class="fw-semibold clients-list__name" title="{{ $client->raison_sociale }}">
                             {!! highlight_search($client->raison_sociale, $search, 'raison_sociale') !!}
                         </span>
                         @if ($client->ville)
-                            <div class="small">
+                            <div class="small clients-list__name">
                                 {{ $client->code_postal }}
                                 {!! highlight_search($client->ville, $search, 'ville') !!}
                             </div>
@@ -45,7 +45,7 @@
                     </td>
                     <td>{{ $client->telephone }}</td>
                     <td>{!! highlight_search($client->identifiant_connexion, $search, 'identifiant_connexion') !!}</td>
-                    <td>{{ $client->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap clients-list__date">{{ $client->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

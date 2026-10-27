@@ -79,25 +79,28 @@
             </a>
         </div>
 
-        <x-search-helpers::advanced-search :action="route('admin.clients.list')">
-            @include('admin.clients.partials.list-table')
-        </x-search-helpers::advanced-search>
+        <div class="card clients-list">
+            <x-search-helpers::advanced-search :action="route('admin.clients.list')">
+                @include('admin.clients.partials.list-table')
+            </x-search-helpers::advanced-search>
 
-        @if ($clients instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $clients->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.list')"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
+            @if ($clients instanceof \Illuminate\Contracts\Pagination\Paginator)
+                <div class="table-footer">
+                    <div class="clients-list__footer-start">
+                        @if ($perPageSelect && $clients->total() > min($perPageSelect))
+                            <x-search-helpers::per-page-select
+                                :action="route('admin.clients.list')"
+                                :options="$perPageSelect"
+                                :current="$perPage" />
+                        @endif
+                        <span>Affichage de {{ $clients->firstItem() ?? 0 }} à {{ $clients->lastItem() ?? 0 }} sur {{ $clients->total() }}</span>
                     </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $clients->links() !!}
+                    <div>
+                        {!! $clients->links() !!}
+                    </div>
                 </div>
-            </div>
-        @endif
+            @endif
+        </div><!-- .clients-list -->
     </div><!-- #clients-list-content-wrapper -->
 @endsection
 
