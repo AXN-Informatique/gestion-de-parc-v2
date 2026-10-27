@@ -1,0 +1,62 @@
+//==============================================================================
+// Actions de ligne des tableaux (Modifier, Archiver, Restaurer, Supprimer,
+// Emprunter l'identité…)
+//------------------------------------------------------------------------------
+// Au repos : fond teinté léger (variantes -subtle de Bootstrap), texte de la
+// couleur « emphasis », sans ombre. Au survol et au focus : couleur pleine.
+// Cible les boutons placés dans les cellules d'un tableau de carte de listing
+// (groupes .btn-group comme boutons seuls) ; les boutons d'en-tête de page
+// (Ajouter, Exports, Archives…) restent des boutons pleins.
+// Tout passe par les variables --bs-btn-* : les composants et les états de
+// Bootstrap (hover, focus, active, disabled) font le reste.
+//------------------------------------------------------------------------------
+
+$row-actions-selector: ".listing-card .table td .btn";
+
+// Variante => texte au survol (blanc partout, encre sur le jaune d'avertissement)
+$row-actions-variants: (
+    "primary": var(--bs-white),
+    "secondary": var(--bs-white),
+    "success": var(--bs-white),
+    "danger": var(--bs-white),
+    "warning": var(--bs-body-color),
+    "info": var(--bs-white)
+);
+
+#{$row-actions-selector} {
+    --bs-btn-box-shadow: none;
+    --bs-btn-active-shadow: none;
+    --bs-btn-focus-box-shadow: none;
+
+    // Désactivé : neutre et lisible (pas de baisse d'opacité sur le texte)
+    --bs-btn-disabled-opacity: 1;
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-bg: var(--bs-tertiary-bg);
+    --bs-btn-disabled-border-color: var(--bs-border-color);
+
+    transition: color .15s ease-out, background-color .15s ease-out, border-color .15s ease-out;
+
+    // Focus clavier : contour plein de la couleur du texte (contraste AA sur fond blanc)
+    &:focus-visible {
+        outline: .125rem solid var(--bs-btn-color);
+        outline-offset: .125rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+@each $name, $hover-color in $row-actions-variants {
+    #{$row-actions-selector}.btn-#{$name} {
+        --bs-btn-color: var(--bs-#{$name}-text-emphasis);
+        --bs-btn-bg: var(--bs-#{$name}-bg-subtle);
+        --bs-btn-border-color: var(--bs-#{$name}-border-subtle);
+        --bs-btn-hover-color: #{$hover-color};
+        --bs-btn-hover-bg: var(--bs-#{$name});
+        --bs-btn-hover-border-color: var(--bs-#{$name});
+        --bs-btn-active-color: var(--bs-white);
+        --bs-btn-active-bg: var(--bs-#{$name}-text-emphasis);
+        --bs-btn-active-border-color: var(--bs-#{$name}-text-emphasis);
+    }
+}

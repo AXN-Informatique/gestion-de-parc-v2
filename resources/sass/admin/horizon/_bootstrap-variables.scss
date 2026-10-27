@@ -76,6 +76,9 @@ $border-radius-pill: 50rem;
 
 $badge-font-weight: 600;
 $badge-font-size: .75em;
+// Aplats : pas de dégradé sur les boutons du back-office (l'espace client n'importe pas ce fichier)
+$enable-gradients: false;
+
 $btn-font-weight: 500;
 $btn-border-radius: $border-radius;
 
