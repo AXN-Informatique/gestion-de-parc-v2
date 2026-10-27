@@ -1,18 +1,26 @@
 //==============================================================================
-// Admin SASS
+// Admin SASS — thème Horizon
+//
+// Trois points d'insertion dans le dossier horizon/ : variables Bootstrap
+// (avant Bootstrap, les variables du projet sont en !default), variables
+// SB Admin (après Bootstrap) et composants.
 //------------------------------------------------------------------------------
+
+// Variables Bootstrap du thème
+@import 'horizon/bootstrap-variables';
 
 // Bootstrap
 @import 'bootstrap/main';
 
-// Variables
-@import "variables";
+// Variables SB Admin du thème (après Bootstrap : peuvent utiliser $primary, etc.)
+@import 'horizon/sb-admin-variables';
+@import 'variables';
 
 // SB Admin
 @import 'sb-admin/main';
 
 // Communs
-@import "common";
+@import 'common';
 
 // Search helpers
 @import 'resources/vendor/search-helpers/sass/search-helpers.scss';
@@ -22,3 +30,6 @@
 
 // Select 2
 @import 'select2';
+
+// Composants du thème Horizon
+@import 'horizon/components';

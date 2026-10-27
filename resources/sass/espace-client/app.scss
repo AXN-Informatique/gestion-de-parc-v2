@@ -1,0 +1,24 @@
+//==============================================================================
+// Espace client SASS — chaîne d'origine du back-office, sans le thème Horizon
+//------------------------------------------------------------------------------
+
+// Bootstrap
+@import '../admin/bootstrap/main';
+
+// Variables
+@import '../admin/variables';
+
+// SB Admin
+@import '../admin/sb-admin/main';
+
+// Communs
+@import '../admin/common';
+
+// Search helpers
+@import 'resources/vendor/search-helpers/sass/search-helpers.scss';
+
+// Animate CSS
+@import '~animate.css/animate.css';
+
+// Select 2
+@import '../admin/select2';

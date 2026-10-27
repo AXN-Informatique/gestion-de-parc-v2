@@ -17,10 +17,11 @@
     plutôt qu'en toasts SweetAlert2 — seule variante du notifier qui ne réclame
     aucun script. Le seul fichier chargé est FontAwesome, pour les icônes.
 
-    La feuille de styles est celle du back-office (`assets/css/admin/app.css`) :
-    c'est le build Bootstrap 5 du projet, déjà compilé et partagé par tous les
-    écrans migrés. En dupliquer une variante « portail » ferait deux thèmes à
-    tenir pour le même Bootstrap.
+    La feuille de styles est `assets/css/espace-client/app.css` : la chaîne SASS
+    d'origine du back-office (Bootstrap 5 + SB Admin), conservée à l'identique
+    quand le back-office est passé au thème Horizon (rail de navigation, bandeau
+    KPI). Le portail garde ainsi son apparence sans suivre les refontes du
+    back-office ; les deux entrées partagent les mêmes partiels SASS.
 
     Variables attendues (toutes optionnelles sauf `title`) :
      - `title` : titre de l'onglet ;
@@ -43,7 +44,7 @@
 
     @include('layouts.partials.favicon')
 
-    <link href="{{ mix('assets/css/admin/app.css') }}" rel="stylesheet">
+    <link href="{{ mix('assets/css/espace-client/app.css') }}" rel="stylesheet">
 
     @stack('blade-ui-kit-bs-styles')
     @stack('styles')

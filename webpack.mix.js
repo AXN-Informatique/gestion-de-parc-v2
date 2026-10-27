@@ -70,12 +70,11 @@ mix
     .js(srcJs + 'admin/app.js', destJs + 'admin/app.js')
 
 
-/* Maquettes de refonte visuelle (un build complet par thème, local uniquement)
+/* Espace client
+    Feuille dédiée : chaîne d'origine du back-office, sans le thème Horizon
  -----------------------------------------------------------------------------*/
 
-['horizon'].forEach((theme) => {
-    mix.sass(srcSass + 'admin/themes/' + theme + '/app.scss', destCss + 'admin/themes/' + theme + '.css')
-})
+mix.sass(srcSass + 'espace-client/app.scss', destCss + 'espace-client/app.css')
 
 
 /* FontAwesome admin
