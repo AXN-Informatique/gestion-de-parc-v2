@@ -59,3 +59,6 @@ boost.json
 *.bak
 .vscode/
 .devcontainer/
+.env.testing
+.playwright-mcp/
+*:Zone.Identifier
