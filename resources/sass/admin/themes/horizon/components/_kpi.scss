@@ -1,0 +1,99 @@
+//==============================================================================
+// Bandeau d'indicateurs : une seule carte, quatre cellules séparées par des filets
+//------------------------------------------------------------------------------
+
+.kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    overflow: hidden;
+
+    &__item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid $gray-200;
+
+        @include media-breakpoint-up(md) {
+            border-bottom: 0;
+            border-right: 1px solid $gray-200;
+        }
+
+        &:last-child {
+            border-right: 0;
+            border-bottom: 0;
+        }
+    }
+
+    &__top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: .75rem;
+    }
+
+    &__label {
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    &__value {
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        color: $horizon-navy;
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: $border-radius;
+        font-size: .95rem;
+        color: $primary;
+        background-color: rgba($primary, .1);
+    }
+
+    &__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .25rem .6rem;
+        margin-top: auto;
+        font-size: $font-size-sm;
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    // Tons : seule la pastille d'icône change, la valeur reste lisible en navy
+    @each $tone in (warning, danger, success) {
+        &__item--#{$tone} .kpi-strip__icon {
+            color: var(--#{$prefix}#{$tone}-text-emphasis);
+            background-color: var(--#{$prefix}#{$tone}-bg-subtle);
+        }
+    }
+}
+
+// Tendance : variation par rapport à la période précédente
+.kpi-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--#{$prefix}secondary-color);
+
+    &--up {
+        color: var(--#{$prefix}success-text-emphasis);
+    }
+
+    &--down {
+        color: var(--#{$prefix}danger-text-emphasis);
+    }
+}

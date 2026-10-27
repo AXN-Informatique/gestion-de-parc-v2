@@ -1,0 +1,33 @@
+//==============================================================================
+// Maquette « horizon » — même chaîne que admin/app.scss, avec trois points
+// d'insertion : variables Bootstrap, variables SB Admin, composants du thème.
+//------------------------------------------------------------------------------
+
+// Variables Bootstrap du thème (avant Bootstrap : les variables projet et
+// Bootstrap sont en !default)
+@import 'bootstrap-variables';
+
+// Bootstrap
+@import '../../bootstrap/main';
+
+// Variables SB Admin du thème (après Bootstrap : peuvent utiliser $primary, etc.)
+@import 'sb-admin-variables';
+@import '../../variables';
+
+// SB Admin
+@import '../../sb-admin/main';
+
+// Communs
+@import '../../common';
+
+// Search helpers
+@import 'resources/vendor/search-helpers/sass/search-helpers.scss';
+
+// Animate CSS
+@import '~animate.css/animate.css';
+
+// Select 2
+@import '../../select2';
+
+// Composants propres au thème
+@import 'components';

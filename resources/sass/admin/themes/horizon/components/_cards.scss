@@ -1,0 +1,122 @@
+//==============================================================================
+// Cartes : en-tête sobre, titre affirmé, sous-titre discret
+//------------------------------------------------------------------------------
+
+.card-header {
+    background-color: $white;
+    border-bottom: 1px solid $gray-200;
+
+    .card-title {
+        font-size: $font-size-base;
+        font-weight: 600;
+        color: $horizon-navy;
+    }
+
+    // Sous-titre aligné à droite de l'en-tête (ex. nombre d'éléments)
+    .card-meta {
+        font-size: $font-size-sm;
+        color: var(--#{$prefix}secondary-color);
+    }
+}
+
+// Cartes de section d'un formulaire : titre + description sur la même ligne
+.card-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+
+    .card-subtitle {
+        margin: 0;
+        font-size: $font-size-sm;
+    }
+}
+
+// Carte-domaine de la fiche client : retour visuel au survol du lien couvrant
+.card-domain {
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: $border-radius;
+        color: $primary;
+        background-color: rgba($primary, .1);
+
+        &--alert {
+            color: var(--#{$prefix}warning-text-emphasis);
+            background-color: var(--#{$prefix}warning-bg-subtle);
+        }
+    }
+
+    &__value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        color: $horizon-navy;
+    }
+
+    &__detail {
+        font-size: $font-size-sm;
+        color: var(--#{$prefix}secondary-color);
+    }
+}
+
+// Identité du client sur la fiche : initiales en pastille carrée et raison sociale
+.client-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: $border-radius-lg;
+    font-size: 1rem;
+    font-weight: 600;
+    color: $white;
+    background-color: $horizon-navy;
+}
+
+.client-name {
+    color: $horizon-navy;
+}
+
+// Carte de statut en bandeau : faits clés sur une seule ligne
+.card-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0;
+
+    > * {
+        padding: .875rem 1.125rem;
+        border-right: 1px solid $gray-200;
+
+        &:last-child {
+            border-right: 0;
+        }
+    }
+
+    &__label {
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    &__value {
+        margin-top: .25rem;
+        font-weight: 500;
+        color: var(--#{$prefix}emphasis-color);
+    }
+}

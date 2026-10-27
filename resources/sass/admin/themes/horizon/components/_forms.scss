@@ -1,0 +1,26 @@
+//==============================================================================
+// Formulaires : libellés nets, aide discrète, sections titrées
+//------------------------------------------------------------------------------
+
+.form-label {
+    margin-bottom: .3rem;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: var(--#{$prefix}emphasis-color);
+}
+
+.form-text {
+    font-size: .8rem;
+}
+
+.form-control-plaintext {
+    color: var(--#{$prefix}emphasis-color);
+}
+
+// Valeur en lecture seule posée dans une carte de statut (ex. validation client)
+.form-readonly-value {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: calc(1.5em + .75rem + 2px);
+}

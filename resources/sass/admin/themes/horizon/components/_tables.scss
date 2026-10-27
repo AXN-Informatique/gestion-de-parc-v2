@@ -1,0 +1,59 @@
+//==============================================================================
+// Tableaux : denses mais aérés, en-têtes en petites capitales discrètes
+//------------------------------------------------------------------------------
+
+.table {
+    font-size: $font-size-sm;
+
+    > :not(caption) > * > * {
+        padding: $table-cell-padding-y $table-cell-padding-x;
+    }
+
+    > thead > tr > th {
+        padding-top: .5rem;
+        padding-bottom: .5rem;
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--#{$prefix}secondary-color);
+        background-color: $gray-100;
+        border-bottom-color: $gray-200;
+        white-space: nowrap;
+    }
+
+    > tbody > tr > td {
+        color: var(--#{$prefix}emphasis-color);
+    }
+
+    // Lien de désignation dans la première colonne
+    .table-title {
+        font-weight: 600;
+        color: $horizon-navy;
+        text-decoration: none;
+
+        &:hover {
+            color: $primary;
+            text-decoration: underline;
+        }
+    }
+
+    // Valeurs numériques alignées sur les chiffres
+    .table-figure {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+}
+
+// Pied de tableau : compteur et actions de pagination
+.table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .625rem 1.125rem;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+    border-top: 1px solid $gray-200;
+}

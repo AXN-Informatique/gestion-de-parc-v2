@@ -1,0 +1,44 @@
+//==============================================================================
+// Statuts : pastille de statut et marqueur « Démo » des données fictives
+//------------------------------------------------------------------------------
+
+// Pastille de statut : la couleur sémantique ne sert qu'à l'état
+.status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    color: var(--#{$prefix}emphasis-color);
+
+    &::before {
+        content: "";
+        flex-shrink: 0;
+        width: .5rem;
+        height: .5rem;
+        border-radius: 50%;
+        background-color: var(--#{$prefix}secondary-color);
+    }
+
+    @each $state in (success, warning, danger) {
+        &--#{$state}::before {
+            background-color: var(--#{$prefix}#{$state});
+        }
+    }
+}
+
+// Marqueur discret posé sur tout widget alimenté par des données de démonstration
+.badge-demo {
+    display: inline-block;
+    padding: .15rem .5rem;
+    font-size: .65rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--#{$prefix}secondary-color);
+    background-color: transparent;
+    border: 1px dashed var(--#{$prefix}border-color);
+    border-radius: $border-radius-pill;
+}

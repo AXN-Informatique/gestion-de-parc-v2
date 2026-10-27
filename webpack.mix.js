@@ -70,6 +70,14 @@ mix
     .js(srcJs + 'admin/app.js', destJs + 'admin/app.js')
 
 
+/* Maquettes de refonte visuelle (un build complet par thème, local uniquement)
+ -----------------------------------------------------------------------------*/
+
+['horizon'].forEach((theme) => {
+    mix.sass(srcSass + 'admin/themes/' + theme + '/app.scss', destCss + 'admin/themes/' + theme + '.css')
+})
+
+
 /* FontAwesome admin
     Free + Pro families (Brands, Classic, Duotone, Sharp, and Sharp Duotone)
     in all styles (Solid, Regular, Light, and Thin)

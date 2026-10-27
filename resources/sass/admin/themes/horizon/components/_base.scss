@@ -1,0 +1,31 @@
+//==============================================================================
+// Base : focus, sélection, barres de défilement, mouvement réduit
+//------------------------------------------------------------------------------
+
+// Focus clavier visible sur les éléments interactifs, y compris ceux que Bootstrap ne couvre pas
+a:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible,
+.sb-sidenav .nav-link:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+}
+
+::selection {
+    background-color: rgba($horizon-accent, .18);
+    color: $horizon-navy;
+}
+
+// Barres de défilement aux couleurs du thème (Firefox et Chromium récent)
+html {
+    scrollbar-color: $gray-400 transparent;
+    scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto;
+    }
+}

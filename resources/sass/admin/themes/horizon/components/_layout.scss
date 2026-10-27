@@ -1,0 +1,10 @@
+//==============================================================================
+// Mise en page : fiche client en deux colonnes, identité collée sous le topnav
+//------------------------------------------------------------------------------
+
+@include media-breakpoint-up(lg) {
+    .sticky-identity {
+        position: sticky;
+        top: $sb-topnav-base-height + 1rem;
+    }
+}

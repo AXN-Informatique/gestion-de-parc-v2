@@ -6,60 +6,60 @@
 
 // Specifies the default spacer value to programmatically generate the spacer utilities.
 // https://getbootstrap.com/docs/5.3/utilities/spacing/
-$spacer: 1rem;
+$spacer: 1rem !default;
 
 // Enables built-in dark mode support across the project and its components.
 // https://getbootstrap.com/docs/5.3/customize/color-modes/#dark-mode
-$enable-dark-mode: false;
+$enable-dark-mode: false !default;
 
 // Enables predefined border-radius styles on various components.
-$enable-rounded: true;
+$enable-rounded: true !default;
 
 // Enables predefined decorative box-shadow styles on various components. Does not affect box-shadows used for focus states.
-$enable-shadows: true;
+$enable-shadows: true !default;
 
 // Enables predefined gradients via background-image styles on various components.
-$enable-gradients: true;
+$enable-gradients: true !default;
 
 // Enables predefined transitions on various components.
-$enable-transitions: true;
+$enable-transitions: true !default;
 
 // Enables the prefers-reduced-motion media query, which suppresses certain animations/transitions based on the users’ browser/operating system preferences.
 // https://getbootstrap.com/docs/5.3/getting-started/accessibility/#reduced-motion
-$enable-reduced-motion: true;
+$enable-reduced-motion: true !default;
 
 // Enables the generation of CSS classes for the grid system (e.g. .row, .col-md-1, etc.)
-$enable-grid-classes: true;
+$enable-grid-classes: true !default;
 
 // Enables the generation of CSS classes for layout containers.
-$enable-container-classes: true;
+$enable-container-classes: true !default;
 
 // Enables pseudo element caret on .dropdown-toggle.
-$enable-caret: true;
+$enable-caret: true !default;
 
 // Add “hand” cursor to non-disabled button elements.
-$enable-button-pointers: true;
+$enable-button-pointers: true !default;
 
 // Globally enables RFS.
 // https://getbootstrap.com/docs/5.3/getting-started/rfs/
-$enable-rfs: true;
+$enable-rfs: true !default;
 
 // Enables background-image icons within textual inputs and some custom forms for validation states.
-$enable-validation-icons: false;
+$enable-validation-icons: false !default;
 
 // Enables the generation of negative margin utilities.
 // https://getbootstrap.com/docs/5.3/utilities/spacing/#negative-margin
-$enable-negative-margins: true;
+$enable-negative-margins: true !default;
 
 // Set to false to hide warnings when using any of the deprecated mixins and functions that are planned to be removed in Bootstrap v6.
-$enable-deprecation-messages: true;
+$enable-deprecation-messages: true !default;
 
 // Enables the !important suffix in utility classes.
-$enable-important-utilities: true;
+$enable-important-utilities: true !default;
 
 // Applies scroll-behavior: smooth globally, except for users asking for reduced motion through prefers-reduced-motion media query
 // https://getbootstrap.com/docs/5.3/getting-started/accessibility/#reduced-motion
-$enable-smooth-scroll: true;
+$enable-smooth-scroll: true !default;
 
 // Set to `nowrap` to prevent text wrapping on buttons or `null` to restore default behavior
-$btn-white-space: nowrap;
+$btn-white-space: nowrap !default;

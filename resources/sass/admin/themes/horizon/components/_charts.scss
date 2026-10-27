@@ -1,0 +1,114 @@
+//==============================================================================
+// Graphiques SVG inline : barres et anneau, sans bibliothèque
+//------------------------------------------------------------------------------
+
+// Conteneur défilant : évite que les libellés deviennent illisibles sur mobile
+.chart-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+
+    // Barres : hauteur plafonnée, le graphique ne prend pas la hauteur de la carte
+    &--bars {
+        min-width: 28rem;
+        max-height: 14rem;
+    }
+
+    &--donut {
+        max-width: 8.5rem;
+    }
+
+    &__grid {
+        stroke: var(--#{$prefix}border-color);
+        stroke-width: 1;
+    }
+
+    // Piste de l'anneau (fond des segments)
+    &__track {
+        fill: none;
+        stroke: var(--#{$prefix}border-color);
+        stroke-width: 14;
+    }
+
+    &__axis {
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        fill: var(--#{$prefix}secondary-color);
+    }
+
+    &__bar {
+        fill: $primary;
+
+        &--muted {
+            fill: rgba($primary, .25);
+        }
+    }
+
+    // Segments de l'anneau : une seule teinte de l'accent, du plus au moins marqué
+    &__segment {
+        fill: none;
+        stroke-width: 14;
+
+        @for $i from 1 through 4 {
+            &--#{$i} {
+                stroke: rgba($primary, 1 - ($i - 1) * .22);
+            }
+        }
+    }
+
+    &__center-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        fill: $horizon-navy;
+    }
+
+    &__center-label {
+        font-size: 11px;
+        fill: var(--#{$prefix}secondary-color);
+    }
+}
+
+// Légende associée à un graphique
+.chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: $font-size-sm;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+
+        &::before {
+            content: "";
+            flex-shrink: 0;
+            width: .65rem;
+            height: .65rem;
+            border-radius: 2px;
+            background-color: $primary;
+        }
+    }
+
+    &__value {
+        margin-left: auto;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    @for $i from 1 through 4 {
+        &__item:nth-child(#{$i})::before {
+            background-color: rgba($primary, 1 - ($i - 1) * .22);
+        }
+    }
+}

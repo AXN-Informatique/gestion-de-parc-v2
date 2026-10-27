@@ -1,0 +1,37 @@
+//==============================================================================
+// Topnav blanche : le package la déclare en thème sombre (data-bs-theme="dark"),
+// on rétablit ici les couleurs de texte claires sur fond blanc.
+//------------------------------------------------------------------------------
+
+// La marque occupe la largeur du rail déployé, pour rester alignée sur lui au survol
+.sb-topnav .navbar-brand {
+    width: $horizon-rail-expanded-width;
+
+    @include media-breakpoint-down(lg) {
+        width: auto;
+    }
+}
+
+.sb-topnav[data-bs-theme="dark"] {
+    --#{$prefix}body-color: #{$horizon-ink};
+    --#{$prefix}body-bg: #{$white};
+    --#{$prefix}emphasis-color: #{$horizon-ink};
+    --#{$prefix}emphasis-color-rgb: #{red($horizon-ink)}, #{green($horizon-ink)}, #{blue($horizon-ink)};
+    --#{$prefix}secondary-color: #{rgba($horizon-ink, .7)};
+    --#{$prefix}border-color: #{$gray-200};
+
+    --#{$prefix}navbar-brand-color: #{$horizon-navy};
+    --#{$prefix}navbar-color: #{rgba($horizon-ink, .75)};
+    --#{$prefix}navbar-hover-color: #{$horizon-navy};
+    --#{$prefix}navbar-active-color: #{$horizon-navy};
+    --#{$prefix}navbar-toggler-icon-bg: #{escape-svg($navbar-light-toggler-icon-bg)};
+
+    .navbar-brand {
+        font-weight: 600;
+        letter-spacing: .01em;
+    }
+
+    .nav-link {
+        font-size: $font-size-sm;
+    }
+}

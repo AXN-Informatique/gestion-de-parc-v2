@@ -1,0 +1,101 @@
+//==============================================================================
+// Rail de navigation : icônes seules, déployé en surimpression
+//------------------------------------------------------------------------------
+// Le package fixe #sb-sidenav_nav à $sb-sidenav-base-width (4.5rem) et décale le
+// contenu de la même valeur : le rail garde donc sa place dans le flux. Seul le
+// menu (.sb-sidenav) s'élargit au survol ou au focus, en position absolue, et
+// passe au-dessus du contenu sans le déplacer.
+//
+// Libellés : le texte des liens reste dans le DOM (lecteurs d'écran, recherche
+// navigateur) ; replié, sa taille tombe à 0. Aucun JavaScript.
+//------------------------------------------------------------------------------
+
+.sb-sidenav {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: $horizon-rail-expanded-width;
+    overflow-x: hidden;
+    // Mobile : menu complet hors écran, ouvert par le bouton du topnav
+    transform: translateX(-100%);
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform .15s ease-in-out, width .18s ease-out, box-shadow .18s ease-out;
+    }
+
+    .sb-sidenav-menu {
+        margin: 0 .5rem;
+    }
+
+    .sb-sidenav-menu-level-1 > .nav-link {
+        position: relative;
+        font-size: .9rem;
+        border-radius: $border-radius;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: background-color .15s ease-in-out, color .15s ease-in-out;
+        }
+
+        &.active {
+            font-weight: 600;
+        }
+
+        .sb-nav-link-icon {
+            width: 1.5rem;
+            margin-right: .5rem;
+            text-align: center;
+            opacity: .9;
+        }
+    }
+}
+
+body.sb-sidenav-toggled .sb-sidenav {
+    transform: none;
+}
+
+// Bureau : le rail est toujours visible et se replie sur ses icônes
+@include media-breakpoint-up(lg) {
+    .sb-sidenav {
+        width: $sb-sidenav-base-width;
+        transform: none;
+
+        &:hover,
+        &:focus-within {
+            width: $horizon-rail-expanded-width;
+            box-shadow: 0 .75rem 2rem -.5rem rgba($black, .35);
+        }
+
+        &:not(:hover):not(:focus-within) {
+            .sb-sidenav-menu-heading {
+                height: 1px;
+                margin: .75rem .75rem .5rem;
+                padding: 0;
+                overflow: hidden;
+                font-size: 0;
+                background-color: rgba($white, .14);
+            }
+
+            .sb-sidenav-menu-level-1 > .nav-link {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+                font-size: 0;
+
+                .sb-nav-link-icon {
+                    font-size: 1.1rem;
+                    width: 1.5rem;
+                    margin-right: 0;
+                }
+
+                .sb-sidenav-collapse-arrow {
+                    display: none;
+                }
+            }
+
+            .sb-sidenav-menu-nested {
+                display: none;
+            }
+        }
+    }
+}
