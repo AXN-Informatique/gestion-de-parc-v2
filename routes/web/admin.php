@@ -3,18 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\MaquettesController;
 use App\Http\Controllers\Admin\Profile\NotificationsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'index'])
     ->name('dashboard');
-
-// maquettes de refonte visuelle (local uniquement)
-if (app()->environment('local')) {
-    Route::get('maquettes', [MaquettesController::class, 'index'])->name('maquettes.index');
-    Route::get('maquettes/{theme}/{ecran}', [MaquettesController::class, 'show'])->name('maquettes.show');
-}
 
 // onglet « Notifications » du profil utilisateur
 Route::get('profil/notifications', NotificationsController::class)

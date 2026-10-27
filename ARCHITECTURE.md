@@ -4,12 +4,13 @@
 > Ces deux fichiers doivent être maintenus à jour lors de chaque modification significative de l'architecture.
 
 **Date de création**: 2025-10-10
-**Dernière mise à jour**: 2026-09-23
+**Dernière mise à jour**: 2026-10-27
 **Version**: 0.1.0-dev
 **Framework**: Laravel 13.7
 **PHP**: 8.4
 
 ## Changelog
+- **2026-10-27** : Thème Horizon intégré au back-office (branche `refonte-visuel`) ; échafaudage des maquettes retiré (`MaquettesController`, routes `maquettes.*` locales, layout `admin-maquette`, vues `admin/maquettes/`). Voir section Thème Horizon (back-office).
 - **2026-09-23 (suite)** : Dernier écran de la maquette « Console Parc AXN » resté en suspens — suivi du solde d'un contrat de maintenance (`admin/clients/{client}/contrats-maintenance/{contrat}/synthese`). La liste de définitions dense est remplacée par un gros chiffre + une jauge Bootstrap native (`.progress`), calculés à partir du seul mois le plus récent de `historiques_solde_contrat_maintenance` (jamais recalculés à la volée, cf. `CalculSyntheseContratMaintenance`) : `solde_debut_minutes` = budget du mois, `a_reporter_minutes` = solde restant. Rouge si `a_reporter_minutes` négatif (dépassement), pourcentage volontairement à 0 si le budget du mois est lui-même négatif ou nul (pas de division par une base négative). Détails secondaires (période, forfait, plafond…) redescendus en liste compacte sous la jauge. 3 tests Pest (`AdminContratMaintenanceSyntheseTest`) couvrant le cas normal, le dépassement et l'état vide (aucun mois calculé). Nettoyage : `<x-admin.filtre-statut>` (composant du 2026-09-18, filtre `actif`/`inactif`/`tous`) supprimé — le remplacement du booléen `actif` par l'archivage (`deleted_at`) sur clients/imprimantes/logiciels pendant le regroupement des migrations a rendu le composant orphelin (0 référence), chaque écran ayant depuis son propre filtre rapide adapté à son modèle métier (échéance de contrat, anomalies de licence…).
 - **2026-09-23** : Regroupement des migrations applicatives — la v2 repart d'une base vierge, l'historique incrémental des phases n'a plus lieu d'être. 59 fichiers `2026_09_*` ramenés à 9, par domaine : `create_referentiels_parc_tables`, `create_clients_tables`, `create_materiel_clients_tables`, `create_postes_tables`, `create_procedures_table`, `create_contrats_maintenance_tables`, `create_interventions_tables`, `add_gestion_parc_columns_to_packages_tables` (`users.legacy_intervenant_id`, `authentication_logs.identifiant_connexion`), `insert_gestion_parc_permissions`. Intégrés directement dans les `create` : l'archivage `deleted_at` (ex-`replace_actif_with_soft_deletes_on_*`), `demandes_interventions.validee_par_administrateur` nullable, la FK `interventions.contrat_maintenance_id` (`contrats_maintenance` désormais créée avant `interventions`). Supprimée car sans objet sur base vierge : `2026_09_23_100000_remove_editorial_pages_and_front_modules`. Schéma final vérifié identique (dump `mysqldump --no-data` avant/après). Migrations socle `2015_06_18_*` et `2025_10_10_*` inchangées. Toute base existante doit être recréée (`migrate:fresh`).
 - **2026-09-23** : Suppression du front public hérité du starter — l'application n'est plus qu'une administration (`/admin`) et un espace client (`/espace-client`). Packages retirés : `axn/laravel-editorial-pages` (module `/admin/pages`, routes `pages.*`, catch-all `/{page}`), `axn/laravel-menus`, `axn/laravel-seo-meta-fields`, `spatie/laravel-tags`, `axn/laravel-contact-form` (+ `spatie/laravel-honeypot`, `POST /contact`, `ContactController`, `App\Mail\ContactForm`), `axn/laravel-email-recipients-management`, `spatie/laravel-sitemap` (`GenerateSitemap`), `stevebauman/purify` (helper `clean()`, `PurifyHtml5Definition`) et leurs transitifs `has-links` / `has-youtube-videos`. Supprimés aussi : `HomeController` (la route `/` nommée `home` redirige vers `admin.dashboard` ; nom conservé car utilisé par `axn/laravel-users-access` et `axn/laravel-sb-admin`), `/accueil`, controllers `Pages\*` et `Admin\Pages\*`, `TestController` et routes dev `test` / `theme-preview` / `fonts-preview` (+ `resources/views/kitchen`), layout `layouts/app` et ses partials, vues `pages/` et `partials/`, SCSS/JS front (splide, tarteaucitron, fslightbox…), helpers `icon()` / `*SrcsetAttr()`, configs `pages` / `seo-meta-fields` / `contact-form` / `email-recipients` / `purify`, serveurs Glide `pages-*`, rôle « referenceur ». Les pages d'erreur publiques 401/402/403/404/419/429 étendent `layouts.errors.minimal` (section optionnelle `link`, clé `errors.back_home`). Nettoyage base : migration `2026_09_23_100000_remove_editorial_pages_and_front_modules` (drop `pages`, `page_contents`, `menus`, `links`, `youtube_videos`, `tags`, `taggables`, `email_recipient_*` ; retrait des permissions pages/menus/SEO/destinataires e-mail/actualités) ; migrations historiques `2024_09_05_*`, `2015_06_18_*_create_tag_tables` et `2026_08_11_*_remove_actualites` supprimées. Restent : Glide (`images`, `avatars`), Leaflet (réglages coordonnées), MediaLibrary, search-helpers. Voir sections Structure des Controllers, Modèles et Relations, Helpers, Routing.
@@ -434,6 +435,33 @@ Détecté en concevant l'écran « Logiciels » sur des données réelles : sur 
 **Piège évité (fuite de clé via le bouton copier)** : le composant `<x-btn-copy>` (blade-ui-kit-bootstrap) place la valeur à copier en clair dans un attribut `data-buk-copy-text`, lisible depuis l'inspecteur du navigateur même si le texte affiché est masqué. Le bouton copier n'est donc rendu que dans la branche où l'utilisateur a la permission `view license keys` — jamais à côté d'une valeur masquée.
 
 ---
+
+## Thème Horizon (back-office)
+
+### Entrées SASS
+
+- `resources/sass/admin/app.scss` : back-office avec le thème Horizon, compilé vers `assets/css/admin/app.css`. Trois points d'insertion dans `resources/sass/admin/horizon/` : `_bootstrap-variables.scss` (avant Bootstrap), `_sb-admin-variables.scss` (après Bootstrap, peut utiliser `$primary`…) et `_components.scss` (en fin de chaîne, il n'importe que les partiels de `horizon/components/`).
+- Les variables du projet dans `resources/sass/admin/bootstrap/_options.scss` et `_variables.scss` sont en `!default` : les variables Horizon étant posées avant Bootstrap, elles priment. Ne pas retirer les `!default`.
+- `resources/sass/espace-client/app.scss` : chaîne d'origine du back-office (sans Horizon), importée depuis `../admin/…`. Feuille dédiée à `layouts.espace-client` (`assets/css/espace-client/app.css`, pipeline `webpack.mix.js`), isolée pour que l'espace client ne subisse pas les variables et composants Horizon.
+
+### Rail de navigation
+
+`horizon/components/_sidenav.scss` : sur bureau (lg+), le menu est un rail d'icônes (`$sb-sidenav-base-width`) qui se déploie en surimpression au survol ou au focus (`:hover`, `:focus-within`), sans décaler le contenu ni JavaScript. Chaque libellé de premier niveau doit être dans `<span class="sb-nav-link-label">` (`resources/views/layouts/partials/admin/menu*.blade.php`) : replié, il est masqué visuellement (technique visually-hidden) mais reste lu par les lecteurs d'écran. Un lien de menu sans `sb-nav-link-label` serait sans nom accessible en mode replié.
+
+### Composant `<x-clients.listing-card>`
+
+`resources/views/components/clients/listing-card.blade.php`, styles `horizon/components/_listing-card.scss`. Carte des écrans liste (clients, domaines du client et archives, référentiel parc, accès utilisateurs) : le slot reçoit le formulaire de recherche et le tableau. Props : `items` et `action` (obligatoires), `perPageSelect` et `perPage` (optionnelles). Règles : le pied (« Affichage de X à Y sur Z » et pagination) n'apparaît que si `items` est un paginator ; le sélecteur « par page » n'apparaît que si le total dépasse la plus petite option. Classes d'éléments : `listing-card__name` (nom tronqué sur une ligne), `listing-card__date` (chiffres à chasse fixe), `listing-card__footer-start`.
+
+### Surcharges de vues de packages
+
+À comparer avec la version du package lors d'une montée de version de `axn/laravel-sb-admin` ou `axn/laravel-users-access` :
+
+- `resources/views/vendor/sb-admin/layout-auth.blade.php` (layout des pages de connexion, charge `assets/css/admin/app.css`).
+- `resources/views/vendor/users-access/admin/access/` : `roles/list.blade.php`, `users/list.blade.php`, `users/archives.blade.php`, `users/partials/list-table.blade.php`, `users/partials/archives-table.blade.php`.
+
+### Statistiques du tableau de bord
+
+`app/Services/Dashboard/StatistiquesDemandesInterventions.php` (classe `final`) : agrégats des demandes d'intervention tous clients confondus, histogramme mensuel (`NOMBRE_MOIS_HISTOGRAMME`) et répartition par état (`NOMBRE_ETATS_DETAILLES` états détaillés, le reste sous « Autres »). Une requête agrégée (`GROUP BY`) par méthode, libellés d'état par jointure sur `listes`.
 
 ## Providers et Configuration
 
