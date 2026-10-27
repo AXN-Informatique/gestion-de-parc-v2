@@ -39,3 +39,30 @@ $touch-target: 2.75rem;
         }
     }
 }
+
+// Groupes de boutons d'en-tête de carte et boutons-liens : même règle que les
+// en-têtes de page (retour à la ligne, boutons autonomes) pour ne rien dépasser
+@include media-breakpoint-down(md) {
+    .card-section-header > .btn-group {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: .5rem;
+
+        > .btn {
+            margin-left: 0;
+            border-radius: var(--#{$prefix}btn-border-radius);
+        }
+    }
+
+    .btn-link {
+        white-space: normal;
+        text-align: start;
+    }
+}
+
+// Le texte .visually-hidden (position: absolute) des en-têtes de colonne
+// échappait au conteneur défilant, non positionné, et prolongeait le
+// défilement de la carte puis de la page ; relative le garde dans le tableau
+.table-responsive {
+    position: relative;
+}
