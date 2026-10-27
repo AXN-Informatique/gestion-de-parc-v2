@@ -75,3 +75,16 @@ it('filtre les demandes terminées', function (): void {
         ->assertSee('Demande terminée')
         ->assertDontSee('Demande sans état');
 });
+
+it('affiche l’état d’une demande en pastille, sans marqueur de démonstration', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    $etat = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'En cours']);
+    DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande pastillée', 'etat_id' => $etat->id]);
+
+    $this->get(route('admin.clients.demandes-interventions.list', $client))
+        ->assertSuccessful()
+        ->assertSee('<span class="status-dot">En cours</span>', false)
+        ->assertDontSee('Démo');
+});

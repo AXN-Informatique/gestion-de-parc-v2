@@ -2,12 +2,12 @@
      contexte « intervention » et `clt_tache_fichier_telechargement.php`). Même
      structure que les fichiers de la demande, sur une collection et un disque
      distincts. --}}
-<div class="card card-outline card-primary mt-3">
-    <div class="card-header">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">
             <i class="fa-light fa-paperclip"></i> Fichiers joints au compte-rendu
-            <span class="badge text-bg-secondary">{{ $fichiers->count() }}</span>
         </h2>
+        <span class="card-meta">{{ $fichiers->count() }} au total</span>
     </div>
     <div class="card-body">
         <div class="table-responsive">

@@ -3,12 +3,12 @@
      « Fichiers attachés » de `clt_tache.php`). Les popups sont remplacées par
      des formulaires dépliants Bootstrap 5 : plus de fenêtre détachée, donc plus
      de page échappant au contrôle d'accès du domaine. --}}
-<div class="card card-outline card-primary mt-3">
-    <div class="card-header">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">
             <i class="fa-light fa-paperclip"></i> Fichiers joints à la demande
-            <span class="badge text-bg-secondary">{{ $fichiers->count() }}</span>
         </h2>
+        <span class="card-meta">{{ $fichiers->count() }} au total</span>
     </div>
     <div class="card-body">
         <div class="table-responsive">

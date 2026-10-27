@@ -1,6 +1,7 @@
-<div class="card card-outline card-primary">
-    <div class="card-header">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">Compte-rendu</h2>
+        <span class="card-meta">Date, sujet, nature et texte de l’intervention</span>
     </div>
     <div class="card-body">
         <div class="row">
@@ -147,9 +148,10 @@
     </div><!-- .card-body -->
 </div><!-- .card -->
 
-<div class="card card-outline card-secondary mt-3">
-    <div class="card-header">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">Contrat de maintenance</h2>
+        <span class="card-meta">Rattachement et décompte</span>
     </div>
     <div class="card-body">
         <div class="row">

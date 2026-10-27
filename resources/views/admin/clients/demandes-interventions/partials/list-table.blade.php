@@ -5,11 +5,11 @@
                 <th scope="col" data-sortable-column="numero_ticket_client">N°</th>
                 <th scope="col" data-sortable-column="titre">Titre / n° d’affaire</th>
                 <th scope="col" data-sortable-column="date_demande">Demandée le</th>
-                <th scope="col">Âge</th>
+                <th scope="col" class="text-end">Âge</th>
                 <th scope="col">Matériel concerné</th>
                 <th scope="col">État</th>
-                <th scope="col">Comptes-rendus</th>
-                <th scope="col" data-sortable-column="duree_totale_minutes">Temps total</th>
+                <th scope="col" class="text-end">Comptes-rendus</th>
+                <th scope="col" class="text-end" data-sortable-column="duree_totale_minutes">Temps total</th>
                 <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
             </tr>
 
@@ -55,7 +55,7 @@
                 <tr>
                     <td>{{ $demande->numero_ticket_client ?: '—' }}</td>
                     <td>
-                        <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}">
+                        <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}" class="table-title">
                             {!! $demande->titre ? highlight_search($demande->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
                         </a>
                         @if ($demande->numero_affaire)
@@ -63,7 +63,7 @@
                         @endif
                     </td>
                     <td class="text-nowrap">{{ $demande->date_demande?->format('d/m/Y') ?: '—' }}</td>
-                    <td class="text-nowrap font-monospace">{{ $demande->ageCourt() }}</td>
+                    <td class="text-nowrap table-figure">{{ $demande->ageCourt() }}</td>
                     <td>
                         {{-- Relation polymorphique : le libellé dépend du modèle
                              rattaché (Poste/Imprimante portent `nom`, les
@@ -76,13 +76,13 @@
                     </td>
                     <td>
                         @if ($demande->etat)
-                            <span class="badge text-bg-secondary">{{ $demande->etat->libelle }}</span>
+                            <span class="status-dot">{{ $demande->etat->libelle }}</span>
                         @else
                             <span class="text-body-secondary">—</span>
                         @endif
                     </td>
-                    <td>{{ $demande->interventions_count }}</td>
-                    <td class="text-nowrap">{{ duree_heures_minutes($demande->duree_totale_minutes) }}</td>
+                    <td class="table-figure">{{ $demande->interventions_count }}</td>
+                    <td class="text-nowrap table-figure">{{ duree_heures_minutes($demande->duree_totale_minutes) }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-edit

@@ -1,12 +1,12 @@
 {{-- Temps passé par intervenant (legacy `t97_intervenant_tache`, bloc
      « intervenants » de `clt_tache.php`). Saisie rouverte le 2026-09-23 avec
      l'import du personnel AXN dans `users` (`intervenants:import`). --}}
-<div class="card card-outline card-primary mt-3">
-    <div class="card-header">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">
             <i class="fa-light fa-user-clock"></i> Temps passé
-            <span class="badge text-bg-secondary">{{ $intervenants->count() }}</span>
         </h2>
+        <span class="card-meta">{{ $intervenants->count() }} intervenant(s)</span>
     </div>
     <div class="card-body">
         <div class="table-responsive">
@@ -42,12 +42,12 @@
                             <td>
                                 <input type="number" name="duree_bureau_minutes" value="{{ $ligne->duree_bureau_minutes }}"
                                     form="form-maj-intervenant-{{ $ligne->id }}"
-                                    class="form-control form-control-sm" style="width: 6rem;" />
+                                    class="form-control form-control-sm input-duree" />
                             </td>
                             <td>
                                 <input type="number" name="duree_site_minutes" value="{{ $ligne->duree_site_minutes }}"
                                     form="form-maj-intervenant-{{ $ligne->id }}"
-                                    class="form-control form-control-sm" style="width: 6rem;" />
+                                    class="form-control form-control-sm input-duree" />
                             </td>
                             <td class="text-nowrap">{{ duree_heures_minutes($ligne->dureeMinutes()) }}</td>
                             <td class="text-end">
@@ -58,7 +58,7 @@
                                     </button>
                                 </div>
                             </td>
-                            <td class="text-end" style="width: 0;">
+                            <td class="text-end table-actions">
                                 <form action="{{ route('admin.clients.demandes-interventions.interventions.intervenants.destroy', [$client, $demande, $intervention, $ligne]) }}"
                                     method="POST" onsubmit="return confirm('Retirer ce temps d’intervenant ?');">
                                     @csrf

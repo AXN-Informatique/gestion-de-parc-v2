@@ -1,0 +1,17 @@
+//==============================================================================
+// Demande d'intervention (édition) : saisie des temps et colonne d'actions
+//------------------------------------------------------------------------------
+// Ce partiel ne porte que ce qui manque aux composants partagés (cartes, faits,
+// barre d'enregistrement, tableaux) pour les tableaux de comptes-rendus.
+//------------------------------------------------------------------------------
+
+// Saisie d'une durée en minutes dans une cellule de tableau
+.input-duree {
+    max-width: 7rem;
+}
+
+// Colonne d'actions : elle prend la largeur de son contenu, sans s'étirer
+.table-actions {
+    width: 1%;
+    white-space: nowrap;
+}

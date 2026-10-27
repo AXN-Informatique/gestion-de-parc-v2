@@ -31,6 +31,44 @@
 @endsection
 
 @section('content')
+    {{-- Faits clés de la demande : valeurs réelles uniquement --}}
+    <div class="card mb-3">
+        <div class="card-facts">
+            <div>
+                <div class="card-facts__label">Client</div>
+                <div class="card-facts__value">
+                    <a href="{{ route('admin.clients.edit', $client) }}" class="text-decoration-none">{{ $client->raison_sociale }}</a>
+                </div>
+            </div>
+            <div>
+                <div class="card-facts__label">État</div>
+                <div class="card-facts__value">
+                    @if ($demande->etat)
+                        <span class="status-dot">{{ $demande->etat->libelle }}</span>
+                    @else
+                        <span class="status-dot">Sans état</span>
+                    @endif
+                </div>
+            </div>
+            <div>
+                <div class="card-facts__label">Validation client</div>
+                <div class="card-facts__value">
+                    @if ($demande->validee_par_administrateur === true)
+                        <span class="status-dot status-dot--success">Validée</span>
+                    @elseif ($demande->validee_par_administrateur === false)
+                        <span class="status-dot status-dot--danger">Refusée</span>
+                    @else
+                        <span class="status-dot">Non lue</span>
+                    @endif
+                </div>
+            </div>
+            <div>
+                <div class="card-facts__label">Temps total</div>
+                <div class="card-facts__value">{{ duree_heures_minutes($demande->duree_totale_minutes) }}</div>
+            </div>
+        </div>
+    </div>
+
     <form action="{{ route('admin.clients.demandes-interventions.update', [$client, $demande]) }}" method="POST"
         accept-charset="UTF-8" novalidate>
         @csrf

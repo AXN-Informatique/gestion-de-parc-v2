@@ -153,3 +153,17 @@ it('retire un temps d’intervenant', function (): void {
 
     expect(IntervenantIntervention::find($ligne->id))->toBeNull();
 });
+
+it('affiche la saisie des durées dans la classe de largeur du thème, sans style inline', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    $demande = DemandeIntervention::factory()->for($client)->create();
+    $intervention = Intervention::factory()->for($demande)->create();
+    IntervenantIntervention::factory()->for($intervention)->create();
+
+    $this->get(route('admin.clients.demandes-interventions.interventions.edit', [$client, $demande, $intervention]))
+        ->assertSuccessful()
+        ->assertSee('class="form-control form-control-sm input-duree"', false)
+        ->assertDontSee('style="width: 6rem;"', false);
+});

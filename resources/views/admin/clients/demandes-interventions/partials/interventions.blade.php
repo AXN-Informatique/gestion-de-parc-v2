@@ -2,12 +2,12 @@
      boucle sur les interventions de la demande). Le détail de chaque
      compte-rendu a son propre écran : ce bloc n'est qu'un récapitulatif, comme
      le bloc « protocoles » de la fiche poste en Phase 3. --}}
-<div class="card card-outline card-primary mt-3">
-    <div class="card-header d-flex justify-content-between align-items-center">
+<div class="card mb-3">
+    <div class="card-header card-section-header">
         <h2 class="card-title h5 mb-0">
             <i class="fa-light fa-screwdriver-wrench"></i> Comptes-rendus d’intervention
-            <span class="badge text-bg-secondary">{{ $interventions->count() }}</span>
         </h2>
+        <span class="card-meta">{{ $interventions->count() }} au total</span>
         <div class="btn-group btn-group-sm" role="group">
             <a href="{!! route('admin.clients.demandes-interventions.interventions.list', [$client, $demande]) !!}"
                 class="btn btn-outline-secondary">
