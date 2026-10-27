@@ -1,11 +1,11 @@
 <div>
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="client-domain-drawer" aria-labelledby="client-domain-drawer-label" style="width: 460px;">
+    <div class="offcanvas offcanvas-end client-domain-drawer" tabindex="-1" id="client-domain-drawer" aria-labelledby="client-domain-drawer-label">
         <div class="offcanvas-header border-bottom">
-            <h5 class="offcanvas-title" id="client-domain-drawer-label">
+            <h2 class="offcanvas-title h5" id="client-domain-drawer-label">
                 @if ($definition)
                     <i class="fa-light fa-{{ $definition['icone'] }}"></i> {{ $definition['label'] }}
                 @endif
-            </h5>
+            </h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer" wire:click="fermer"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column">

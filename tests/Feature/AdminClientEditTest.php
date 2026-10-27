@@ -40,7 +40,65 @@ it('signale les demandes d’intervention sans état comme une alerte', function
     $this->get(route('admin.clients.edit', $client))
         ->assertSuccessful()
         ->assertSee('3 sans état')
-        ->assertSee('text-bg-warning', false);
+        ->assertSee('status-dot--warning', false)
+        ->assertSee('card-domain__icon--alert', false);
+});
+
+it('affiche les chiffres clés réels du client dans la colonne d’identité', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    DemandeIntervention::factory()->for($client)->count(4)->create();
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('<div class="card-facts__label">Demandes</div>', false)
+        ->assertSee('<div class="card-facts__value font-monospace">4</div>', false)
+        ->assertSee('<div class="card-facts__label">Sans état</div>', false)
+        ->assertSee('<div class="card-facts__label">Client depuis</div>', false);
+});
+
+it('n’affiche aucun marqueur de démonstration sur la fiche client', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    Poste::factory()->for($client)->create();
+    DemandeIntervention::factory()->for($client)->create();
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertDontSee('Démo')
+        ->assertDontSee('badge-demo');
+});
+
+it('affiche les erreurs de validation sous le champ concerné', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->from(route('admin.clients.edit', $client))
+        ->put(route('admin.clients.update', $client), [
+            'raison_sociale' => '',
+            'identifiant_connexion' => $client->identifiant_connexion,
+        ])
+        ->assertRedirect(route('admin.clients.edit', $client))
+        ->assertSessionHasErrors('raison_sociale');
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('class="form-control is-invalid"', false)
+        ->assertSee('invalid-feedback', false);
+});
+
+it('conserve le mot de passe actuel quand le champ est laissé vide', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+
+    $this->get(route('admin.clients.edit', $client))
+        ->assertSuccessful()
+        ->assertSee('Laisser vide pour conserver le mot de passe actuel.')
+        ->assertSee('name="mot_de_passe"', false);
 });
 
 it('replie les domaines sans donnée pour ce client', function (): void {
@@ -92,7 +150,7 @@ it('affiche le statut et les coordonnées du client dans le bandeau d’identit�
         ->assertSee('Client actif')
         ->assertSee('Tours')
         ->assertSee('0247000000')
-        ->assertSee('Client depuis '.$client->date_creation->format('Y'));
+        ->assertSee('<div class="card-facts__value">'.$client->date_creation->format('Y').'</div>', false);
 });
 
 it('liste les derniers événements du client dans l’historique récent', function (): void {
@@ -105,4 +163,16 @@ it('liste les derniers événements du client dans l’historique récent', func
         ->assertSuccessful()
         ->assertSee('Historique récent')
         ->assertSee('Panne imprimante étage 2');
+});
+
+it('affiche le formulaire partagé sur la création, sans colonne d’identité', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $this->get(route('admin.clients.create'))
+        ->assertSuccessful()
+        ->assertSee('Coordonnées')
+        ->assertSee('Validation de la gestion de parc')
+        ->assertSee('form-savebar', false)
+        ->assertDontSee('card-facts', false)
+        ->assertDontSee('Client depuis');
 });

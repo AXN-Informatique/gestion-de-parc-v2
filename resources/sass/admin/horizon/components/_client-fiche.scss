@@ -1,0 +1,45 @@
+//==============================================================================
+// Fiche client (édition) : identité, barre d'enregistrement, tiroir d'aperçu
+//------------------------------------------------------------------------------
+// Les composants partagés (cartes-domaines, faits, avatar, statut, sections de
+// formulaire) vivent dans _cards, _forms et _status ; ce partiel ne porte que
+// ce qui est propre à la fiche.
+//------------------------------------------------------------------------------
+
+// Le texte de l'identité peut rétrécir et couper la raison sociale longue
+.client-identity__text {
+    min-width: 0;
+}
+
+// Séparation entre l'identité et les faits clés de la colonne de gauche
+.sticky-identity .card-facts {
+    border-top: 1px solid $gray-200;
+}
+
+// Icône d'un domaine vide, dans la liste repliée (largeur fixe pour l'alignement)
+.client-domain-empty__icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    text-align: center;
+}
+
+// Tiroir d'aperçu : 460 px, sans jamais dépasser la largeur de l'écran
+.client-domain-drawer {
+    --#{$prefix}offcanvas-width: min(460px, 100vw);
+}
+
+// Barre d'enregistrement en bas de la colonne : reste visible pendant la saisie
+.form-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: $zindex-sticky;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .75rem 1.125rem;
+    background-color: $white;
+    border: 1px solid $gray-200;
+    border-radius: $border-radius-lg;
+}

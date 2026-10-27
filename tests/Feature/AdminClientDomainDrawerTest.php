@@ -41,6 +41,16 @@ it('affiche un aperçu des postes actifs du client à l’ouverture', function (
         ->assertDontSee('PC-ARCHIVE-03');
 });
 
+it('titre le tiroir au niveau 2 de la hiérarchie, sans sauter de niveau', function (): void {
+    $client = Client::factory()->create();
+    Poste::factory()->for($client)->create(['nom' => 'PC-COMPTA-01']);
+
+    Livewire::test(ClientDomainDrawer::class, ['client' => $client])
+        ->call('ouvrir', 'postes')
+        ->assertSeeHtml('<h2 class="offcanvas-title h5" id="client-domain-drawer-label">')
+        ->assertDontSeeHtml('<h5 class="offcanvas-title"');
+});
+
 it('filtre l’aperçu par la recherche', function (): void {
     $client = Client::factory()->create();
     Poste::factory()->for($client)->create(['nom' => 'PC-COMPTA-01']);
