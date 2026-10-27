@@ -1,0 +1,207 @@
+//==============================================================================
+// Maquette fiche client « sommaire » — styles propres à la variante (préfixe .fiche-sommaire)
+//------------------------------------------------------------------------------
+
+// Mise en page : rail (identité + sommaire) à gauche dès lg, une colonne en dessous
+.fiche-sommaire {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    // Hauteur du topnav (+ marge) : sert au collage et aux ancres
+    --fiche-sommaire-offset: #{$sb-topnav-base-height};
+
+    @include media-breakpoint-up(lg) {
+        grid-template-columns: 17rem minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+        --fiche-sommaire-offset: #{$sb-topnav-base-height + 1rem};
+    }
+}
+
+// Sous lg le rail disparaît de la mise en page : identité puis barre de pastilles
+// deviennent des enfants directs de la grille, la barre collée sous le topnav.
+.fiche-sommaire__rail {
+    display: contents;
+
+    @include media-breakpoint-up(lg) {
+        display: block;
+        position: sticky;
+        top: var(--fiche-sommaire-offset);
+        max-height: calc(100vh - var(--fiche-sommaire-offset) - 1rem);
+        overflow-y: auto;
+    }
+}
+
+.fiche-sommaire__identity {
+    @include media-breakpoint-up(lg) {
+        margin-bottom: 1rem;
+    }
+}
+
+.fiche-sommaire__main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    // Empêche le formulaire large d'élargir la colonne
+    min-width: 0;
+}
+
+// Sommaire : liste verticale (lg) ou pastilles défilantes (mobile)
+.fiche-sommaire__nav {
+    position: sticky;
+    top: $sb-topnav-base-height;
+    z-index: $zindex-sticky;
+    min-width: 0;
+    padding: .5rem 0;
+    background-color: $white;
+    border-bottom: 1px solid $gray-200;
+
+    @include media-breakpoint-up(lg) {
+        position: static;
+        padding: .5rem;
+        background-color: $white;
+        border: 1px solid $gray-200;
+        border-radius: $border-radius-lg;
+    }
+}
+
+.fiche-sommaire__list {
+    display: flex;
+    gap: .375rem;
+    margin: 0;
+    padding: 0 .5rem;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    @include media-breakpoint-up(lg) {
+        flex-direction: column;
+        gap: .125rem;
+        padding: 0;
+        overflow: visible;
+    }
+}
+
+.fiche-sommaire__link {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding: .375rem .75rem;
+    border-radius: 2rem;
+    font-size: $font-size-sm;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--#{$prefix}body-color);
+    background-color: $gray-100;
+
+    &:hover {
+        color: $horizon-navy;
+        background-color: $gray-200;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--#{$prefix}primary);
+        outline-offset: 2px;
+    }
+
+    &[aria-current="location"] {
+        font-weight: 600;
+        color: var(--#{$prefix}primary-text-emphasis);
+        background-color: var(--#{$prefix}primary-bg-subtle);
+    }
+
+    @include media-breakpoint-up(lg) {
+        white-space: normal;
+        border-radius: $border-radius;
+        background-color: transparent;
+    }
+}
+
+.fiche-sommaire__label {
+    flex: 1 1 auto;
+}
+
+.fiche-sommaire__count {
+    flex-shrink: 0;
+    min-width: 1.5rem;
+    padding: .05rem .45rem;
+    border-radius: 1rem;
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: $horizon-navy;
+    background-color: $gray-200;
+
+    &--alert {
+        color: $horizon-navy;
+        background-color: var(--#{$prefix}warning-bg-subtle);
+    }
+}
+
+// Sections ancrées : l'ancre ne passe pas sous le topnav (ni sous la barre mobile)
+.fiche-sommaire__ancre {
+    scroll-margin-top: calc(var(--fiche-sommaire-offset) + 4rem);
+
+    @include media-breakpoint-up(lg) {
+        scroll-margin-top: var(--fiche-sommaire-offset);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.fiche-sommaire) {
+        scroll-behavior: smooth;
+    }
+}
+
+.fiche-sommaire__titre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-bottom: .75rem;
+    color: $horizon-navy;
+}
+
+// Cartes de domaines en grille compacte
+.fiche-sommaire__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: .75rem;
+}
+
+// Domaines sans données : une ligne discrète par domaine
+.fiche-sommaire__vides {
+    display: grid;
+    gap: .25rem 1.5rem;
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: $font-size-sm;
+    color: var(--#{$prefix}secondary-color);
+
+    @include media-breakpoint-up(md) {
+        grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    }
+
+    li {
+        display: flex;
+        align-items: baseline;
+        gap: .5rem;
+        min-width: 0;
+    }
+
+    a {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fiche-sommaire__link {
+        transition: background-color .15s ease-out, color .15s ease-out;
+    }
+}

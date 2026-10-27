@@ -1,0 +1,124 @@
+//==============================================================================
+// Maquette fiche client « onglets » — styles propres à la variante (préfixe .fiche-onglets)
+//------------------------------------------------------------------------------
+
+// Identité compacte : avatar, statut et trois chiffres clés sur une ligne
+.fiche-onglets__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+
+    dt {
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    dd {
+        margin: .15rem 0 0;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: $horizon-navy;
+    }
+}
+
+// Carte à onglets : la rangée d'onglets fait office d'en-tête et défile sur mobile
+.fiche-onglets {
+    // Sans cela le contenu large (formulaire) élargirait la carte
+    min-width: 0;
+}
+
+.fiche-onglets__nav-wrap {
+    padding: 0 1rem;
+    border-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.fiche-onglets__nav {
+    flex-wrap: nowrap;
+    border-bottom: 0;
+    margin-bottom: -1px;
+
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .875rem 1rem;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--#{$prefix}secondary-color);
+        background: transparent;
+
+        &:hover {
+            color: $horizon-navy;
+            border-bottom-color: $gray-300;
+        }
+
+        &.active {
+            font-weight: 600;
+            color: $horizon-navy;
+            border-bottom-color: $primary;
+            background: transparent;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary;
+            outline-offset: -2px;
+        }
+    }
+}
+
+.fiche-onglets__body {
+    padding: 1.25rem;
+}
+
+.fiche-onglets__title {
+    margin: 0 0 .75rem;
+    font-size: $font-size-base;
+    font-weight: 600;
+    color: $horizon-navy;
+}
+
+.fiche-onglets__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    padding: 1.25rem 1.25rem 0;
+
+    h2 {
+        margin: 0;
+        font-size: $font-size-base;
+        font-weight: 600;
+        color: $horizon-navy;
+    }
+
+    .card-meta {
+        font-size: $font-size-sm;
+        color: var(--#{$prefix}secondary-color);
+    }
+}
+
+// Pied de carte : barre d'enregistrement collée en bas, visible sur les onglets de saisie
+.fiche-onglets__savebar {
+    border-top: 1px solid $gray-200;
+    border-radius: 0 0 $card-border-radius $card-border-radius;
+}
+
+// Sur la vue d'ensemble aucun onglet de saisie n'est actif : pas de barre d'enregistrement
+.fiche-onglets__form:not(:has(.tab-pane.active)) {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fiche-onglets .tab-pane.fade {
+        transition: none;
+    }
+}
