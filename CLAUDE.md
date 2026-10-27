@@ -30,6 +30,7 @@ docker compose exec app php artisan test --compact --filter=nomDuTest
 - Services dans `app/Services/` ; breadcrumbs par fonctionnalité dans `breadcrumbs/` (diglactic/laravel-breadcrumbs).
 - Les fonctionnalités viennent surtout des packages AXN (`vendor/axn/`) ; leurs vues se surchargent dans `resources/views/vendor/{package}/`.
 - Assets : pipelines dans `webpack.mix.js` ; FontAwesome Pro 7 (styles Light + Brands seulement) ; images à la volée via Glide (`php artisan glide:key-generate`).
+- SASS : deux entrées — `resources/sass/admin/app.scss` (back-office, thème Horizon dans `resources/sass/admin/horizon/`) et `resources/sass/espace-client/app.scss` (espace client, chaîne d’origine isolée) ; détails dans ARCHITECTURE.md, section « Thème Horizon ».
 - Localisation : français par défaut ; traductions Laravel maintenues par `laravel-lang/common` (script `lang:update` au composer update).
 
 ## Conventions bloquantes
