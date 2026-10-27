@@ -47,3 +47,22 @@ it('affiche « non renseigné » pour un site ou un chemin réseau absent', func
         ->assertSuccessful()
         ->assertSeeInOrder(['Imprimante sans site', '— non renseigné', '— non renseigné', '— non renseigné']);
 });
+
+it('affiche le pied commun sur la liste et sur les archives des imprimantes', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    Imprimante::factory()->for($client)->create(['nom' => 'Imprimante témoin']);
+    Imprimante::factory()->for($client)->trashed()->create(['nom' => 'Imprimante archivée témoin']);
+
+    $this->get(route('admin.clients.imprimantes.list', $client))
+        ->assertSuccessful()
+        ->assertSee('class="card listing-card"', false)
+        ->assertSee('title="Imprimante témoin"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
+
+    $this->get(route('admin.clients.imprimantes.archives', $client))
+        ->assertSuccessful()
+        ->assertSee('title="Imprimante archivée témoin"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
+});

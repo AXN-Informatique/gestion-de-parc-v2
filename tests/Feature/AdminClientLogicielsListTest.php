@@ -103,3 +103,24 @@ it('regroupe les licences d’un même logiciel sous un seul en-tête', function
 
     expect(substr_count($response->getContent(), 'scope="colgroup"'))->toBe(1);
 });
+
+it('affiche le pied commun sur la liste et sur les archives des logiciels', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    $logiciel = Logiciel::factory()->create(['nom' => 'Logiciel témoin']);
+
+    ClientLogiciel::factory()->for($client)->create(['logiciel_id' => $logiciel->id]);
+    ClientLogiciel::factory()->for($client)->trashed()->create(['logiciel_id' => $logiciel->id]);
+
+    $this->get(route('admin.clients.logiciels.list', $client))
+        ->assertSuccessful()
+        ->assertSee('class="card listing-card"', false)
+        ->assertSee('title="Logiciel témoin"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
+
+    $this->get(route('admin.clients.logiciels.archives', $client))
+        ->assertSuccessful()
+        ->assertSee('class="card listing-card"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
+});

@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Nom</th>
@@ -32,7 +32,7 @@
             @forelse ($utilisateurs as $utilisateur)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.utilisateurs.edit', [$client, $utilisateur]) !!}">
+                        <a href="{!! route('admin.clients.utilisateurs.edit', [$client, $utilisateur]) !!}" class="table-title listing-card__name" title="{{ $utilisateur->nom }}">
                             {!! highlight_search($utilisateur->nom, $search, 'nom') !!}
                         </a>
                     </td>

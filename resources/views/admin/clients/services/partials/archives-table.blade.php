@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Nom du service</th>
@@ -19,8 +19,8 @@
         <tbody class="align-middle">
             @forelse ($services as $service)
                 <tr class="text-body-secondary">
-                    <td>{!! highlight_search($service->nom, $search, 'nom') !!}</td>
-                    <td>{{ $service->deleted_at?->isoFormat('LLL') }}</td>
+                    <td><span class="listing-card__name" title="{{ $service->nom }}">{!! highlight_search($service->nom, $search, 'nom') !!}</span></td>
+                    <td class="text-nowrap listing-card__date">{{ $service->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

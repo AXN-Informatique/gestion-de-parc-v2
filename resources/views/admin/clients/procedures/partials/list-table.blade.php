@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="titre">Titre</th>
@@ -33,19 +33,19 @@
             @forelse ($procedures as $procedure)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.procedures.edit', [$client, $procedure]) !!}">
+                        <a href="{!! route('admin.clients.procedures.edit', [$client, $procedure]) !!}" class="table-title listing-card__name" title="{{ $procedure->titre }}">
                             {!! highlight_search($procedure->titre, $search, 'titre') !!}
                         </a>
                     </td>
                     <td>
                         @if ($procedure->visible_client)
-                            <i class="fa-light fa-check text-success" title="Visible par le client"></i>
+                            <span class="status-dot status-dot--success">Visible client</span>
                         @else
-                            <i class="fa-light fa-xmark text-body-secondary" title="Interne AXN"></i>
+                            <span class="status-dot">Interne AXN</span>
                         @endif
                     </td>
-                    <td>{{ $procedure->date_creation?->format('d/m/Y') ?: '—' }}</td>
-                    <td>{{ $procedure->date_revision?->format('d/m/Y') ?: '—' }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $procedure->date_creation?->format('d/m/Y') ?: '—' }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $procedure->date_revision?->format('d/m/Y') ?: '—' }}</td>
                     <td>{{ $procedure->fichiers_count }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">

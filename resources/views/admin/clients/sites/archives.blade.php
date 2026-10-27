@@ -16,25 +16,11 @@
 
 @section('content')
     <div id="clients-sites-archives-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.clients.sites.archives', $client)">
-            @include('admin.clients.sites.partials.archives-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($sites instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $sites->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.sites.archives', $client)"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $sites->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$sites" :action="route('admin.clients.sites.archives', $client)" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.sites.archives', $client)">
+                @include('admin.clients.sites.partials.archives-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #clients-sites-archives-content-wrapper -->
 @endsection
 

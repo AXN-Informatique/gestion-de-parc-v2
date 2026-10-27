@@ -21,25 +21,11 @@
 
 @section('content')
     <div id="procedures-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.clients.procedures.list', $client)">
-            @include('admin.clients.procedures.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($procedures instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $procedures->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.procedures.list', $client)"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $procedures->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$procedures" :action="route('admin.clients.procedures.list', $client)" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.procedures.list', $client)">
+                @include('admin.clients.procedures.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #procedures-list-content-wrapper -->
 @endsection
 

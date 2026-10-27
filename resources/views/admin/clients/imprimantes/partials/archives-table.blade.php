@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Imprimante</th>
@@ -46,7 +46,7 @@
             @forelse ($imprimantes as $imprimante)
                 <tr class="text-body-secondary">
                     <td>
-                        <span class="fw-semibold">{!! highlight_search($imprimante->nom, $search, 'nom') !!}</span>
+                        <span class="fw-semibold listing-card__name" title="{{ $imprimante->nom }}">{!! highlight_search($imprimante->nom, $search, 'nom') !!}</span>
                         <div class="small">{{ $imprimante->modeleImprimante?->libelleComplet() ?: '—' }}</div>
                     </td>
                     <td>
@@ -70,7 +70,7 @@
                             <span class="fst-italic">— non renseigné</span>
                         @endif
                     </td>
-                    <td>{{ $imprimante->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $imprimante->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="logiciel_nom">Logiciel</th>
@@ -47,7 +47,7 @@
                 @endif
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.logiciels.edit', [$client, $clientLogiciel]) !!}" class="fw-semibold text-decoration-none">
+                        <a href="{!! route('admin.clients.logiciels.edit', [$client, $clientLogiciel]) !!}" class="table-title listing-card__name" title="{{ $clientLogiciel->logiciel?->nom }}">
                             {!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}
                         </a>
                         <div class="small text-body-secondary">{{ $clientLogiciel->logiciel?->editeur?->libelle ?: '—' }}</div>
@@ -78,9 +78,9 @@
                         @php $conformite = $clientLogiciel->conformite(); @endphp
                         <span class="font-monospace">{{ $clientLogiciel->postes_count }} / {{ $clientLogiciel->nombre_licences ?? '—' }}</span>
                         @if ($conformite === 'depassement')
-                            <span class="badge rounded-pill text-bg-danger">dépassement</span>
+                            <span class="status-dot status-dot--danger ms-2">dépassement</span>
                         @elseif ($conformite === 'jamais_installee')
-                            <span class="badge rounded-pill text-bg-warning">jamais installée</span>
+                            <span class="status-dot status-dot--warning ms-2">jamais installée</span>
                         @endif
                     </td>
                     <td class="text-end">

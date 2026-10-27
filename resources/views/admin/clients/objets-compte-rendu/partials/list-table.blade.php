@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="libelle">Désignation</th>
@@ -19,7 +19,7 @@
             @forelse ($objetsCompteRendu as $objetCompteRendu)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.objets-compte-rendu.edit', [$client, $objetCompteRendu]) !!}">
+                        <a href="{!! route('admin.clients.objets-compte-rendu.edit', [$client, $objetCompteRendu]) !!}" class="table-title listing-card__name" title="{{ $objetCompteRendu->libelle }}">
                             {!! highlight_search($objetCompteRendu->libelle, $search, 'libelle') !!}
                         </a>
                     </td>

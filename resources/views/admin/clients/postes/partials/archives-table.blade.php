@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Nom du poste</th>
@@ -63,7 +63,7 @@
         <tbody class="align-middle">
             @forelse ($postes as $poste)
                 <tr class="text-body-secondary">
-                    <td>{!! highlight_search($poste->nom, $search, 'nom') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $poste->nom }}">{!! highlight_search($poste->nom, $search, 'nom') !!}</span></td>
                     <td>{{ $poste->modelePoste?->libelleComplet() }}</td>
                     <td>{!! highlight_search($poste->numero_serie, $search, 'numero_serie') !!}</td>
                     <td>{{ $poste->site?->nom }}</td>
@@ -74,7 +74,7 @@
                             <div>{{ $utilisateur->nomComplet() }}</div>
                         @endforeach
                     </td>
-                    <td>{{ $poste->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $poste->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

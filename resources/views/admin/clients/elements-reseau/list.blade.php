@@ -26,25 +26,11 @@
 
 @section('content')
     <div id="clients-elements-reseau-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.clients.elements-reseau.list', $client)">
-            @include('admin.clients.elements-reseau.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($elementsReseau instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $elementsReseau->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.elements-reseau.list', $client)"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $elementsReseau->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$elementsReseau" :action="route('admin.clients.elements-reseau.list', $client)" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.elements-reseau.list', $client)">
+                @include('admin.clients.elements-reseau.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #clients-elements-reseau-list-content-wrapper -->
 @endsection
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Client;
+use App\Models\Poste;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,4 +38,23 @@ it('affiche des libellés traduits sur les boutons de recherche avancée et de r
         ->assertSuccessful()
         ->assertSee(trans('search-helpers::search.advanced'), false)
         ->assertDontSee('search-helpers::', false);
+});
+
+it('affiche le pied commun sur la liste et sur les archives des postes', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $client = Client::factory()->create();
+    Poste::factory()->for($client)->create(['nom' => 'Poste témoin']);
+    Poste::factory()->for($client)->trashed()->create(['nom' => 'Poste archivé témoin']);
+
+    $this->get(route('admin.clients.postes.list', $client))
+        ->assertSuccessful()
+        ->assertSee('class="card listing-card"', false)
+        ->assertSee('title="Poste témoin"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
+
+    $this->get(route('admin.clients.postes.archives', $client))
+        ->assertSuccessful()
+        ->assertSee('title="Poste archivé témoin"', false)
+        ->assertSee('Affichage de 1 à 1 sur 1');
 });

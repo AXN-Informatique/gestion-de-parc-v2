@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="numero_contrat">N° de contrat</th>
@@ -48,16 +48,16 @@
             @forelse ($contratsMaintenance as $contratMaintenance)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]) !!}">
+                        <a href="{!! route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]) !!}" class="table-title listing-card__name" title="{{ $contratMaintenance->numero_contrat }}">
                             {!! highlight_search($contratMaintenance->numero_contrat, $search, 'numero_contrat') !!}
                         </a>
                     </td>
                     <td>{!! highlight_search($contratMaintenance->intitule, $search, 'intitule') !!}</td>
                     <td>{{ $contratMaintenance->type?->libelle }}</td>
-                    <td class="text-nowrap">{{ $contratMaintenance->date_debut?->format('d/m/Y') }}</td>
-                    <td class="text-nowrap">{{ $contratMaintenance->date_fin?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $contratMaintenance->date_debut?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $contratMaintenance->date_fin?->format('d/m/Y') }}</td>
                     <td class="text-nowrap">{{ duree_heures_minutes($contratMaintenance->duree_forfait_minutes) }}</td>
-                    <td>{{ $contratMaintenance->etat?->libelle }}</td>
+                    <td class="text-nowrap"><span class="status-dot">{{ $contratMaintenance->etat?->libelle }}</span></td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <a href="{!! route('admin.clients.contrats-maintenance.synthese', [$client, $contratMaintenance]) !!}"

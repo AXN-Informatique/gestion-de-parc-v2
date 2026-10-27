@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="libelle">Libellé</th>
@@ -26,7 +26,7 @@
         <tbody class="align-middle">
             @forelse ($elementsReseau as $elementReseau)
                 <tr class="text-body-secondary">
-                    <td>{!! highlight_search($elementReseau->libelle, $search, 'libelle') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $elementReseau->libelle }}">{!! highlight_search($elementReseau->libelle, $search, 'libelle') !!}</span></td>
                     {{-- Donnée chiffrée : comme le legacy, qui la masquait par
                          défaut derrière un bouton « Afficher les données de la
                          liste », elle n'est lisible que sur la fiche. --}}
@@ -37,7 +37,7 @@
                         @endif
                     </td>
                     <td>{!! highlight_search($elementReseau->adresse_ip, $search, 'adresse_ip') !!}</td>
-                    <td>{{ $elementReseau->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $elementReseau->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

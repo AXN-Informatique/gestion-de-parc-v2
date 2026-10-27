@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Imprimante</th>
@@ -45,7 +45,7 @@
             @forelse ($imprimantes as $imprimante)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.imprimantes.edit', [$client, $imprimante]) !!}" class="fw-semibold text-decoration-none">
+                        <a href="{!! route('admin.clients.imprimantes.edit', [$client, $imprimante]) !!}" class="table-title listing-card__name" title="{{ $imprimante->nom }}">
                             {!! highlight_search($imprimante->nom, $search, 'nom') !!}
                         </a>
                         <div class="small text-body-secondary">{{ $imprimante->modeleImprimante?->libelleComplet() ?: '—' }}</div>

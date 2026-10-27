@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="libelle">Désignation</th>
@@ -19,8 +19,8 @@
         <tbody class="align-middle">
             @forelse ($objetsCompteRendu as $objetCompteRendu)
                 <tr class="text-body-secondary">
-                    <td>{!! highlight_search($objetCompteRendu->libelle, $search, 'libelle') !!}</td>
-                    <td>{{ $objetCompteRendu->deleted_at?->isoFormat('LLL') }}</td>
+                    <td><span class="listing-card__name" title="{{ $objetCompteRendu->libelle }}">{!! highlight_search($objetCompteRendu->libelle, $search, 'libelle') !!}</span></td>
+                    <td class="text-nowrap listing-card__date">{{ $objetCompteRendu->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

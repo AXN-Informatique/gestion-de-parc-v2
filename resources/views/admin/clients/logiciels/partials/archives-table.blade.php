@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="logiciel_nom">Logiciel</th>
@@ -47,7 +47,7 @@
                 @endif
                 <tr class="text-body-secondary">
                     <td>
-                        <span class="fw-semibold">{!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}</span>
+                        <span class="fw-semibold listing-card__name" title="{{ $clientLogiciel->logiciel?->nom }}">{!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}</span>
                         <div class="small">{{ $clientLogiciel->logiciel?->editeur?->libelle ?: '—' }}</div>
                     </td>
                     <td>
@@ -71,7 +71,7 @@
                     <td>
                         <span class="font-monospace">{{ $clientLogiciel->postes_count }} / {{ $clientLogiciel->nombre_licences ?? '—' }}</span>
                     </td>
-                    <td>{{ $clientLogiciel->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $clientLogiciel->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

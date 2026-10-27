@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="libelle">Libellé</th>
@@ -26,7 +26,7 @@
             @forelse ($elementsReseau as $elementReseau)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.elements-reseau.edit', [$client, $elementReseau]) !!}">
+                        <a href="{!! route('admin.clients.elements-reseau.edit', [$client, $elementReseau]) !!}" class="table-title listing-card__name" title="{{ $elementReseau->libelle }}">
                             {!! highlight_search($elementReseau->libelle, $search, 'libelle') !!}
                         </a>
                     </td>

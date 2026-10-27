@@ -26,25 +26,11 @@
 
 @section('content')
     <div id="clients-elements-telecom-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.clients.elements-telecom.list', $client)">
-            @include('admin.clients.elements-telecom.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($elementsTelecom instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $elementsTelecom->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.elements-telecom.list', $client)"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $elementsTelecom->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$elementsTelecom" :action="route('admin.clients.elements-telecom.list', $client)" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.elements-telecom.list', $client)">
+                @include('admin.clients.elements-telecom.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #clients-elements-telecom-list-content-wrapper -->
 @endsection
 
