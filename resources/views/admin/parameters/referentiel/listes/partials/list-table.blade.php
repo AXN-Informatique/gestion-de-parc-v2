@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="famille">Famille</th>
@@ -30,7 +30,7 @@
             @forelse ($listes as $liste)
                 <tr>
                     <td>{{ $liste->famille->libelle() }}</td>
-                    <td>{!! highlight_search($liste->libelle, $search, 'libelle') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $liste->libelle }}">{!! highlight_search($liste->libelle, $search, 'libelle') !!}</span></td>
                     <td><code>{{ $liste->code }}</code></td>
                     <td>{{ $liste->ordre }}</td>
                     <td class="text-end">

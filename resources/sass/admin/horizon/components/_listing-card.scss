@@ -1,14 +1,12 @@
 //==============================================================================
-// Listes (clients et domaines du client) : carte du tableau, nom tronqué,
+// Listes (clients, domaines du client, référentiel parc, recherche de postes, journal) : carte du tableau, nom tronqué,
 // dates alignées, pied commun
 //------------------------------------------------------------------------------
 // Classe principale : .listing-card (composant x-clients.listing-card).
-// .clients-list reste un alias pour l'écran liste des clients, déjà en place.
 // Le tableau lui-même reste celui de components/_tables.
 //------------------------------------------------------------------------------
 
-.listing-card,
-.clients-list {
+.listing-card {
     // Coins de la carte nets autour de l'en-tête de tableau
     overflow: hidden;
 

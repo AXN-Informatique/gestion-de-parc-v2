@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="marque_libelle">Marque</th>
@@ -23,8 +23,8 @@
                 <tr class="text-body-secondary">
                     <td>{{ $modelePoste->marque_libelle }}</td>
                     <td>{{ $modelePoste->type_libelle }}</td>
-                    <td>{!! highlight_search($modelePoste->modele, $search, 'modele') !!}</td>
-                    <td>{{ $modelePoste->deleted_at?->isoFormat('LLL') }}</td>
+                    <td><span class="listing-card__name" title="{{ $modelePoste->modele }}">{!! highlight_search($modelePoste->modele, $search, 'modele') !!}</span></td>
+                    <td class="text-nowrap listing-card__date">{{ $modelePoste->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore :hide-text="true"

@@ -81,7 +81,7 @@
 </div>
 
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="client_raison_sociale">Client</th>
@@ -95,9 +95,9 @@
         <tbody class="align-middle">
             @forelse ($postes as $poste)
                 <tr @class(['text-body-secondary' => ! $poste->actif])>
-                    <td>{{ $poste->client_raison_sociale }}</td>
+                    <td><span class="listing-card__name" title="{{ $poste->client_raison_sociale }}">{{ $poste->client_raison_sociale }}</span></td>
                     <td>
-                        <a href="{!! route('admin.clients.postes.edit', [$poste->client_id, $poste]) !!}">
+                        <a href="{!! route('admin.clients.postes.edit', [$poste->client_id, $poste]) !!}" class="table-title listing-card__name" title="{{ $poste->nom ?: 'Poste n° '.$poste->id }}">
                             {{ $poste->nom ?: 'Poste n° '.$poste->id }}
                         </a>
                     </td>

@@ -79,28 +79,11 @@
             </a>
         </div>
 
-        <div class="card clients-list">
+        <x-clients.listing-card :items="$clients" :action="route('admin.clients.list')" :per-page-select="$perPageSelect" :per-page="$perPage">
             <x-search-helpers::advanced-search :action="route('admin.clients.list')">
                 @include('admin.clients.partials.list-table')
             </x-search-helpers::advanced-search>
-
-            @if ($clients instanceof \Illuminate\Contracts\Pagination\Paginator)
-                <div class="table-footer">
-                    <div class="clients-list__footer-start">
-                        @if ($perPageSelect && $clients->total() > min($perPageSelect))
-                            <x-search-helpers::per-page-select
-                                :action="route('admin.clients.list')"
-                                :options="$perPageSelect"
-                                :current="$perPage" />
-                        @endif
-                        <span>Affichage de {{ $clients->firstItem() ?? 0 }} à {{ $clients->lastItem() ?? 0 }} sur {{ $clients->total() }}</span>
-                    </div>
-                    <div>
-                        {!! $clients->links() !!}
-                    </div>
-                </div>
-            @endif
-        </div><!-- .clients-list -->
+        </x-clients.listing-card>
     </div><!-- #clients-list-content-wrapper -->
 @endsection
 

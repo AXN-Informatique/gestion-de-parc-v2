@@ -24,25 +24,11 @@
 
 @section('content')
     <div id="referentiel-modeles-postes-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.parameters.referentiel.modeles-postes.list')">
-            @include('admin.parameters.referentiel.modeles-postes.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($modelesPostes instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $modelesPostes->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.parameters.referentiel.modeles-postes.list')"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $modelesPostes->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$modelesPostes" :action="route('admin.parameters.referentiel.modeles-postes.list')" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.parameters.referentiel.modeles-postes.list')">
+                @include('admin.parameters.referentiel.modeles-postes.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #referentiel-modeles-postes-list-content-wrapper -->
 
     {{-- Modale de création --}}

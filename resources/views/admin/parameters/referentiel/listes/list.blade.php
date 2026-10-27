@@ -24,25 +24,11 @@
 
 @section('content')
     <div id="referentiel-listes-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.parameters.referentiel.listes.list')">
-            @include('admin.parameters.referentiel.listes.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($listes instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $listes->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.parameters.referentiel.listes.list')"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $listes->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$listes" :action="route('admin.parameters.referentiel.listes.list')" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.parameters.referentiel.listes.list')">
+                @include('admin.parameters.referentiel.listes.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #referentiel-listes-list-content-wrapper -->
 
     {{-- Modale de création --}}

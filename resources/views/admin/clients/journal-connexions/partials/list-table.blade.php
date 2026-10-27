@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="login_at">Date et heure</th>
@@ -39,9 +39,9 @@
         <tbody class="align-middle">
             @forelse ($connexions as $connexion)
                 <tr>
-                    <td class="text-nowrap">{{ $connexion->login_at?->format('d/m/Y H:i:s') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $connexion->login_at?->format('d/m/Y H:i:s') }}</td>
                     <td>
-                        <a href="{!! route('admin.clients.edit', $connexion->authenticatable_id) !!}">
+                        <a href="{!! route('admin.clients.edit', $connexion->authenticatable_id) !!}" class="table-title listing-card__name" title="{{ $connexion->client_raison_sociale }}">
                             {!! highlight_search($connexion->client_raison_sociale, $search, 'raison_sociale') !!}
                         </a>
                     </td>
@@ -53,7 +53,7 @@
                             <span class="text-body-secondary">({{ $connexion->platform }})</span>
                         @endif
                     </td>
-                    <td class="text-nowrap">{{ $connexion->logout_at?->format('d/m/Y H:i:s') ?: '—' }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $connexion->logout_at?->format('d/m/Y H:i:s') ?: '—' }}</td>
                 </tr>
             @empty
                 <tr>

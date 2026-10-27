@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Nom</th>
@@ -30,7 +30,7 @@
         <tbody class="align-middle">
             @forelse ($logiciels as $logiciel)
                 <tr>
-                    <td>{!! highlight_search($logiciel->nom, $search, 'nom') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $logiciel->nom }}">{!! highlight_search($logiciel->nom, $search, 'nom') !!}</span></td>
                     <td>{{ $logiciel->editeur_libelle ?: '—' }}</td>
                     <td class="text-body-secondary small">{{ Str::limit((string) $logiciel->description, 120) }}</td>
                     <td class="text-end">

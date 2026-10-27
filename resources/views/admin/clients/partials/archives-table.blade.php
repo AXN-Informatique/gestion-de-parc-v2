@@ -33,11 +33,11 @@
             @forelse ($clients as $client)
                 <tr class="text-body-secondary">
                     <td>
-                        <span class="fw-semibold clients-list__name" title="{{ $client->raison_sociale }}">
+                        <span class="fw-semibold listing-card__name" title="{{ $client->raison_sociale }}">
                             {!! highlight_search($client->raison_sociale, $search, 'raison_sociale') !!}
                         </span>
                         @if ($client->ville)
-                            <div class="small clients-list__name">
+                            <div class="small listing-card__name">
                                 {{ $client->code_postal }}
                                 {!! highlight_search($client->ville, $search, 'ville') !!}
                             </div>
@@ -45,7 +45,7 @@
                     </td>
                     <td>{{ $client->telephone }}</td>
                     <td>{!! highlight_search($client->identifiant_connexion, $search, 'identifiant_connexion') !!}</td>
-                    <td class="text-nowrap clients-list__date">{{ $client->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $client->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore

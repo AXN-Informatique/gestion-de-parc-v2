@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="marque_libelle">Marque</th>
@@ -38,7 +38,7 @@
                 <tr>
                     <td>{{ $modelePoste->marque_libelle }}</td>
                     <td>{{ $modelePoste->type_libelle }}</td>
-                    <td>{!! highlight_search($modelePoste->modele, $search, 'modele') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $modelePoste->modele }}">{!! highlight_search($modelePoste->modele, $search, 'modele') !!}</span></td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-edit :hide-text="true"

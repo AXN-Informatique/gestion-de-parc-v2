@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover bg-white border with-sortable-columns">
+    <table class="table table-hover mb-0 with-sortable-columns">
         <thead>
             <tr class="text-nowrap">
                 <th scope="col" data-sortable-column="nom">Nom</th>
@@ -27,13 +27,13 @@
         <tbody class="align-middle">
             @forelse ($processeurs as $processeur)
                 <tr class="text-body-secondary">
-                    <td>{!! highlight_search($processeur->nom, $search, 'nom') !!}</td>
+                    <td><span class="listing-card__name" title="{{ $processeur->nom }}">{!! highlight_search($processeur->nom, $search, 'nom') !!}</span></td>
                     <td>
                         @if ($processeur->compatible_windows_11)
                             <i class="fa-light fa-check text-success" title="Compatible Windows 11"></i>
                         @endif
                     </td>
-                    <td>{{ $processeur->deleted_at?->isoFormat('LLL') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $processeur->deleted_at?->isoFormat('LLL') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-restore :hide-text="true"

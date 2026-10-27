@@ -25,25 +25,11 @@
 
 @section('content')
     <div id="clients-journal-connexions-list-content-wrapper">
-        <x-search-helpers::advanced-search :action="route('admin.clients.journal-connexions.list')">
-            @include('admin.clients.journal-connexions.partials.list-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($connexions instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $connexions->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.journal-connexions.list')"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $connexions->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$connexions" :action="route('admin.clients.journal-connexions.list')" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.journal-connexions.list')">
+                @include('admin.clients.journal-connexions.partials.list-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #clients-journal-connexions-list-content-wrapper -->
 @endsection
 

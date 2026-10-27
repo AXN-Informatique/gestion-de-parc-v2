@@ -20,25 +20,11 @@
     <div id="clients-recherche-postes-content-wrapper">
         {{-- Les critères sont la raison d'être de cet écran : contrairement aux
              autres listings, la ligne de recherche avancée n'est pas repliable. --}}
-        <x-search-helpers::advanced-search :action="route('admin.clients.recherche-postes')">
-            @include('admin.clients.partials.recherche-postes-table')
-        </x-search-helpers::advanced-search>
-
-        @if ($postes instanceof \Illuminate\Contracts\Pagination\Paginator)
-            <div class="d-flex align-items-center">
-                @if ($perPageSelect && $postes->total() > min($perPageSelect))
-                    <div class="me-3 mb-3">
-                        <x-search-helpers::per-page-select
-                            :action="route('admin.clients.recherche-postes')"
-                            :options="$perPageSelect"
-                            :current="$perPage" />
-                    </div>
-                @endif
-                <div class="ms-auto">
-                    {!! $postes->links() !!}
-                </div>
-            </div>
-        @endif
+        <x-clients.listing-card :items="$postes" :action="route('admin.clients.recherche-postes')" :per-page-select="$perPageSelect" :per-page="$perPage">
+            <x-search-helpers::advanced-search :action="route('admin.clients.recherche-postes')">
+                @include('admin.clients.partials.recherche-postes-table')
+            </x-search-helpers::advanced-search>
+        </x-clients.listing-card>
     </div><!-- #clients-recherche-postes-content-wrapper -->
 @endsection
 

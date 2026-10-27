@@ -35,12 +35,12 @@
                 <tr>
                     <td>
                         <a href="{!! route('admin.clients.edit', $client) !!}"
-                            class="table-title clients-list__name"
+                            class="table-title listing-card__name"
                             title="{{ $client->raison_sociale }}">
                             {!! highlight_search($client->raison_sociale, $search, 'raison_sociale') !!}
                         </a>
                         @if ($client->ville)
-                            <div class="clients-list__name small text-body-secondary">
+                            <div class="listing-card__name small text-body-secondary">
                                 {{ $client->code_postal }}
                                 {!! highlight_search($client->ville, $search, 'ville') !!}
                             </div>
@@ -57,7 +57,7 @@
                             <span class="status-dot">Aucun contrat</span>
                         @endif
                     </td>
-                    <td class="text-nowrap clients-list__date">{{ $client->date_creation?->format('d/m/Y') }}</td>
+                    <td class="text-nowrap listing-card__date">{{ $client->date_creation?->format('d/m/Y') }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
                             <x-btn-edit
