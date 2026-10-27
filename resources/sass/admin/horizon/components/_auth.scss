@@ -1,0 +1,41 @@
+//==============================================================================
+// Pages d'authentification (identification, espace client) : carte Horizon,
+// boutons à plat, lien secondaire pour « Mot de passe oublié ? ».
+// Markup : resources/views/vendor/sb-admin/layout-auth.blade.php (carte .auth-card).
+//------------------------------------------------------------------------------
+
+.auth-card {
+    // BS lit le dégradé des boutons dans cette variable : à plat sur cette carte
+    // seulement ($enable-gradients reste inchangé pour l'espace client et l'admin).
+    --#{$prefix}gradient: none;
+
+    // Champs : anneau de focus fin, couleur d'accent sur la bordure
+    .form-control:focus {
+        border-color: $primary;
+        box-shadow: 0 0 0 .125rem $focus-ring-color;
+    }
+
+    // « Mot de passe oublié ? » : lien secondaire centré, sans fond ni bordure
+    .btn-secondary {
+        --#{$prefix}btn-color: #{$link-color};
+        --#{$prefix}btn-bg: transparent;
+        --#{$prefix}btn-border-color: transparent;
+        --#{$prefix}btn-hover-color: #{$horizon-navy};
+        --#{$prefix}btn-hover-bg: transparent;
+        --#{$prefix}btn-hover-border-color: transparent;
+        --#{$prefix}btn-active-color: #{$horizon-navy};
+        --#{$prefix}btn-active-bg: transparent;
+        --#{$prefix}btn-active-border-color: transparent;
+        justify-self: center;
+        width: auto;
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .form-control {
+            transition: none;
+        }
+    }
+}

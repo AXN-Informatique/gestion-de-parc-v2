@@ -1,7 +1,7 @@
 @if (Gate::allows('view technical informations') || Gate::allows('view logs') || Route::has('admin.tools.crud-generator.show-form') || (Route::has('truss.index') && is_super_admin()))
     <a class="nav-link {!! Route::is('admin.tools.*') ? 'active' : 'collapsed' !!}" href="#" data-bs-toggle="collapse" data-bs-target="#collapse-tools" aria-expanded="false" aria-controls="collapse-tools">
         <div class="sb-nav-link-icon"><i class="fa-light fa-tools"></i></div>
-        {!! trans('navigation.tools') !!}
+        <span class="sb-nav-link-label">{!! trans('navigation.tools') !!}</span>
         <div class="sb-sidenav-collapse-arrow"><i class="fa-light fa-caret-down fa-lg"></i></div>
     </a>
     <div class="collapse {!! Route::is('admin.tools.*') ? 'show' : '' !!}" id="collapse-tools" data-bs-parent="#sidenavAccordion">

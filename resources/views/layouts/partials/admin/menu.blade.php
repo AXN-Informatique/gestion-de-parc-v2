@@ -7,7 +7,7 @@
 
 <a class="nav-link {!! Route::is('admin.dashboard') ? 'active' : '' !!}" href="{!! route('admin.dashboard') !!}">
     <div class="sb-nav-link-icon"><i class="fa-light fa-tachometer-alt"></i></div>
-    {!! trans('navigation.dashboard') !!}
+    <span class="sb-nav-link-label">{!! trans('navigation.dashboard') !!}</span>
 </a>
 
 {{-- <div class="sb-sidenav-menu-heading">

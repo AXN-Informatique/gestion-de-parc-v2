@@ -1,7 +1,7 @@
 @if (Gate::allows('viewAny', \Axn\UsersAccess\Contracts\User::class) || Gate::allows('viewAny', \Axn\UsersAccess\Contracts\Role::class))
     <a class="nav-link {!! Route::is(users_access_route_name('access.*')) ? 'active' : 'collapsed' !!}" href="#" data-bs-toggle="collapse" data-bs-target="#collapse-access" aria-expanded="false" aria-controls="collapse-access">
         <div class="sb-nav-link-icon"><i class="fa-light fa-users"></i></div>
-        {!! trans('navigation.access') !!}
+        <span class="sb-nav-link-label">{!! trans('navigation.access') !!}</span>
         <div class="sb-sidenav-collapse-arrow"><i class="fa-light fa-caret-down fa-lg"></i></div>
     </a>
     <div class="collapse {!! Route::is(users_access_route_name('access.*')) ? 'show' : '' !!}" id="collapse-access" data-bs-parent="#sidenavAccordion">

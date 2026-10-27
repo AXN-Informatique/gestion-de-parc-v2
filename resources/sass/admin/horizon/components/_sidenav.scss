@@ -6,8 +6,9 @@
 // menu (.sb-sidenav) s'élargit au survol ou au focus, en position absolue, et
 // passe au-dessus du contenu sans le déplacer.
 //
-// Libellés : le texte des liens reste dans le DOM (lecteurs d'écran, recherche
-// navigateur) ; replié, sa taille tombe à 0. Aucun JavaScript.
+// Libellés : chaque libellé de premier niveau est un .sb-nav-link-label. Replié,
+// il est masqué visuellement (technique « visually-hidden » : toujours présent
+// pour les lecteurs d'écran et la recherche navigateur). Aucun JavaScript.
 //------------------------------------------------------------------------------
 
 .sb-sidenav {
@@ -66,6 +67,20 @@ body.sb-sidenav-toggled .sb-sidenav {
             box-shadow: 0 .75rem 2rem -.5rem rgba($black, .35);
         }
 
+        // Replié : libellé masqué visuellement, lu par les lecteurs d'écran
+        &:not(:hover):not(:focus-within) .sb-sidenav-menu-level-1 > .nav-link > .sb-nav-link-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
+
         &:not(:hover):not(:focus-within) {
             .sb-sidenav-menu-heading {
                 height: 1px;
@@ -80,7 +95,6 @@ body.sb-sidenav-toggled .sb-sidenav {
                 justify-content: center;
                 padding-left: 0;
                 padding-right: 0;
-                font-size: 0;
 
                 .sb-nav-link-icon {
                     font-size: 1.1rem;
