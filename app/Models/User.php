@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AdminTheme;
 use Axn\AuthenticationLogs\Models\AuthenticationLog;
 use Axn\UserNotifications\Models\UserNotificationPreference;
 use Axn\UsersAccess\Models\Collections\PermissionsCollection;
@@ -31,6 +32,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @property string|null $lastname
  * @property string|null $avatar
  * @property string|null $gravatar
+ * @property string|null $admin_theme
  * @property bool $must_change_password
  * @property bool $is_super_admin
  * @property string|null $remember_token
@@ -73,6 +75,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @method static Builder<static>|User role($roles, ?string $guard = null, bool $without = false)
  * @method static Builder<static>|User superAdmin()
  * @method static Builder<static>|User team($teams, bool $without = false)
+ * @method static Builder<static>|User whereAdminTheme($value)
  * @method static Builder<static>|User whereAvatar($value)
  * @method static Builder<static>|User whereCreatedAt($value)
  * @method static Builder<static>|User whereDeletedAt($value)
@@ -109,4 +112,16 @@ class User extends BaseModel
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
+    /**
+     * Thème d'interface du back-office (Horizon si aucun choix ou valeur inconnue).
+     *
+     * Pas de cast d'enum sur `admin_theme` : voir {@see AdminTheme}.
+     * N'est pas nommée `adminTheme()` pour ne pas être prise par Eloquent
+     * pour un accesseur de la colonne.
+     */
+    public function adminThemeEnum(): AdminTheme
+    {
+        return AdminTheme::forUser($this);
+    }
 }
