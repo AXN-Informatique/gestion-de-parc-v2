@@ -82,5 +82,13 @@ class AppServiceProvider extends ServiceProvider
             icon: 'fa-light fa-bell',
             order: 40,
         ));
+
+        ProfileTabs::register('appearance', new ProfileTab(
+            key: 'appearance',
+            label: fn (): string => trans('appearance.tab_label'),
+            route: 'admin.profile.appearance.edit',
+            icon: 'fa-light fa-palette',
+            order: 50,
+        ));
     }
 }

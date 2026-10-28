@@ -1,0 +1,244 @@
+//==============================================================================
+// Cartes de choix du thème (profil > Apparence)
+//------------------------------------------------------------------------------
+// Chaque carte est une radio + un libellé. La miniature (.theme-preview) porte
+// data-theme="x" : elle reçoit les tokens --hz-* de ce thème localement, sans
+// JavaScript ni couleur dupliquée. Sélection : bordure d'accent, fond d'accent
+// doux ET coche (jamais la couleur seule). Focus clavier : contour visible sur
+// la carte (la radio, invisible, couvre la carte et reçoit le focus).
+//------------------------------------------------------------------------------
+
+.theme-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        float: none;
+        width: auto;
+        margin-bottom: .25rem;
+        padding: 0;
+        font-size: $font-size-base;
+        font-weight: 600;
+        color: var(--hz-heading);
+        font-family: var(--hz-font-heading);
+    }
+}
+
+.theme-hint {
+    margin-bottom: 1rem;
+    font-size: .8125rem;
+    color: var(--hz-muted);
+}
+
+.theme-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.theme-option {
+    position: relative;
+
+    input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+}
+
+.theme-card {
+    display: block;
+    height: 100%;
+    padding: .625rem;
+    background-color: var(--hz-surface);
+    border: 2px solid var(--hz-border);
+    border-radius: var(--hz-radius-lg);
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: border-color .15s ease-out, background-color .15s ease-out;
+    }
+}
+
+.theme-option:hover .theme-card {
+    border-color: var(--hz-border-strong);
+}
+
+.theme-option input:checked + .theme-card {
+    background-color: var(--hz-accent-soft);
+    border-color: var(--hz-accent);
+}
+
+.theme-option input:focus-visible + .theme-card {
+    outline: 2px solid var(--hz-focus);
+    outline-offset: 2px;
+}
+
+.theme-check {
+    position: absolute;
+    top: .875rem;
+    right: .875rem;
+    z-index: 2;
+    display: none;
+    pointer-events: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: .8rem;
+    color: var(--hz-on-accent);
+    background-color: var(--hz-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--hz-surface);
+}
+
+.theme-option input:checked ~ .theme-check {
+    display: grid;
+}
+
+.theme-meta {
+    display: block;
+    padding: .625rem .25rem .125rem;
+}
+
+.theme-name {
+    display: block;
+    font-weight: 600;
+    color: var(--hz-heading);
+}
+
+.theme-desc {
+    display: block;
+    margin-top: .125rem;
+    font-size: .8125rem;
+    color: var(--hz-muted);
+}
+
+.theme-font {
+    display: block;
+    margin-top: .25rem;
+    font-size: .75rem;
+    color: var(--hz-muted);
+}
+
+// Miniature : rail, barre haute, une carte avec titre, deux lignes, un bouton et une pastille
+.theme-preview {
+    position: relative;
+    display: block;
+    height: 7.5rem;
+    overflow: hidden;
+    font-family: var(--hz-font-body);
+    background-color: var(--hz-canvas);
+    border: 1px solid var(--hz-border);
+    border-radius: var(--hz-radius);
+
+    &__rail {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 14%;
+        background-color: var(--hz-rail-bg);
+        border-right: 1px solid var(--hz-rail-edge);
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: 28%;
+            width: 44%;
+            height: .3rem;
+            background-color: var(--hz-rail-accent);
+            border-radius: 2px;
+        }
+
+        &::before {
+            top: 1.6rem;
+        }
+
+        &::after {
+            top: 2.4rem;
+            opacity: .45;
+        }
+    }
+
+    &__bar {
+        position: absolute;
+        top: 0;
+        left: 14%;
+        right: 0;
+        height: 1.25rem;
+        background-color: var(--hz-surface);
+        border-bottom: 1px solid var(--hz-border);
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: .4rem;
+            right: .5rem;
+            width: .5rem;
+            height: .5rem;
+            background-color: var(--hz-accent);
+            border-radius: 50%;
+        }
+    }
+
+    &__card {
+        position: absolute;
+        top: 1.75rem;
+        left: calc(14% + .5rem);
+        right: .5rem;
+        bottom: .5rem;
+        padding: .5rem;
+        background-color: var(--hz-surface);
+        border: var(--hz-card-border);
+        border-radius: var(--hz-radius-lg);
+        box-shadow: var(--hz-shadow-card);
+    }
+
+    &__title {
+        display: block;
+        width: 55%;
+        height: .4rem;
+        background-color: var(--hz-heading);
+        border-radius: 2px;
+    }
+
+    &__line {
+        display: block;
+        width: 85%;
+        height: .3rem;
+        margin-top: .35rem;
+        background-color: var(--hz-border-strong);
+        border-radius: 2px;
+
+        + .theme-preview__line {
+            width: 60%;
+        }
+    }
+
+    &__btn {
+        position: absolute;
+        left: .5rem;
+        bottom: .5rem;
+        width: 2.75rem;
+        height: 1rem;
+        background-color: var(--hz-accent);
+        border-radius: var(--hz-radius-sm);
+    }
+
+    &__chip {
+        position: absolute;
+        right: .5rem;
+        bottom: .5rem;
+        width: 1.5rem;
+        height: 1rem;
+        background-color: var(--hz-success);
+        border-radius: var(--hz-radius-sm);
+    }
+}
