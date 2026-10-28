@@ -145,6 +145,12 @@ mix
 mix.copy(vendor + 'autosize/dist/autosize.min.js', destJs + 'autosize.min.js')
 
 
+/* Polices des thèmes du back-office (auto-hébergées, OFL, sous-ensemble latin)
+ -----------------------------------------------------------------------------*/
+
+mix.copy(resourcesAssets + 'fonts', destFonts)
+
+
 /* Users access
  -----------------------------------------------------------------------------*/
 

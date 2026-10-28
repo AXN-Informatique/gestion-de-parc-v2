@@ -1,0 +1,37 @@
+//==============================================================================
+// Polices des thèmes (auto-hébergées, licence OFL, aucun CDN)
+//------------------------------------------------------------------------------
+// Fichiers : resources/fonts/<famille>/ (woff2 variables, sous-ensemble latin :
+// accents français, œ, apostrophe typographique ; licence OFL.txt à côté),
+// copiés vers public/assets/fonts/ par webpack.mix.js. Chemins absolus : Mix ne
+// les réécrit pas. Le navigateur ne télécharge que la police du thème actif
+// (une @font-face n'est chargée que si un élément l'utilise). Horizon garde la
+// pile système et ne charge rien.
+// Les noms de famille correspondent aux piles --hz-font-body / --hz-font-heading
+// de _themes.scss.
+//------------------------------------------------------------------------------
+
+$hz-fonts-path: "/assets/fonts";
+
+@mixin hz-font-face($family, $folder, $weight-range, $size-adjust: 100%) {
+    @font-face {
+        font-family: $family;
+        font-style: normal;
+        font-display: swap;
+        font-weight: $weight-range;
+        size-adjust: $size-adjust;
+        src: url("#{$hz-fonts-path}/#{$folder}/#{$folder}-latin-wght-normal.woff2") format("woff2");
+    }
+}
+
+// Ardoise, Nuit
+@include hz-font-face("Inter", "inter", 100 900);
+
+// Papier (corps), Prune. Hauteur d'x plus faible que la pile système : +5 % pour garder la taille perçue
+@include hz-font-face("Source Sans 3", "source-sans-3", 200 900, 105%);
+
+// Papier (titres)
+@include hz-font-face("Source Serif 4", "source-serif-4", 200 900);
+
+// Contraste (lisibilité)
+@include hz-font-face("Atkinson Hyperlegible Next", "atkinson-hyperlegible-next", 200 800);

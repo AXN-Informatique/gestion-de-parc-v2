@@ -57,6 +57,11 @@
     }
 }
 
+// Barre de l'entrée active : couleur du thème (le package la peint avec la couleur de survol)
+.sb-sidenav .sb-sidenav-menu-level-1 > .nav-link.active {
+    border-color: var(--hz-rail-active-bar);
+}
+
 body.sb-sidenav-toggled .sb-sidenav {
     transform: none;
 }

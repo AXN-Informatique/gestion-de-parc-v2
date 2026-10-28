@@ -17,6 +17,9 @@
 
 // Tokens --hz-* de tous les thèmes (après Bootstrap : utilise ses fonctions de couleur)
 @import 'horizon/themes';
+
+// Polices auto-hébergées des thèmes (@font-face, chargées à la demande par le navigateur)
+@import 'horizon/fonts';
 @import 'variables';
 
 // SB Admin

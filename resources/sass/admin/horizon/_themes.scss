@@ -37,6 +37,8 @@ $hz-horizon: (
     rail-active: rgba($horizon-accent-light, .18),
     rail-accent: $horizon-accent-light,
     rail-edge: transparent,
+    // Barre de 5 px de l'entrée active du rail (blanche chez Horizon, comme avant ; couleur d'accent du rail ailleurs)
+    rail-active-bar: $white,
     rail-divider: rgba($white, .14),
 
     // Texte
@@ -89,9 +91,9 @@ $hz-horizon: (
     shadow-pop: 0 .75rem 1.5rem -.5rem rgba($horizon-navy, .18),
     shadow-rail: 0 .75rem 2rem -.5rem rgba($black, .35),
 
-    // Polices (variable --hz-font-heading pour les titres ; mêmes piles chez Horizon)
-    font: unquote('system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'),
-    font-heading: var(--hz-font),
+    // Polices : corps et titres (Horizon : pile système pour les deux, aucune police à charger)
+    font-body: unquote('system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'),
+    font-heading: var(--hz-font-body),
 
     // Graphiques (anneau, barres, légendes)
     chart-1: $horizon-accent,
@@ -110,6 +112,7 @@ $hz-themes: (
     ardoise: (
         rail-bg: #1f2933,
         rail-accent: #7fd6cc,
+        rail-active-bar: #7fd6cc,
         rail-active: rgba(#7fd6cc, .18),
         heading: #1f2933,
         ink: #1c2630,
@@ -141,7 +144,7 @@ $hz-themes: (
         card-border: 1px solid #d9e0e3,
         shadow-card: none,
         shadow-pop: 0 .5rem 1.25rem -.5rem rgba(#1f2933, .25),
-        font: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-body: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
         chart-1: #0f766e,
         chart-2: #1f2933,
         chart-3: #7fd6cc,
@@ -154,6 +157,7 @@ $hz-themes: (
     papier: (
         rail-bg: #2b2118,
         rail-accent: #f0b27a,
+        rail-active-bar: #f0b27a,
         rail-active: rgba(#f0b27a, .18),
         heading: #2b2118,
         ink: #2a2118,
@@ -184,7 +188,7 @@ $hz-themes: (
         radius-xl: .5rem,
         shadow-card: (0 1px 2px rgba(#2b2118, .08), 0 .5rem 1rem -.75rem rgba(#2b2118, .28)),
         shadow-pop: 0 .5rem 1.25rem -.5rem rgba(#2b2118, .3),
-        font: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-body: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
         font-heading: unquote('"Source Serif 4", Georgia, "Times New Roman", serif'),
         chart-1: #9a4a06,
         chart-2: #2b2118,
@@ -200,6 +204,7 @@ $hz-themes: (
         btn-shade: 12%,
         rail-bg: #0a0e13,
         rail-accent: #8ab8ff,
+        rail-active-bar: #8ab8ff,
         rail-active: rgba(#8ab8ff, .18),
         rail-edge: #232b35,
         heading: #f2f5f9,
@@ -239,7 +244,7 @@ $hz-themes: (
         shadow-card: none,
         shadow-pop: 0 .75rem 1.5rem -.5rem rgba(#000000, .6),
         shadow-rail: none,
-        font: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-body: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
         chart-1: #8ab8ff,
         chart-2: #2f6fe0,
         chart-3: #e6eaf0,
@@ -254,6 +259,7 @@ $hz-themes: (
         rail-text: rgba(#ffffff, .9),
         rail-heading: rgba(#ffffff, .6),
         rail-accent: #8ab8ff,
+        rail-active-bar: #8ab8ff,
         rail-active: rgba(#8ab8ff, .28),
         heading: #000000,
         ink: #000000,
@@ -285,7 +291,7 @@ $hz-themes: (
         card-border: 1px solid #595959,
         shadow-card: none,
         shadow-pop: 0 .5rem 1rem -.5rem rgba(#000000, .5),
-        font: unquote('"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-body: unquote('"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
         chart-1: #0a3fa8,
         chart-2: #111111,
         chart-3: #7aa2f0,
@@ -298,6 +304,7 @@ $hz-themes: (
     prune: (
         rail-bg: #2a1530,
         rail-accent: #f09ac8,
+        rail-active-bar: #f09ac8,
         rail-active: rgba(#f09ac8, .18),
         heading: #2a1530,
         ink: #27192b,
@@ -328,7 +335,7 @@ $hz-themes: (
         radius-xl: 1.25rem,
         shadow-card: (0 1px 2px rgba(#2a1530, .05), 0 .75rem 1.75rem -1rem rgba(#a21a63, .28)),
         shadow-pop: 0 .75rem 1.5rem -.5rem rgba(#2a1530, .25),
-        font: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-body: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
         chart-1: #a21a63,
         chart-2: #2a1530,
         chart-3: #f09ac8,

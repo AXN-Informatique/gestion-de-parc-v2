@@ -26,7 +26,7 @@ $hz-bridge-tones: (primary: accent, secondary: secondary, success: success, info
     --#{$prefix}body-color-rgb: var(--hz-ink-rgb);
     --#{$prefix}body-bg: var(--hz-surface);
     --#{$prefix}body-bg-rgb: var(--hz-surface-rgb);
-    --#{$prefix}body-font-family: var(--hz-font);
+    --#{$prefix}body-font-family: var(--hz-font-body);
     --#{$prefix}emphasis-color: var(--hz-emphasis);
     --#{$prefix}emphasis-color-rgb: var(--hz-emphasis-rgb);
     --#{$prefix}secondary-color: rgba(var(--hz-ink-rgb), .75);
@@ -310,4 +310,22 @@ th.sortable-desc {
 // Marqueur de champ requis : rouge figé du partiel commun (partagé avec l'espace client) ; thèmes sombres seulement, Horizon inchangé
 [data-bs-theme="dark"] .required-field-marker {
     color: var(--hz-danger);
+}
+
+// Fond blanc forcé par le balisage (.bg-white) : suit la surface du thème (blanc chez Horizon)
+.bg-white {
+    background-color: rgba(var(--hz-surface-rgb), var(--#{$prefix}bg-opacity, 1)) !important;
+}
+
+// Ligne .table-light : couleurs compilées par Bootstrap, reprises des tokens en thème sombre (Horizon inchangé)
+[data-bs-theme="dark"] .table-light {
+    --#{$prefix}table-color: var(--hz-ink);
+    --#{$prefix}table-bg: var(--hz-surface-alt);
+    --#{$prefix}table-border-color: var(--hz-border);
+    --#{$prefix}table-striped-bg: var(--hz-surface-alt);
+    --#{$prefix}table-striped-color: var(--hz-ink);
+    --#{$prefix}table-active-bg: var(--hz-border);
+    --#{$prefix}table-active-color: var(--hz-ink);
+    --#{$prefix}table-hover-bg: var(--hz-border);
+    --#{$prefix}table-hover-color: var(--hz-ink);
 }
