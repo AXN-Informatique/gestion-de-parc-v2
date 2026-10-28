@@ -32,6 +32,12 @@ class ExportTempsInterventionsController
 {
     public function __invoke(): BinaryFileResponse
     {
+        // PhpSpreadsheet garde toutes les cellules en mémoire : sur près de 60 000 lignes,
+        // les 128 Mo / 30 s par défaut de PHP-FPM font échouer l'export en
+        // erreur 500. Le relèvement est limité à cette requête.
+        ini_set('memory_limit', '1G');
+        set_time_limit(0);
+
         Gate::authorize('viewAny', Intervention::class);
 
         return Excel::download(

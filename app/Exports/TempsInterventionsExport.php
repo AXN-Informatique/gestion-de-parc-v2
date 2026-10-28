@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithCustomChunkSize;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -41,9 +42,19 @@ use Maatwebsite\Excel\DefaultValueBinder;
  * hors de portée sur la volumétrie de cet export (plus de 60 000 lignes sur les
  * données reprises). Les colonnes sortent à leur largeur par défaut.
  */
-class TempsInterventionsExport extends DefaultValueBinder implements FromQuery, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison
+class TempsInterventionsExport extends DefaultValueBinder implements FromQuery, WithCustomChunkSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison
 {
     use NeutraliseLesFormules;
+
+    /**
+     * Tranches de 5 000 lignes plutôt que les 1 000 par défaut : chaque tranche
+     * rejoue la requête triée avec un OFFSET, d'où un coût fixe par tranche qui
+     * dominait la durée de l'export (≈ 0,45 s × 58 tranches sur les temps).
+     */
+    public function chunkSize(): int
+    {
+        return 5000;
+    }
 
     private const string LIBELLE_TRAJET = 'Trajet';
 

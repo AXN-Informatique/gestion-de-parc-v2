@@ -34,6 +34,12 @@ class ExportPostesTransversalController
 {
     public function __invoke(): BinaryFileResponse
     {
+        // PhpSpreadsheet garde toutes les cellules en mémoire : sur tout le parc de postes,
+        // les 128 Mo / 30 s par défaut de PHP-FPM font échouer l'export en
+        // erreur 500. Le relèvement est limité à cette requête.
+        ini_set('memory_limit', '512M');
+        set_time_limit(0);
+
         Gate::authorize('viewAny', Poste::class);
 
         return Excel::download(
