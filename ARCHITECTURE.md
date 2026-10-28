@@ -4,12 +4,13 @@
 > Ces deux fichiers doivent être maintenus à jour lors de chaque modification significative de l'architecture.
 
 **Date de création**: 2025-10-10
-**Dernière mise à jour**: 2026-10-27
+**Dernière mise à jour**: 2026-10-28
 **Version**: 0.1.0-dev
 **Framework**: Laravel 13.7
 **PHP**: 8.4
 
 ## Changelog
+- **2026-10-28 (thèmes utilisateur)** : Chaque utilisateur du back-office choisit son thème d'interface (Horizon par défaut, Ardoise, Papier, Nuit, Contraste, Prune) dans l'onglet « Apparence » du profil. Couleurs, polices, rayons et ombres d'Horizon passés en variables CSS `--hz-*` (une seule feuille, `resources/sass/admin/horizon/_themes.scss`), colonne `users.admin_theme`, enum `App\Enums\AdminTheme`, layout `sb-admin::layout` surchargé pour poser `data-theme` sur `<html>`. Rendu Horizon vérifié identique à l'ancien CSS (captures de référence). Voir section Thèmes utilisateur (back-office).
 - **2026-10-27 (fiche client)** : Page `admin/clients/{client}/modifier` refaite d'après la maquette retenue (sommaire vertical à onglets, colonne de contexte collante, formulaire dans un tiroir d'édition) ; échafaudage des 5 maquettes de la fiche client retiré (`MaquettesFicheClientController`, routes locales `maquettes.fiche-client.*`, vues `admin/maquettes/`, SASS `horizon/maquettes/`). Voir section Thème Horizon (back-office), § Fiche client.
 - **2026-10-27** : Thème Horizon intégré au back-office (branche `refonte-visuel`) ; échafaudage des maquettes retiré (`MaquettesController`, routes `maquettes.*` locales, layout `admin-maquette`, vues `admin/maquettes/`). Voir section Thème Horizon (back-office).
 - **2026-09-23 (suite)** : Dernier écran de la maquette « Console Parc AXN » resté en suspens — suivi du solde d'un contrat de maintenance (`admin/clients/{client}/contrats-maintenance/{contrat}/synthese`). La liste de définitions dense est remplacée par un gros chiffre + une jauge Bootstrap native (`.progress`), calculés à partir du seul mois le plus récent de `historiques_solde_contrat_maintenance` (jamais recalculés à la volée, cf. `CalculSyntheseContratMaintenance`) : `solde_debut_minutes` = budget du mois, `a_reporter_minutes` = solde restant. Rouge si `a_reporter_minutes` négatif (dépassement), pourcentage volontairement à 0 si le budget du mois est lui-même négatif ou nul (pas de division par une base négative). Détails secondaires (période, forfait, plafond…) redescendus en liste compacte sous la jauge. 3 tests Pest (`AdminContratMaintenanceSyntheseTest`) couvrant le cas normal, le dépassement et l'état vide (aucun mois calculé). Nettoyage : `<x-admin.filtre-statut>` (composant du 2026-09-18, filtre `actif`/`inactif`/`tous`) supprimé — le remplacement du booléen `actif` par l'archivage (`deleted_at`) sur clients/imprimantes/logiciels pendant le regroupement des migrations a rendu le composant orphelin (0 référence), chaque écran ayant depuis son propre filtre rapide adapté à son modèle métier (échéance de contrat, anomalies de licence…).
@@ -191,7 +192,7 @@ class AppSettingsController
 
 ```
 app/Models/
-├── User.php
+├── User.php                  # + users.admin_theme (thème d'interface), voir Thèmes utilisateur
 ├── ModeleReferentiel.php     # abstrait : base des tables du référentiel « gestion de parc »
 ├── Liste.php                 # table générique des listes (ex-t00_liste)
 ├── Processeur.php
@@ -442,6 +443,7 @@ Détecté en concevant l'écran « Logiciels » sur des données réelles : sur 
 ### Entrées SASS
 
 - `resources/sass/admin/app.scss` : back-office avec le thème Horizon, compilé vers `assets/css/admin/app.css`. Trois points d'insertion dans `resources/sass/admin/horizon/` : `_bootstrap-variables.scss` (avant Bootstrap), `_sb-admin-variables.scss` (après Bootstrap, peut utiliser `$primary`…) et `_components.scss` (en fin de chaîne, il n'importe que les partiels de `horizon/components/`).
+- Thèmes utilisateur : `horizon/_themes.scss` (tokens `--hz-*`, après Bootstrap), `horizon/_fonts.scss` (`@font-face`) et `horizon/_runtime-bridge.scss` (pont `--bs-*`, avant les composants) sont importés dans `app.scss` ; voir section Thèmes utilisateur.
 - Les variables du projet dans `resources/sass/admin/bootstrap/_options.scss` et `_variables.scss` sont en `!default` : les variables Horizon étant posées avant Bootstrap, elles priment. Ne pas retirer les `!default`.
 - `resources/sass/espace-client/app.scss` : chaîne d'origine du back-office (sans Horizon), importée depuis `../admin/…`. Feuille dédiée à `layouts.espace-client` (`assets/css/espace-client/app.css`, pipeline `webpack.mix.js`), isolée pour que l'espace client ne subisse pas les variables et composants Horizon.
 
@@ -473,6 +475,59 @@ Détecté en concevant l'écran « Logiciels » sur des données réelles : sur 
 ### Statistiques du tableau de bord
 
 `app/Services/Dashboard/StatistiquesDemandesInterventions.php` (classe `final`) : agrégats des demandes d'intervention tous clients confondus, histogramme mensuel (`NOMBRE_MOIS_HISTOGRAMME`) et répartition par état (`NOMBRE_ETATS_DETAILLES` états détaillés, le reste sous « Autres »). Une requête agrégée (`GROUP BY`) par méthode, libellés d'état par jointure sur `listes`.
+
+## Thèmes utilisateur (back-office)
+
+Un utilisateur du back-office choisit son thème dans **Profil > Apparence** (`admin/profil/apparence`). Le choix est stocké dans `users.admin_theme` et appliqué côté serveur sur `<html>` dès la page suivante. Les écrans, menus et tailles ne changent pas : seuls couleurs, police, rayons, ombre et bordure de carte changent.
+
+| Thème | Valeur | Mode | Police |
+|---|---|---|---|
+| Horizon (défaut) | `horizon` | clair | pile système |
+| Ardoise | `ardoise` | clair | Inter |
+| Papier | `papier` | clair | Source Sans 3, titres en Source Serif 4 |
+| Nuit | `nuit` | sombre | Inter |
+| Contraste | `contraste` | clair | Atkinson Hyperlegible Next |
+| Prune | `prune` | clair | Source Sans 3 |
+
+### Stockage et rendu
+
+- **Colonne** : `users.admin_theme` (`string(20)` nullable, migration projet `2026_10_28_100000_add_admin_theme_to_users_table`, nom préfixé car le package users-access emploie déjà « theme » pour ses vues). `NULL` = Horizon. Pas de cast Eloquent : une valeur retirée plus tard ne doit pas lever d'exception.
+- **Enum** `app/Enums/AdminTheme.php` : `default()`, `fromStored()`, `forUser()` (repli sur Horizon pour un invité, une valeur absente ou inconnue), `libelle()`, `colorMode()` (`dark` pour Nuit seulement), `options()`. `User::adminThemeEnum()` en est le raccourci (le nom `adminTheme()` est évité : Eloquent le prendrait pour un accesseur de la colonne).
+- **Layout** : `resources/views/vendor/sb-admin/layout.blade.php` est une copie 1:1 de `vendor/axn/laravel-sb-admin/resources/views/layout.blade.php` avec `data-theme="…" data-bs-theme="…"` sur `<html>`. La variable `$adminTheme` vient d'un view composer de `ViewServiceProvider` (utilisateur déjà chargé par la page : aucune requête de plus). **À comparer avec le layout du package à chaque montée de version de `axn/laravel-sb-admin`** (même vigilance que pour `layout-auth`). Connexion (`layout-auth`), pages d'erreur (`layout-error`) et espace client n'ont aucun attribut : thème Horizon.
+- **Profil** : `AppearanceController` (`edit`, `update`), `UpdateAppearanceRequest` (`Rule::enum(AdminTheme::class)`), routes `admin.profile.appearance.edit|update`, onglet enregistré dans `AppServiceProvider::registerProfileTabs()`, fil d'Ariane dans `breadcrumbs/admin/profile.php`, vue `admin/profile/appearance.blade.php`, textes dans `lang/fr/appearance.php`. L'utilisateur n'est jamais lu depuis la requête : seul son propre thème est modifiable. L'écriture passe par `forceFill()->save()` : Eloquent met en cache la liste des colonnes « guardables » et, dans un processus qui migre puis écrit (les tests), `update()` ignorerait la colonne ajoutée par migration.
+- **Impersonation** : le layout est partagé, l'utilisateur emprunté voit donc son propre thème.
+
+### Tokens `--hz-*` (`resources/sass/admin/horizon/_themes.scss`)
+
+Seule feuille qui porte des couleurs, polices, rayons et ombres. Une map SASS par thème (`$hz-horizon` pour le défaut, `$hz-themes` pour les autres, fusionnés sur Horizon : un thème est autonome) est émise par le mixin `hz-emit()` sous `:root, [data-theme="horizon"]` et `[data-theme="x"]`. Le sélecteur est `[data-theme]` et non `html[data-theme]` : la miniature d'un thème (carte du profil) reçoit ses tokens localement, sans JavaScript.
+
+- Groupes de tokens : rail (`--hz-rail-*`, dont `--hz-rail-edge` et `--hz-rail-active-bar`), texte (`--hz-heading`, `--hz-ink`, `--hz-muted`, `--hz-emphasis`), accent (`--hz-accent`, `-hover`, `-active`, `-soft`, `--hz-on-accent`, `--hz-link`, `--hz-focus`), surfaces (`--hz-canvas`, `--hz-surface`, `--hz-surface-alt`, `--hz-border`, `--hz-border-strong`), tons (`--hz-success|warning|danger|info|secondary` + `-subtle`, `-emphasis`, `-border`, `-hover`, `-active`, `--hz-on-*`), formes (`--hz-radius*`, `--hz-card-border`, `--hz-shadow-*`), polices (`--hz-font-body`, `--hz-font-heading`), graphiques (`--hz-chart-1..5`, `--hz-chart-muted`), variantes `-rgb` pour `rgba(var(--hz-accent-rgb), .1)`.
+- **Variantes générées** : hover, active, aplat léger, emphasis et bordure d'un ton sont calculés par SASS (`tint-color` / `shade-color`, formules de Bootstrap) sauf si la map les fournit. Pour Horizon elles valent donc exactement les anciennes valeurs compilées.
+- **Règle** : plus aucune couleur SASS dans `horizon/components/` ; on lit `var(--hz-*)`.
+- Valeurs de Nuit : tons clairs (texte foncé dessus via `--hz-on-*`), bordure de champ à 3:1 (`--hz-border-strong`), `color-scheme: dark`, `data-bs-theme="dark"` sur `<html>`.
+
+### Pont Bootstrap (`resources/sass/admin/horizon/_runtime-bridge.scss`)
+
+Bootstrap compile ses couleurs en SASS (`tint-color`, `shade-color`, `color-contrast`, `rgba`) : elles ne peuvent pas recevoir `var()`. Le pont, importé après Bootstrap, réécrit en CSS les `--bs-*` (corps, liens, bordures, tons, rayons, police) et les règles concernées (`.btn-*` et `.btn-outline-*`, `.text-bg-*`, champs et cases en focus, onglets, pagination, listes, select2, `.bg-white`, tableaux et boutons clairs en thème sombre, bandeaux preprod, SweetAlert2) à partir des tokens. Les variables SASS lues directement par une propriété (`$sb-*` du package, `$card-bg`, `$table-*`, `$input-border-color`, `$dropdown-box-shadow`) reçoivent `var()` dans `_sb-admin-variables.scss` et `_bootstrap-variables.scss`. `$enable-dark-mode: true` est posé dans `horizon/_bootstrap-variables.scss` (pas dans `bootstrap/_options.scss`, partagé avec l'espace client). Le sous-arbre `data-bs-theme="dark"` du topnav (posé par le package) reçoit les mêmes variables que la page.
+
+Encore figé, volontairement : `.table-*` en thème clair (2 usages), `.btn-light|dark` en thème clair (0 usage), `--bs-gray-*`, `--bs-code-*`, thèmes select2 `default`/`classic` (inutilisés, seul `bootstrap-5` l'est), `.card-domain:hover` et `.required-field-marker` (partiels communs avec l'espace client, ce dernier corrigé en thème sombre seulement).
+
+### Polices auto-hébergées
+
+`resources/fonts/<famille>/` (woff2 variables, sous-ensemble latin, licence `OFL.txt` à côté) copié par `webpack.mix.js` (`mix.copy`) vers `public/assets/fonts/`. `@font-face` dans `horizon/_fonts.scss` (chemins absolus `/assets/fonts/…`, `font-display: swap`, `size-adjust: 105%` pour Source Sans 3). Une `@font-face` n'est téléchargée que si un élément l'utilise : Horizon ne charge rien, chaque thème ne charge que ses polices. Aucun CDN. Les fichiers viennent de `@fontsource-variable/*` (OFL-1.1), récupérés par `npm pack` hors projet : `package.json` n'est pas modifié.
+
+### Ajouter un 7e thème
+
+1. Ajouter un case à `App\Enums\AdminTheme` (valeur en minuscules, `libelle()`, `colorMode()` si sombre).
+2. Ajouter l'entrée du même nom dans `$hz-themes` de `_themes.scss` (surcharges fusionnées sur Horizon : couleurs, `radius-*`, `card-border`, `shadow-*`, `font-body`, `font-heading`, `chart-*`, `menu-header-*`, `rail-active-bar`) ; thème sombre : `color-scheme: dark`, tons clairs avec `on-*` foncé, `btn-shade: 12%`.
+3. Vérifier les hex au script de contraste : texte >= 4,5:1 sur surface et sur fond, texte du bouton sur l'accent, tons en texte sur surface, hover d'un bouton à texte blanc jamais éclairci, champs à 3:1 en non-texte.
+4. Si une police nouvelle : woff2 + `OFL.txt` dans `resources/fonts/`, `@include hz-font-face(...)` dans `_fonts.scss`.
+5. Textes dans `lang/fr/appearance.php` (clé `themes.<valeur>`). Le test `tests/Unit/AdminThemeTest.php` vérifie la synchro enum / `_themes.scss` ; `tests/Feature/AdminThemeTest.php` et `AdminAppearanceTest.php` couvrent le rendu et l'enregistrement.
+6. Recette navigateur du thème sur les écrans clés (tableau de bord, listes, fiche client, tiroirs, formulaires avec erreurs, modale, select2, profil) à 1440 et 390 px : contrastes, zones figées, débordements.
+
+### Espace client
+
+`resources/sass/espace-client/app.scss` reste la chaîne d'origine isolée : elle n'importe ni `_themes`, ni le pont, ni les composants Horizon, et `layouts/espace-client.blade.php` ne pose aucun `data-theme`. L'espace client n'est pas concerné par les thèmes.
 
 ## Providers et Configuration
 
