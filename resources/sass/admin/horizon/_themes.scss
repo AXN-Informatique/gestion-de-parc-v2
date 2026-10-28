@@ -39,6 +39,9 @@ $hz-horizon: (
     rail-edge: transparent,
     // Barre de 5 px de l'entrée active du rail (blanche chez Horizon, comme avant ; couleur d'accent du rail ailleurs)
     rail-active-bar: $white,
+    // En-tête du menu utilisateur (avatar, date d'inscription) : ardoise sombre chez Horizon, fond du rail ailleurs
+    menu-header-bg: $gray-800,
+    menu-header-text: $gray-200,
     rail-divider: rgba($white, .14),
 
     // Texte
@@ -111,6 +114,8 @@ $hz-themes: (
     // Graphite neutre, teal sobre, rendu technique
     ardoise: (
         rail-bg: #1f2933,
+        menu-header-bg: #1f2933,
+        menu-header-text: #ffffff,
         rail-accent: #7fd6cc,
         rail-active-bar: #7fd6cc,
         rail-active: rgba(#7fd6cc, .18),
@@ -156,6 +161,8 @@ $hz-themes: (
     // Ton chaud de bureau, lecture longue, titres à empattement
     papier: (
         rail-bg: #2b2118,
+        menu-header-bg: #2b2118,
+        menu-header-text: #ffffff,
         rail-accent: #f0b27a,
         rail-active-bar: #f0b27a,
         rail-active: rgba(#f0b27a, .18),
@@ -203,6 +210,8 @@ $hz-themes: (
         color-scheme: dark,
         btn-shade: 12%,
         rail-bg: #0a0e13,
+        menu-header-bg: #0a0e13,
+        menu-header-text: #ffffff,
         rail-accent: #8ab8ff,
         rail-active-bar: #8ab8ff,
         rail-active: rgba(#8ab8ff, .18),
@@ -256,6 +265,8 @@ $hz-themes: (
     // Lisibilité maximale, bordures franches
     contraste: (
         rail-bg: #111111,
+        menu-header-bg: #111111,
+        menu-header-text: #ffffff,
         rail-text: rgba(#ffffff, .9),
         rail-heading: rgba(#ffffff, .6),
         rail-accent: #8ab8ff,
@@ -303,6 +314,8 @@ $hz-themes: (
     // Chaleureux, arrondi, accent distinct du rouge d'erreur
     prune: (
         rail-bg: #2a1530,
+        menu-header-bg: #2a1530,
+        menu-header-text: #ffffff,
         rail-accent: #f09ac8,
         rail-active-bar: #f09ac8,
         rail-active: rgba(#f09ac8, .18),
