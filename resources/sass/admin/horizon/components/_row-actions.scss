@@ -15,12 +15,12 @@ $row-actions-selector: ".listing-card .table td .btn";
 
 // Variante => texte au survol (blanc partout, encre sur le jaune d'avertissement)
 $row-actions-variants: (
-    "primary": var(--bs-white),
-    "secondary": var(--bs-white),
-    "success": var(--bs-white),
-    "danger": var(--bs-white),
-    "warning": var(--bs-body-color),
-    "info": var(--bs-white)
+    "primary": var(--hz-on-accent),
+    "secondary": var(--hz-on-secondary),
+    "success": var(--hz-on-success),
+    "danger": var(--hz-on-danger),
+    "warning": var(--hz-on-warning),
+    "info": var(--hz-on-info)
 );
 
 #{$row-actions-selector} {

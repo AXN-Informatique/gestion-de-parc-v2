@@ -341,7 +341,7 @@
     justify-content: space-between;
     gap: .5rem 1rem;
     padding: .75rem 1.125rem;
-    background-color: $white;
-    border: 1px solid $gray-200;
-    border-radius: $border-radius-lg;
+    background-color: var(--hz-surface);
+    border: 1px solid var(--hz-border);
+    border-radius: var(--hz-radius-lg);
 }

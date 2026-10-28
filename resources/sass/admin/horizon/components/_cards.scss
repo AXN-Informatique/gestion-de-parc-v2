@@ -3,13 +3,13 @@
 //------------------------------------------------------------------------------
 
 .card-header {
-    background-color: $white;
-    border-bottom: 1px solid $gray-200;
+    background-color: var(--hz-surface);
+    border-bottom: 1px solid var(--hz-border);
 
     .card-title {
         font-size: $font-size-base;
         font-weight: 600;
-        color: $horizon-navy;
+        color: var(--hz-heading);
     }
 
     // Sous-titre aligné à droite de l'en-tête (ex. nombre d'éléments)
@@ -48,9 +48,9 @@
         justify-content: center;
         width: 2rem;
         height: 2rem;
-        border-radius: $border-radius;
-        color: $primary;
-        background-color: rgba($primary, .1);
+        border-radius: var(--hz-radius);
+        color: var(--hz-link);
+        background-color: rgba(var(--hz-accent-rgb), .1);
 
         &--alert {
             color: var(--#{$prefix}warning-text-emphasis);
@@ -63,7 +63,7 @@
         font-weight: 600;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
-        color: $horizon-navy;
+        color: var(--hz-heading);
     }
 
     &__detail {
@@ -80,15 +80,15 @@
     justify-content: center;
     width: 3rem;
     height: 3rem;
-    border-radius: $border-radius-lg;
+    border-radius: var(--hz-radius-lg);
     font-size: 1rem;
     font-weight: 600;
-    color: $white;
-    background-color: $horizon-navy;
+    color: var(--hz-on-avatar);
+    background-color: var(--hz-avatar-bg);
 }
 
 .client-name {
-    color: $horizon-navy;
+    color: var(--hz-heading);
 }
 
 // Carte de statut en bandeau : faits clés sur une seule ligne
@@ -99,7 +99,7 @@
 
     > * {
         padding: .875rem 1.125rem;
-        border-right: 1px solid $gray-200;
+        border-right: 1px solid var(--hz-border);
 
         &:last-child {
             border-right: 0;

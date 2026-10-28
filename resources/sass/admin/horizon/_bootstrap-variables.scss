@@ -60,7 +60,7 @@ $link-hover-decoration: underline;
 $headings-color: $horizon-navy;
 $headings-font-weight: 600;
 $headings-line-height: 1.25;
-$focus-ring-color: rgba($horizon-accent, .45);
+$focus-ring-color: rgba(var(--hz-focus-rgb), .45);
 
 // Police système : pas de web font à charger
 $font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -78,6 +78,8 @@ $badge-font-weight: 600;
 $badge-font-size: .75em;
 // Aplats : pas de dégradé sur les boutons du back-office (l'espace client n'importe pas ce fichier)
 $enable-gradients: false;
+// Modes de couleur : émet [data-bs-theme=dark] (thème Nuit). Posé ici et non dans bootstrap/_options (partagé avec l'espace client)
+$enable-dark-mode: true;
 
 $btn-font-weight: 500;
 $btn-border-radius: $border-radius;
@@ -85,25 +87,26 @@ $btn-border-radius: $border-radius;
 // Cartes : l'élévation vient de l'ombre seule (pas de bordure), voir $sb-card-shadow
 $card-border-width: 0;
 $card-border-radius: $border-radius-xl;
-$card-bg: $white;
-$card-cap-bg: $white;
+$card-bg: var(--hz-surface);
+$card-cap-bg: var(--hz-surface);
 $card-cap-padding-y: .75rem;
 $card-cap-padding-x: 1.25rem;
 $card-spacer-y: 1rem;
 $card-spacer-x: 1.25rem;
 
 // Tableaux : densité de supervision (lignes plus serrées que corporate)
-$table-border-color: $gray-200;
+$table-border-color: var(--hz-border);
 $table-cell-padding-y: .5rem;
 $table-cell-padding-x: .75rem;
-$table-group-separator-color: $gray-300;
-$table-hover-bg: rgba($horizon-accent, .04);
+$table-group-separator-color: var(--hz-border-strong);
+$table-hover-bg: var(--hz-row-hover);
 
-$input-border-color: $gray-300;
+$input-border-color: var(--hz-border-strong);
+$input-focus-border-color: var(--hz-focus-border);
 $input-border-radius: $border-radius;
 $dropdown-border-color: transparent;
 $dropdown-border-radius: $border-radius-lg;
-$dropdown-box-shadow: 0 .75rem 1.5rem -.5rem rgba($horizon-navy, .18);
+$dropdown-box-shadow: var(--hz-shadow-pop);
 
-$nav-tabs-link-active-color: $horizon-navy;
-$nav-tabs-link-active-border-color: $horizon-accent $horizon-accent transparent;
+$nav-tabs-link-active-color: var(--hz-heading);
+$nav-tabs-link-active-border-color: var(--hz-accent) var(--hz-accent) transparent;

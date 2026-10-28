@@ -14,6 +14,9 @@
 
 // Variables SB Admin du thème (après Bootstrap : peuvent utiliser $primary, etc.)
 @import 'horizon/sb-admin-variables';
+
+// Tokens --hz-* de tous les thèmes (après Bootstrap : utilise ses fonctions de couleur)
+@import 'horizon/themes';
 @import 'variables';
 
 // SB Admin
@@ -30,6 +33,9 @@
 
 // Select 2
 @import 'select2';
+
+// Pont Bootstrap : --bs-* et composants Bootstrap pilotés par les tokens
+@import 'horizon/runtime-bridge';
 
 // Composants du thème Horizon
 @import 'horizon/components';

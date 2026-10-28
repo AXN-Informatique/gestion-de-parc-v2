@@ -2,18 +2,18 @@
 // Tableau de bord — répartition par état (anneau et légende)
 //------------------------------------------------------------------------------
 // Cinq segments au plus : quatre états détaillés puis « Autres » (toujours en
-// dernier, teinte neutre). Les teintes viennent de la palette du thème et ne
+// dernier, teinte neutre). Les teintes viennent des tokens --hz-chart-1..5 du thème et ne
 // valent que dans le wrapper .dashboard-donut, sans toucher aux teintes
 // génériques de .chart. Ordre choisi pour que deux segments voisins de l'anneau
 // restent contrastés (luminance, au moins 2,5:1), la teinte seule ne suffisant pas.
 //------------------------------------------------------------------------------
 
 $dashboard-donut-tones: (
-    1: $horizon-accent,
-    2: $horizon-navy,
-    3: $horizon-accent-light,
-    4: $info,
-    5: $gray-600,
+    1: var(--hz-chart-1),
+    2: var(--hz-chart-2),
+    3: var(--hz-chart-3),
+    4: var(--hz-chart-4),
+    5: var(--hz-chart-5),
 );
 
 .dashboard-donut {

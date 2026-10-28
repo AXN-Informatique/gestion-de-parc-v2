@@ -17,8 +17,8 @@
         letter-spacing: .06em;
         text-transform: uppercase;
         color: var(--#{$prefix}secondary-color);
-        background-color: $gray-100;
-        border-bottom-color: $gray-200;
+        background-color: var(--hz-surface-alt);
+        border-bottom-color: var(--hz-border);
         white-space: nowrap;
     }
 
@@ -29,11 +29,11 @@
     // Lien de désignation dans la première colonne
     .table-title {
         font-weight: 600;
-        color: $horizon-navy;
+        color: var(--hz-heading);
         text-decoration: none;
 
         &:hover {
-            color: $primary;
+            color: var(--hz-link);
             text-decoration: underline;
         }
     }
@@ -55,5 +55,5 @@
     padding: .625rem 1.125rem;
     font-size: $font-size-sm;
     color: var(--#{$prefix}secondary-color);
-    border-top: 1px solid $gray-200;
+    border-top: 1px solid var(--hz-border);
 }

@@ -7,18 +7,18 @@ a:focus-visible,
 .nav-link:focus-visible,
 .dropdown-item:focus-visible,
 .sb-sidenav .nav-link:focus-visible {
-    outline: 2px solid $primary;
+    outline: 2px solid var(--hz-focus);
     outline-offset: 2px;
 }
 
 ::selection {
-    background-color: rgba($horizon-accent, .18);
-    color: $horizon-navy;
+    background-color: var(--hz-selection);
+    color: var(--hz-heading);
 }
 
 // Barres de défilement aux couleurs du thème (Firefox et Chromium récent)
 html {
-    scrollbar-color: $gray-400 transparent;
+    scrollbar-color: var(--hz-scrollbar) transparent;
     scrollbar-width: thin;
 }
 

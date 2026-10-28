@@ -21,6 +21,12 @@
     // Mobile : menu complet hors écran, ouvert par le bouton du topnav
     transform: translateX(-100%);
 
+    // Arête de 1 px au bord du rail (--hz-rail-edge, transparente sauf thème sombre) : sans bordure, donc sans décalage de mise en page
+    background-image: linear-gradient(var(--hz-rail-edge), var(--hz-rail-edge));
+    background-position: right top;
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+
     @media (prefers-reduced-motion: no-preference) {
         transition: transform .15s ease-in-out, width .18s ease-out, box-shadow .18s ease-out;
     }
@@ -32,7 +38,7 @@
     .sb-sidenav-menu-level-1 > .nav-link {
         position: relative;
         font-size: .9rem;
-        border-radius: $border-radius;
+        border-radius: var(--hz-radius);
 
         @media (prefers-reduced-motion: no-preference) {
             transition: background-color .15s ease-in-out, color .15s ease-in-out;
@@ -64,7 +70,7 @@ body.sb-sidenav-toggled .sb-sidenav {
         &:hover,
         &:focus-within {
             width: $horizon-rail-expanded-width;
-            box-shadow: 0 .75rem 2rem -.5rem rgba($black, .35);
+            box-shadow: var(--hz-shadow-rail);
         }
 
         // Replié : libellé masqué visuellement, lu par les lecteurs d'écran
@@ -88,7 +94,7 @@ body.sb-sidenav-toggled .sb-sidenav {
                 padding: 0;
                 overflow: hidden;
                 font-size: 0;
-                background-color: rgba($white, .14);
+                background-color: var(--hz-rail-divider);
             }
 
             .sb-sidenav-menu-level-1 > .nav-link {

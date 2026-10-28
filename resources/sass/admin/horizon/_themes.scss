@@ -1,0 +1,474 @@
+//==============================================================================
+// Thèmes du back-office : seule source des couleurs, polices, rayons et ombres
+//------------------------------------------------------------------------------
+// Chaque thème est une entrée de map ; le mixin hz-emit() la transforme en
+// custom properties --hz-* (+ variantes générées). Les composants
+// (horizon/components/, _runtime-bridge) ne lisent que var(--hz-*) : aucune
+// valeur de palette hors de ce fichier et de _bootstrap-variables.
+//
+//   - Horizon (défaut) : :root et [data-theme="horizon"], valeurs reprises des
+//     variables SASS $horizon-* / $gray-* (aucun hex dupliqué). Les tons
+//     (subtle, emphasis, bordure, survol) y sont calculés avec les formules de
+//     Bootstrap, pour un rendu identique à l'ancien CSS compilé.
+//   - Les autres thèmes sont fusionnés sur Horizon (map-merge) : un thème est
+//     autonome, rien n'est hérité du thème de la page (aperçus du profil).
+//   - Sélecteur [data-theme] (et non html[data-theme]) : une carte d'aperçu
+//     reçoit les tokens localement, sans JavaScript.
+//   - Thème sombre (Nuit) : le balisage pose aussi data-bs-theme="dark" sur
+//     <html> ; la map porte color-scheme: dark.
+//
+// Ajouter un thème : une entrée dans $hz-themes (valeurs vérifiées WCAG :
+// texte >= 4,5:1, hover d'un bouton à texte blanc jamais éclairci).
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+// Horizon
+//------------------------------------------------------------------------------
+$hz-horizon: (
+    color-scheme: light,
+
+    // Rail
+    rail-bg: $horizon-navy,
+    rail-text: rgba($white, .82),
+    rail-text-hover: $white,
+    rail-text-muted: rgba($white, .6),
+    rail-heading: rgba($white, .5),
+    rail-hover: rgba($white, .08),
+    rail-active: rgba($horizon-accent-light, .18),
+    rail-accent: $horizon-accent-light,
+    rail-edge: transparent,
+    rail-divider: rgba($white, .14),
+
+    // Texte
+    heading: $horizon-navy,
+    ink: $horizon-ink,
+    muted: $gray-600,
+    emphasis: $black,
+    scrollbar: $gray-400,
+
+    // Accent
+    accent: $horizon-accent,
+    accent-hover: #1951b1,
+    accent-active: #174ca6,
+    accent-soft: #e8effa,
+    on-accent: $white,
+    selection: rgba($horizon-accent, .18),
+
+    // Surfaces
+    canvas: $horizon-canvas,
+    surface: $white,
+    surface-alt: $gray-100,
+    border: $gray-200,
+    border-strong: $gray-300,
+    row-hover: rgba($horizon-accent, .04),
+    overlay: rgba($horizon-navy, .45),
+    avatar-bg: $horizon-navy,
+    on-avatar: $white,
+
+    // Bouton secondaire de Bootstrap (btn-secondary, text-bg-secondary…)
+    secondary: #5f6f86,
+    on-secondary: $white,
+
+    // Tons sémantiques (les variantes sont générées)
+    success: #1f7a4d,
+    warning: #f2b705,
+    danger: #c53030,
+    info: #0e7490,
+    on-success: $white,
+    on-warning: $black,
+    on-danger: $white,
+    on-info: $white,
+
+    // Formes
+    radius-sm: .375rem,
+    radius: .5rem,
+    radius-lg: .75rem,
+    radius-xl: 1rem,
+    card-border: 0 solid transparent,
+    shadow-card: (0 1px 2px rgba($horizon-navy, .04), 0 .75rem 1.75rem -1rem rgba($horizon-navy, .18)),
+    shadow-pop: 0 .75rem 1.5rem -.5rem rgba($horizon-navy, .18),
+    shadow-rail: 0 .75rem 2rem -.5rem rgba($black, .35),
+
+    // Polices (variable --hz-font-heading pour les titres ; mêmes piles chez Horizon)
+    font: unquote('system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'),
+    font-heading: var(--hz-font),
+
+    // Graphiques (anneau, barres, légendes)
+    chart-1: $horizon-accent,
+    chart-2: $horizon-navy,
+    chart-3: $horizon-accent-light,
+    chart-4: $info,
+    chart-5: $gray-600,
+    chart-muted: rgba($horizon-accent, .25),
+);
+
+//------------------------------------------------------------------------------
+// Autres thèmes : surcharges fusionnées sur Horizon
+//------------------------------------------------------------------------------
+$hz-themes: (
+    // Graphite neutre, teal sobre, rendu technique
+    ardoise: (
+        rail-bg: #1f2933,
+        rail-accent: #7fd6cc,
+        rail-active: rgba(#7fd6cc, .18),
+        heading: #1f2933,
+        ink: #1c2630,
+        muted: #556270,
+        emphasis: #1f2933,
+        scrollbar: #aab5ba,
+        accent: #0f766e,
+        accent-hover: #0d645e,
+        accent-active: #0c5e58,
+        accent-soft: #e7f1f1,
+        selection: rgba(#0f766e, .2),
+        canvas: #f2f5f5,
+        surface: #ffffff,
+        surface-alt: #f4f7f7,
+        border: #d9e0e3,
+        border-strong: #cdd5d9,
+        row-hover: rgba(#0f766e, .05),
+        overlay: rgba(#1f2933, .5),
+        avatar-bg: #1f2933,
+        secondary: #556270,
+        success: #1e7a46, success-subtle: #dfece5, success-emphasis: #0d371f, success-border: #b0d0be,
+        warning: #f0b400, warning-subtle: #fdf5db, warning-emphasis: #5b4400, warning-border: #fae5a6, on-warning: #1c2630,
+        danger: #b42323, danger-subtle: #f5e0e0, danger-emphasis: #511010, danger-border: #e5b2b2,
+        info: #1d6fa5, info-subtle: #dfebf2, info-emphasis: #0d324a, info-border: #b0cde0,
+        radius-sm: .25rem,
+        radius: .375rem,
+        radius-lg: .5rem,
+        radius-xl: .625rem,
+        card-border: 1px solid #d9e0e3,
+        shadow-card: none,
+        shadow-pop: 0 .5rem 1.25rem -.5rem rgba(#1f2933, .25),
+        font: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        chart-1: #0f766e,
+        chart-2: #1f2933,
+        chart-3: #7fd6cc,
+        chart-4: #1d6fa5,
+        chart-5: #556270,
+        chart-muted: rgba(#0f766e, .25),
+    ),
+
+    // Ton chaud de bureau, lecture longue, titres à empattement
+    papier: (
+        rail-bg: #2b2118,
+        rail-accent: #f0b27a,
+        rail-active: rgba(#f0b27a, .18),
+        heading: #2b2118,
+        ink: #2a2118,
+        muted: #6b5f52,
+        emphasis: #2b2118,
+        scrollbar: #c4b7a4,
+        accent: #9a4a06,
+        accent-hover: #833f05,
+        accent-active: #7b3b05,
+        accent-soft: #f5ebe0,
+        selection: rgba(#9a4a06, .2),
+        canvas: #f6f2ea,
+        surface: #fffdf8,
+        surface-alt: #f6f1e7,
+        border: #e6ddcd,
+        border-strong: #d9cfc0,
+        row-hover: rgba(#9a4a06, .05),
+        overlay: rgba(#2b2118, .5),
+        avatar-bg: #2b2118,
+        secondary: #6b5f52,
+        success: #2f6b3a, success-subtle: #e2e9dd, success-emphasis: #15301a, success-border: #b6cab6,
+        warning: #e5a50a, warning-subtle: #fbf1d7, warning-emphasis: #573f04, warning-border: #f6dea5, on-warning: #2a2118,
+        danger: #b3261e, danger-subtle: #f4dfd9, danger-emphasis: #51110d, danger-border: #e4b2ac,
+        info: #2c6e8f, info-subtle: #e1e9e9, info-emphasis: #143140, info-border: #b5cbd3,
+        radius-sm: .2rem,
+        radius: .25rem,
+        radius-lg: .375rem,
+        radius-xl: .5rem,
+        shadow-card: (0 1px 2px rgba(#2b2118, .08), 0 .5rem 1rem -.75rem rgba(#2b2118, .28)),
+        shadow-pop: 0 .5rem 1.25rem -.5rem rgba(#2b2118, .3),
+        font: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        font-heading: unquote('"Source Serif 4", Georgia, "Times New Roman", serif'),
+        chart-1: #9a4a06,
+        chart-2: #2b2118,
+        chart-3: #f0b27a,
+        chart-4: #2c6e8f,
+        chart-5: #6b5f52,
+        chart-muted: rgba(#9a4a06, .25),
+    ),
+
+    // Thème sombre à faible éblouissement (<html data-bs-theme="dark"> aussi)
+    nuit: (
+        color-scheme: dark,
+        btn-shade: 12%,
+        rail-bg: #0a0e13,
+        rail-accent: #8ab8ff,
+        rail-active: rgba(#8ab8ff, .18),
+        rail-edge: #232b35,
+        heading: #f2f5f9,
+        ink: #e6eaf0,
+        muted: #9aa6b5,
+        emphasis: #ffffff,
+        scrollbar: #4a5668,
+        accent: #2f6fe0,
+        accent-hover: #2962c5,
+        accent-active: #2659b3,
+        accent-soft: #192538,
+        on-accent: #ffffff,
+        link: #8ab8ff,
+        link-hover: #b5d3ff,
+        focus: #8ab8ff,
+        selection: rgba(#8ab8ff, .3),
+        canvas: #0f141a,
+        surface: #171d25,
+        surface-alt: #1c232c,
+        border: #2a3340,
+        border-strong: #667386,
+        row-hover: rgba(#8ab8ff, .07),
+        overlay: rgba(#000000, .65),
+        avatar-bg: #2f6fe0,
+        // Secondaire clair : lisible en texte sur surface sombre (outline, text-secondary, pied de page), texte foncé dessus
+        secondary: #9aa6b5,
+        on-secondary: #0a0e13,
+        success: #4cc38a, success-subtle: #1f3835, success-emphasis: #4cc38a, success-border: #2a5748, on-success: #0a0e13,
+        warning: #f2c230, warning-subtle: #3a3727, warning-emphasis: #f2c230, warning-border: #645729, on-warning: #0a0e13,
+        danger: #ff7b72, danger-subtle: #3c2c31, danger-emphasis: #ff7b72, danger-border: #683e40, on-danger: #0a0e13,
+        info: #5cc8e0, info-subtle: #223843, info-emphasis: #5cc8e0, info-border: #2f5966, on-info: #0a0e13,
+        radius-sm: .25rem,
+        radius: .375rem,
+        radius-lg: .5rem,
+        radius-xl: .75rem,
+        card-border: 1px solid #2a3340,
+        shadow-card: none,
+        shadow-pop: 0 .75rem 1.5rem -.5rem rgba(#000000, .6),
+        shadow-rail: none,
+        font: unquote('"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        chart-1: #8ab8ff,
+        chart-2: #2f6fe0,
+        chart-3: #e6eaf0,
+        chart-4: #4a5668,
+        chart-5: #5cc8e0,
+        chart-muted: rgba(#8ab8ff, .3),
+    ),
+
+    // Lisibilité maximale, bordures franches
+    contraste: (
+        rail-bg: #111111,
+        rail-text: rgba(#ffffff, .9),
+        rail-heading: rgba(#ffffff, .6),
+        rail-accent: #8ab8ff,
+        rail-active: rgba(#8ab8ff, .28),
+        heading: #000000,
+        ink: #000000,
+        muted: #3d3d3d,
+        emphasis: #000000,
+        scrollbar: #595959,
+        accent: #0a3fa8,
+        accent-hover: #09368f,
+        accent-active: #083286,
+        accent-soft: #e7ecf6,
+        selection: rgba(#0a3fa8, .25),
+        canvas: #ffffff,
+        surface: #ffffff,
+        surface-alt: #f0f0f0,
+        border: #8c8c8c,
+        border-strong: #595959,
+        row-hover: rgba(#0a3fa8, .08),
+        overlay: rgba(#000000, .6),
+        avatar-bg: #111111,
+        secondary: #3d3d3d,
+        success: #0b6b2e, success-subtle: #ddeae2, success-emphasis: #053015, success-border: #aacbb6,
+        warning: #ffcc00, warning-subtle: #fff8db, warning-emphasis: #614e00, warning-border: #ffeda6, on-warning: #000000,
+        danger: #a80000, danger-subtle: #f3dbdb, danger-emphasis: #4c0000, danger-border: #e1a6a6,
+        info: #005a8c, info-subtle: #dbe8ef, info-emphasis: #00283f, info-border: #a6c5d7,
+        radius-sm: .125rem,
+        radius: .25rem,
+        radius-lg: .25rem,
+        radius-xl: .375rem,
+        card-border: 1px solid #595959,
+        shadow-card: none,
+        shadow-pop: 0 .5rem 1rem -.5rem rgba(#000000, .5),
+        font: unquote('"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        chart-1: #0a3fa8,
+        chart-2: #111111,
+        chart-3: #7aa2f0,
+        chart-4: #005a8c,
+        chart-5: #595959,
+        chart-muted: rgba(#0a3fa8, .3),
+    ),
+
+    // Chaleureux, arrondi, accent distinct du rouge d'erreur
+    prune: (
+        rail-bg: #2a1530,
+        rail-accent: #f09ac8,
+        rail-active: rgba(#f09ac8, .18),
+        heading: #2a1530,
+        ink: #27192b,
+        muted: #6a5a6e,
+        emphasis: #2a1530,
+        scrollbar: #c9b6c3,
+        accent: #a21a63,
+        accent-hover: #8a1654,
+        accent-active: #82154f,
+        accent-soft: #f6e8ef,
+        selection: rgba(#a21a63, .18),
+        canvas: #f8f4f7,
+        surface: #ffffff,
+        surface-alt: #f7f1f5,
+        border: #eadfe7,
+        border-strong: #dccfd9,
+        row-hover: rgba(#a21a63, .045),
+        overlay: rgba(#2a1530, .5),
+        avatar-bg: #2a1530,
+        secondary: #6a5a6e,
+        success: #1f7a4d, success-subtle: #e0ece6, success-emphasis: #0e3723, success-border: #b1d0c1,
+        warning: #e8a900, warning-subtle: #fcf3db, warning-emphasis: #584000, warning-border: #f7e1a6, on-warning: #27192b,
+        danger: #c0262d, danger-subtle: #f6e1e2, danger-emphasis: #561114, danger-border: #e9b3b6,
+        info: #0e7490, info-subtle: #ddecef, info-emphasis: #063441, info-border: #abced8,
+        radius-sm: .5rem,
+        radius: .75rem,
+        radius-lg: 1rem,
+        radius-xl: 1.25rem,
+        shadow-card: (0 1px 2px rgba(#2a1530, .05), 0 .75rem 1.75rem -1rem rgba(#a21a63, .28)),
+        shadow-pop: 0 .75rem 1.5rem -.5rem rgba(#2a1530, .25),
+        font: unquote('"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'),
+        chart-1: #a21a63,
+        chart-2: #2a1530,
+        chart-3: #f09ac8,
+        chart-4: #0e7490,
+        chart-5: #6a5a6e,
+        chart-muted: rgba(#a21a63, .25),
+    ),
+);
+
+//------------------------------------------------------------------------------
+// Émission
+//------------------------------------------------------------------------------
+
+// Clés de la map qui ne deviennent pas des custom properties telles quelles
+$hz-meta-keys: (color-scheme, btn-shade);
+
+// Clés dont on génère aussi la variante « -rgb » (pour rgba(var(--hz-x-rgb), .n))
+$hz-rgb-keys: (ink, emphasis, surface, surface-alt, border, canvas, heading, accent, secondary, success, warning, danger, info, focus, link, link-hover, chart-1);
+
+$hz-tones: (accent, secondary, success, warning, danger, info);
+
+@function hz-get($theme, $key, $fallback: null) {
+    @if map-has-key($theme, $key) {
+        @return map-get($theme, $key);
+    }
+
+    @return $fallback;
+}
+
+@function hz-rgb($color) {
+    @return unquote('#{red($color)}, #{green($color)}, #{blue($color)}');
+}
+
+@mixin hz-emit($theme) {
+    $dark: map-get($theme, color-scheme) == dark;
+    $shade: hz-get($theme, btn-shade, 15%);
+
+    color-scheme: map-get($theme, color-scheme);
+    --hz-color-scheme: #{map-get($theme, color-scheme)};
+
+    // Valeurs de la map
+    @each $key, $value in $theme {
+        @if not index($hz-meta-keys, $key) {
+            --hz-#{$key}: #{$value};
+        }
+    }
+
+    // Valeurs par défaut calculées pour les clés absentes de la map
+    $accent: map-get($theme, accent);
+    $link: hz-get($theme, link, $accent);
+    $link-hover: hz-get($theme, link-hover, map-get($theme, accent-active));
+    $focus: hz-get($theme, focus, $accent);
+
+    @if not map-has-key($theme, link) {
+        --hz-link: #{$link};
+    }
+
+    @if not map-has-key($theme, link-hover) {
+        --hz-link-hover: #{$link-hover};
+    }
+
+    @if not map-has-key($theme, focus) {
+        --hz-focus: #{$focus};
+    }
+
+    // Bordure de champ en focus et état :active d'un curseur : teinte éclaircie du focus / de l'accent
+    --hz-focus-border: #{tint-color($focus, 50%)};
+    --hz-accent-thumb-active: #{tint-color($accent, 70%)};
+
+    // Variantes « -rgb »
+    $resolved: map-merge($theme, (link: $link, link-hover: $link-hover, focus: $focus));
+
+    @each $key in $hz-rgb-keys {
+        --hz-#{$key}-rgb: #{hz-rgb(map-get($resolved, $key))};
+    }
+
+    // Tons : survol, actif, bordures de bouton, aplat léger, texte sur aplat, bordure légère
+    @each $tone in $hz-tones {
+        $base: map-get($theme, $tone);
+        $on: hz-get($theme, on-#{$tone}, #fff);
+        $tint: lightness($on) < lightness($base);
+        $hover-bg: null;
+        $hover-border: null;
+        $active-bg: null;
+        $active-border: null;
+
+        @if $tint {
+            $hover-bg: tint-color($base, 15%);
+            $hover-border: tint-color($base, 10%);
+            $active-bg: tint-color($base, 20%);
+            $active-border: tint-color($base, 10%);
+        } @else {
+            $hover-bg: shade-color($base, $shade);
+            $hover-border: shade-color($base, $shade + 5%);
+            $active-bg: shade-color($base, $shade + 5%);
+            $active-border: shade-color($base, $shade + 10%);
+        }
+
+        @if not map-has-key($theme, #{$tone}-hover) {
+            --hz-#{$tone}-hover: #{$hover-bg};
+        }
+
+        @if not map-has-key($theme, #{$tone}-active) {
+            --hz-#{$tone}-active: #{$active-bg};
+        }
+
+        --hz-#{$tone}-hover-border: #{if(map-has-key($theme, #{$tone}-active), map-get($theme, #{$tone}-active), $hover-border)};
+        --hz-#{$tone}-active-border: #{$active-border};
+        --hz-#{$tone}-focus-rgb: #{hz-rgb(mix($on, $base, 15%))};
+
+        @if not map-has-key($theme, #{$tone}-subtle) {
+            @if $dark {
+                --hz-#{$tone}-subtle: #{shade-color($base, 80%)};
+                --hz-#{$tone}-border: #{shade-color($base, 40%)};
+                --hz-#{$tone}-emphasis: #{tint-color($base, 40%)};
+            } @else {
+                --hz-#{$tone}-subtle: #{tint-color($base, 80%)};
+                --hz-#{$tone}-border: #{tint-color($base, 60%)};
+                --hz-#{$tone}-emphasis: #{shade-color($base, 60%)};
+            }
+        }
+    }
+}
+
+:root,
+[data-theme="horizon"] {
+    @include hz-emit($hz-horizon);
+}
+
+@each $name, $overrides in $hz-themes {
+    [data-theme="#{$name}"] {
+        @include hz-emit(map-merge($hz-horizon, $overrides));
+    }
+}
+
+// Thèmes sombres : l'icône du bouton de menu mobile est claire (SVG, non pilotable par variable)
+@each $name, $overrides in $hz-themes {
+    @if map-get(map-merge($hz-horizon, $overrides), color-scheme) == dark {
+        [data-theme="#{$name}"] .sb-topnav[data-bs-theme="dark"] .navbar-toggler-icon {
+            --#{$prefix}navbar-toggler-icon-bg: #{escape-svg($navbar-dark-toggler-icon-bg)};
+        }
+    }
+}

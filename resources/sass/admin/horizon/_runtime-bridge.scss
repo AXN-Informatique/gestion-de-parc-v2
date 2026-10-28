@@ -1,0 +1,313 @@
+//==============================================================================
+// Pont Bootstrap : les --bs-* et les composants Bootstrap suivent les --hz-*
+//------------------------------------------------------------------------------
+// Bootstrap compile ses couleurs en SASS (tint-color, shade-color, color-contrast,
+// rgba) : elles ne peuvent pas recevoir var(). Ce partiel, importé après
+// Bootstrap, réécrit en CSS les variables et les règles concernées avec les
+// tokens de _themes. Pour Horizon les tokens valent les anciennes valeurs
+// compilées : aucun changement de rendu.
+//------------------------------------------------------------------------------
+
+// Bootstrap => token (primary est porté par l'accent)
+$hz-bridge-tones: (primary: accent, secondary: secondary, success: success, info: info, warning: warning, danger: danger);
+
+@mixin hz-bridge-vars {
+    @each $bs, $hz in $hz-bridge-tones {
+        --#{$prefix}#{$bs}: var(--hz-#{$hz});
+        --#{$prefix}#{$bs}-rgb: var(--hz-#{$hz}-rgb);
+        --#{$prefix}#{$bs}-text-emphasis: var(--hz-#{$hz}-emphasis);
+        --#{$prefix}#{$bs}-bg-subtle: var(--hz-#{$hz}-subtle);
+        --#{$prefix}#{$bs}-border-subtle: var(--hz-#{$hz}-border);
+    }
+
+    --#{$prefix}light-rgb: var(--hz-surface-alt-rgb);
+
+    --#{$prefix}body-color: var(--hz-ink);
+    --#{$prefix}body-color-rgb: var(--hz-ink-rgb);
+    --#{$prefix}body-bg: var(--hz-surface);
+    --#{$prefix}body-bg-rgb: var(--hz-surface-rgb);
+    --#{$prefix}body-font-family: var(--hz-font);
+    --#{$prefix}emphasis-color: var(--hz-emphasis);
+    --#{$prefix}emphasis-color-rgb: var(--hz-emphasis-rgb);
+    --#{$prefix}secondary-color: rgba(var(--hz-ink-rgb), .75);
+    --#{$prefix}secondary-color-rgb: var(--hz-ink-rgb);
+    --#{$prefix}secondary-bg: var(--hz-border);
+    --#{$prefix}secondary-bg-rgb: var(--hz-border-rgb);
+    --#{$prefix}tertiary-color: rgba(var(--hz-ink-rgb), .5);
+    --#{$prefix}tertiary-color-rgb: var(--hz-ink-rgb);
+    --#{$prefix}tertiary-bg: var(--hz-surface-alt);
+    --#{$prefix}tertiary-bg-rgb: var(--hz-surface-alt-rgb);
+    --#{$prefix}heading-color: var(--hz-heading);
+    --#{$prefix}link-color: var(--hz-link);
+    --#{$prefix}link-color-rgb: var(--hz-link-rgb);
+    --#{$prefix}link-hover-color: var(--hz-link-hover);
+    --#{$prefix}link-hover-color-rgb: var(--hz-link-hover-rgb);
+    --#{$prefix}border-color: var(--hz-border-strong);
+    --#{$prefix}focus-ring-color: rgba(var(--hz-focus-rgb), .45);
+    --#{$prefix}form-valid-color: var(--hz-success);
+    --#{$prefix}form-valid-border-color: var(--hz-success);
+    --#{$prefix}form-invalid-color: var(--hz-danger);
+    --#{$prefix}form-invalid-border-color: var(--hz-danger);
+    --#{$prefix}gray-600: var(--hz-muted);
+    --#{$prefix}border-radius: var(--hz-radius);
+    --#{$prefix}border-radius-sm: var(--hz-radius-sm);
+    --#{$prefix}border-radius-lg: var(--hz-radius-lg);
+    --#{$prefix}border-radius-xl: var(--hz-radius-xl);
+}
+
+:root,
+[data-theme] {
+    @include hz-bridge-vars;
+}
+
+// Un sous-arbre data-bs-theme="dark" (topnav du package) recevrait les variables sombres de Bootstrap
+.sb-topnav[data-bs-theme="dark"] {
+    @include hz-bridge-vars;
+}
+
+// Anneau de focus des champs et composants (rgba du focus, 45 %)
+$hz-focus-ring: 0 0 0 .25rem rgba(var(--hz-focus-rgb), .45);
+
+//------------------------------------------------------------------------------
+// Titres : police propre au thème (même pile que le corps chez Horizon)
+//------------------------------------------------------------------------------
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.card-title {
+    font-family: var(--hz-font-heading);
+}
+
+//------------------------------------------------------------------------------
+// Boutons : pleins et contour
+//------------------------------------------------------------------------------
+@each $bs, $hz in $hz-bridge-tones {
+    .btn-#{$bs} {
+        --#{$prefix}btn-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-bg: var(--hz-#{$hz});
+        --#{$prefix}btn-border-color: var(--hz-#{$hz});
+        --#{$prefix}btn-hover-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-hover-bg: var(--hz-#{$hz}-hover);
+        --#{$prefix}btn-hover-border-color: var(--hz-#{$hz}-hover-border);
+        --#{$prefix}btn-focus-shadow-rgb: var(--hz-#{$hz}-focus-rgb);
+        --#{$prefix}btn-active-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-active-bg: var(--hz-#{$hz}-active);
+        --#{$prefix}btn-active-border-color: var(--hz-#{$hz}-active-border);
+        --#{$prefix}btn-disabled-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-disabled-bg: var(--hz-#{$hz});
+        --#{$prefix}btn-disabled-border-color: var(--hz-#{$hz});
+    }
+
+    // Contour : le texte de l'outline primary utilise la couleur de lien (lisible sur fond sombre)
+    $outline: if($bs == primary, link, $hz);
+
+    .btn-outline-#{$bs} {
+        --#{$prefix}btn-color: var(--hz-#{$outline});
+        --#{$prefix}btn-border-color: var(--hz-#{$outline});
+        --#{$prefix}btn-hover-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-hover-bg: var(--hz-#{$hz});
+        --#{$prefix}btn-hover-border-color: var(--hz-#{$hz});
+        --#{$prefix}btn-focus-shadow-rgb: var(--hz-#{$outline}-rgb);
+        --#{$prefix}btn-active-color: var(--hz-on-#{$hz});
+        --#{$prefix}btn-active-bg: var(--hz-#{$hz});
+        --#{$prefix}btn-active-border-color: var(--hz-#{$hz});
+        --#{$prefix}btn-disabled-color: var(--hz-#{$outline});
+        --#{$prefix}btn-disabled-border-color: var(--hz-#{$outline});
+    }
+
+    // Texte posé sur un fond plein de la couleur (badges, en-têtes de carte et de modale)
+    .text-bg-#{$bs} {
+        color: var(--hz-on-#{$hz}) !important;
+    }
+
+    .card-#{$bs}:not(.card-outline):not(.card-outline-tabs) .card-header,
+    .modal.modal-#{$bs} .modal-header {
+        color: var(--hz-on-#{$hz}) !important;
+    }
+}
+
+.btn-link {
+    --#{$prefix}btn-disabled-color: var(--hz-muted);
+}
+
+.text-bg-light,
+.card-light:not(.card-outline):not(.card-outline-tabs) .card-header,
+.modal.modal-light .modal-header {
+    color: var(--hz-emphasis) !important;
+}
+
+//------------------------------------------------------------------------------
+// Tableaux, champs, cases, curseurs
+//------------------------------------------------------------------------------
+.blockquote-footer {
+    color: var(--hz-muted);
+}
+
+.table-group-divider {
+    border-top-color: var(--hz-border-strong);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hz-focus-border);
+    box-shadow: var(--#{$prefix}box-shadow-inset), $hz-focus-ring;
+}
+
+.form-check-input {
+    &:focus {
+        border-color: var(--hz-focus-border);
+        box-shadow: $hz-focus-ring;
+    }
+
+    &:checked,
+    &[type="checkbox"]:indeterminate {
+        background-color: var(--hz-accent);
+        border-color: var(--hz-accent);
+    }
+}
+
+.form-range {
+    &:focus::-webkit-slider-thumb,
+    &:focus::-moz-range-thumb {
+        box-shadow: 0 0 0 1px var(--hz-surface), $hz-focus-ring;
+    }
+
+    &::-webkit-slider-thumb,
+    &::-moz-range-thumb {
+        background-color: var(--hz-accent);
+    }
+
+    &::-webkit-slider-thumb:active,
+    &::-moz-range-thumb:active {
+        background-color: var(--hz-accent-thumb-active);
+    }
+}
+
+.form-floating > :disabled ~ label,
+.form-floating > .form-control:disabled ~ label {
+    color: var(--hz-muted);
+}
+
+//------------------------------------------------------------------------------
+// Navigation, menus déroulants, pagination, progression, listes
+//------------------------------------------------------------------------------
+.nav-link:focus-visible,
+.pagination {
+    --#{$prefix}pagination-focus-box-shadow: #{$hz-focus-ring};
+}
+
+.nav-link:focus-visible {
+    box-shadow: $hz-focus-ring;
+}
+
+.nav-tabs {
+    --#{$prefix}nav-tabs-link-active-color: var(--hz-heading);
+    --#{$prefix}nav-tabs-link-active-border-color: var(--hz-accent) var(--hz-accent) transparent;
+}
+
+.nav-pills {
+    --#{$prefix}nav-pills-link-active-color: var(--hz-on-accent);
+    --#{$prefix}nav-pills-link-active-bg: var(--hz-accent);
+}
+
+.pagination {
+    --#{$prefix}pagination-active-color: var(--hz-on-accent);
+    --#{$prefix}pagination-active-bg: var(--hz-accent);
+    --#{$prefix}pagination-active-border-color: var(--hz-accent);
+}
+
+.dropdown-menu,
+.dropdown-menu-dark {
+    --#{$prefix}dropdown-link-active-color: var(--hz-on-accent);
+    --#{$prefix}dropdown-link-active-bg: var(--hz-accent);
+}
+
+.dropdown-menu {
+    --#{$prefix}dropdown-header-color: var(--hz-muted);
+}
+
+.progress,
+.progress-stacked {
+    --#{$prefix}progress-bar-color: var(--hz-on-accent);
+    --#{$prefix}progress-bar-bg: var(--hz-accent);
+}
+
+.list-group {
+    --#{$prefix}list-group-active-color: var(--hz-on-accent);
+    --#{$prefix}list-group-active-bg: var(--hz-accent);
+    --#{$prefix}list-group-active-border-color: var(--hz-accent);
+}
+
+.btn-close {
+    --#{$prefix}btn-close-focus-shadow: #{$hz-focus-ring};
+}
+
+.popover {
+    --#{$prefix}popover-header-color: var(--hz-heading);
+}
+
+//------------------------------------------------------------------------------
+// Cartes : bordure et rayon du thème (Horizon : ni bordure ni rayon différent)
+//------------------------------------------------------------------------------
+.card {
+    --#{$prefix}card-bg: var(--hz-surface);
+    --#{$prefix}card-cap-bg: var(--hz-surface);
+    --#{$prefix}card-border-radius: var(--hz-radius-xl);
+    --#{$prefix}card-inner-border-radius: var(--hz-radius-xl);
+    border: var(--hz-card-border);
+}
+
+//------------------------------------------------------------------------------
+// Select2 (thème select2-bootstrap-5)
+//------------------------------------------------------------------------------
+.select2-container--bootstrap-5 {
+    &.select2-container--focus .select2-selection,
+    &.select2-container--open .select2-selection {
+        border-color: var(--hz-focus-border);
+        box-shadow: $hz-focus-ring;
+    }
+
+    .select2-dropdown {
+        border-color: var(--hz-focus-border);
+
+        .select2-search .select2-search__field:focus {
+            border-color: var(--hz-focus-border);
+            box-shadow: $hz-focus-ring;
+        }
+
+        .select2-results__options .select2-results__option {
+            &.select2-results__option--highlighted {
+                color: var(--hz-emphasis);
+                background-color: var(--hz-border);
+            }
+
+            &.select2-results__option--selected,
+            &[aria-selected="true"]:not(.select2-results__option--highlighted) {
+                color: var(--hz-on-accent);
+                background-color: var(--hz-accent);
+            }
+
+            &.select2-results__option--disabled,
+            &[aria-disabled="true"] {
+                color: var(--#{$prefix}secondary-color);
+            }
+        }
+    }
+
+    &.select2-container--disabled .select2-selection,
+    .select2-selection--multiple .select2-selection__rendered,
+    .select2-selection,
+    .select2-dropdown .select2-search .select2-search__field {
+        border-color: var(--hz-border-strong);
+    }
+}
+
+// Colonnes triables du tableau (search-helpers)
+th.sortable-asc,
+th.sortable-desc {
+    background-color: var(--hz-border);
+}
+
+// Marqueur de champ requis : rouge figé du partiel commun (partagé avec l'espace client) ; thèmes sombres seulement, Horizon inchangé
+[data-bs-theme="dark"] .required-field-marker {
+    color: var(--hz-danger);
+}

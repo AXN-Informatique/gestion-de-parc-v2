@@ -43,10 +43,10 @@
     }
 
     &__bar {
-        fill: $primary;
+        fill: var(--hz-chart-1);
 
         &--muted {
-            fill: rgba($primary, .25);
+            fill: var(--hz-chart-muted);
         }
     }
 
@@ -57,7 +57,7 @@
 
         @for $i from 1 through 4 {
             &--#{$i} {
-                stroke: rgba($primary, 1 - ($i - 1) * .22);
+                stroke: rgba(var(--hz-chart-1-rgb), #{1 - ($i - 1) * .22});
             }
         }
     }
@@ -66,7 +66,7 @@
         font-size: 1.5rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        fill: $horizon-navy;
+        fill: var(--hz-heading);
     }
 
     &__center-label {
@@ -96,7 +96,7 @@
             width: .65rem;
             height: .65rem;
             border-radius: 2px;
-            background-color: $primary;
+            background-color: var(--hz-chart-1);
         }
     }
 
@@ -108,7 +108,7 @@
 
     @for $i from 1 through 4 {
         &__item:nth-child(#{$i})::before {
-            background-color: rgba($primary, 1 - ($i - 1) * .22);
+            background-color: rgba(var(--hz-chart-1-rgb), #{1 - ($i - 1) * .22});
         }
     }
 }

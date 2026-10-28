@@ -15,33 +15,33 @@ $sb-sidenav-base-width: 4.5rem;
 $horizon-rail-expanded-width: 15rem;
 
 // Topnav : barre blanche fine
-$sb-topnav-background-color: $white;
-$sb-topnav-border-bottom: 1px solid $gray-200;
-$sb-topnav-toggler-color: $horizon-navy;
+$sb-topnav-background-color: var(--hz-surface);
+$sb-topnav-border-bottom: 1px solid var(--hz-border);
+$sb-topnav-toggler-color: var(--hz-heading);
 
 // Header et contenu
-$sb-content-background-color: $horizon-canvas;
+$sb-content-background-color: var(--hz-canvas);
 $sb-content-y-padding: $spacer * 1.25;
-$sb-header-background-color: $white;
-$sb-header-border: 1px solid $gray-200;
+$sb-header-background-color: var(--hz-surface);
+$sb-header-border: 1px solid var(--hz-border);
 $sb-header-padding-top: .75rem;
 $sb-header-padding-bottom: .75rem;
 $sb-header-margin-bottom: $spacer;
-$sb-header-h1-color: $horizon-navy;
+$sb-header-h1-color: var(--hz-heading);
 $sb-header-h1-font-size: 1.5rem;
 
 // Footer
-$sb-footer-color: $secondary;
-$sb-footer-background-color: $white;
-$sb-footer-border-top: 1px solid $gray-200;
+$sb-footer-color: var(--hz-secondary);
+$sb-footer-background-color: var(--hz-surface);
+$sb-footer-border-top: 1px solid var(--hz-border);
 $sb-footer-y-padding: .75rem;
 
 // Rail : bleu nuit, icônes claires, état actif teinté (pas de liseré)
-$sb-sidenav-background-color: $horizon-navy;
-$sb-sidenav-color: rgba($white, .6);
-$sb-sidenav-footer-bg: $horizon-navy;
+$sb-sidenav-background-color: var(--hz-rail-bg);
+$sb-sidenav-color: var(--hz-rail-text-muted);
+$sb-sidenav-footer-bg: var(--hz-rail-bg);
 
-$sb-sidenav-heading-color: rgba($white, .5);
+$sb-sidenav-heading-color: var(--hz-rail-heading);
 $sb-sidenav-heading-background-color: transparent;
 $sb-sidenav-heading-padding: 1rem 1rem .25rem 1rem;
 $sb-sidenav-heading-font-size: .72rem;
@@ -49,20 +49,20 @@ $sb-sidenav-heading-font-weight: 600;
 $sb-sidenav-heading-letter-spacing: .08em;
 $sb-sidenav-heading-border-radius: 0;
 
-$sb-sidenav-link-color: rgba($white, .82);
-$sb-sidenav-link-hover-color: $white;
-$sb-sidenav-link-hover-bg-color: rgba($white, .08);
-$sb-sidenav-link-active-color: $white;
-$sb-sidenav-link-active-bg-color: rgba($horizon-accent-light, .18);
+$sb-sidenav-link-color: var(--hz-rail-text);
+$sb-sidenav-link-hover-color: var(--hz-rail-text-hover);
+$sb-sidenav-link-hover-bg-color: var(--hz-rail-hover);
+$sb-sidenav-link-active-color: var(--hz-rail-text-hover);
+$sb-sidenav-link-active-bg-color: var(--hz-rail-active);
 $sb-sidenav-link-y-padding: .5rem;
 
-$sb-sidenav-level-1-link-color: rgba($white, .82);
-$sb-sidenav-level-1-link-hover-color: $white;
-$sb-sidenav-level-1-link-active-color: $white;
-$sb-sidenav-level-1-link-active-bg-color: rgba($horizon-accent-light, .18);
+$sb-sidenav-level-1-link-color: var(--hz-rail-text);
+$sb-sidenav-level-1-link-hover-color: var(--hz-rail-text-hover);
+$sb-sidenav-level-1-link-active-color: var(--hz-rail-text-hover);
+$sb-sidenav-level-1-link-active-bg-color: var(--hz-rail-active);
 
 // Composants : élévation unique par une ombre diffuse, sans bordure de carte
-$sb-card-shadow: 0 1px 2px rgba($horizon-navy, .04), 0 .75rem 1.75rem -1rem rgba($horizon-navy, .18);
+$sb-card-shadow: var(--hz-shadow-card);
 $sb-card-accent-border-width: 3px;
 $sb-alert-accent-border-width: 3px;
 $sb-badge-outline-border-width: 1px;

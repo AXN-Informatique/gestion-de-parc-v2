@@ -13,18 +13,24 @@
 }
 
 .sb-topnav[data-bs-theme="dark"] {
-    --#{$prefix}body-color: #{$horizon-ink};
-    --#{$prefix}body-bg: #{$white};
-    --#{$prefix}emphasis-color: #{$horizon-ink};
-    --#{$prefix}emphasis-color-rgb: #{red($horizon-ink)}, #{green($horizon-ink)}, #{blue($horizon-ink)};
-    --#{$prefix}secondary-color: #{rgba($horizon-ink, .7)};
-    --#{$prefix}border-color: #{$gray-200};
+    --#{$prefix}body-color: var(--hz-ink);
+    --#{$prefix}body-bg: var(--hz-surface);
+    --#{$prefix}emphasis-color: var(--hz-ink);
+    --#{$prefix}emphasis-color-rgb: var(--hz-ink-rgb);
+    --#{$prefix}secondary-color: rgba(var(--hz-ink-rgb), .7);
+    --#{$prefix}border-color: var(--hz-border);
 
-    --#{$prefix}navbar-brand-color: #{$horizon-navy};
-    --#{$prefix}navbar-color: #{rgba($horizon-ink, .75)};
-    --#{$prefix}navbar-hover-color: #{$horizon-navy};
-    --#{$prefix}navbar-active-color: #{$horizon-navy};
-    --#{$prefix}navbar-toggler-icon-bg: #{escape-svg($navbar-light-toggler-icon-bg)};
+    --#{$prefix}navbar-brand-color: var(--hz-heading);
+    --#{$prefix}navbar-color: rgba(var(--hz-ink-rgb), .75);
+    --#{$prefix}navbar-hover-color: var(--hz-heading);
+    --#{$prefix}navbar-active-color: var(--hz-heading);
+    // Le sous-arbre reste en couleurs du thème (pas le color-scheme sombre de Bootstrap)
+    color-scheme: var(--hz-color-scheme);
+
+    // Bootstrap pose l'icône claire sur .navbar-toggler-icon lui-même (mode sombre) : on la rétablit (thèmes sombres : _themes)
+    .navbar-toggler-icon {
+        --#{$prefix}navbar-toggler-icon-bg: #{escape-svg($navbar-light-toggler-icon-bg)};
+    }
 
     .navbar-brand {
         font-weight: 600;

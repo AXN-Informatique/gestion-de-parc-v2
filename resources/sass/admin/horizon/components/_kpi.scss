@@ -13,11 +13,11 @@
         flex-direction: column;
         gap: .4rem;
         padding: 1rem 1.25rem;
-        border-bottom: 1px solid $gray-200;
+        border-bottom: 1px solid var(--hz-border);
 
         @include media-breakpoint-up(md) {
             border-bottom: 0;
-            border-right: 1px solid $gray-200;
+            border-right: 1px solid var(--hz-border);
         }
 
         &:last-child {
@@ -45,7 +45,7 @@
         font-weight: 600;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
-        color: $horizon-navy;
+        color: var(--hz-heading);
     }
 
     &__icon {
@@ -55,10 +55,10 @@
         justify-content: center;
         width: 2rem;
         height: 2rem;
-        border-radius: $border-radius;
+        border-radius: var(--hz-radius);
         font-size: .95rem;
-        color: $primary;
-        background-color: rgba($primary, .1);
+        color: var(--hz-link);
+        background-color: rgba(var(--hz-accent-rgb), .1);
     }
 
     &__footer {
