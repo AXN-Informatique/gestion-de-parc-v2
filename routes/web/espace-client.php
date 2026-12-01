@@ -37,10 +37,10 @@ use Illuminate\Support\Facades\Route;
 |     implicite classique, l'appartenance étant vérifiée par
 |     DemandeInterventionPolicy (via `Gate::forUser()` dans les contrôleurs).
 |
-|  2. **Pas d'envoi de la fiche par e-mail.** `mailForm`/`sendMail` restent des
-|     actions AXN (l'expéditeur est l'intervenant, les destinataires sont les
-|     utilisateurs du client) : le FicheInterventionController du portail n'a
-|     que `show` et `pdf`.
+|  2. **Pas d'envoi de la fiche par e-mail.** L'envoi reste une action AXN
+|     (l'expéditeur est l'intervenant, les destinataires sont les utilisateurs
+|     du client, modale App\Livewire\EnvoiFicheInterventionModal côté admin) :
+|     le FicheInterventionController du portail n'a que `show` et `pdf`.
 |
 | `scopeBindings()` contraint les sous-ressources à leur parente : `{intervention}`
 | est résolue dans `demande->interventions()`, `{media}` dans `demande->media()`
