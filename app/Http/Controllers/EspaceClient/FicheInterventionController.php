@@ -8,7 +8,7 @@ use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Intervention;
 use App\Services\Interventions\DonneesFicheIntervention;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\Interventions\PdfFicheIntervention;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -38,7 +38,10 @@ use Illuminate\View\View;
  */
 class FicheInterventionController
 {
-    public function __construct(private readonly DonneesFicheIntervention $donneesFiche) {}
+    public function __construct(
+        private readonly DonneesFicheIntervention $donneesFiche,
+        private readonly PdfFicheIntervention $pdfFiche,
+    ) {}
 
     /**
      * Fiche au format HTML, mise en page pour l'impression navigateur.
@@ -64,12 +67,7 @@ class FicheInterventionController
 
         Gate::forUser($client)->authorize('view', $demande);
 
-        return Pdf::loadView(
-            'admin.clients.demandes-interventions.fiche',
-            $this->donneesFiche->pour($client, $demande, $intervention, pourPdf: true),
-        )
-            ->setPaper('a4')
-            ->stream($this->nomFichierPdf($demande, $intervention));
+        return $this->pdfFiche->generer($this->donneesFiche->pour($client, $demande, $intervention, pourPdf: true))->stream($this->nomFichierPdf($demande, $intervention));
     }
 
     /**
