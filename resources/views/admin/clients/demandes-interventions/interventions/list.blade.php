@@ -10,9 +10,8 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <x-btn-create
-            :url="route('admin.clients.demandes-interventions.interventions.create', [$client, $demande])"
-            title="Ajouter un compte-rendu" />
+        <x-btn-create title="Ajouter un compte-rendu"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-compte-rendu')" />
         <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}"
             class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour à la demande
@@ -21,6 +20,9 @@
 @endsection
 
 @section('content')
+    {{-- Modale d'ajout d'un compte-rendu (bouton « Ajouter un compte-rendu »). --}}
+    <livewire:ajout-compte-rendu-modal :client="$client" :demande="$demande" />
+
     <div id="interventions-list-content-wrapper">
         <x-search-helpers::advanced-search :action="route('admin.clients.demandes-interventions.interventions.list', [$client, $demande])">
             @include('admin.clients.demandes-interventions.interventions.partials.list-table')

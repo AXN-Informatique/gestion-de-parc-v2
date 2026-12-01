@@ -13,10 +13,10 @@
                 class="btn btn-outline-secondary">
                 <i class="fa-light fa-list"></i> Tout voir
             </a>
-            <a href="{!! route('admin.clients.demandes-interventions.interventions.create', [$client, $demande]) !!}"
-                class="btn btn-outline-primary">
+            <button type="button" class="btn btn-outline-primary"
+                x-data x-on:click="$dispatch('ouvrir-ajout-compte-rendu')">
                 <i class="fa-light fa-plus"></i> Ajouter un compte-rendu
-            </a>
+            </button>
         </div>
     </div>
     <div class="card-body">

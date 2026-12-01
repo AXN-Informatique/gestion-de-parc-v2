@@ -53,11 +53,6 @@ Breadcrumbs::for('admin.clients.demandes-interventions.interventions.list', func
     $trail->push('Comptes-rendus', route('admin.clients.demandes-interventions.interventions.list', [$client, $demande]));
 });
 
-Breadcrumbs::for('admin.clients.demandes-interventions.interventions.create', function (BreadcrumbTrail $trail, Client $client, DemandeIntervention $demande): void {
-    $trail->parent('admin.clients.demandes-interventions.edit', $client, $demande);
-    $trail->push(trans('action.add'), route('admin.clients.demandes-interventions.interventions.create', [$client, $demande]));
-});
-
 Breadcrumbs::for('admin.clients.demandes-interventions.interventions.edit', function (BreadcrumbTrail $trail, Client $client, DemandeIntervention $demande, Intervention $intervention): void {
     $trail->parent('admin.clients.demandes-interventions.edit', $client, $demande);
     $trail->push('Compte-rendu n° '.$intervention->numero_sequence);
@@ -68,16 +63,6 @@ Breadcrumbs::for('admin.clients.demandes-interventions.interventions.edit', func
  * clt_tache_mail.php). La fiche imprimable et son PDF n'ont pas de fil
  * d'Ariane : ils sont rendus hors du layout d'administration.
  */
-
-Breadcrumbs::for('admin.clients.demandes-interventions.envoi-mail', function (BreadcrumbTrail $trail, Client $client, DemandeIntervention $demande): void {
-    $trail->parent('admin.clients.demandes-interventions.edit', $client, $demande);
-    $trail->push('Envoi par e-mail', route('admin.clients.demandes-interventions.envoi-mail', [$client, $demande]));
-});
-
-Breadcrumbs::for('admin.clients.demandes-interventions.interventions.envoi-mail', function (BreadcrumbTrail $trail, Client $client, DemandeIntervention $demande, Intervention $intervention): void {
-    $trail->parent('admin.clients.demandes-interventions.interventions.edit', $client, $demande, $intervention);
-    $trail->push('Envoi par e-mail', route('admin.clients.demandes-interventions.interventions.envoi-mail', [$client, $demande, $intervention]));
-});
 
 Breadcrumbs::for('admin.clients.objets-compte-rendu.list', function (BreadcrumbTrail $trail, Client $client): void {
     $trail->parent('admin.clients.edit', $client);

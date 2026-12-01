@@ -20,10 +20,9 @@
             rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>
-        <a href="{!! route('admin.clients.demandes-interventions.envoi-mail', [$client, $demande]) !!}"
-            class="btn btn-outline-secondary">
+        <button type="button" class="btn btn-outline-secondary" x-data x-on:click="$dispatch('ouvrir-envoi-fiche')">
             <i class="fa-light fa-envelope"></i> Envoyer par e-mail
-        </a>
+        </button>
         <a href="{!! route('admin.clients.demandes-interventions.list', $client) !!}" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour à la liste
         </a>
@@ -31,6 +30,9 @@
 @endsection
 
 @section('content')
+    {{-- Modale d'envoi de la fiche par e-mail (bouton « Envoyer par e-mail »). --}}
+    <livewire:envoi-fiche-intervention-modal :client="$client" :demande="$demande" :intervention="null" />
+
     {{-- Faits clés de la demande : valeurs réelles uniquement --}}
     <div class="card mb-3">
         <div class="card-facts">
@@ -77,6 +79,7 @@
     </form>
 
     @include('admin.clients.demandes-interventions.partials.interventions')
+    <livewire:ajout-compte-rendu-modal :client="$client" :demande="$demande" />
 
     @include('admin.clients.demandes-interventions.partials.fichiers')
 @endsection

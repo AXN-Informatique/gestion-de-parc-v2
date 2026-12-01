@@ -6,9 +6,8 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <x-btn-create
-            :url="route('admin.clients.demandes-interventions.interventions.create', [$client, $demande])"
-            title="Ajouter un compte-rendu" />
+        <x-btn-create title="Ajouter un compte-rendu"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-compte-rendu')" />
         {{-- Mêmes sorties documentaires que sur la demande, limitées à ce seul
              compte-rendu (legacy : `id_intervention` transmis à
              clt_tache_pdf.php / clt_tache_mail.php). --}}
@@ -20,10 +19,9 @@
             target="_blank" rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>
-        <a href="{!! route('admin.clients.demandes-interventions.interventions.envoi-mail', [$client, $demande, $intervention]) !!}"
-            class="btn btn-outline-secondary">
+        <button type="button" class="btn btn-outline-secondary" x-data x-on:click="$dispatch('ouvrir-envoi-fiche')">
             <i class="fa-light fa-envelope"></i> Envoyer par e-mail
-        </a>
+        </button>
         <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}"
             class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour à la demande
@@ -32,6 +30,12 @@
 @endsection
 
 @section('content')
+    {{-- Modale d'ajout d'un compte-rendu (bouton « Ajouter un compte-rendu »). --}}
+    <livewire:ajout-compte-rendu-modal :client="$client" :demande="$demande" />
+
+    {{-- Modale d'envoi de la fiche par e-mail (bouton « Envoyer par e-mail »). --}}
+    <livewire:envoi-fiche-intervention-modal :client="$client" :demande="$demande" :intervention="$intervention" />
+
     <form action="{{ route('admin.clients.demandes-interventions.interventions.update', [$client, $demande, $intervention]) }}"
         method="POST" accept-charset="UTF-8" novalidate>
         @csrf

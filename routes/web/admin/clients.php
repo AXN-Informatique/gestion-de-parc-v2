@@ -360,17 +360,16 @@ Route::prefix('/{client}')
                         Route::get('/modifier', [DemandesInterventionsController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [DemandesInterventionsController::class, 'update'])->name('update');
 
-                        // Sorties documentaires de la fiche : impression HTML,
-                        // PDF et envoi par e-mail (legacy
-                        // clt_tache_print_html.php, clt_tache_pdf.php et
-                        // clt_tache_mail.php). Les quatre mêmes routes existent
+                        // Sorties documentaires de la fiche : impression HTML et
+                        // PDF (legacy clt_tache_print_html.php et
+                        // clt_tache_pdf.php). Les deux mêmes routes existent
                         // plus bas sous un compte-rendu précis : la fiche se
                         // sort pour la demande entière ou pour l'un seulement
-                        // de ses comptes-rendus.
+                        // de ses comptes-rendus. L'envoi par e-mail
+                        // (clt_tache_mail.php) se fait dans une modale Livewire,
+                        // App\Livewire\EnvoiFicheInterventionModal, sans route.
                         Route::get('/fiche', [FicheInterventionController::class, 'show'])->name('fiche');
                         Route::get('/fiche.pdf', [FicheInterventionController::class, 'pdf'])->name('fiche.pdf');
-                        Route::get('/envoyer-par-mail', [FicheInterventionController::class, 'mailForm'])->name('envoi-mail');
-                        Route::post('/envoyer-par-mail', [FicheInterventionController::class, 'sendMail'])->name('envoi-mail.send');
 
                         // Fichiers joints de la demande (legacy
                         // t95_01_fichiers_joints / clt_tache_fichier_pop.php).
@@ -398,9 +397,6 @@ Route::prefix('/{client}')
                             ->group(function (): void {
                                 Route::get('/', [InterventionsController::class, 'list'])->name('list');
 
-                                Route::get('/ajouter', [InterventionsController::class, 'create'])->name('create');
-                                Route::post('/ajouter', [InterventionsController::class, 'store'])->name('store');
-
                                 Route::prefix('/{intervention}')
                                     ->where(['intervention' => '[0-9]+'])
                                     ->group(function (): void {
@@ -412,8 +408,6 @@ Route::prefix('/{client}')
                                         // clt_tache_pdf.php / clt_tache_mail.php).
                                         Route::get('/fiche', [FicheInterventionController::class, 'show'])->name('fiche');
                                         Route::get('/fiche.pdf', [FicheInterventionController::class, 'pdf'])->name('fiche.pdf');
-                                        Route::get('/envoyer-par-mail', [FicheInterventionController::class, 'mailForm'])->name('envoi-mail');
-                                        Route::post('/envoyer-par-mail', [FicheInterventionController::class, 'sendMail'])->name('envoi-mail.send');
 
                                         Route::prefix('fichiers')
                                             ->name('fichiers.')

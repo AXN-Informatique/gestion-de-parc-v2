@@ -37,8 +37,18 @@ class InterventionRequest extends FormRequest
     public function rules(): array
     {
         $client = $this->route('client');
-        $clientId = $client instanceof Client ? $client->id : 0;
 
+        return self::regles($client instanceof Client ? $client->id : 0);
+    }
+
+    /**
+     * Règles d'un compte-rendu, partagées avec la modale d'ajout
+     * (App\Livewire\AjoutCompteRenduModal).
+     *
+     * @return array<string, mixed>
+     */
+    public static function regles(int $clientId): array
+    {
         return [
             'date_realisation' => ['required', 'date'],
 
@@ -96,21 +106,44 @@ class InterventionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'sujet' => $this->filled('sujet') ? $this->input('sujet') : null,
-            'client_logiciel_id' => $this->filled('client_logiciel_id') ? $this->input('client_logiciel_id') : null,
-            'objet_compte_rendu_id' => $this->filled('objet_compte_rendu_id') ? $this->input('objet_compte_rendu_id') : null,
-            'site_id' => $this->filled('site_id') ? $this->input('site_id') : null,
-            'contrat_maintenance_id' => $this->filled('contrat_maintenance_id') ? $this->input('contrat_maintenance_id') : null,
-            'duree_trajet_minutes' => $this->filled('duree_trajet_minutes') ? $this->input('duree_trajet_minutes') : 0,
-            'est_installation' => $this->boolean('est_installation'),
-            'est_maintenance' => $this->boolean('est_maintenance'),
-            'est_formation' => $this->boolean('est_formation'),
-            'hors_decompte_contrat_maintenance' => $this->boolean('hors_decompte_contrat_maintenance'),
+        $this->merge(self::normaliser($this->all()));
+    }
+
+    /**
+     * Valeurs vides ramenées à null (listes), à 0 (temps de trajet) ou à un
+     * booléen (cases à cocher), comme le formulaire les transmet.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, mixed>
+     */
+    public static function normaliser(array $donnees): array
+    {
+        $rempli = fn (string $cle): bool => isset($donnees[$cle]) && $donnees[$cle] !== '' && $donnees[$cle] !== [];
+        $booleen = fn (string $cle): bool => filter_var($donnees[$cle] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        return array_merge($donnees, [
+            'sujet' => $rempli('sujet') ? $donnees['sujet'] : null,
+            'client_logiciel_id' => $rempli('client_logiciel_id') ? $donnees['client_logiciel_id'] : null,
+            'objet_compte_rendu_id' => $rempli('objet_compte_rendu_id') ? $donnees['objet_compte_rendu_id'] : null,
+            'site_id' => $rempli('site_id') ? $donnees['site_id'] : null,
+            'contrat_maintenance_id' => $rempli('contrat_maintenance_id') ? $donnees['contrat_maintenance_id'] : null,
+            'duree_trajet_minutes' => $rempli('duree_trajet_minutes') ? $donnees['duree_trajet_minutes'] : 0,
+            'est_installation' => $booleen('est_installation'),
+            'est_maintenance' => $booleen('est_maintenance'),
+            'est_formation' => $booleen('est_formation'),
+            'hors_decompte_contrat_maintenance' => $booleen('hors_decompte_contrat_maintenance'),
         ]);
     }
 
     public function attributes(): array
+    {
+        return self::libelles();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function libelles(): array
     {
         return [
             'date_realisation' => '« date de réalisation »',
