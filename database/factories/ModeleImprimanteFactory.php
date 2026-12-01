@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModeleImprimante;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,7 +21,7 @@ class ModeleImprimanteFactory extends Factory
     public function definition(): array
     {
         return [
-            'marque_id' => Liste::factory()->famille(FamilleListe::Marque),
+            'marque_id' => Marque::factory(),
             'modele' => fake()->unique()->bothify('OfficeJet ####'),
             'technologie_id' => null,
             'couleur' => false,

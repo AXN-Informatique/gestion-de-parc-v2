@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModelePoste;
+use App\Models\TypePoste;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,8 +22,8 @@ class ModelePosteFactory extends Factory
     public function definition(): array
     {
         return [
-            'marque_id' => Liste::factory()->famille(FamilleListe::Marque),
-            'type_poste_id' => Liste::factory()->famille(FamilleListe::TypePoste),
+            'marque_id' => Marque::factory(),
+            'type_poste_id' => TypePoste::factory(),
             'modele' => fake()->unique()->bothify('Optiplex ####'),
         ];
     }

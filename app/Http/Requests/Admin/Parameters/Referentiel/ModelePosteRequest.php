@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Parameters\Referentiel;
 
-use App\Enums\FamilleListe;
+use App\Models\Marque;
 use App\Models\ModelePoste;
+use App\Models\TypePoste;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,11 +29,11 @@ class ModelePosteRequest extends FormRequest
         return [
             'marque_id' => [
                 'required',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::Marque->value),
+                Rule::exists(Marque::class, 'id'),
             ],
             'type_poste_id' => [
                 'required',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::TypePoste->value),
+                Rule::exists(TypePoste::class, 'id'),
             ],
             // Le legacy autorise un modèle vide (33 lignes en base, D40).
             'modele' => [

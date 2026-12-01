@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
 use App\Enums\ModeEnvoiCompteRendu;
 use App\Models\Client;
 use App\Models\ContratMaintenance;
-use App\Models\Liste;
+use App\Models\EtatContratMaintenance;
+use App\Models\TypeContratMaintenance;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -33,8 +33,8 @@ class ContratMaintenanceFactory extends Factory
             'date_debut' => $dateDebut->format('Y-m-d'),
             'duree_mois' => $dureeMois,
             'date_fin' => (clone $dateDebut)->modify("+{$dureeMois} months")->format('Y-m-d'),
-            'type_id' => Liste::factory()->famille(FamilleListe::TypeContratMaintenance),
-            'etat_id' => Liste::factory()->famille(FamilleListe::EtatContratMaintenance),
+            'type_id' => TypeContratMaintenance::factory(),
+            'etat_id' => EtatContratMaintenance::factory(),
             'commentaire_contractuel' => null,
             'commentaire_interne' => null,
             'email_envoi_compte_rendu' => fake()->safeEmail(),

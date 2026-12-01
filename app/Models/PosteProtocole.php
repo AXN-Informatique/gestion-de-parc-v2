@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $updated_by
  * @property-read User|null $createdBy
  * @property-read Poste|null $poste
- * @property-read Liste|null $protocole
+ * @property-read Protocole|null $protocole
  * @property-read User|null $updatedBy
  *
  * @method static PosteProtocoleFactory factory($count = null, $state = [])
@@ -99,7 +99,7 @@ class PosteProtocole extends Model
      */
     public function protocole(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'protocole_id');
+        return $this->belongsTo(Protocole::class, 'protocole_id');
     }
 
     /**

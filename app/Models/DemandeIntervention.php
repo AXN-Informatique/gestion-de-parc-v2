@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Enums\FamilleListe;
 use Axn\EloquentAuthorable\AuthorableTrait;
 use Axn\MediaLibraryHelpers\Models\Media;
 use Database\Factories\DemandeInterventionFactory;
@@ -68,7 +67,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
  * @property-read Client|null $client
  * @property-read User|null $createdBy
  * @property-read Model|null $elementable
- * @property-read Liste|null $etat
+ * @property-read EtatTache|null $etat
  * @property-read Collection<int, Intervention> $interventions
  * @property-read int|null $interventions_count
  * @property-read MediaCollection<int, Media> $media
@@ -123,11 +122,11 @@ class DemandeIntervention extends Model implements HasMedia
     public const COLLECTION_FICHIERS_JOINTS = 'fichiers-joints';
 
     /**
-     * Libellés des états qui closent une demande (famille `etat_tache` de
-     * `listes`), utilisés par scopeEnCours().
+     * Libellés des états qui closent une demande (table `etats_taches`),
+     * utilisés par scopeEnCours().
      *
-     * Résolution par libellé, faute de mieux : la colonne `code` de `listes` est
-     * vide sur toute la famille (référentiel repris tel quel du legacy). C'est
+     * Résolution par libellé, faute de mieux : le référentiel, repris tel quel
+     * du legacy, ne porte aucun code technique. C'est
      * exactement ce que faisait le legacy, qui résolvait les trois mêmes
      * libellés au runtime dans `inc/config.php` :
      *
@@ -209,12 +208,12 @@ class DemandeIntervention extends Model implements HasMedia
     }
 
     /**
-     * État de la demande — item de la famille `etat_tache` de la table générique
-     * `listes` (legacy `id_etat_fk`).
+     * État de la demande — élément de la table `etats_taches` (legacy
+     * `id_etat_fk`).
      */
     public function etat(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'etat_id');
+        return $this->belongsTo(EtatTache::class, 'etat_id');
     }
 
     /**
@@ -289,7 +288,7 @@ class DemandeIntervention extends Model implements HasMedia
      * terminaux (cf. LIBELLES_ETATS_TERMINAUX) — état non renseigné compris,
      * cas d'une demande qu'AXN n'a pas encore prise en main.
      *
-     * Le référentiel `listes` étant librement éditable depuis l'écran
+     * Le référentiel `etats_taches` étant librement éditable depuis l'écran
      * Paramètres, les trois libellés peuvent parfaitement avoir disparu : la
      * requête n'est alors pas restreinte du tout (toutes les demandes sont
      * réputées ouvertes) plutôt que filtrée sur des identifiants devinés. C'est
@@ -298,8 +297,7 @@ class DemandeIntervention extends Model implements HasMedia
      */
     public function scopeEnCours(Builder $query): void
     {
-        $etatsTerminaux = Liste::query()
-            ->pourFamille(FamilleListe::EtatTache)
+        $etatsTerminaux = EtatTache::query()
             ->whereIn('libelle', self::LIBELLES_ETATS_TERMINAUX)
             ->pluck('id')
             ->all();

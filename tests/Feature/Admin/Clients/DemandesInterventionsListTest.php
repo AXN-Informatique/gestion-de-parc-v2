@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
-use App\Models\Liste;
+use App\Models\EtatTache;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,7 +42,7 @@ it('filtre les demandes en cours (sans état compris)', function (): void {
 
     $client = Client::factory()->create();
 
-    $etatTermine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $etatTermine = EtatTache::factory()->create(['libelle' => 'Terminé']);
 
     DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande sans état']);
     DemandeIntervention::factory()->for($client)->create([
@@ -62,7 +61,7 @@ it('filtre les demandes terminées', function (): void {
 
     $client = Client::factory()->create();
 
-    $etatTermine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $etatTermine = EtatTache::factory()->create(['libelle' => 'Terminé']);
 
     DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande sans état']);
     DemandeIntervention::factory()->for($client)->create([
@@ -80,7 +79,7 @@ it('affiche l’état d’une demande en pastille, sans marqueur de démonstrati
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
-    $etat = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'En cours']);
+    $etat = EtatTache::factory()->create(['libelle' => 'En cours']);
     DemandeIntervention::factory()->for($client)->create(['titre' => 'Demande pastillée', 'etat_id' => $etat->id]);
 
     $this->get(route('admin.clients.demandes-interventions.list', $client))

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Enums\ModeEnvoiCompteRendu;
 use App\Http\Listings\Clients\ContratsMaintenanceListing;
 use App\Http\Requests\Admin\Clients\ContratMaintenanceRequest;
 use App\Models\Client;
 use App\Models\ContratMaintenance;
-use App\Models\Liste;
+use App\Models\EtatContratMaintenance;
+use App\Models\ModePaiement;
+use App\Models\PeriodiciteContratMaintenance;
+use App\Models\TypeContratMaintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -46,8 +48,8 @@ class ContratsMaintenanceController
 
         return view('admin.clients.contrats-maintenance.list', $listing->viewData('contratsMaintenance', [
             'client' => $client,
-            'etats' => Liste::optionsPour(FamilleListe::EtatContratMaintenance),
-            'types' => Liste::optionsPour(FamilleListe::TypeContratMaintenance),
+            'etats' => EtatContratMaintenance::options(),
+            'types' => TypeContratMaintenance::options(),
         ]));
     }
 
@@ -199,13 +201,12 @@ class ContratsMaintenanceController
     private function optionsDeSaisie(ContratMaintenance $contratMaintenance): array
     {
         return [
-            'types' => Liste::optionsPour(FamilleListe::TypeContratMaintenance, $contratMaintenance->type_id),
-            'etats' => Liste::optionsPour(FamilleListe::EtatContratMaintenance, $contratMaintenance->etat_id),
-            'periodicites' => Liste::optionsPour(FamilleListe::PeriodeContratMaintenance, $contratMaintenance->periodicite_id),
-            // Colonne `paiement_id`, mais famille `type_facturation` : le nom de
-            // colonne est celui réservé par FamilleListe::references(), la
-            // famille référencée est celle que le legacy interrogeait vraiment.
-            'paiements' => Liste::optionsPour(FamilleListe::TypeFacturation, $contratMaintenance->paiement_id),
+            'types' => TypeContratMaintenance::options($contratMaintenance->type_id),
+            'etats' => EtatContratMaintenance::options($contratMaintenance->etat_id),
+            'periodicites' => PeriodiciteContratMaintenance::options($contratMaintenance->periodicite_id),
+            // Colonne `paiement_id` : modes de paiement, issus de la famille
+            // legacy `type_facturation` que le legacy interrogeait vraiment.
+            'paiements' => ModePaiement::options($contratMaintenance->paiement_id),
             'modesEnvoi' => ModeEnvoiCompteRendu::options(),
         ];
     }

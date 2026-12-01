@@ -32,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, ClientLogiciel> $clientsLogiciels
  * @property-read int|null $clients_logiciels_count
  * @property-read User|null $createdBy
- * @property-read Liste|null $editeur
+ * @property-read EditeurLogiciel|null $editeur
  * @property-read User|null $updatedBy
  *
  * @method static Builder<static>|Logiciel actifs()
@@ -75,7 +75,7 @@ class Logiciel extends ModeleReferentiel
      */
     public function editeur(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'editeur_id');
+        return $this->belongsTo(EditeurLogiciel::class, 'editeur_id');
     }
 
     /**

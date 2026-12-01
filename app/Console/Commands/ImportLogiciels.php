@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RattacheParametresSimples;
+use App\Enums\TypeParametreSimple;
 use App\Models\ClientLogiciel;
 use App\Models\Logiciel;
 use App\Services\Legacy\LegacyEncrypter;
@@ -29,6 +31,8 @@ use stdClass;
 #[Description('Importe les données legacy des logiciels, licences client et de leur association aux postes')]
 class ImportLogiciels extends Command
 {
+    use RattacheParametresSimples;
+
     /**
      * @var array<int, string>
      */
@@ -126,7 +130,7 @@ class ImportLogiciels extends Command
                 foreach ($lignes as $ligne) {
                     Logiciel::query()->forceCreate([
                         'id' => $ligne->id_logiciel,
-                        'editeur_id' => $ligne->id_editeur_fk,
+                        'editeur_id' => $this->idParametre(TypeParametreSimple::EditeurLogiciel, $ligne->id_editeur_fk),
                         'nom' => $this->text($ligne->nom_logiciel),
                         'description' => $this->text($ligne->description),
                         // L'indicateur d'activité du legacy est devenu un archivage.
@@ -147,7 +151,7 @@ class ImportLogiciels extends Command
                         'logiciel_id' => $ligne->id_logiciel_fk,
                         'numero_serie' => $this->text($ligne->num_serie),
                         'date_achat' => $ligne->date_achat === '0000-00-00' ? null : $ligne->date_achat,
-                        'type_licence_id' => $ligne->id_type_licence_fk,
+                        'type_licence_id' => $this->idParametre(TypeParametreSimple::TypeLicence, $ligne->id_type_licence_fk),
                         'nombre_licences' => $ligne->nb_licence_poste,
                         'commentaires' => $this->text($this->decrypterTolerant('clients_logiciels', $ligne->id_client_logiciel, 'commentaires', $ligne->commentaires)),
                         // L'indicateur d'activité du legacy est devenu un archivage.

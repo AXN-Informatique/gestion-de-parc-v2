@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\Admin\PostesTransversalListing;
 use App\Models\ClientLogiciel;
 use App\Models\Imprimante;
-use App\Models\Liste;
 use App\Models\Poste;
 use App\Models\Processeur;
 use App\Models\Service;
+use App\Models\SystemeExploitation;
 use App\Models\Utilisateur;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -145,8 +144,7 @@ class RecherchePostesController
      */
     private function systemesExploitation(): array
     {
-        return Liste::withTrashed()
-            ->pourFamille(FamilleListe::Os)
+        return SystemeExploitation::withTrashed()
             ->whereIn('id', Poste::withTrashed()->whereNotNull('os_id')->select('os_id'))
             ->ordonnes()
             ->pluck('libelle', 'id')

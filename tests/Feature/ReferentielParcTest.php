@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Models\Ecran;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModelePoste;
 use App\Models\Processeur;
+use App\Models\SystemeExploitation;
+use App\Models\TypePoste;
 use App\Models\TypePosteAvecEcran;
 use App\Services\Parametres\RemplacementReferentielService;
 use Illuminate\Database\QueryException;
@@ -26,41 +27,41 @@ use Illuminate\Support\Facades\Schema;
 it('crée un élément de liste actif par défaut (RT-4b)', function (): void {
     // Le legacy n'insérait jamais l'indicateur d'activité : un élément était
     // toujours créé actif, il était impossible de créer un élément inactif.
-    $liste = Liste::factory()->create();
+    $marque = Marque::factory()->create();
 
-    expect($liste->actif)->toBeTrue();
+    expect($marque->actif)->toBeTrue();
 });
 
 it('exclut les éléments archivés des listes de saisie, sauf la valeur courante (RT-4d)', function (): void {
-    $actif = Liste::factory()->famille(FamilleListe::Marque)->create(['libelle' => 'Dell']);
-    $archive = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create(['libelle' => 'Compaq']);
+    $actif = Marque::factory()->create(['libelle' => 'Dell']);
+    $archive = Marque::factory()->trashed()->create(['libelle' => 'Compaq']);
 
-    expect(Liste::optionsPour(FamilleListe::Marque))->toHaveKey($actif->id)
-        ->and(Liste::optionsPour(FamilleListe::Marque))->not->toHaveKey($archive->id)
+    expect(Marque::options())->toHaveKey($actif->id)
+        ->and(Marque::options())->not->toHaveKey($archive->id)
         // …sauf lorsque l'élément archivé est la valeur enregistrée sur la fiche
-        ->and(Liste::optionsPour(FamilleListe::Marque, $archive->id))->toHaveKey($archive->id)
+        ->and(Marque::options($archive->id))->toHaveKey($archive->id)
         // …y compris lorsque plusieurs valeurs courantes sont couvertes en une requête
-        ->and(Liste::optionsPour(FamilleListe::Marque, [$archive->id]))->toHaveKey($archive->id);
+        ->and(Marque::options([$archive->id]))->toHaveKey($archive->id);
 });
 
-it('trie les éléments ordonnés avant les éléments sans ordre (D8)', function (): void {
-    // Le legacy triait en « ORDER BY ordre, libelle » avec ordre = 0 par défaut :
-    // les éléments explicitement ordonnés se retrouvaient donc en dernier.
-    Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'Antenne']);
-    Liste::factory()->famille(FamilleListe::TypePoste)->ordonne(10)->create(['libelle' => 'PC']);
-    Liste::factory()->famille(FamilleListe::TypePoste)->ordonne(20)->create(['libelle' => 'Portable']);
-    Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'Baie SAN']);
+it('propose les éléments dans l’ordre de la liste, puis par libellé', function (): void {
+    // L'ordre se règle par glisser-déposer ; à ordre égal (élément restauré),
+    // le libellé départage.
+    TypePoste::factory()->ordonne(2)->create(['libelle' => 'Portable']);
+    TypePoste::factory()->ordonne(1)->create(['libelle' => 'PC']);
+    TypePoste::factory()->ordonne(3)->create(['libelle' => 'Baie SAN']);
+    TypePoste::factory()->ordonne(3)->create(['libelle' => 'Antenne']);
 
-    expect(array_values(Liste::optionsPour(FamilleListe::TypePoste)))
+    expect(array_values(TypePoste::options()))
         ->toBe(['PC', 'Portable', 'Antenne', 'Baie SAN']);
 });
 
-it('filtre les éléments par famille', function (): void {
-    Liste::factory()->famille(FamilleListe::Marque)->create();
-    Liste::factory()->famille(FamilleListe::Os)->create();
+it('isole chaque paramètre dans sa propre table', function (): void {
+    Marque::factory()->create();
+    SystemeExploitation::factory()->create();
 
-    expect(Liste::query()->pourFamille(FamilleListe::Marque)->count())->toBe(1)
-        ->and(Liste::query()->pourFamille(FamilleListe::Os)->count())->toBe(1);
+    expect(Marque::query()->count())->toBe(1)
+        ->and(SystemeExploitation::query()->count())->toBe(1);
 });
 
 it('empêche de supprimer un élément de référentiel encore actif (RT-5)', function (): void {
@@ -86,7 +87,7 @@ it('autorise la suppression d’un processeur archivé maintenant que la table `
 });
 
 it('empêche de supprimer un élément de liste encore référencé', function (): void {
-    $marque = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
+    $marque = Marque::factory()->trashed()->create();
     Ecran::factory()->create(['marque_id' => $marque->id]);
 
     $service = app(RemplacementReferentielService::class);
@@ -100,14 +101,14 @@ it('empêche de supprimer un élément de liste encore référencé', function (
 });
 
 it('autorise la suppression d’un élément archivé et non référencé', function (): void {
-    $marque = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
+    $marque = Marque::factory()->trashed()->create();
 
     expect(app(RemplacementReferentielService::class)->peutEtreSupprime($marque))->toBeTrue();
 });
 
 it('réaffecte puis supprime en une seule opération (D41)', function (): void {
-    $ancienne = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
-    $nouvelle = Liste::factory()->famille(FamilleListe::Marque)->create();
+    $ancienne = Marque::factory()->trashed()->create();
+    $nouvelle = Marque::factory()->create();
     $ecran = Ecran::factory()->create(['marque_id' => $ancienne->id]);
 
     app(RemplacementReferentielService::class)->remplacerEtSupprimer($ancienne, $nouvelle->id);
@@ -117,7 +118,7 @@ it('réaffecte puis supprime en une seule opération (D41)', function (): void {
         // scope par défaut (qui exclut déjà les éléments archivés) : un simple
         // second `delete()` sur un item déjà soft-supprimé passerait ce contrôle
         // sans jamais retirer la ligne (régression constatée).
-        ->and(Liste::withTrashed()->whereKey($ancienne->id)->exists())->toBeFalse();
+        ->and(Marque::withTrashed()->whereKey($ancienne->id)->exists())->toBeFalse();
 });
 
 it('supprime définitivement un élément archivé et non référencé, sans réaffectation', function (): void {
@@ -139,10 +140,10 @@ it('archive un élément de référentiel plutôt que de le supprimer réellemen
 });
 
 it('ne propose comme cibles de remplacement que les éléments non archivés de la même famille', function (): void {
-    $source = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
-    $cible = Liste::factory()->famille(FamilleListe::Marque)->create();
-    Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
-    Liste::factory()->famille(FamilleListe::Os)->create();
+    $source = Marque::factory()->trashed()->create();
+    $cible = Marque::factory()->create();
+    Marque::factory()->trashed()->create();
+    SystemeExploitation::factory()->create();
 
     $cibles = app(RemplacementReferentielService::class)->ciblesDeRemplacement($source);
 
@@ -169,15 +170,15 @@ it('évite le N+1 sur les cibles de remplacement d’un modèle de poste (libell
 });
 
 it('refuse une cible de remplacement invalide', function (): void {
-    $source = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
-    $autreFamille = Liste::factory()->famille(FamilleListe::Os)->create();
+    $source = Marque::factory()->trashed()->create();
+    $autreFamille = SystemeExploitation::factory()->create();
 
     app(RemplacementReferentielService::class)->reaffecter($source, $autreFamille->id);
 })->throws(RuntimeException::class);
 
 it('détermine si un modèle de poste exige un écran (R-TPE-1)', function (): void {
-    $typeAvecEcran = Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'PC']);
-    $typeSansEcran = Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'Portable']);
+    $typeAvecEcran = TypePoste::factory()->create(['libelle' => 'PC']);
+    $typeSansEcran = TypePoste::factory()->create(['libelle' => 'Portable']);
 
     TypePosteAvecEcran::factory()->create(['type_poste_id' => $typeAvecEcran->id]);
 
@@ -189,8 +190,8 @@ it('détermine si un modèle de poste exige un écran (R-TPE-1)', function (): v
 });
 
 it('compose le libellé d’un modèle de poste au format canonique (D22)', function (): void {
-    $marque = Liste::factory()->famille(FamilleListe::Marque)->create(['libelle' => 'Dell']);
-    $type = Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'PC']);
+    $marque = Marque::factory()->create(['libelle' => 'Dell']);
+    $type = TypePoste::factory()->create(['libelle' => 'PC']);
 
     $modelePoste = ModelePoste::factory()->create([
         'marque_id' => $marque->id,

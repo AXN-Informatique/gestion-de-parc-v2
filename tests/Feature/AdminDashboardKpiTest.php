@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\ClientLogiciel;
 use App\Models\ContratMaintenance;
 use App\Models\DemandeIntervention;
-use App\Models\Liste;
+use App\Models\EtatTache;
 use App\Models\Poste;
 use Illuminate\Support\Str;
 
@@ -77,7 +76,7 @@ it('affiche le nombre de demandes créées sur 7 jours, sans les plus anciennes'
 it('affiche la répartition par état et le total dans la carte dédiée', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $nonTraitee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Non traitée']);
+    $nonTraitee = EtatTache::factory()->create(['libelle' => 'Non traitée']);
     $client = Client::factory()->create();
     DemandeIntervention::factory()->for($client)->count(2)->create(['etat_id' => $nonTraitee->id]);
     DemandeIntervention::factory()->for($client)->create(['etat_id' => null]);
@@ -173,9 +172,9 @@ it('signale les demandes d’intervention sans état dans le bloc « nécessite 
 it('ne remonte pas dans le bloc « nécessite votre attention » les demandes terminées ou annulées', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $termine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
-    $annule = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Annulé interne']);
-    $planifiee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Planifiée']);
+    $termine = EtatTache::factory()->create(['libelle' => 'Terminé']);
+    $annule = EtatTache::factory()->create(['libelle' => 'Annulé interne']);
+    $planifiee = EtatTache::factory()->create(['libelle' => 'Planifiée']);
     $client = Client::factory()->create();
     $ancienne = now()->subDays(5);
 
@@ -199,7 +198,7 @@ it('ne remonte pas dans le bloc « nécessite votre attention » les demandes te
 it('compte toujours les demandes sans état, closes ou non, dans le KPI', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $termine = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $termine = EtatTache::factory()->create(['libelle' => 'Terminé']);
     $client = Client::factory()->create();
     DemandeIntervention::factory()->for($client)->count(2)->create(['etat_id' => null]);
     DemandeIntervention::factory()->for($client)->create(['etat_id' => $termine->id, 'created_at' => now()->subDays(5)]);

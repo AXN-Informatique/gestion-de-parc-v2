@@ -1,6 +1,7 @@
 @php($modalKey = $modelePoste->exists ? 'edit-'.$modelePoste->id : 'create')
 
 <x-form-modal
+    class="fade"
     :id="'referentiel-modeles-postes-modal-'.$modalKey"
     :title="$modelePoste->exists ? 'Modifier : '.$modelePoste->libelleComplet() : 'Ajouter un modèle de poste'"
     :action="$modelePoste->exists

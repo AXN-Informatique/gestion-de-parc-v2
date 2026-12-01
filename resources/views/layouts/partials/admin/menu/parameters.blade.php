@@ -13,41 +13,52 @@
     </a>
     <div class="collapse {!! Route::is('admin.parameters.*') ? 'show' : '' !!}" id="collapse-parameters" data-bs-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            @if (is_super_admin() && config('multilingual.enabled'))
-                <a href="{!! route('admin.parameters.languages.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.languages.*') ? ' active' : '' !!}">
-                        {!! trans('multilingual::languages-parameter.navigation') !!}
-                </a>
-            @endif
             @can ('manage parameters')
-                {{-- Référentiel « gestion de parc » --}}
-                <a href="{!! route('admin.parameters.referentiel.listes.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.referentiel.listes.*') ? 'active' : '' !!}">
-                        Listes
-                </a>
-                <a href="{!! route('admin.parameters.referentiel.processeurs.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.referentiel.processeurs.*') ? 'active' : '' !!}">
-                        Processeurs
-                </a>
-                <a href="{!! route('admin.parameters.referentiel.logiciels.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.referentiel.logiciels.*') ? 'active' : '' !!}">
-                        Logiciels
-                </a>
-                <a href="{!! route('admin.parameters.referentiel.modeles-postes.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.referentiel.modeles-postes.*') ? 'active' : '' !!}">
-                        Modèles de postes
-                </a>
-                <a href="{!! route('admin.parameters.referentiel.types-postes-avec-ecran.list') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.referentiel.types-postes-avec-ecran.*') ? 'active' : '' !!}">
-                        Types de postes avec écran
-                </a>
+                {{-- Référentiel « gestion de parc » : écrans dédiés et paramètres
+                     simples, regroupés par rubrique. --}}
+                @php($ecransDedies = [
+                    'Matériel' => [
+                        'processeurs' => 'Processeurs',
+                        'modeles-postes' => 'Modèles de postes',
+                        'types-postes-avec-ecran' => 'Types de postes avec écran',
+                    ],
+                    'Logiciels' => [
+                        'logiciels' => 'Logiciels',
+                    ],
+                ])
+                @foreach (\App\Enums\TypeParametreSimple::parRubrique() as $rubrique => $parametres)
+                    <div class="sb-sidenav-menu-heading">{{ $rubrique }}</div>
+                    @foreach ($ecransDedies[$rubrique] ?? [] as $segment => $libelle)
+                        <a href="{!! route('admin.parameters.referentiel.'.$segment.'.list') !!}"
+                            class="nav-link {!! Route::is('admin.parameters.referentiel.'.$segment.'.*') ? 'active' : '' !!}">
+                                {{ $libelle }}
+                        </a>
+                    @endforeach
+                    @foreach ($parametres as $parametre)
+                        <a href="{!! route('admin.parameters.referentiel.parametres-simples.list', $parametre) !!}"
+                            class="nav-link {!! Route::is('admin.parameters.referentiel.parametres-simples.*') && request()->route('parametre') === $parametre ? 'active' : '' !!}">
+                                {{ $parametre->libellePluriel() }}
+                        </a>
+                    @endforeach
+                @endforeach
             @endcan
-            @canany(['manage app-settings coordonnees', 'manage app-settings contacts', 'manage app-settings informations-societe', 'manage app-settings administration-interface', 'manage app-settings gestion-parc'])
-                <a href="{!! route('admin.parameters.app-settings.index') !!}"
-                    class="nav-link {!! Route::is('admin.parameters.app-settings.*') ? 'active' : '' !!}">
-                        {!! trans('navigation.app-settings') !!}
-                </a>
-            @endcanany
+            @php($afficheLangues = is_super_admin() && config('multilingual.enabled'))
+            @php($afficheReglages = auth()->user()->canAny(['manage app-settings coordonnees', 'manage app-settings contacts', 'manage app-settings informations-societe', 'manage app-settings administration-interface', 'manage app-settings gestion-parc']))
+            @if ($afficheLangues || $afficheReglages)
+                <div class="sb-sidenav-menu-heading">Application</div>
+                @if ($afficheLangues)
+                    <a href="{!! route('admin.parameters.languages.list') !!}"
+                        class="nav-link {!! Route::is('admin.parameters.languages.*') ? ' active' : '' !!}">
+                            {!! trans('multilingual::languages-parameter.navigation') !!}
+                    </a>
+                @endif
+                @if ($afficheReglages)
+                    <a href="{!! route('admin.parameters.app-settings.index') !!}"
+                        class="nav-link {!! Route::is('admin.parameters.app-settings.*') ? 'active' : '' !!}">
+                            {!! trans('navigation.app-settings') !!}
+                    </a>
+                @endif
+            @endif
         </nav>
     </div>
 @endcanany

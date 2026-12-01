@@ -8,18 +8,21 @@ use Axn\SearchHelpers\SortDirection;
 use Illuminate\Contracts\Database\Query\Builder;
 
 /**
- * Listing des éléments de listes archivés.
+ * Listing des éléments archivés d'un paramètre simple.
  *
- * Étend le listing de l'écran principal plutôt que `Axn\SearchHelpers\Listing` :
- * la recherche simple, la recherche avancée et le tri par colonne des archives
- * sont exactement ceux de la liste courante, sans duplication. Seules la portée
- * de la requête et le tri par défaut changent.
+ * Reprend la recherche de l'écran principal ; les archives ne se réordonnent
+ * pas, elles sont donc paginées et triables par colonne.
  */
-class ListesArchivesListing extends ListesListing
+class ParametresSimplesArchivesListing extends ParametresSimplesListing
 {
     public function buildQuery(array $params = []): Builder
     {
         return parent::buildQuery($params)->onlyTrashed();
+    }
+
+    protected function initialiserPagination(): void
+    {
+        $this->setDefaultPerPage(50);
     }
 
     /**

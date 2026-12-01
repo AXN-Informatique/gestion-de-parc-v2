@@ -67,16 +67,16 @@ use Illuminate\Support\Carbon;
  * @property int|null $updated_by
  * @property-read Client|null $client
  * @property-read User|null $createdBy
- * @property-read Liste|null $etat
+ * @property-read EtatContratMaintenance|null $etat
  * @property-read Collection<int, HistoriqueSoldeContratMaintenance> $historiquesSolde
  * @property-read int|null $historiques_solde_count
  * @property-read Collection<int, Intervention> $interventions
  * @property-read int|null $interventions_count
- * @property-read Liste|null $paiement
- * @property-read Liste|null $periodicite
+ * @property-read ModePaiement|null $paiement
+ * @property-read PeriodiciteContratMaintenance|null $periodicite
  * @property-read Collection<int, Site> $sites
  * @property-read int|null $sites_count
- * @property-read Liste|null $type
+ * @property-read TypeContratMaintenance|null $type
  * @property-read User|null $updatedBy
  *
  * @method static ContratMaintenanceFactory factory($count = null, $state = [])
@@ -192,7 +192,7 @@ class ContratMaintenance extends Model
      */
     public function type(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'type_id');
+        return $this->belongsTo(TypeContratMaintenance::class, 'type_id');
     }
 
     /**
@@ -202,7 +202,7 @@ class ContratMaintenance extends Model
      */
     public function etat(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'etat_id');
+        return $this->belongsTo(EtatContratMaintenance::class, 'etat_id');
     }
 
     /**
@@ -211,7 +211,7 @@ class ContratMaintenance extends Model
      */
     public function periodicite(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'periodicite_id');
+        return $this->belongsTo(PeriodiciteContratMaintenance::class, 'periodicite_id');
     }
 
     /**
@@ -222,7 +222,7 @@ class ContratMaintenance extends Model
      */
     public function paiement(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'paiement_id');
+        return $this->belongsTo(ModePaiement::class, 'paiement_id');
     }
 
     /**

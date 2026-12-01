@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RattacheParametresSimples;
+use App\Enums\TypeParametreSimple;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -17,7 +19,7 @@ use stdClass;
  * contrat_maintenance_site / historiques_solde_contrat_maintenance (Phase 8,
  * doc/migration-laravel/00-plan-migration.md du dépôt gestion-de-parc).
  *
- * Dépend des Phases 1 (listes), 2 (clients, sites) et 7 (interventions) déjà
+ * Dépend des Phases 1 (référentiel), 2 (clients, sites) et 7 (interventions) déjà
  * importées : les id legacy y ayant été préservés à l'identique, les FK de
  * `t90_contrat_maintenance` et `t90_17_site_cm` sont reprises sans mapping.
  *
@@ -48,6 +50,8 @@ use stdClass;
 #[Description('Importe les données legacy des contrats de maintenance, de leurs sites couverts et de leur historique de solde')]
 class ImportContratsMaintenance extends Command
 {
+    use RattacheParametresSimples;
+
     /**
      * Tables de destination, dans l'ordre de dépendance (FK).
      *
@@ -206,8 +210,8 @@ class ImportContratsMaintenance extends Command
                 date_debut,
                 duree,
                 date_fin,
-                id_type_fk,
-                id_etat_fk,
+                {$this->sqlIdParametre(TypeParametreSimple::TypeContratMaintenance, 'id_type_fk')},
+                {$this->sqlIdParametre(TypeParametreSimple::EtatContratMaintenance, 'id_etat_fk')},
                 CONVERT(commentaire_contrat USING utf8mb4),
                 CONVERT(commentaire_axn USING utf8mb4),
                 CONVERT(mail USING utf8mb4),
@@ -215,8 +219,8 @@ class ImportContratsMaintenance extends Command
                 CAST(unite AS DECIMAL(10, 2)),
                 CAST(prix AS DECIMAL(10, 2)),
                 CAST(prix_hors_forfait AS DECIMAL(10, 2)),
-                NULLIF(periodicite, 0),
-                NULLIF(paiement, 0),
+                {$this->sqlIdParametre(TypeParametreSimple::PeriodiciteContratMaintenance, 'NULLIF(periodicite, 0)')},
+                {$this->sqlIdParametre(TypeParametreSimple::ModePaiement, 'NULLIF(paiement, 0)')},
                 COALESCE(ROUND(TIME_TO_SEC(excedent_autorise) / 60), 0),
                 plafonner = '1',
                 COALESCE(ROUND(TIME_TO_SEC(plafond) / 60), 0),

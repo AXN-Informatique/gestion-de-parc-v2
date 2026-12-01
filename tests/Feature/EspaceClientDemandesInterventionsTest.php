@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
+use App\Models\EtatTache;
 use App\Models\Intervention;
-use App\Models\Liste;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -66,7 +65,7 @@ it('refuse l’accès à la demande d’un autre client', function (): void {
 
 it('affiche le tableau de bord avec les demandes en cours', function (): void {
     $client = Client::factory()->create();
-    $termine = Liste::factory()->create(['famille' => FamilleListe::EtatTache->value, 'libelle' => 'Terminé']);
+    $termine = EtatTache::factory()->create(['libelle' => 'Terminé']);
 
     DemandeIntervention::factory()->for($client)->create(['etat_id' => null, 'titre' => 'Demande ouverte']);
     DemandeIntervention::factory()->for($client)->create(['etat_id' => $termine->id, 'titre' => 'Demande close']);

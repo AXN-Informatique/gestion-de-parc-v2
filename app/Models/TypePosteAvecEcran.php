@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property-read User|null $createdBy
- * @property-read Liste|null $typePoste
+ * @property-read TypePoste|null $typePoste
  * @property-read User|null $updatedBy
  *
  * @method static TypePosteAvecEcranFactory factory($count = null, $state = [])
@@ -80,6 +80,6 @@ class TypePosteAvecEcran extends Model
      */
     public function typePoste(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'type_poste_id');
+        return $this->belongsTo(TypePoste::class, 'type_poste_id');
     }
 }

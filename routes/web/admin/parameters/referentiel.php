@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Admin\Parameters\Referentiel\ListesController;
+use App\Enums\TypeParametreSimple;
 use App\Http\Controllers\Admin\Parameters\Referentiel\LogicielsController;
 use App\Http\Controllers\Admin\Parameters\Referentiel\ModelesPostesController;
+use App\Http\Controllers\Admin\Parameters\Referentiel\ParametresSimplesController;
 use App\Http\Controllers\Admin\Parameters\Referentiel\ProcesseursController;
 use App\Http\Controllers\Admin\Parameters\Referentiel\TypesPostesAvecEcranController;
 use Illuminate\Support\Facades\Route;
@@ -24,32 +25,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Redirection vers la première rubrique
-Route::redirect('/', '/admin/parametres/referentiel-parc/listes')->name('index');
-
-// Listes (legacy t00_liste / liste.php)
-Route::prefix('listes')
-    ->name('listes.')
-    ->group(function (): void {
-        Route::get('/', [ListesController::class, 'list'])->name('list');
-        Route::get('/archives', [ListesController::class, 'archives'])->name('archives');
-
-        // Création et modification se font en modale depuis la liste : il n'y a
-        // plus de route GET vers un formulaire dédié.
-        Route::post('/ajouter', [ListesController::class, 'store'])->name('store');
-
-        Route::prefix('/{liste}')
-            ->where(['liste' => '[0-9]+'])
-            ->group(function (): void {
-                Route::put('/modifier', [ListesController::class, 'update'])->name('update');
-                Route::patch('/archiver', [ListesController::class, 'archive'])->name('archive');
-
-                // Restauration, remplacement et suppression portent sur un élément
-                // archivé : la résolution du modèle doit inclure la corbeille.
-                Route::patch('/restaurer', [ListesController::class, 'restore'])->name('restore')->withTrashed();
-                Route::get('/remplacer', [ListesController::class, 'replaceForm'])->name('replace')->withTrashed();
-                Route::delete('/supprimer', [ListesController::class, 'destroy'])->name('destroy')->withTrashed();
-            });
-    });
+Route::redirect('/', '/admin/parametres/referentiel-parc/'.TypeParametreSimple::Marque->value)->name('index');
 
 // Processeurs (legacy t04_processeur / processeur.php)
 Route::prefix('processeurs')
@@ -138,4 +114,32 @@ Route::prefix('types-postes-avec-ecran')
         Route::delete('/{typePoste}/retirer', [TypesPostesAvecEcranController::class, 'destroy'])
             ->where(['typePoste' => '[0-9]+'])
             ->name('destroy');
+    });
+
+// Paramètres simples (legacy t00_liste / liste.php, éclatée en une table par
+// famille) : marques, types de postes, états de tâche… Le segment d'URL est la
+// valeur du cas de TypeParametreSimple, contrainte pour ne masquer aucune autre
+// rubrique.
+Route::prefix('{parametre}')
+    ->whereIn('parametre', array_column(TypeParametreSimple::cases(), 'value'))
+    ->name('parametres-simples.')
+    ->group(function (): void {
+        Route::get('/', [ParametresSimplesController::class, 'list'])->name('list');
+        Route::get('/archives', [ParametresSimplesController::class, 'archives'])->name('archives');
+
+        // Création et modification se font en modale depuis la liste.
+        Route::post('/ajouter', [ParametresSimplesController::class, 'store'])->name('store');
+
+        // Glisser-déposer de la liste.
+        Route::patch('/trier', [ParametresSimplesController::class, 'sort'])->name('sort');
+
+        Route::prefix('/{element}')
+            ->where(['element' => '[0-9]+'])
+            ->group(function (): void {
+                Route::put('/modifier', [ParametresSimplesController::class, 'update'])->name('update');
+                Route::patch('/archiver', [ParametresSimplesController::class, 'archive'])->name('archive');
+                Route::patch('/restaurer', [ParametresSimplesController::class, 'restore'])->name('restore');
+                Route::get('/remplacer', [ParametresSimplesController::class, 'replaceForm'])->name('replace');
+                Route::delete('/supprimer', [ParametresSimplesController::class, 'destroy'])->name('destroy');
+            });
     });

@@ -6,10 +6,10 @@ namespace App\Services\Parametres;
 
 use App\Models\Carte;
 use App\Models\Ecran;
-use App\Models\Liste;
 use App\Models\Logiciel;
 use App\Models\ModeleImprimante;
 use App\Models\ModelePoste;
+use App\Models\ParametreSimple;
 use App\Models\Peripherique;
 use App\Models\Processeur;
 use Illuminate\Database\Eloquent\Collection;
@@ -82,14 +82,38 @@ class RemplacementReferentielService
     ];
 
     /**
+     * Désignation des tables référençantes, pour le détail affiché avant une
+     * réaffectation.
+     *
+     * @var array<string, string>
+     */
+    private const array LIBELLES_TABLES = [
+        'postes' => 'postes',
+        'imprimantes' => 'imprimantes',
+        'postes_ecrans' => 'écrans de postes',
+        'postes_cartes' => 'cartes de postes',
+        'postes_peripheriques' => 'périphériques de postes',
+        'postes_protocoles' => 'protocoles de postes',
+        'clients_logiciels' => 'licences clients',
+        'ecrans' => 'écrans',
+        'modeles_imprimantes' => 'modèles d’imprimantes',
+        'peripheriques' => 'périphériques',
+        'modeles_postes' => 'modèles de postes',
+        'types_postes_avec_ecran' => 'inscription « écran obligatoire »',
+        'logiciels' => 'logiciels',
+        'contrats_maintenance' => 'contrats de maintenance',
+        'demandes_interventions' => 'demandes d’intervention',
+    ];
+
+    /**
      * Colonnes déclarées comme référençant l'item.
      *
      * @return array<int, array{table: string, colonne: string, legacy: string}>
      */
     public function references(Model $item): array
     {
-        if ($item instanceof Liste) {
-            return $item->famille->references();
+        if ($item instanceof ParametreSimple) {
+            return $item::type()->references();
         }
 
         return self::REFERENCES[$item::class] ?? [];
@@ -135,6 +159,35 @@ class RemplacementReferentielService
     }
 
     /**
+     * Enregistrements qui référencent l'item, détaillés par table référençante
+     * (tables migrées seulement, tables sans référence omises).
+     *
+     * @return array<int, array{table: string, libelle: string, nombre: int}>
+     */
+    public function referencesParTable(Model $item): array
+    {
+        $detail = [];
+
+        foreach ($this->references($item) as $reference) {
+            if (! Schema::hasTable($reference['table'])) {
+                continue;
+            }
+
+            $nombre = DB::table($reference['table'])->where($reference['colonne'], $item->getKey())->count();
+
+            if ($nombre === 0) {
+                continue;
+            }
+
+            $table = $reference['table'];
+            $detail[$table] ??= ['table' => $table, 'libelle' => self::LIBELLES_TABLES[$table] ?? $table, 'nombre' => 0];
+            $detail[$table]['nombre'] += $nombre;
+        }
+
+        return array_values($detail);
+    }
+
+    /**
      * Motif qui empêche la suppression de l'item, ou null si elle est possible.
      */
     public function motifDeBlocage(Model $item): ?string
@@ -175,8 +228,8 @@ class RemplacementReferentielService
     }
 
     /**
-     * Cibles possibles d'une réaffectation : items actifs de la même table (et de
-     * la même famille pour un item de `listes`), l'item courant exclu.
+     * Cibles possibles d'une réaffectation : items actifs de la même table,
+     * l'item courant exclu.
      *
      * Le scope `actifs()` est celui de ModeleReferentiel : toutes les tables du
      * référentiel étant passées à l'archivage, il exclut les items dont
@@ -189,10 +242,6 @@ class RemplacementReferentielService
         $query = $item->newQuery()
             ->whereKeyNot($item->getKey())
             ->actifs();
-
-        if ($item instanceof Liste) {
-            $query->where('famille', $item->famille->value);
-        }
 
         // `ModelePoste::libelleComplet()` accède aux relations `marque` et
         // `typePoste` : sans eager loading, le tri ci-dessous déclenche deux

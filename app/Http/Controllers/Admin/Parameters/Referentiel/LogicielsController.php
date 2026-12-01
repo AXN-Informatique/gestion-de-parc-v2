@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Parameters\Referentiel;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\Referentiel\LogicielsArchivesListing;
 use App\Http\Listings\Referentiel\LogicielsListing;
 use App\Http\Requests\Admin\Parameters\Referentiel\LogicielRequest;
-use App\Models\Liste;
+use App\Models\EditeurLogiciel;
 use App\Models\Logiciel;
 use App\Services\Parametres\RemplacementReferentielService;
 use Illuminate\Http\RedirectResponse;
@@ -58,9 +57,7 @@ class LogicielsController
         // `pluck()` porte sur les lignes, qu'il s'agisse d'une Collection ou d'un
         // paginateur (qui délègue à sa collection) — `collect($paginateur)` en
         // extrairait au contraire les métadonnées de pagination.
-        $viewData['editeurs'] = Liste::optionsPour(
-            FamilleListe::EditeurLogiciel,
-            $viewData['logiciels']->pluck('editeur_id')->all(),
+        $viewData['editeurs'] = EditeurLogiciel::options($viewData['logiciels']->pluck('editeur_id')->all(),
         );
 
         return view('admin.parameters.referentiel.logiciels.list', $viewData);

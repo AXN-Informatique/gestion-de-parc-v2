@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Exports\PostesTransversalExport;
 use App\Models\Client;
 use App\Models\ClientLogiciel;
 use App\Models\ContratMaintenance;
 use App\Models\Imprimante;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModelePoste;
 use App\Models\Poste;
 use App\Models\Processeur;
 use App\Models\Service;
+use App\Models\SystemeExploitation;
+use App\Models\TypePoste;
 use App\Models\Utilisateur;
 use Carbon\CarbonImmutable;
 
@@ -69,9 +70,9 @@ function lignesExportPostesParNom(?CarbonImmutable $aujourdhui = null): array
 /**
  * Système d'exploitation du référentiel, par libellé exact.
  */
-function osReferentiel(string $libelle): Liste
+function osReferentiel(string $libelle): SystemeExploitation
 {
-    return Liste::factory()->famille(FamilleListe::Os)->create(['libelle' => $libelle]);
+    return SystemeExploitation::factory()->create(['libelle' => $libelle]);
 }
 
 /*
@@ -465,8 +466,8 @@ it('ne propose que les systèmes d’exploitation réellement utilisés', functi
 it('affiche la marque et le modèle du poste dans la colonne Modèle', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $marque = Liste::factory()->famille(FamilleListe::Marque)->create(['libelle' => 'Dell']);
-    $typePoste = Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'Portable']);
+    $marque = Marque::factory()->create(['libelle' => 'Dell']);
+    $typePoste = TypePoste::factory()->create(['libelle' => 'Portable']);
 
     $modele = ModelePoste::factory()->create([
         'marque_id' => $marque->id,

@@ -11,6 +11,7 @@
 
 ## Changelog
 - **2026-10-28 (thèmes utilisateur)** : Chaque utilisateur du back-office choisit son thème d'interface (Horizon par défaut, Ardoise, Papier, Nuit, Contraste, Prune) dans l'onglet « Apparence » du profil. Couleurs, polices, rayons et ombres d'Horizon passés en variables CSS `--hz-*` (une seule feuille, `resources/sass/admin/horizon/_themes.scss`), colonne `users.admin_theme`, enum `App\Enums\AdminTheme`, layout `sb-admin::layout` surchargé pour poser `data-theme` sur `<html>`. Rendu Horizon vérifié identique à l'ancien CSS (captures de référence). Voir section Thèmes utilisateur (back-office).
+- **2026-12-01** : Éclatement de la table générique `listes` (legacy `t00_liste`) en 14 tables de paramètres simples (`marques`, `types_postes`, `systemes_exploitation`, `etats_taches`…), une par famille, décrites par l'enum `App\Enums\TypeParametreSimple` (désignation, rubrique de menu, modèle, table, famille legacy, colonnes référençantes) et la classe abstraite `App\Models\ParametreSimple` (14 sous-classes). Un seul écran générique (`ParametresSimplesController`, routes `admin.parameters.referentiel.parametres-simples.*` sous `referentiel-parc/{parametre}`) ; menu Paramètres groupé en 4 rubriques (Matériel, Logiciels, Contrats, Interventions). Ordre réglé par glisser-déposer (option « sortable » du thème `sb-admin-parameter-modal` du générateur de CRUD : SortableJS, `PATCH …/trier`, liste non paginée, poignée masquée pendant une recherche) ; plus de champ `ordre` ni `code` dans le formulaire. Ids repartis de 1 par table à la reprise des données : `legacy_id` garde l'ancien `id_liste` et les imports rattachent les fiches via `App\Console\Concerns\RattacheParametresSimples`. Pas d'unicité sur le libellé (doublons legacy, `MGE` ×9). Migration `2026_12_01_100000_split_listes_into_parametres_simples_tables` (aucune copie de données : reprise complète par les imports). Ordre de reprise constaté : `contrats-maintenance:import` doit passer avant `interventions:import` (clé `interventions.contrat_maintenance_id`). Dernière étape de la reprise : `parametres-simples:dedoublonner` (service `App\Services\Parametres\DedoublonnageParametresSimples`, option `--simulation`) fusionne les 57 libellés saisis plusieurs fois dans le legacy (même libellé aux majuscules, accents et espaces près) et 15 fautes de frappe recensées dans `DedoublonnageParametresSimples::CORRECTIONS` (`Lexmarrk` → `Lexmark`…) : copie conservée = libellé correct, puis active, puis la plus utilisée, puis la plus ancienne ; fiches rattachées, unicités de `types_postes_avec_ecran`, `postes_protocoles` et `modeles_postes` respectées (modèle en collision fusionné), ordre renuméroté.
 - **2026-10-27 (fiche client)** : Page `admin/clients/{client}/modifier` refaite d'après la maquette retenue (sommaire vertical à onglets, colonne de contexte collante, formulaire dans un tiroir d'édition) ; échafaudage des 5 maquettes de la fiche client retiré (`MaquettesFicheClientController`, routes locales `maquettes.fiche-client.*`, vues `admin/maquettes/`, SASS `horizon/maquettes/`). Voir section Thème Horizon (back-office), § Fiche client.
 - **2026-10-27** : Thème Horizon intégré au back-office (branche `refonte-visuel`) ; échafaudage des maquettes retiré (`MaquettesController`, routes `maquettes.*` locales, layout `admin-maquette`, vues `admin/maquettes/`). Voir section Thème Horizon (back-office).
 - **2026-09-23 (suite)** : Dernier écran de la maquette « Console Parc AXN » resté en suspens — suivi du solde d'un contrat de maintenance (`admin/clients/{client}/contrats-maintenance/{contrat}/synthese`). La liste de définitions dense est remplacée par un gros chiffre + une jauge Bootstrap native (`.progress`), calculés à partir du seul mois le plus récent de `historiques_solde_contrat_maintenance` (jamais recalculés à la volée, cf. `CalculSyntheseContratMaintenance`) : `solde_debut_minutes` = budget du mois, `a_reporter_minutes` = solde restant. Rouge si `a_reporter_minutes` négatif (dépassement), pourcentage volontairement à 0 si le budget du mois est lui-même négatif ou nul (pas de division par une base négative). Détails secondaires (période, forfait, plafond…) redescendus en liste compacte sous la jauge. 3 tests Pest (`AdminContratMaintenanceSyntheseTest`) couvrant le cas normal, le dépassement et l'état vide (aucun mois calculé). Nettoyage : `<x-admin.filtre-statut>` (composant du 2026-09-18, filtre `actif`/`inactif`/`tous`) supprimé — le remplacement du booléen `actif` par l'archivage (`deleted_at`) sur clients/imprimantes/logiciels pendant le regroupement des migrations a rendu le composant orphelin (0 référence), chaque écran ayant depuis son propre filtre rapide adapté à son modèle métier (échéance de contrat, anomalies de licence…).
@@ -194,7 +195,8 @@ class AppSettingsController
 app/Models/
 ├── User.php                  # + users.admin_theme (thème d'interface), voir Thèmes utilisateur
 ├── ModeleReferentiel.php     # abstrait : base des tables du référentiel « gestion de parc »
-├── Liste.php                 # table générique des listes (ex-t00_liste)
+├── ParametreSimple.php       # abstrait : paramètres simples (ex-t00_liste), une table par famille
+├── Marque.php, TypePoste.php, EtatTache.php…  # 14 sous-classes, voir App\Enums\TypeParametreSimple
 ├── Processeur.php
 ├── Carte.php
 ├── Logiciel.php
@@ -216,20 +218,21 @@ domaine sans mettre à jour la décision correspondante.**
 
 Points structurants à connaître avant d'y toucher :
 
-- **`listes` est volontairement générique** (une ligne = un élément d'une des 14 familles de
-  `App\Enums\FamilleListe`). L'appartenance d'un élément à la famille attendue par une colonne FK
-  n'est **pas** garantie par le schéma, mais par l'enum et par les règles
-  `Rule::exists('listes', 'id')->where('famille', …)` des FormRequests.
-- **Les ids sont ceux du legacy** : ils sont référencés par les tables d'inventaire qui restent à
-  migrer. Ne jamais renuméroter.
+- **Paramètres simples** : une table par famille de l'ancienne `t00_liste` (14 tables, enum
+  `App\Enums\TypeParametreSimple`, modèle abstrait `App\Models\ParametreSimple`). Les clés
+  étrangères pointent chacune vers sa table : le schéma garantit l'appartenance. Ajouter un
+  paramètre = un cas de l'enum + un modèle + une table (migration) ; écran, menu, policy
+  (`ParametreSimplePolicy`, enregistrée sur la classe de base) et factory sont génériques.
+  Leurs ids repartent de 1 ; `legacy_id` conserve l'ancien `id_liste` pour les imports.
+- **Les ids des autres tables du référentiel sont ceux du legacy** : ne jamais renuméroter.
 - **Indicateur `actif`** = dépréciation douce : un élément inactif disparaît des listes de saisie,
   *sauf* s'il est la valeur déjà enregistrée sur la fiche consultée
-  (`ModeleReferentiel::scopeActifsOuCourant()`, `Liste::optionsPour()`).
+  (`ModeleReferentiel::scopeActifsOuCourant()`, `ParametreSimple::options()`).
 - **Suppression** : jamais directe. `RemplacementReferentielService` exige que l'élément soit
   inactif **et** qu'il ne soit plus référencé — et refuse la suppression tant qu'une table
   référençante déclarée n'existe pas dans le schéma (l'absence de référence n'y serait pas
   démontrable). Les noms de tables cibles de la phase inventaire sont déclarés dans
-  `FamilleListe::references()` et `RemplacementReferentielService::REFERENCES` : les respecter,
+  `TypeParametreSimple::references()` et `RemplacementReferentielService::REFERENCES` : les respecter,
   ou mettre ces deux cartes à jour.
 - `AuthorableTrait` met le garde d'authentification en cache statique ; `ModeleReferentiel` et
   `TypePosteAvecEcran` redéfinissent `getAuthInstance()` pour le résoudre à chaque appel.
@@ -474,7 +477,7 @@ Détecté en concevant l'écran « Logiciels » sur des données réelles : sur 
 
 ### Statistiques du tableau de bord
 
-`app/Services/Dashboard/StatistiquesDemandesInterventions.php` (classe `final`) : agrégats des demandes d'intervention tous clients confondus, histogramme mensuel (`NOMBRE_MOIS_HISTOGRAMME`) et répartition par état (`NOMBRE_ETATS_DETAILLES` états détaillés, le reste sous « Autres »). Une requête agrégée (`GROUP BY`) par méthode, libellés d'état par jointure sur `listes`.
+`app/Services/Dashboard/StatistiquesDemandesInterventions.php` (classe `final`) : agrégats des demandes d'intervention tous clients confondus, histogramme mensuel (`NOMBRE_MOIS_HISTOGRAMME`) et répartition par état (`NOMBRE_ETATS_DETAILLES` états détaillés, le reste sous « Autres »). Une requête agrégée (`GROUP BY`) par méthode, libellés d'état par jointure sur `etats_taches`.
 
 ## Thèmes utilisateur (back-office)
 

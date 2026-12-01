@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
+use App\Models\SystemeExploitation;
+use App\Models\TypeMemoire;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -56,7 +57,7 @@ class PosteRequest extends FormRequest
             'type_memoire_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::TypeMemoire->value),
+                Rule::exists(TypeMemoire::class, 'id'),
             ],
             'nombre_emplacements_memoire' => ['nullable', 'integer', 'min:0'],
             'nombre_emplacements_libres' => ['nullable', 'integer', 'min:0'],
@@ -64,7 +65,7 @@ class PosteRequest extends FormRequest
             'os_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::Os->value),
+                Rule::exists(SystemeExploitation::class, 'id'),
             ],
             'numero_serie_os' => ['nullable', 'string', 'max:100'],
 

@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read bool $actif
  * @property-read User|null $createdBy
- * @property-read Liste|null $marque
+ * @property-read Marque|null $marque
  * @property-read Collection<int, Poste> $postes
  * @property-read int|null $postes_count
  * @property-read User|null $updatedBy
@@ -79,7 +79,7 @@ class Ecran extends ModeleReferentiel
      */
     public function marque(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'marque_id');
+        return $this->belongsTo(Marque::class, 'marque_id');
     }
 
     /**

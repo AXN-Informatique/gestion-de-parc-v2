@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\EspaceClient\DemandesInterventionsListing;
 use App\Http\Requests\EspaceClient\DemandeInterventionRequest;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\ElementReseau;
 use App\Models\ElementTelecom;
+use App\Models\EtatTache;
 use App\Models\Imprimante;
-use App\Models\Liste;
 use App\Models\Poste;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,7 +78,7 @@ class DemandesInterventionsController
 
         return view('espace-client.demandes-interventions.list', $listing->viewData('demandes', [
             'client' => $client,
-            'etats' => Liste::optionsPour(FamilleListe::EtatTache),
+            'etats' => EtatTache::options(),
         ]));
     }
 
@@ -262,10 +261,10 @@ class DemandesInterventionsController
     }
 
     /**
-     * Identifiant de l'état « Annulé interne » de la famille `etat_tache`.
+     * Identifiant de l'état « Annulé interne » (table `etats_taches`).
      *
-     * Résolu par libellé, faute de mieux : la colonne `code` de `listes` est
-     * vide sur toute la famille (référentiel repris tel quel du legacy), et cet
+     * Résolu par libellé, faute de mieux : le référentiel, repris tel quel du
+     * legacy, ne porte aucun code technique, et cet
      * état reste librement modifiable depuis l'écran Paramètres. Un référentiel
      * renommé fait donc simplement retomber le refus sur le seul
      * `validee_par_administrateur = false`, sans erreur ni état arbitraire — le
@@ -273,8 +272,7 @@ class DemandesInterventionsController
      */
     private function etatAnnuleInterne(): ?int
     {
-        $etat = Liste::query()
-            ->pourFamille(FamilleListe::EtatTache)
+        $etat = EtatTache::query()
             ->where('libelle', 'Annulé interne')
             ->first();
 

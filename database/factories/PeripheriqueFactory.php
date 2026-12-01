@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\Peripherique;
+use App\Models\TypePeripherique;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,8 +22,8 @@ class PeripheriqueFactory extends Factory
     public function definition(): array
     {
         return [
-            'type_id' => Liste::factory()->famille(FamilleListe::TypePeripherique),
-            'marque_id' => Liste::factory()->famille(FamilleListe::Marque),
+            'type_id' => TypePeripherique::factory(),
+            'marque_id' => Marque::factory(),
             'caracteristiques' => null,
         ];
     }

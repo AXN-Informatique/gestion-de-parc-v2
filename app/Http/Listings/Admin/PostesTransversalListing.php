@@ -70,8 +70,8 @@ class PostesTransversalListing extends Listing
             ])
             ->join('clients', 'clients.id', '=', 'postes.client_id')
             ->leftJoin('modeles_postes', 'modeles_postes.id', '=', 'postes.modele_poste_id')
-            ->leftJoin('listes as marques', 'marques.id', '=', 'modeles_postes.marque_id')
-            ->leftJoin('listes as types_postes', 'types_postes.id', '=', 'modeles_postes.type_poste_id')
+            ->leftJoin('marques', 'marques.id', '=', 'modeles_postes.marque_id')
+            ->leftJoin('types_postes', 'types_postes.id', '=', 'modeles_postes.type_poste_id')
             ->leftJoin('services', 'services.id', '=', 'postes.service_id')
             // Tri primaire non négociable, comme le `ORDER BY poste_actif DESC`
             // du legacy : les postes encore en service d'abord, quelle que soit

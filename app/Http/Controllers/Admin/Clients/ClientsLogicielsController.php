@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\Clients\ClientsLogicielsArchivesListing;
 use App\Http\Listings\Clients\ClientsLogicielsListing;
 use App\Http\Requests\Admin\Clients\ClientLogicielRequest;
 use App\Models\Client;
 use App\Models\ClientLogiciel;
-use App\Models\Liste;
 use App\Models\Logiciel;
+use App\Models\TypeLicence;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -52,7 +51,7 @@ class ClientsLogicielsController
 
         return view('admin.clients.logiciels.list', $listing->viewData('clientsLogiciels', [
             'client' => $client,
-            'typesLicence' => Liste::optionsPour(FamilleListe::TypeLicence),
+            'typesLicence' => TypeLicence::options(),
             'nombreLicencesTotal' => $nombreLicencesTotal,
             'nombreLicencesEnDepassement' => $nombreLicencesEnDepassement,
             'nombreLicencesJamaisInstallees' => $nombreLicencesJamaisInstallees,
@@ -72,7 +71,7 @@ class ClientsLogicielsController
 
         return view('admin.clients.logiciels.archives', $listing->viewData('clientsLogiciels', [
             'client' => $client,
-            'typesLicence' => Liste::optionsPour(FamilleListe::TypeLicence),
+            'typesLicence' => TypeLicence::options(),
         ]));
     }
 
@@ -157,7 +156,7 @@ class ClientsLogicielsController
     {
         return [
             'logiciels' => $this->logiciels($clientLogiciel->logiciel_id),
-            'typesLicence' => Liste::optionsPour(FamilleListe::TypeLicence, $clientLogiciel->type_licence_id),
+            'typesLicence' => TypeLicence::options($clientLogiciel->type_licence_id),
         ];
     }
 

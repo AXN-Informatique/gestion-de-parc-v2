@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\ElementReseau;
 use App\Models\ElementTelecom;
+use App\Models\EtatTache;
 use App\Models\Imprimante;
 use App\Models\Poste;
 use Illuminate\Foundation\Http\FormRequest;
@@ -34,8 +34,8 @@ use Illuminate\Validation\Rule;
  *
  * Contrôle d'appartenance ajouté (le legacy ne revérifiait rien côté serveur,
  * cf. les IDOR relevées dans l'analyse métier) : l'élément visé, le service et
- * l'état doivent réellement appartenir au client de la route / à la bonne
- * famille de `listes`.
+ * l'état doivent réellement appartenir au client de la route / à la table
+ * `etats_taches`.
  */
 class DemandeInterventionRequest extends FormRequest
 {
@@ -95,7 +95,7 @@ class DemandeInterventionRequest extends FormRequest
             'etat_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::EtatTache->value),
+                Rule::exists(EtatTache::class, 'id'),
             ],
         ];
     }

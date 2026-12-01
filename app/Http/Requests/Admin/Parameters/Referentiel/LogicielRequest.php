@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Parameters\Referentiel;
 
-use App\Enums\FamilleListe;
+use App\Models\EditeurLogiciel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +27,7 @@ class LogicielRequest extends FormRequest
             'editeur_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::EditeurLogiciel->value),
+                Rule::exists(EditeurLogiciel::class, 'id'),
             ],
             'nom' => [
                 'required',

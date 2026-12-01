@@ -31,8 +31,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read bool $actif
  * @property-read User|null $createdBy
- * @property-read Liste|null $marque
- * @property-read Liste|null $technologie
+ * @property-read Marque|null $marque
+ * @property-read TechnologieImprimante|null $technologie
  * @property-read User|null $updatedBy
  *
  * @method static Builder<static>|ModeleImprimante actifs()
@@ -79,7 +79,7 @@ class ModeleImprimante extends ModeleReferentiel
      */
     public function marque(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'marque_id');
+        return $this->belongsTo(Marque::class, 'marque_id');
     }
 
     /**
@@ -88,7 +88,7 @@ class ModeleImprimante extends ModeleReferentiel
      */
     public function technologie(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'technologie_id');
+        return $this->belongsTo(TechnologieImprimante::class, 'technologie_id');
     }
 
     /**

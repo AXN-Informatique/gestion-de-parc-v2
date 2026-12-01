@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * clients confondus : histogramme mensuel et répartition par état.
  *
  * Chaque méthode fait une seule requête agrégée (GROUP BY), jamais une requête
- * par mois ou par état. Les libellés d'état viennent d'une jointure sur `listes`
+ * par mois ou par état. Les libellés d'état viennent d'une jointure sur `etats_taches`
  * dans la même requête.
  */
 final class StatistiquesDemandesInterventions
@@ -70,9 +70,9 @@ final class StatistiquesDemandesInterventions
     public function repartitionParEtat(): array
     {
         $lignes = DemandeIntervention::query()
-            ->leftJoin('listes', 'listes.id', '=', 'demandes_interventions.etat_id')
-            ->selectRaw('demandes_interventions.etat_id AS etat_id, listes.libelle AS libelle, COUNT(*) AS total')
-            ->groupBy('demandes_interventions.etat_id', 'listes.libelle')
+            ->leftJoin('etats_taches', 'etats_taches.id', '=', 'demandes_interventions.etat_id')
+            ->selectRaw('demandes_interventions.etat_id AS etat_id, etats_taches.libelle AS libelle, COUNT(*) AS total')
+            ->groupBy('demandes_interventions.etat_id', 'etats_taches.libelle')
             ->toBase()
             ->get();
 

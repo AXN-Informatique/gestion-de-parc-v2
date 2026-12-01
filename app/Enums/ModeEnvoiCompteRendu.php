@@ -14,8 +14,8 @@ namespace App\Enums;
  * colonne reste alimentée en base. Pas de table de référence donc — un enum PHP
  * suffit, et contraint mieux que l'entier libre du legacy.
  *
- * Même patron que FamilleListe pour `libelle()`, mais enum simple : aucune
- * famille de `listes` n'est concernée, donc pas de `references()`.
+ * Même patron que TypeParametreSimple pour `libelle()`, mais enum simple :
+ * aucune table de paramètre n'est concernée, donc pas de `references()`.
  */
 enum ModeEnvoiCompteRendu: int
 {

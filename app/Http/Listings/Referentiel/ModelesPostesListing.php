@@ -38,8 +38,8 @@ class ModelesPostesListing extends Listing
                 'marques.libelle as marque_libelle',
                 'types.libelle as type_libelle',
             ])
-            ->join('listes as marques', 'marques.id', '=', 'modeles_postes.marque_id')
-            ->join('listes as types', 'types.id', '=', 'modeles_postes.type_poste_id')
+            ->join('marques', 'marques.id', '=', 'modeles_postes.marque_id')
+            ->join('types_postes as types', 'types.id', '=', 'modeles_postes.type_poste_id')
             ->with(['marque', 'typePoste']);
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RattacheParametresSimples;
+use App\Enums\TypeParametreSimple;
 use App\Models\Poste;
 use App\Services\Legacy\LegacyEncrypter;
 use Illuminate\Console\Attributes\Description;
@@ -20,7 +22,7 @@ use stdClass;
  * postes_utilisateurs/postes_protocoles (Phase 3, doc/migration-laravel/
  * 00-plan-migration.md du dépôt gestion-de-parc).
  *
- * Dépend des Phases 1 (listes, processeurs, modeles_postes, ecrans, cartes,
+ * Dépend des Phases 1 (paramètres simples, processeurs, modeles_postes, ecrans, cartes,
  * peripheriques) et 2 (clients, services, sites, utilisateurs) déjà importées :
  * les id legacy y ont été préservés à l'identique, ce qui permet de reprendre
  * directement les FK de `t03_poste` et de ses tables de liaison sans mapping.
@@ -43,6 +45,8 @@ use stdClass;
 #[Description('Importe les données legacy des postes et de leurs composants (écrans, cartes, périphériques, utilisateurs, protocoles réseau)')]
 class ImportPostes extends Command
 {
+    use RattacheParametresSimples;
+
     /**
      * Tables de destination, dans l'ordre de dépendance (les pivots dépendent de
      * `postes`).
@@ -178,10 +182,10 @@ class ImportPostes extends Command
                         'nom' => $this->text($ligne->nom_poste),
                         'capacite_disque_dur_go' => $ligne->taille_disque_dur,
                         'capacite_memoire_mo' => $ligne->taille_memoire,
-                        'type_memoire_id' => $ligne->id_type_memoire_fk,
+                        'type_memoire_id' => $this->idParametre(TypeParametreSimple::TypeMemoire, $ligne->id_type_memoire_fk),
                         'nombre_emplacements_memoire' => $ligne->nb_slots,
                         'nombre_emplacements_libres' => $ligne->nb_slots_libres,
-                        'os_id' => $ligne->id_os_fk,
+                        'os_id' => $this->idParametre(TypeParametreSimple::SystemeExploitation, $ligne->id_os_fk),
                         'modele_poste_id' => $ligne->id_poste_modele_fk,
                         'numero_serie' => $this->text($ligne->num_serie),
                         'numero_serie_os' => $this->text($ligne->num_serie_os),
@@ -227,7 +231,7 @@ class ImportPostes extends Command
                 (poste_id, protocole_id, adresse_ip, dhcp, nom_ordinateur, domaine, created_at, updated_at)
             SELECT
                 id_poste_fk,
-                id_protocole_fk,
+                {$this->sqlIdParametre(TypeParametreSimple::Protocole, 'id_protocole_fk')},
                 CONVERT(NULLIF(adresse_ip, '...') USING utf8mb4),
                 dhcp,
                 CONVERT(nom_ordinateur USING utf8mb4),

@@ -39,7 +39,7 @@ class LogicielsListing extends Listing
                 'logiciels.*',
                 'editeurs.libelle as editeur_libelle',
             ])
-            ->leftJoin('listes as editeurs', 'editeurs.id', '=', 'logiciels.editeur_id')
+            ->leftJoin('editeurs_logiciels as editeurs', 'editeurs.id', '=', 'logiciels.editeur_id')
             ->with('editeur');
     }
 
@@ -70,7 +70,7 @@ class LogicielsListing extends Listing
     }
 
     /**
-     * Le tri porte sur les colonnes qualifiées : la requête joint `listes`, un
+     * Le tri porte sur les colonnes qualifiées : la requête joint `editeurs_logiciels`, un
      * `nom` non qualifié y serait ambigu.
      */
     protected function applyColumnSort(Builder $query, string $column, string $direction): void

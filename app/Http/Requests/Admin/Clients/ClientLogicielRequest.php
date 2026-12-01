@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
-use App\Enums\FamilleListe;
+use App\Models\TypeLicence;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +34,7 @@ class ClientLogicielRequest extends FormRequest
             'type_licence_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::TypeLicence->value),
+                Rule::exists(TypeLicence::class, 'id'),
             ],
             'nombre_licences' => ['nullable', 'integer', 'min:0'],
             'commentaires' => ['nullable', 'string', 'max:65535'],

@@ -28,8 +28,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read bool $actif
  * @property-read User|null $createdBy
- * @property-read Liste|null $marque
- * @property-read Liste|null $typePoste
+ * @property-read Marque|null $marque
+ * @property-read TypePoste|null $typePoste
  * @property-read User|null $updatedBy
  *
  * @method static Builder<static>|ModelePoste actifs()
@@ -74,7 +74,7 @@ class ModelePoste extends ModeleReferentiel
      */
     public function marque(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'marque_id');
+        return $this->belongsTo(Marque::class, 'marque_id');
     }
 
     /**
@@ -83,7 +83,7 @@ class ModelePoste extends ModeleReferentiel
      */
     public function typePoste(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'type_poste_id');
+        return $this->belongsTo(TypePoste::class, 'type_poste_id');
     }
 
     /**

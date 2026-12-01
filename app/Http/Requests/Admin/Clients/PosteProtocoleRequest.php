@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Models\Poste;
 use App\Models\PosteProtocole;
+use App\Models\Protocole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,7 +31,7 @@ class PosteProtocoleRequest extends FormRequest
             'protocole_id' => [
                 'required',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::Protocole->value),
+                Rule::exists(Protocole::class, 'id'),
                 // Reprend l'unicité de l'ancienne clé composite : un poste ne peut
                 // pas porter deux configurations pour le même protocole.
                 Rule::unique('postes_protocoles', 'protocole_id')

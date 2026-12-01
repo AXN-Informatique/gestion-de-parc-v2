@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Parameters\Referentiel;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
+use App\Models\TypePoste;
 use App\Models\TypePosteAvecEcran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -27,19 +26,16 @@ class TypesPostesAvecEcranController
         Gate::authorize('viewAny', TypePosteAvecEcran::class);
 
         return view('admin.parameters.referentiel.types-postes-avec-ecran.list', [
-            'typesPostes' => Liste::query()
-                ->pourFamille(FamilleListe::TypePoste)
+            'typesPostes' => TypePoste::query()
                 ->ordonnes()
-                ->withCount(['modelesPostesParType', 'typesPostesAvecEcran'])
+                ->withCount(['modelesPostes', 'typesPostesAvecEcran'])
                 ->get(),
         ]);
     }
 
-    public function store(Liste $typePoste): RedirectResponse
+    public function store(TypePoste $typePoste): RedirectResponse
     {
         Gate::authorize('create', TypePosteAvecEcran::class);
-
-        abort_unless($typePoste->famille === FamilleListe::TypePoste, 404);
 
         TypePosteAvecEcran::query()->firstOrCreate(['type_poste_id' => $typePoste->id]);
 
@@ -48,7 +44,7 @@ class TypesPostesAvecEcranController
         return back();
     }
 
-    public function destroy(Liste $typePoste): RedirectResponse
+    public function destroy(TypePoste $typePoste): RedirectResponse
     {
         $inscription = TypePosteAvecEcran::query()
             ->where('type_poste_id', $typePoste->id)

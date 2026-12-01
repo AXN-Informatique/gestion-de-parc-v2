@@ -54,7 +54,7 @@ use Illuminate\Support\Carbon;
  * @property-read Logiciel|null $logiciel
  * @property-read Collection<int, Poste> $postes
  * @property-read int|null $postes_count
- * @property-read Liste|null $typeLicence
+ * @property-read TypeLicence|null $typeLicence
  * @property-read User|null $updatedBy
  *
  * @method static Builder<static>|ClientLogiciel actifs()
@@ -96,7 +96,7 @@ class ClientLogiciel extends Model
 
     /**
      * Nom contractuel, déjà déclaré en Phase 1 comme table référençant le
-     * référentiel (RemplacementReferentielService, FamilleListe::references()) :
+     * référentiel (RemplacementReferentielService, TypeParametreSimple::references()) :
      * la convention Eloquent donnerait `client_logiciels`.
      */
     protected $table = 'clients_logiciels';
@@ -145,7 +145,7 @@ class ClientLogiciel extends Model
      */
     public function typeLicence(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'type_licence_id');
+        return $this->belongsTo(TypeLicence::class, 'type_licence_id');
     }
 
     /**

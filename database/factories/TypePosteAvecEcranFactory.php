@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
+use App\Models\TypePoste;
 use App\Models\TypePosteAvecEcran;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,7 +21,7 @@ class TypePosteAvecEcranFactory extends Factory
     public function definition(): array
     {
         return [
-            'type_poste_id' => Liste::factory()->famille(FamilleListe::TypePoste),
+            'type_poste_id' => TypePoste::factory(),
         ];
     }
 }

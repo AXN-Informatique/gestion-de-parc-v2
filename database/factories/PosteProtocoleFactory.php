@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\FamilleListe;
-use App\Models\Liste;
 use App\Models\Poste;
 use App\Models\PosteProtocole;
+use App\Models\Protocole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,7 +23,7 @@ class PosteProtocoleFactory extends Factory
     {
         return [
             'poste_id' => Poste::factory(),
-            'protocole_id' => Liste::factory()->famille(FamilleListe::Protocole),
+            'protocole_id' => Protocole::factory(),
             'adresse_ip' => fake()->localIpv4(),
             'dhcp' => false,
             'nom_ordinateur' => mb_strtoupper(fake()->bothify('POSTE-##')),

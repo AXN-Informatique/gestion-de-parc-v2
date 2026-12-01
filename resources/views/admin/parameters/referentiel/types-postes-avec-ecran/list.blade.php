@@ -27,7 +27,7 @@
                          global d'archivage les exclut de la requête du contrôleur. --}}
                     <tr>
                         <td>{{ $typePoste->libelle }}</td>
-                        <td>{{ $typePoste->modeles_postes_par_type_count }}</td>
+                        <td>{{ $typePoste->modeles_postes_count }}</td>
                         <td>
                             @if ($exige)
                                 <i class="fa-light fa-check text-success" title="Écran exigé"></i>

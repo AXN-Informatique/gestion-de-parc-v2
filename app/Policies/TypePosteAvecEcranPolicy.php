@@ -18,7 +18,7 @@ use App\Models\User;
  *
  * La table ne porte pas d'indicateur d'activité : le workflow RT-5 ne s'applique
  * pas — retirer un type de la liste blanche est une simple suppression de ligne,
- * qui ne casse aucune référence (c'est cette table qui référence `listes`).
+ * qui ne casse aucune référence (c'est cette table qui référence `types_postes`).
  */
 class TypePosteAvecEcranPolicy
 {

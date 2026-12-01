@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\ParametreSimple;
+use App\Policies\ParametreSimplePolicy;
 use App\Services\Settings\AppSettings;
 use Axn\AppInformations\AppInformations;
 use Axn\Changelog\Changelog;
@@ -13,6 +15,7 @@ use Axn\UsersAccess\Profile\ProfileTab;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Encryption\Encrypter;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -37,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
         $this->bootAuth();
 
         $this->registerProfileTabs();
+
+        // Une seule policy pour les quatorze paramètres simples : la Gate la
+        // résout pour toute sous-classe de ParametreSimple.
+        Gate::policy(ParametreSimple::class, ParametreSimplePolicy::class);
     }
 
     protected function bootDatabaseEncryptionKey(): void

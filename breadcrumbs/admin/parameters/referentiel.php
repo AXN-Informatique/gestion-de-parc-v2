@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Models\Liste;
+use App\Enums\TypeParametreSimple;
 use App\Models\Logiciel;
 use App\Models\ModelePoste;
 use App\Models\Processeur;
@@ -14,21 +14,6 @@ use Illuminate\Support\Str;
  * Référentiel « gestion de parc » — transposition du menu « Paramètres » du
  * legacy gestion-de-parc.
  */
-
-Breadcrumbs::for('admin.parameters.referentiel.listes.list', function (BreadcrumbTrail $trail): void {
-    $trail->parent('admin.parameters');
-    $trail->push('Listes', route('admin.parameters.referentiel.listes.list'));
-});
-
-Breadcrumbs::for('admin.parameters.referentiel.listes.archives', function (BreadcrumbTrail $trail): void {
-    $trail->parent('admin.parameters.referentiel.listes.list');
-    $trail->push(Str::ucfirst(trans('misc.archives')), route('admin.parameters.referentiel.listes.archives'));
-});
-
-Breadcrumbs::for('admin.parameters.referentiel.listes.replace', function (BreadcrumbTrail $trail, Liste $liste): void {
-    $trail->parent('admin.parameters.referentiel.listes.archives');
-    $trail->push('Remplacer et supprimer');
-});
 
 Breadcrumbs::for('admin.parameters.referentiel.processeurs.list', function (BreadcrumbTrail $trail): void {
     $trail->parent('admin.parameters');
@@ -78,4 +63,19 @@ Breadcrumbs::for('admin.parameters.referentiel.modeles-postes.replace', function
 Breadcrumbs::for('admin.parameters.referentiel.types-postes-avec-ecran.list', function (BreadcrumbTrail $trail): void {
     $trail->parent('admin.parameters');
     $trail->push('Types de postes exigeant un écran', route('admin.parameters.referentiel.types-postes-avec-ecran.list'));
+});
+
+Breadcrumbs::for('admin.parameters.referentiel.parametres-simples.list', function (BreadcrumbTrail $trail, TypeParametreSimple $parametre): void {
+    $trail->parent('admin.parameters');
+    $trail->push($parametre->libellePluriel(), route('admin.parameters.referentiel.parametres-simples.list', $parametre));
+});
+
+Breadcrumbs::for('admin.parameters.referentiel.parametres-simples.archives', function (BreadcrumbTrail $trail, TypeParametreSimple $parametre): void {
+    $trail->parent('admin.parameters.referentiel.parametres-simples.list', $parametre);
+    $trail->push(Str::ucfirst(trans('misc.archives')), route('admin.parameters.referentiel.parametres-simples.archives', $parametre));
+});
+
+Breadcrumbs::for('admin.parameters.referentiel.parametres-simples.replace', function (BreadcrumbTrail $trail, TypeParametreSimple $parametre): void {
+    $trail->parent('admin.parameters.referentiel.parametres-simples.archives', $parametre);
+    $trail->push('Supprimer définitivement');
 });

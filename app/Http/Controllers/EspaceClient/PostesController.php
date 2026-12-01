@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
-use App\Enums\FamilleListe;
 use App\Exports\PostesExport;
 use App\Http\Listings\EspaceClient\PostesListing;
 use App\Http\Requests\EspaceClient\PosteNotesRequest;
 use App\Models\Client;
-use App\Models\Liste;
 use App\Models\Poste;
+use App\Models\SystemeExploitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,7 +64,7 @@ class PostesController
             'client' => $client,
             'sites' => $client->sites()->actifs()->orderBy('nom')->pluck('nom', 'id')->all(),
             'services' => $client->services()->actifs()->orderBy('nom')->pluck('nom', 'id')->all(),
-            'systemesExploitation' => Liste::optionsPour(FamilleListe::Os),
+            'systemesExploitation' => SystemeExploitation::options(),
             // Le lien d'export n'apparaît que pour l'administrateur client,
             // exactement comme le legacy (`if ($Log_ClientADM != 0)`).
             'peutExporter' => $this->estAdministrateurClient(),

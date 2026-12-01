@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
+use App\Enums\TypeParametreSimple;
 use App\Models\Ecran;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModelePoste;
 use App\Models\Processeur;
+use App\Models\SystemeExploitation;
+use App\Models\TypePoste;
 use App\Models\TypePosteAvecEcran;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,18 +23,36 @@ use App\Models\TypePosteAvecEcran;
 |
 */
 
+/**
+ * URL d'un écran de paramètre simple.
+ *
+ * @param  array<string, mixed>  $parametres
+ */
+function routeParametre(string $action, TypeParametreSimple $parametre, array $parametres = []): string
+{
+    return route('admin.parameters.referentiel.parametres-simples.'.$action, ['parametre' => $parametre, ...$parametres]);
+}
+
 it('refuse le référentiel à un utilisateur sans « manage parameters »', function (): void {
     actingAsUserWith(['access admin']);
 
-    $this->get(route('admin.parameters.referentiel.listes.list'))->assertForbidden();
+    $this->get(routeParametre('list', TypeParametreSimple::Marque))->assertForbidden();
     $this->get(route('admin.parameters.referentiel.processeurs.list'))->assertForbidden();
     $this->get(route('admin.parameters.referentiel.modeles-postes.list'))->assertForbidden();
     $this->get(route('admin.parameters.referentiel.types-postes-avec-ecran.list'))->assertForbidden();
 });
 
 it('redirige les invités vers la page de connexion', function (): void {
-    $this->get(route('admin.parameters.referentiel.listes.list'))
+    $this->get(routeParametre('list', TypeParametreSimple::Marque))
         ->assertRedirect(route('auth.login'));
+});
+
+it('ne connaît plus la rubrique « Listes »', function (): void {
+    actingAsUserWith(['access admin', 'manage parameters']);
+
+    expect(Route::has('admin.parameters.referentiel.listes.list'))->toBeFalse();
+
+    $this->get('/admin/parametres/referentiel-parc/listes')->assertNotFound();
 });
 
 describe('avec la permission « manage parameters »', function (): void {
@@ -39,115 +60,188 @@ describe('avec la permission « manage parameters »', function (): void {
         actingAsUserWith(['access admin', 'manage parameters']);
     });
 
-    it('affiche la liste des éléments de listes', function (): void {
-        $liste = Liste::factory()->create(['libelle' => 'Dell']);
+    it('affiche chaque paramètre simple sur son propre écran', function (TypeParametreSimple $parametre): void {
+        $element = $parametre->modele()::factory()->create(['libelle' => 'Élément témoin']);
 
-        $this->get(route('admin.parameters.referentiel.listes.list'))
+        $this->get(routeParametre('list', $parametre))
             ->assertSuccessful()
-            ->assertSee($liste->libelle);
+            ->assertSee($parametre->libellePluriel())
+            ->assertSee($element->libelle)
+            ->assertSee('class="modal fade" id="parametre-simple-modal-create"', false);
+
+        $this->get(routeParametre('archives', $parametre))->assertSuccessful();
+    })->with(TypeParametreSimple::cases());
+
+    it('n’affiche que les éléments du paramètre courant', function (): void {
+        Marque::factory()->create(['libelle' => 'Dell']);
+        SystemeExploitation::factory()->create(['libelle' => 'Windows 11']);
+
+        $this->get(routeParametre('list', TypeParametreSimple::Marque))
+            ->assertSee('Dell')
+            ->assertDontSee('Windows 11');
     });
 
-    it('crée un élément de liste actif, sans indicateur dans le formulaire (RT-4b)', function (): void {
-        $this->post(route('admin.parameters.referentiel.listes.store'), [
-            'famille' => FamilleListe::Marque->value,
-            'libelle' => 'Lenovo',
-        ])->assertRedirect();
-
-        $liste = Liste::query()->firstWhere('libelle', 'Lenovo');
-
-        expect($liste->actif)->toBeTrue()
-            ->and($liste->famille)->toBe(FamilleListe::Marque)
-            ->and($liste->ordre)->toBe(0);
+    it('liste les paramètres simples dans le menu, par rubrique', function (): void {
+        $this->get(routeParametre('list', TypeParametreSimple::Marque))
+            ->assertSeeInOrder([
+                'Matériel', 'Processeurs', 'Modèles de postes', 'Types de postes avec écran', 'Marques',
+                'Logiciels', 'Logiciels', 'Éditeurs de logiciels',
+                'Contrats', 'Modes de paiement',
+                'Interventions', 'États de tâches',
+            ])
+            // Sans droit sur les réglages ni les langues, pas de rubrique « Application ».
+            ->assertDontSee('>Application<', false)
+            ->assertDontSee('>Listes<', false);
     });
 
-    it('refuse une famille inconnue (le legacy ne permettait pas d’en créer)', function (): void {
-        $this->post(route('admin.parameters.referentiel.listes.store'), [
-            'famille' => 'famille_inventee',
+    it('anime les modales de formulaire du référentiel (classe fade de Bootstrap)', function (string $routeName, string $modalId): void {
+        $this->get(route($routeName))
+            ->assertSuccessful()
+            ->assertSee('class="modal fade" id="'.$modalId.'"', false);
+    })->with([
+        ['admin.parameters.referentiel.logiciels.list', 'referentiel-logiciels-modal-create'],
+        ['admin.parameters.referentiel.processeurs.list', 'referentiel-processeurs-modal-create'],
+        ['admin.parameters.referentiel.modeles-postes.list', 'referentiel-modeles-postes-modal-create'],
+    ]);
+
+    it('crée un élément actif, placé en fin de liste (RT-4b)', function (): void {
+        Marque::factory()->ordonne(5)->create();
+
+        $this->post(routeParametre('store', TypeParametreSimple::Marque), [
             'libelle' => 'Lenovo',
-        ])->assertSessionHasErrors('famille');
+        ])->assertRedirect(routeParametre('list', TypeParametreSimple::Marque));
+
+        $marque = Marque::query()->firstWhere('libelle', 'Lenovo');
+
+        expect($marque->actif)->toBeTrue()
+            ->and($marque->ordre)->toBe(6);
     });
 
     it('refuse un libellé vide, là où le legacy n’enregistrait rien sans le dire (RT-2)', function (): void {
-        $this->post(route('admin.parameters.referentiel.listes.store'), [
-            'famille' => FamilleListe::Marque->value,
+        $this->post(routeParametre('store', TypeParametreSimple::Marque), [
             'libelle' => '',
         ])->assertSessionHasErrors('libelle');
     });
 
-    it('interdit de changer la famille d’un élément référencé (D9)', function (): void {
-        $marque = Liste::factory()->famille(FamilleListe::Marque)->create();
-        Ecran::factory()->create(['marque_id' => $marque->id]);
+    it('modifie le libellé d’un élément', function (): void {
+        $marque = Marque::factory()->create(['libelle' => 'Del']);
 
-        $this->put(route('admin.parameters.referentiel.listes.update', $marque), [
-            'famille' => FamilleListe::Os->value,
-            'libelle' => $marque->libelle,
-            'ordre' => 0,
+        $this->put(routeParametre('update', TypeParametreSimple::Marque, ['element' => $marque->id]), [
+            'libelle' => 'Dell',
         ])->assertRedirect();
 
-        expect($marque->refresh()->famille)->toBe(FamilleListe::Marque);
+        expect($marque->refresh()->libelle)->toBe('Dell');
     });
 
-    it('autorise le changement de famille d’un élément non référencé (D9)', function (): void {
-        $marque = Liste::factory()->famille(FamilleListe::Marque)->create();
+    it('ne trouve pas un élément sous un autre paramètre', function (): void {
+        $marque = Marque::factory()->create();
 
-        $this->put(route('admin.parameters.referentiel.listes.update', $marque), [
-            'famille' => FamilleListe::TypePoste->value,
-            'libelle' => $marque->libelle,
-            'ordre' => 0,
-        ])->assertRedirect();
-
-        expect($marque->refresh()->famille)->toBe(FamilleListe::TypePoste);
+        $this->put(routeParametre('update', TypeParametreSimple::SystemeExploitation, ['element' => $marque->id + 1000]), [
+            'libelle' => 'Dell',
+        ])->assertNotFound();
     });
 
-    it('archive puis restaure un élément de liste', function (): void {
-        $liste = Liste::factory()->create();
+    it('enregistre l’ordre issu du glisser-déposer', function (): void {
+        $pc = TypePoste::factory()->ordonne(1)->create(['libelle' => 'PC']);
+        $portable = TypePoste::factory()->ordonne(2)->create(['libelle' => 'Portable']);
+        $serveur = TypePoste::factory()->ordonne(3)->create(['libelle' => 'Serveur']);
 
-        $this->patch(route('admin.parameters.referentiel.listes.archive', $liste));
+        $this->patchJson(routeParametre('sort', TypeParametreSimple::TypePoste), [
+            'sort' => [$serveur->id, $pc->id, $portable->id],
+        ])->assertSuccessful();
 
-        $archive = Liste::withTrashed()->findOrFail($liste->id);
+        expect(array_values(TypePoste::options()))->toBe(['Serveur', 'PC', 'Portable']);
+    });
 
-        expect(Liste::query()->whereKey($liste->id)->exists())->toBeFalse()
+    it('affiche la poignée de glisser-déposer, sauf pendant une recherche', function (): void {
+        Marque::factory()->create(['libelle' => 'Dell']);
+
+        $this->get(routeParametre('list', TypeParametreSimple::Marque))
+            ->assertSee('sortable-handle', false)
+            ->assertSee('aria-label="Déplacer « Dell » (flèches haut et bas)"', false)
+            ->assertSee('Sortable.create', false)
+            ->assertSee('Ordre enregistré.');
+
+        $this->get(routeParametre('list', TypeParametreSimple::Marque, ['s' => 'Dell']))
+            ->assertSee('Dell')
+            ->assertDontSee('sortable-handle', false)
+            ->assertDontSee('Sortable.create', false);
+    });
+
+    it('refuse un ordre contenant un élément d’un autre paramètre', function (): void {
+        $marque = Marque::factory()->create();
+
+        $this->patchJson(routeParametre('sort', TypeParametreSimple::SystemeExploitation), [
+            'sort' => [$marque->id + 1000],
+        ])->assertNotFound();
+    });
+
+    it('archive puis restaure un élément', function (): void {
+        $marque = Marque::factory()->create();
+
+        $this->patch(routeParametre('archive', TypeParametreSimple::Marque, ['element' => $marque->id]));
+
+        $archive = Marque::withTrashed()->findOrFail($marque->id);
+
+        expect(Marque::query()->whereKey($marque->id)->exists())->toBeFalse()
             ->and($archive->deleted_at)->not->toBeNull()
             ->and($archive->actif)->toBeFalse();
 
-        $this->patch(route('admin.parameters.referentiel.listes.restore', $liste));
+        $this->patch(routeParametre('restore', TypeParametreSimple::Marque, ['element' => $marque->id]));
 
-        expect(Liste::query()->whereKey($liste->id)->exists())->toBeTrue()
-            ->and($liste->fresh()->actif)->toBeTrue();
+        expect(Marque::query()->whereKey($marque->id)->exists())->toBeTrue()
+            ->and($marque->fresh()->actif)->toBeTrue();
     });
 
     it('affiche les archives d’un écran du référentiel', function (): void {
-        $archive = Liste::factory()->trashed()->create(['libelle' => 'Compaq']);
+        $archive = Marque::factory()->trashed()->create(['libelle' => 'Compaq']);
 
-        $this->get(route('admin.parameters.referentiel.listes.list'))
+        $this->get(routeParametre('list', TypeParametreSimple::Marque))
             ->assertSuccessful()
             ->assertDontSee($archive->libelle);
 
-        $this->get(route('admin.parameters.referentiel.listes.archives'))
+        $this->get(routeParametre('archives', TypeParametreSimple::Marque))
             ->assertSuccessful()
             ->assertSee($archive->libelle);
     });
 
     it('interdit d’accéder au remplacement d’un élément encore actif (RT-5)', function (): void {
-        $liste = Liste::factory()->create();
+        $marque = Marque::factory()->create();
 
-        $this->get(route('admin.parameters.referentiel.listes.replace', $liste))->assertForbidden();
-        $this->delete(route('admin.parameters.referentiel.listes.destroy', $liste))->assertForbidden();
+        $this->get(routeParametre('replace', TypeParametreSimple::Marque, ['element' => $marque->id]))->assertForbidden();
+        $this->delete(routeParametre('destroy', TypeParametreSimple::Marque, ['element' => $marque->id]))->assertForbidden();
+    });
+
+    it('détaille les fiches à rattacher et annonce une suppression définitive', function (): void {
+        $ancienne = Marque::factory()->trashed()->create(['libelle' => 'Compaq']);
+        Marque::factory()->create(['libelle' => 'HP']);
+        Ecran::factory()->count(2)->create(['marque_id' => $ancienne->id]);
+        ModelePoste::factory()->create(['marque_id' => $ancienne->id]);
+
+        $this->get(routeParametre('replace', TypeParametreSimple::Marque, ['element' => $ancienne->id]))
+            ->assertSuccessful()
+            ->assertSee('« Compaq »', false)
+            ->assertSee('<strong>3</strong>', false)
+            ->assertSee('2 écrans')
+            ->assertSee('1 modèles de postes')
+            ->assertSee('La suppression est définitive')
+            ->assertSee('class="form-select select2"', false)
+            ->assertSee('confirm-modal-parametre-simple-remplacer', false);
     });
 
     it('réaffecte puis supprime un élément archivé en une seule opération (D41)', function (): void {
-        $ancienne = Liste::factory()->famille(FamilleListe::Marque)->trashed()->create();
-        $nouvelle = Liste::factory()->famille(FamilleListe::Marque)->create();
+        $ancienne = Marque::factory()->trashed()->create();
+        $nouvelle = Marque::factory()->create();
         $ecran = Ecran::factory()->create(['marque_id' => $ancienne->id]);
 
-        $this->get(route('admin.parameters.referentiel.listes.replace', $ancienne))->assertSuccessful();
+        $this->get(routeParametre('replace', TypeParametreSimple::Marque, ['element' => $ancienne->id]))->assertSuccessful();
 
-        $this->delete(route('admin.parameters.referentiel.listes.destroy', $ancienne), [
+        $this->delete(routeParametre('destroy', TypeParametreSimple::Marque, ['element' => $ancienne->id]), [
             'cible_id' => $nouvelle->id,
         ])->assertRedirect();
 
         expect($ecran->refresh()->marque_id)->toBe($nouvelle->id)
-            ->and(Liste::query()->whereKey($ancienne->id)->exists())->toBeFalse();
+            ->and(Marque::withTrashed()->whereKey($ancienne->id)->exists())->toBeFalse();
     });
 
     it('affiche et crée un processeur, compatibilité Windows 11 incluse dès la création (D15)', function (): void {
@@ -178,7 +272,7 @@ describe('avec la permission « manage parameters »', function (): void {
     });
 
     it('exige le type de poste à la création d’un modèle de poste (D20)', function (): void {
-        $marque = Liste::factory()->famille(FamilleListe::Marque)->create();
+        $marque = Marque::factory()->create();
 
         $this->post(route('admin.parameters.referentiel.modeles-postes.store'), [
             'marque_id' => $marque->id,
@@ -197,8 +291,8 @@ describe('avec la permission « manage parameters »', function (): void {
     });
 
     it('accepte un modèle de poste sans libellé de modèle (D40)', function (): void {
-        $marque = Liste::factory()->famille(FamilleListe::Marque)->create();
-        $type = Liste::factory()->famille(FamilleListe::TypePoste)->create();
+        $marque = Marque::factory()->create();
+        $type = TypePoste::factory()->create();
 
         $this->post(route('admin.parameters.referentiel.modeles-postes.store'), [
             'marque_id' => $marque->id,
@@ -218,7 +312,7 @@ describe('avec la permission « manage parameters »', function (): void {
     });
 
     it('gère la liste blanche des types de postes exigeant un écran (D26)', function (): void {
-        $typePoste = Liste::factory()->famille(FamilleListe::TypePoste)->create(['libelle' => 'PC']);
+        $typePoste = TypePoste::factory()->create(['libelle' => 'PC']);
 
         $this->get(route('admin.parameters.referentiel.types-postes-avec-ecran.list'))
             ->assertSuccessful()
@@ -241,11 +335,11 @@ describe('avec la permission « manage parameters »', function (): void {
     });
 
     it('affiche tous les écrans du référentiel sans erreur de rendu', function (): void {
-        Liste::factory()->trashed()->create();
+        Marque::factory()->trashed()->create();
         $modelePoste = ModelePoste::factory()->trashed()->create();
 
-        $this->get(route('admin.parameters.referentiel.listes.list'))->assertSuccessful();
-        $this->get(route('admin.parameters.referentiel.listes.archives'))->assertSuccessful();
+        $this->get(routeParametre('list', TypeParametreSimple::Marque))->assertSuccessful();
+        $this->get(routeParametre('archives', TypeParametreSimple::Marque))->assertSuccessful();
         $this->get(route('admin.parameters.referentiel.modeles-postes.list'))->assertSuccessful();
         $this->get(route('admin.parameters.referentiel.modeles-postes.archives'))->assertSuccessful();
         $this->get(route('admin.parameters.referentiel.processeurs.archives'))->assertSuccessful();
@@ -256,10 +350,8 @@ describe('avec la permission « manage parameters »', function (): void {
         $this->get(route('admin.parameters.referentiel.modeles-postes.replace', $modelePoste))->assertSuccessful();
     });
 
-    it('refuse d’inscrire un élément qui n’est pas un type de poste', function (): void {
-        $marque = Liste::factory()->famille(FamilleListe::Marque)->create();
-
-        $this->post(route('admin.parameters.referentiel.types-postes-avec-ecran.store', $marque))
+    it('refuse d’inscrire un type de poste inexistant', function (): void {
+        $this->post(route('admin.parameters.referentiel.types-postes-avec-ecran.store', 999))
             ->assertNotFound();
     });
 });

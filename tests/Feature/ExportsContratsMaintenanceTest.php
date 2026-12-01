@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Exports\MensuelContratsMaintenanceExport;
 use App\Exports\SituationContratsMaintenanceExport;
 use App\Models\Client;
 use App\Models\ContratMaintenance;
 use App\Models\HistoriqueSoldeContratMaintenance;
-use App\Models\Liste;
+use App\Models\ModePaiement;
+use App\Models\PeriodiciteContratMaintenance;
 use Carbon\CarbonImmutable;
 
 /*
@@ -31,10 +31,9 @@ use Carbon\CarbonImmutable;
  * Périodicité du référentiel, par libellé exact — c'est sur ce libellé que
  * repose la règle d'échéance de facturation, comme dans le legacy.
  */
-function periodicite(string $libelle): Liste
+function periodicite(string $libelle): PeriodiciteContratMaintenance
 {
-    return Liste::factory()
-        ->famille(FamilleListe::PeriodeContratMaintenance)
+    return PeriodiciteContratMaintenance::factory()
         ->create(['libelle' => $libelle]);
 }
 
@@ -318,7 +317,7 @@ it('neutralise les colonnes de facturation d’un contrat se terminant dans le m
         'duree_forfait_minutes' => 600,
         'prix_forfait' => 80,
         'periodicite_id' => periodicite('Mensuel')->id,
-        'paiement_id' => Liste::factory()->famille(FamilleListe::TypeFacturation)->create(['libelle' => 'Virement'])->id,
+        'paiement_id' => ModePaiement::factory()->create(['libelle' => 'Virement'])->id,
     ]);
 
     HistoriqueSoldeContratMaintenance::factory()->create([

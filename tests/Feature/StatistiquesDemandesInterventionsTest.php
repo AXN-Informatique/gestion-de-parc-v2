@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Enums\FamilleListe;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
-use App\Models\Liste;
+use App\Models\EtatTache;
 use App\Services\Dashboard\StatistiquesDemandesInterventions;
 
 /*
@@ -44,8 +43,8 @@ it('renvoie six mois à zéro quand aucune demande n’existe', function (): voi
 
 it('répartit les demandes par état, avec « Sans état » comme segment à part', function (): void {
     $client = Client::factory()->create();
-    $nonTraitee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Non traitée']);
-    $terminee = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => 'Terminé']);
+    $nonTraitee = EtatTache::factory()->create(['libelle' => 'Non traitée']);
+    $terminee = EtatTache::factory()->create(['libelle' => 'Terminé']);
 
     DemandeIntervention::factory()->for($client)->count(2)->create(['etat_id' => $nonTraitee->id]);
     DemandeIntervention::factory()->for($client)->create(['etat_id' => $terminee->id]);
@@ -64,7 +63,7 @@ it('regroupe sous « Autres » les états au-delà des quatre premiers', functio
     $client = Client::factory()->create();
 
     foreach (['Non traitée', 'En cours', 'En attente', 'Planifiée', 'Traité'] as $index => $libelle) {
-        $etat = Liste::factory()->famille(FamilleListe::EtatTache)->create(['libelle' => $libelle]);
+        $etat = EtatTache::factory()->create(['libelle' => $libelle]);
         DemandeIntervention::factory()->for($client)->count($index + 1)->create(['etat_id' => $etat->id]);
     }
     DemandeIntervention::factory()->for($client)->create(['etat_id' => null]);

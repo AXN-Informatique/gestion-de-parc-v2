@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Http\Requests\Admin\Clients\PosteProtocoleRequest;
 use App\Models\Client;
-use App\Models\Liste;
 use App\Models\Poste;
 use App\Models\PosteProtocole;
+use App\Models\Protocole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -37,7 +36,7 @@ class PostesProtocolesController
             'client' => $client,
             'poste' => $poste,
             'protocole' => new PosteProtocole,
-            'protocoles' => Liste::optionsPour(FamilleListe::Protocole),
+            'protocoles' => Protocole::options(),
         ]);
     }
 
@@ -60,7 +59,7 @@ class PostesProtocolesController
             'client' => $client,
             'poste' => $poste,
             'protocole' => $protocole,
-            'protocoles' => Liste::optionsPour(FamilleListe::Protocole, $protocole->protocole_id),
+            'protocoles' => Protocole::options($protocole->protocole_id),
         ]);
     }
 

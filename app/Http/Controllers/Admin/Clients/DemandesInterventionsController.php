@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\Clients\DemandesInterventionsListing;
 use App\Http\Requests\Admin\Clients\DemandeInterventionRequest;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\ElementReseau;
 use App\Models\ElementTelecom;
+use App\Models\EtatTache;
 use App\Models\Imprimante;
-use App\Models\Liste;
 use App\Models\Poste;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +57,7 @@ class DemandesInterventionsController
 
         return view('admin.clients.demandes-interventions.list', $listing->viewData('demandes', [
             'client' => $client,
-            'etats' => Liste::optionsPour(FamilleListe::EtatTache),
+            'etats' => EtatTache::options(),
         ]));
     }
 
@@ -152,7 +151,7 @@ class DemandesInterventionsController
             // courante de la demande (RT-4d), faute de quoi rouvrir une
             // demande ancienne effacerait silencieusement son service.
             'services' => $client->services()->actifsOuCourant($demande?->service_id)->orderBy('nom')->pluck('nom', 'id')->all(),
-            'etats' => Liste::optionsPour(FamilleListe::EtatTache),
+            'etats' => EtatTache::options(),
             // Les quatre familles d'éléments sur lesquelles une demande peut
             // porter, chacune sous son nom de classe : c'est la valeur attendue
             // par `elementable_type` (pas de morphMap dans ce projet).

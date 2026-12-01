@@ -35,7 +35,7 @@ class ModelesPostesArchivesListing extends ModelesPostesListing
     }
 
     /**
-     * La requête joint `listes` : un `deleted_at` non qualifié y serait ambigu.
+     * La requête joint `marques` et `types_postes` : un `deleted_at` non qualifié y serait ambigu.
      */
     protected function applyColumnSort(Builder $query, string $column, string $direction): void
     {

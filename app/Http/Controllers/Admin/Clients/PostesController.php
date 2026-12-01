@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Exports\PostesExport;
 use App\Http\Listings\Clients\PostesArchivesListing;
 use App\Http\Listings\Clients\PostesListing;
@@ -12,11 +11,12 @@ use App\Http\Requests\Admin\Clients\PosteRequest;
 use App\Models\Carte;
 use App\Models\Client;
 use App\Models\Ecran;
-use App\Models\Liste;
 use App\Models\ModelePoste;
 use App\Models\Peripherique;
 use App\Models\Poste;
 use App\Models\Processeur;
+use App\Models\SystemeExploitation;
+use App\Models\TypeMemoire;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +64,7 @@ class PostesController
             'client' => $client,
             'sites' => $this->sites($client, null),
             'services' => $this->services($client, null),
-            'systemesExploitation' => Liste::optionsPour(FamilleListe::Os),
+            'systemesExploitation' => SystemeExploitation::options(),
             'processeurs' => $this->referentiel(new Processeur, null),
             'postesArchives' => $client->postes()->onlyTrashed()->count(),
         ]));
@@ -83,7 +83,7 @@ class PostesController
             'client' => $client,
             'sites' => $this->sites($client, null),
             'services' => $this->services($client, null),
-            'systemesExploitation' => Liste::optionsPour(FamilleListe::Os),
+            'systemesExploitation' => SystemeExploitation::options(),
             'processeurs' => $this->referentiel(new Processeur, null),
         ]));
     }
@@ -267,8 +267,8 @@ class PostesController
             'services' => $this->services($client, $poste->service_id),
             'modelesPostes' => $this->referentiel(new ModelePoste, $poste->modele_poste_id, ['marque', 'typePoste']),
             'processeurs' => $this->referentiel(new Processeur, $poste->processeur_id),
-            'typesMemoire' => Liste::optionsPour(FamilleListe::TypeMemoire, $poste->type_memoire_id),
-            'systemesExploitation' => Liste::optionsPour(FamilleListe::Os, $poste->os_id),
+            'typesMemoire' => TypeMemoire::options($poste->type_memoire_id),
+            'systemesExploitation' => SystemeExploitation::options($poste->os_id),
         ];
     }
 

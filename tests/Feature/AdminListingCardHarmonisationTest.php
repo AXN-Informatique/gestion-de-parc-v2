@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\Client;
-use App\Models\Liste;
 use App\Models\Logiciel;
 use App\Models\ModelePoste;
 use App\Models\Poste;
@@ -23,11 +22,6 @@ use Illuminate\Support\Facades\DB;
 */
 
 $referentiel = [
-    'listes' => [
-        'admin.parameters.referentiel.listes',
-        fn (bool $archive) => tap(Liste::factory()->create(['libelle' => 'Libellé témoin']), fn (Liste $m) => $archive && $m->delete()),
-        'Libellé témoin',
-    ],
     'logiciels' => [
         'admin.parameters.referentiel.logiciels',
         fn (bool $archive) => tap(Logiciel::factory()->create(['nom' => 'Logiciel témoin']), fn (Logiciel $m) => $archive && $m->delete()),

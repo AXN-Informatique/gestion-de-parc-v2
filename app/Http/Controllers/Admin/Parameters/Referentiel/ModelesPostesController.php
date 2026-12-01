@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Parameters\Referentiel;
 
-use App\Enums\FamilleListe;
 use App\Http\Listings\Referentiel\ModelesPostesArchivesListing;
 use App\Http\Listings\Referentiel\ModelesPostesListing;
 use App\Http\Requests\Admin\Parameters\Referentiel\ModelePosteRequest;
-use App\Models\Liste;
+use App\Models\Marque;
 use App\Models\ModelePoste;
+use App\Models\TypePoste;
 use App\Services\Parametres\RemplacementReferentielService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,8 +61,8 @@ class ModelesPostesController
         // extrairait au contraire les métadonnées de pagination.
         $lignes = $viewData['modelesPostes'];
 
-        $viewData['marques'] = Liste::optionsPour(FamilleListe::Marque, $lignes->pluck('marque_id')->all());
-        $viewData['typesPostes'] = Liste::optionsPour(FamilleListe::TypePoste, $lignes->pluck('type_poste_id')->all());
+        $viewData['marques'] = Marque::options($lignes->pluck('marque_id')->all());
+        $viewData['typesPostes'] = TypePoste::options($lignes->pluck('type_poste_id')->all());
 
         return view('admin.parameters.referentiel.modeles-postes.list', $viewData);
     }

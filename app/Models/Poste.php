@@ -84,7 +84,7 @@ use Illuminate\Support\Facades\Schema;
  * @property-read Collection<int, ClientLogiciel> $logiciels
  * @property-read int|null $logiciels_count
  * @property-read ModelePoste|null $modelePoste
- * @property-read Liste|null $os
+ * @property-read SystemeExploitation|null $os
  * @property-read Collection<int, Peripherique> $peripheriques
  * @property-read int|null $peripheriques_count
  * @property-read Processeur|null $processeur
@@ -92,7 +92,7 @@ use Illuminate\Support\Facades\Schema;
  * @property-read int|null $protocoles_count
  * @property-read Service|null $service
  * @property-read Site|null $site
- * @property-read Liste|null $typeMemoire
+ * @property-read TypeMemoire|null $typeMemoire
  * @property-read User|null $updatedBy
  * @property-read Collection<int, Utilisateur> $utilisateurs
  * @property-read int|null $utilisateurs_count
@@ -223,7 +223,7 @@ class Poste extends Model
      */
     public function typeMemoire(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'type_memoire_id');
+        return $this->belongsTo(TypeMemoire::class, 'type_memoire_id');
     }
 
     /**
@@ -231,7 +231,7 @@ class Poste extends Model
      */
     public function os(): BelongsTo
     {
-        return $this->belongsTo(Liste::class, 'os_id');
+        return $this->belongsTo(SystemeExploitation::class, 'os_id');
     }
 
     /**

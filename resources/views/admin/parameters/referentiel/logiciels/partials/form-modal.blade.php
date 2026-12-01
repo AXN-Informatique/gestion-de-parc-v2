@@ -1,6 +1,7 @@
 @php($modalKey = $logiciel->exists ? 'edit-'.$logiciel->id : 'create')
 
 <x-form-modal
+    class="fade"
     :id="'referentiel-logiciels-modal-'.$modalKey"
     :title="$logiciel->exists ? 'Modifier : '.$logiciel->nom : 'Ajouter un logiciel'"
     :action="$logiciel->exists

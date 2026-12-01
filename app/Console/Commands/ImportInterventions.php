@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RattacheParametresSimples;
+use App\Enums\TypeParametreSimple;
 use App\Models\ElementReseau;
 use App\Models\ElementTelecom;
 use App\Models\Imprimante;
@@ -21,7 +23,7 @@ use stdClass;
  * interventions/intervenants_interventions (Phase 7, doc/migration-laravel/
  * 00-plan-migration.md du dépôt gestion-de-parc).
  *
- * Dépend des Phases 1 (listes), 2 (clients, services, sites), 3 (postes),
+ * Dépend des Phases 1 (référentiel), 2 (clients, services, sites), 3 (postes),
  * 4 (imprimantes, éléments réseau/télécom) et 5 (clients_logiciels) déjà
  * importées : les id legacy y ayant été préservés à l'identique, les FK de
  * `t95_demande_intervention` et `t96_intervention` sont reprises sans mapping.
@@ -51,6 +53,8 @@ use stdClass;
 #[Description('Importe les données legacy des demandes d’intervention, comptes-rendus, temps par intervenant et objets de compte-rendu')]
 class ImportInterventions extends Command
 {
+    use RattacheParametresSimples;
+
     /**
      * Tables de destination, dans l'ordre de dépendance (FK).
      *
@@ -232,7 +236,7 @@ class ImportInterventions extends Command
                 END,
                 CONVERT(demandeur_axn USING utf8mb4),
                 COALESCE(ROUND(TIME_TO_SEC(temps_total) / 60), 0),
-                id_etat_fk,
+                {$this->sqlIdParametre(TypeParametreSimple::EtatTache, 'id_etat_fk')},
                 NOW(),
                 NOW()
             FROM t95_demande_intervention

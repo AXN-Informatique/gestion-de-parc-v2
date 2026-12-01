@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
-use App\Enums\FamilleListe;
 use App\Enums\ModeEnvoiCompteRendu;
 use App\Models\Client;
+use App\Models\EtatContratMaintenance;
+use App\Models\ModePaiement;
+use App\Models\PeriodiciteContratMaintenance;
+use App\Models\TypeContratMaintenance;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -50,24 +53,24 @@ class ContratMaintenanceRequest extends FormRequest
             'type_id' => [
                 'required',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::TypeContratMaintenance->value),
+                Rule::exists(TypeContratMaintenance::class, 'id'),
             ],
             'etat_id' => [
                 'required',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::EtatContratMaintenance->value),
+                Rule::exists(EtatContratMaintenance::class, 'id'),
             ],
             'periodicite_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::PeriodeContratMaintenance->value),
+                Rule::exists(PeriodiciteContratMaintenance::class, 'id'),
             ],
             // Colonne `paiement_id` (nom réservé), mais famille réellement
             // référencée : `type_facturation`.
             'paiement_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('listes', 'id')->where('famille', FamilleListe::TypeFacturation->value),
+                Rule::exists(ModePaiement::class, 'id'),
             ],
 
             'commentaire_contractuel' => ['nullable', 'string', 'max:100'],

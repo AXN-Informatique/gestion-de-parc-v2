@@ -1,6 +1,7 @@
 @php($modalKey = $processeur->exists ? 'edit-'.$processeur->id : 'create')
 
 <x-form-modal
+    class="fade"
     :id="'referentiel-processeurs-modal-'.$modalKey"
     :title="$processeur->exists ? 'Modifier : '.$processeur->nom : 'Ajouter un processeur'"
     :action="$processeur->exists
