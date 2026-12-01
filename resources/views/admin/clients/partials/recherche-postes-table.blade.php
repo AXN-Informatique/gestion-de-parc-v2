@@ -8,7 +8,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label for="s-utilisateur-id" class="form-label">Utilisateur</label>
-                <select name="s[utilisateur_id]" id="s-utilisateur-id" class="form-select form-select-sm select2"
+                <select name="s[utilisateur_id]" id="s-utilisateur-id" class="form-select form-select-sm"
                     onchange="this.form.submit()">
                     <option value="">Tous</option>
                     @foreach ($utilisateurs as $utilisateurId => $utilisateurNom)
@@ -18,7 +18,7 @@
             </div>
             <div class="col-md-4">
                 <label for="s-imprimante-id" class="form-label">Imprimante</label>
-                <select name="s[imprimante_id]" id="s-imprimante-id" class="form-select form-select-sm select2"
+                <select name="s[imprimante_id]" id="s-imprimante-id" class="form-select form-select-sm"
                     onchange="this.form.submit()">
                     <option value="">Toutes</option>
                     @foreach ($imprimantes as $imprimanteId => $imprimanteNom)
@@ -28,7 +28,7 @@
             </div>
             <div class="col-md-4">
                 <label for="s-processeur-id" class="form-label">Processeur</label>
-                <select name="s[processeur_id]" id="s-processeur-id" class="form-select form-select-sm select2"
+                <select name="s[processeur_id]" id="s-processeur-id" class="form-select form-select-sm"
                     onchange="this.form.submit()">
                     <option value="">Tous</option>
                     @foreach ($processeurs as $processeurId => $processeurNom)
@@ -38,7 +38,7 @@
             </div>
             <div class="col-md-4">
                 <label for="s-service-id" class="form-label">Service</label>
-                <select name="s[service_id]" id="s-service-id" class="form-select form-select-sm select2"
+                <select name="s[service_id]" id="s-service-id" class="form-select form-select-sm"
                     onchange="this.form.submit()">
                     <option value="">Tous</option>
                     @foreach ($services as $serviceId => $serviceNom)
@@ -49,7 +49,7 @@
             <div class="col-md-4">
                 <label for="s-client-logiciel-id" class="form-label">Logiciel</label>
                 <select name="s[client_logiciel_id]" id="s-client-logiciel-id"
-                    class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">Tous</option>
                     @foreach ($clientsLogiciels as $licenceId => $licenceNom)
                         <option value="{{ $licenceId }}" @selected(($search['client_logiciel_id'] ?? '') == $licenceId)>{{ $licenceNom }}</option>
@@ -58,7 +58,7 @@
             </div>
             <div class="col-md-4">
                 <label for="s-os-id" class="form-label">Système d’exploitation</label>
-                <select name="s[os_id]" id="s-os-id" class="form-select form-select-sm select2"
+                <select name="s[os_id]" id="s-os-id" class="form-select form-select-sm"
                     onchange="this.form.submit()">
                     <option value="">Tous</option>
                     @foreach ($systemesExploitation as $osId => $osLibelle)

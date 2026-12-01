@@ -227,7 +227,7 @@ describe('avec la permission « manage parameters »', function (): void {
             ->assertSee('2 écrans')
             ->assertSee('1 modèles de postes')
             ->assertSee('La suppression est définitive')
-            ->assertSee('class="form-select select2"', false)
+            ->assertSee('<select name="cible_id" id="cible_id" class="form-select" required>', false)
             ->assertSee('confirm-modal-parametre-simple-remplacer', false);
     });
 

@@ -37,6 +37,9 @@
 // Select 2
 @import 'select2';
 
+// Virtual Select (habillage Bootstrap : horizon/components/_virtual-select.scss)
+@import '~virtual-select-plugin/dist/virtual-select.min.css';
+
 // Pont Bootstrap : --bs-* et composants Bootstrap pilotés par les tokens
 @import 'horizon/runtime-bridge';
 

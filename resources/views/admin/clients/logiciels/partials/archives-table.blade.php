@@ -22,7 +22,7 @@
                         class="form-control form-control-sm search-input" />
                 </td>
                 <td>
-                    <select name="s[type_licence_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[type_licence_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Tous</option>
                         @foreach ($typesLicence as $typeId => $typeLibelle)
                             <option value="{{ $typeId }}" @selected(($search['type_licence_id'] ?? '') == $typeId)>

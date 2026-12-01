@@ -11,13 +11,14 @@ use App\Models\Poste;
 |--------------------------------------------------------------------------
 |
 | Le filtre « Processeur » de la recherche avancée référence tout le
-| référentiel (400+ entrées) : sans select2, c'est un <select> natif
-| impossible à parcourir. Couvre juste la présence du hook JS, pas le
-| comportement de la librairie elle-même.
+| référentiel (400+ entrées) : il passe, comme toutes les listes du
+| back-office, par Virtual Select (recherche intégrée), appliqué globalement
+| par resources/js/admin/setup/virtual-select.js. Couvre juste le markup
+| attendu par ce script, pas le comportement de la librairie elle-même.
 |
 */
 
-it('active select2 sur les filtres de référentiel de la recherche avancée', function (): void {
+it('rend les filtres de référentiel en listes standard, prises en charge par Virtual Select', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
@@ -26,7 +27,9 @@ it('active select2 sur les filtres de référentiel de la recherche avancée', f
         ->assertSuccessful()
         ->getContent();
 
-    expect(substr_count($content, 'select2'))->toBeGreaterThanOrEqual(4);
+    expect(substr_count($content, '<select'))->toBeGreaterThanOrEqual(4)
+        ->and($content)->not->toContain('data-virtual-select="off"')
+        ->and($content)->not->toMatch('/<select[^>]*class="[^"]*select2/');
 });
 
 it('affiche des libellés traduits sur les boutons de recherche avancée et de réinitialisation', function (): void {

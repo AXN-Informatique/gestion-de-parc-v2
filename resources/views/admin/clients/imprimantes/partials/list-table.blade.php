@@ -16,7 +16,7 @@
                         <input type="text" name="s[nom]" value="{{ $search['nom'] ?? '' }}"
                             placeholder="Nom"
                             class="form-control form-control-sm search-input" />
-                        <select name="s[modele_imprimante_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                        <select name="s[modele_imprimante_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                             <option value="">Tous les modèles</option>
                             @foreach ($modelesImprimantes as $modeleId => $modeleLibelle)
                                 <option value="{{ $modeleId }}" @selected(($search['modele_imprimante_id'] ?? '') == $modeleId)>
@@ -31,7 +31,7 @@
                         class="form-control form-control-sm search-input" />
                 </td>
                 <td>
-                    <select name="s[site_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[site_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Tous</option>
                         @foreach ($sites as $siteId => $siteNom)
                             <option value="{{ $siteId }}" @selected(($search['site_id'] ?? '') == $siteId)>{{ $siteNom }}</option>

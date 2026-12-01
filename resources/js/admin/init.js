@@ -64,6 +64,9 @@ require('select2');
 require('select2/dist/js/i18n/fr.js');
 require('./setup/select2.js');
 
+// Virtual Select : toutes les listes déroulantes du back-office
+require('./setup/virtual-select.js');
+
 // Sortable JS
 import Sortable from 'sortablejs';
 window.Sortable = Sortable;

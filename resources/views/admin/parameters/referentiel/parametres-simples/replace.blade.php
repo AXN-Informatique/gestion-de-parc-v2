@@ -32,12 +32,13 @@
                         <label for="cible_id" class="form-label">
                             Rattacher ces fiches à <x-required-field-marker />
                         </label>
-                        <select name="cible_id" id="cible_id" class="form-select select2" required>
+                        <select name="cible_id" id="cible_id" class="form-select" required>
                             <option value=""></option>
                             @foreach ($cibles as $cible)
                                 <option value="{{ $cible->id }}">{{ $cible->libelleComplet() }}</option>
                             @endforeach
                         </select>
+                        <div class="invalid-feedback">Choisissez l’élément auquel rattacher les fiches.</div>
                     </div>
                 @endif
 
@@ -81,19 +82,24 @@
                 return element.innerHTML;
             };
 
-            // Sans cible choisie, le navigateur signale le champ obligatoire au lieu
-            // d'ouvrir la confirmation (écouteur en capture : il passe avant celui
-            // de blade-ui-kit-bootstrap).
+            // Liste Virtual Select (setup/virtual-select.js) : sans cible choisie,
+            // la liste est signalée et ouverte au lieu de la confirmation
+            // (écouteur en capture : il passe avant celui de blade-ui-kit-bootstrap).
+            const liste = document.getElementById('cible_id');
+
             bouton.addEventListener('click', (event) => {
-                if (! bouton.form.checkValidity()) {
+                if (liste.value === '' || liste.value === undefined) {
                     event.preventDefault();
                     event.stopImmediatePropagation();
-                    bouton.form.reportValidity();
+                    liste.classList.add('is-invalid');
+                    typeof liste.open === 'function' && liste.open();
                 }
             }, true);
 
-            $('#cible_id').on('change', function () {
-                const cible = this.options[this.selectedIndex]?.text ?? '';
+            liste.addEventListener('change', function () {
+                const cible = typeof this.getDisplayValue === 'function' ? String(this.getDisplayValue() ?? '') : '';
+
+                this.classList.toggle('is-invalid', this.value === '');
 
                 bouton.dataset.bukConfirm = this.value === ''
                     ? 'Choisissez d’abord l’élément auquel rattacher les fiches.'

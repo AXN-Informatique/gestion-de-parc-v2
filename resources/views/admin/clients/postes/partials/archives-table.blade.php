@@ -20,7 +20,7 @@
                         class="form-control form-control-sm search-input" />
                 </td>
                 <td>
-                    <select name="s[processeur_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[processeur_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Processeur…</option>
                         @foreach ($processeurs as $processeurId => $processeurLibelle)
                             <option value="{{ $processeurId }}" @selected(($search['processeur_id'] ?? '') == $processeurId)>
@@ -34,7 +34,7 @@
                         class="form-control form-control-sm search-input" />
                 </td>
                 <td>
-                    <select name="s[site_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[site_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Tous</option>
                         @foreach ($sites as $siteId => $siteNom)
                             <option value="{{ $siteId }}" @selected(($search['site_id'] ?? '') == $siteId)>{{ $siteNom }}</option>
@@ -42,7 +42,7 @@
                     </select>
                 </td>
                 <td>
-                    <select name="s[service_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[service_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Tous</option>
                         @foreach ($services as $serviceId => $serviceNom)
                             <option value="{{ $serviceId }}" @selected(($search['service_id'] ?? '') == $serviceId)>{{ $serviceNom }}</option>
@@ -50,7 +50,7 @@
                     </select>
                 </td>
                 <td>
-                    <select name="s[os_id]" class="form-select form-select-sm select2" onchange="this.form.submit()">
+                    <select name="s[os_id]" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="">Tous</option>
                         @foreach ($systemesExploitation as $osId => $osLibelle)
                             <option value="{{ $osId }}" @selected(($search['os_id'] ?? '') == $osId)>{{ $osLibelle }}</option>

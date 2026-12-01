@@ -251,8 +251,10 @@
     <script>
         // Bascule des listes d'éléments selon le type de matériel choisi.
         // JavaScript natif : le projet proscrit jQuery et Select2 dans les
-        // nouvelles vues. Le select masqué est aussi désactivé, pour qu'il ne
-        // soit pas soumis — un seul `elementable_id` part avec le formulaire.
+        // nouvelles vues. La liste masquée est aussi désactivée, pour qu'elle
+        // ne soit pas soumise — un seul `elementable_id` part avec le formulaire.
+        // Les listes sont des Virtual Select (setup/virtual-select.js) : leur
+        // API disable()/enable()/reset() remplace celle du <select> natif.
         document.addEventListener('DOMContentLoaded', function () {
             const typeSelect = document.querySelector('[data-element-type-select]');
 
@@ -269,11 +271,16 @@
                 elementSelects.forEach(function (select) {
                     const actif = select.dataset.elementSelect === type;
 
-                    select.disabled = !actif;
+                    if (typeof select.disable === 'function') {
+                        actif ? select.enable() : select.disable();
+                    } else {
+                        select.disabled = !actif;
+                    }
+
                     select.classList.toggle('d-none', !actif);
 
                     if (!actif) {
-                        select.value = '';
+                        typeof select.reset === 'function' ? select.reset() : (select.value = '');
                     }
                 });
 

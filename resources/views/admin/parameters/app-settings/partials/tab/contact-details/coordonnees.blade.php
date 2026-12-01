@@ -9,7 +9,8 @@
                         <em>officiellement reconnue par l’administration publique</em> afin de renseigner automatiquement
                         les champs notés BAN avec <strong>des valeurs sûres</strong>."/>
                 </sup>
-                <select id="api-ban-search-helper"
+                {{-- Exclu de Virtual Select : recherche distante select2 (BAN). --}}
+                <select id="api-ban-search-helper" data-virtual-select="off"
                     name="api-ban-search-helper"
                     class="form-control form-control-sm">
                 </select>

@@ -40,5 +40,8 @@
     },
     "overrides": {
         "webpack": "~5.105.0"
+    },
+    "dependencies": {
+        "virtual-select-plugin": "^1.0.49"
     }
 }
