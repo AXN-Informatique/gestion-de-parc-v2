@@ -81,13 +81,15 @@ describe('avec la permission « manage parameters »', function (): void {
             ->assertDontSee('Windows 11');
     });
 
-    it('liste les paramètres simples dans le menu, par rubrique', function (): void {
+    it('liste les paramètres dans le menu, par rubrique et par ordre alphabétique', function (): void {
         $this->get(routeParametre('list', TypeParametreSimple::Marque))
+            // Rubriques puis entrées par ordre alphabétique, accents ignorés.
             ->assertSeeInOrder([
-                'Matériel', 'Processeurs', 'Modèles de postes', 'Types de postes avec écran', 'Marques',
-                'Logiciels', 'Logiciels', 'Éditeurs de logiciels',
-                'Contrats', 'Modes de paiement',
+                'Contrats', 'États de contrats de maintenance', 'Modes de paiement', 'Périodicités de contrats de maintenance', 'Types de contrats de maintenance',
                 'Interventions', 'États de tâches',
+                'Logiciels', 'Éditeurs de logiciels', 'Logiciels', 'Types de licences',
+                'Matériel', 'Marques', 'Modèles de postes', 'Processeurs', 'Protocoles', 'Systèmes d’exploitation',
+                'Technologies d’imprimantes', 'Types de mémoire', 'Types de périphériques', 'Types de postes', 'Types de postes avec écran',
             ])
             // Sans droit sur les réglages ni les langues, pas de rubrique « Application ».
             ->assertDontSee('>Application<', false)

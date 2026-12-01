@@ -15,7 +15,8 @@
         <nav class="sb-sidenav-menu-nested nav">
             @can ('manage parameters')
                 {{-- Référentiel « gestion de parc » : écrans dédiés et paramètres
-                     simples, regroupés par rubrique. --}}
+                     simples, regroupés par rubrique ; rubriques et entrées par
+                     ordre alphabétique (accents ignorés). --}}
                 @php($ecransDedies = [
                     'Matériel' => [
                         'processeurs' => 'Processeurs',
@@ -26,18 +27,27 @@
                         'logiciels' => 'Logiciels',
                     ],
                 ])
-                @foreach (\App\Enums\TypeParametreSimple::parRubrique() as $rubrique => $parametres)
+                @php($cleDeTri = fn (string $libelle): string => mb_strtolower(\Illuminate\Support\Str::ascii($libelle)))
+                @php($rubriques = collect(\App\Enums\TypeParametreSimple::parRubrique())
+                    ->map(fn (array $parametres, string $rubrique) => collect($ecransDedies[$rubrique] ?? [])
+                        ->map(fn (string $libelle, string $segment): array => [
+                            'libelle' => $libelle,
+                            'url' => route('admin.parameters.referentiel.'.$segment.'.list'),
+                            'actif' => Route::is('admin.parameters.referentiel.'.$segment.'.*'),
+                        ])
+                        ->values()
+                        ->merge(array_map(fn (\App\Enums\TypeParametreSimple $parametre): array => [
+                            'libelle' => $parametre->libellePluriel(),
+                            'url' => route('admin.parameters.referentiel.parametres-simples.list', $parametre),
+                            'actif' => Route::is('admin.parameters.referentiel.parametres-simples.*') && request()->route('parametre') === $parametre,
+                        ], $parametres))
+                        ->sortBy(fn (array $entree): string => $cleDeTri($entree['libelle'])))
+                    ->sortKeysUsing(fn (string $a, string $b): int => strcmp($cleDeTri($a), $cleDeTri($b))))
+                @foreach ($rubriques as $rubrique => $entrees)
                     <div class="sb-sidenav-menu-heading">{{ $rubrique }}</div>
-                    @foreach ($ecransDedies[$rubrique] ?? [] as $segment => $libelle)
-                        <a href="{!! route('admin.parameters.referentiel.'.$segment.'.list') !!}"
-                            class="nav-link {!! Route::is('admin.parameters.referentiel.'.$segment.'.*') ? 'active' : '' !!}">
-                                {{ $libelle }}
-                        </a>
-                    @endforeach
-                    @foreach ($parametres as $parametre)
-                        <a href="{!! route('admin.parameters.referentiel.parametres-simples.list', $parametre) !!}"
-                            class="nav-link {!! Route::is('admin.parameters.referentiel.parametres-simples.*') && request()->route('parametre') === $parametre ? 'active' : '' !!}">
-                                {{ $parametre->libellePluriel() }}
+                    @foreach ($entrees as $entree)
+                        <a href="{!! $entree['url'] !!}" class="nav-link {!! $entree['actif'] ? 'active' : '' !!}">
+                            {{ $entree['libelle'] }}
                         </a>
                     @endforeach
                 @endforeach
