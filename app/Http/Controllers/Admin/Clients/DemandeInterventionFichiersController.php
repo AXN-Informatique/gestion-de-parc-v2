@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Clients;
 
-use App\Http\Requests\Admin\Clients\DemandeInterventionFichierRequest;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Fichiers joints d'une demande d'intervention — remplace la popup legacy
+ * Téléchargement des fichiers joints d'une demande d'intervention. L'ajout, la
+ * modification et la suppression se font dans l'espace « Suivi »
+ * (App\Livewire\SuiviDemandeModal), qui applique les mêmes contrôles.
+ *
+ * Historique : remplace la popup legacy
  * `clt_tache_fichier_pop.php` (contexte `fichier_attache_a=demande`), le
  * `mode=supprimer_fichier` de `clt_tache.php` et
  * `clt_tache_fichier_telechargement.php`.
@@ -38,83 +40,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class DemandeInterventionFichiersController
 {
-    public function store(
-        Client $client,
-        DemandeIntervention $demande,
-        DemandeInterventionFichierRequest $request,
-    ): RedirectResponse {
-        Gate::authorize('update', $demande);
-
-        $demande
-            ->addMedia($request->file('fichier'))
-            ->withCustomProperties([
-                'titre' => $request->validated('titre'),
-                // Un fichier fraîchement déposé n'a pas encore été révisé : le
-                // legacy laissait de même `date_revision` vide à l'insertion.
-                'date_revision' => null,
-            ])
-            ->toMediaCollection(DemandeIntervention::COLLECTION_FICHIERS_JOINTS);
-
-        notify()->success('Le fichier a été ajouté.');
-
-        return redirect()->route('admin.clients.demandes-interventions.edit', [$client, $demande]);
-    }
-
-    /**
-     * Renomme le document et/ou remplace son fichier.
-     *
-     * La media library ne sait pas substituer le binaire d'un media existant :
-     * un remplacement crée donc un nouveau media, puis retire l'ancien. L'ordre
-     * est délibéré — le fichier de remplacement est en place avant que le
-     * précédent ne disparaisse.
-     */
-    public function update(
-        Client $client,
-        DemandeIntervention $demande,
-        Media $media,
-        DemandeInterventionFichierRequest $request,
-    ): RedirectResponse {
-        Gate::authorize('update', $demande);
-
-        $this->assertFichierDeLaDemande($demande, $media);
-
-        $titre = $request->validated('titre');
-
-        if ($request->hasFile('fichier')) {
-            $demande
-                ->addMedia($request->file('fichier'))
-                ->withCustomProperties([
-                    'titre' => $titre,
-                    'date_revision' => now()->toDateString(),
-                ])
-                ->toMediaCollection(DemandeIntervention::COLLECTION_FICHIERS_JOINTS);
-
-            $media->delete();
-        } else {
-            $media->setCustomProperty('titre', $titre);
-            $media->save();
-        }
-
-        notify()->success('Le fichier a été modifié.');
-
-        return redirect()->route('admin.clients.demandes-interventions.edit', [$client, $demande]);
-    }
-
-    public function destroy(Client $client, DemandeIntervention $demande, Media $media): RedirectResponse
-    {
-        Gate::authorize('update', $demande);
-
-        $this->assertFichierDeLaDemande($demande, $media);
-
-        // Contrairement au legacy (unlink() manuel suivi d'un DELETE), la media
-        // library retire l'enregistrement et le fichier physique ensemble.
-        $media->delete();
-
-        notify()->success('Le fichier a été supprimé.');
-
-        return redirect()->route('admin.clients.demandes-interventions.edit', [$client, $demande]);
-    }
-
     /**
      * Téléchargement forcé du document (legacy
      * `clt_tache_fichier_telechargement.php`, seul fichier du domaine à

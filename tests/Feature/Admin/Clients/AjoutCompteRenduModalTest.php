@@ -26,11 +26,12 @@ beforeEach(function (): void {
     $this->demande = DemandeIntervention::factory()->for($this->client)->create();
 });
 
-it('ouvre la modale depuis les trois écrans, sans écran d’ajout dédié', function (): void {
+it('ouvre la modale depuis la liste et la fiche d’un compte-rendu, sans écran d’ajout dédié', function (): void {
     $intervention = Intervention::factory()->for($this->demande)->create();
 
+    // Sur la fiche de la demande, l'ajout passe par l'espace « Suivi »
+    // (SuiviDemandeModalTest).
     foreach ([
-        route('admin.clients.demandes-interventions.edit', [$this->client, $this->demande]),
         route('admin.clients.demandes-interventions.interventions.list', [$this->client, $this->demande]),
         route('admin.clients.demandes-interventions.interventions.edit', [$this->client, $this->demande, $intervention]),
     ] as $url) {

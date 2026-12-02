@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * (legacy `clt_tache_fichier_pop.php`, contexte
  * `fichier_attache_a=intervention`).
  *
- * Mêmes règles que DemandeInterventionFichierRequest : le legacy partageait une
+ * Mêmes règles que les fichiers joints de la demande (SuiviDemandeModal) : le legacy partageait une
  * seule popup pour les deux contextes, avec le même unique contrôle JS sur le
  * titre. Les deux classes restent distinctes plutôt qu'une classe partagée, pour
  * suivre le découpage par ressource du projet (une requête par ressource) et

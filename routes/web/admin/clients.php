@@ -372,20 +372,13 @@ Route::prefix('/{client}')
                         Route::get('/fiche.pdf', [FicheInterventionController::class, 'pdf'])->name('fiche.pdf');
 
                         // Fichiers joints de la demande (legacy
-                        // t95_01_fichiers_joints / clt_tache_fichier_pop.php).
-                        Route::prefix('fichiers')
-                            ->name('fichiers.')
-                            ->group(function (): void {
-                                Route::post('/', [DemandeInterventionFichiersController::class, 'store'])->name('store');
-
-                                Route::prefix('/{media}')
-                                    ->where(['media' => '[0-9]+'])
-                                    ->group(function (): void {
-                                        Route::put('/', [DemandeInterventionFichiersController::class, 'update'])->name('update');
-                                        Route::delete('/', [DemandeInterventionFichiersController::class, 'destroy'])->name('destroy');
-                                        Route::get('/telecharger', [DemandeInterventionFichiersController::class, 'download'])->name('download');
-                                    });
-                            });
+                        // t95_01_fichiers_joints / clt_tache_fichier_pop.php) :
+                        // ajout, modification et suppression se font dans
+                        // l'espace « Suivi » (App\Livewire\SuiviDemandeModal),
+                        // seul le téléchargement garde une route.
+                        Route::get('/fichiers/{media}/telecharger', [DemandeInterventionFichiersController::class, 'download'])
+                            ->where(['media' => '[0-9]+'])
+                            ->name('fichiers.download');
 
                         // Comptes-rendus d'intervention de la demande (legacy
                         // t96_intervention, bloc « compte-rendu » de

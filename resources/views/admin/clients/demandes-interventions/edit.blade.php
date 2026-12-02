@@ -78,8 +78,7 @@
         @include('admin.clients.demandes-interventions.partials.form')
     </form>
 
-    @include('admin.clients.demandes-interventions.partials.interventions')
-    <livewire:ajout-compte-rendu-modal :client="$client" :demande="$demande" />
-
-    @include('admin.clients.demandes-interventions.partials.fichiers')
+    {{-- Comptes-rendus et fichiers joints : carte « Suivi » et espace de travail. --}}
+    @include('admin.clients.demandes-interventions.partials.suivi')
+    <livewire:suivi-demande-modal :client="$client" :demande="$demande" />
 @endsection

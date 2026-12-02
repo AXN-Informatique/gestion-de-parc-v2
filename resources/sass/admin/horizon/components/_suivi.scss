@@ -1,0 +1,532 @@
+//==============================================================================
+// Espace « Suivi » d'une demande d'intervention
+//------------------------------------------------------------------------------
+// Carte « Suivi » de la fiche demande et modale XL de travail
+// (App\Livewire\SuiviDemandeModal) : à gauche la liste (onglets, filtre,
+// accordéon), à droite le volet ajout / modification. Uniquement des tokens du
+// thème (--hz-*, --bs-*).
+//------------------------------------------------------------------------------
+
+// Carte « Suivi » sur la fiche ------------------------------------------------
+.suivi-carte .card-facts__value {
+    font-variant-numeric: tabular-nums;
+}
+
+.suivi-carte__dernier {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    padding: .75rem 1.125rem;
+    border-top: 1px solid var(--hz-border);
+    font-size: .875rem;
+    color: var(--#{$prefix}secondary-color);
+
+    p {
+        flex: 1 1 20rem;
+        min-width: 0;
+        max-width: 75ch;
+        margin: 0;
+        overflow: hidden;
+        color: var(--hz-ink);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.suivi-carte__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .75rem 1.125rem;
+    border-top: 1px solid var(--hz-border);
+}
+
+// Modale : deux colonnes à défilement indépendant ------------------------------
+.suivi-modale {
+    .modal-content {
+        height: 100%;
+    }
+
+    .modal-header {
+        gap: 1rem;
+    }
+
+    .modal-header .card-meta {
+        font-size: .875rem;
+        color: var(--#{$prefix}secondary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .modal-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+}
+
+.suivi-liste,
+.suivi-volet {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.suivi-liste {
+    background: var(--hz-canvas);
+    border-right: 1px solid var(--hz-border);
+}
+
+.suivi-liste__barre {
+    display: grid;
+    flex: none;
+    gap: .625rem;
+    padding: .75rem 1rem;
+    background: var(--hz-surface);
+    border-bottom: 1px solid var(--hz-border);
+}
+
+.suivi-onglets {
+    display: flex;
+    gap: .25rem;
+
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .375rem .75rem;
+        font-weight: 500;
+        color: var(--hz-muted);
+        background: none;
+        border: 1px solid transparent;
+        border-radius: var(--hz-radius-sm);
+
+        &:hover {
+            color: var(--hz-heading);
+            background: var(--hz-surface-alt);
+        }
+
+        &[aria-selected="true"] {
+            color: var(--hz-link);
+            background: var(--hz-accent-soft);
+            border-color: rgba(var(--hz-accent-rgb), .25);
+        }
+    }
+
+    .compte {
+        padding: 0 .4rem;
+        font-size: .75rem;
+        line-height: 1.25rem;
+        color: var(--hz-muted);
+        font-variant-numeric: tabular-nums;
+        background: var(--hz-surface-alt);
+        border-radius: var(--#{$prefix}border-radius-pill);
+    }
+
+    .nav-link[aria-selected="true"] .compte {
+        color: var(--hz-link);
+        background: var(--hz-surface);
+    }
+}
+
+.suivi-liste__outils {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+
+    .form-control {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+.suivi-liste__defile {
+    flex: 1 1 auto;
+    padding: .75rem 1rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+// Accordéon --------------------------------------------------------------------
+.suivi-items {
+    display: grid;
+    gap: .5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.suivi-item {
+    background: var(--hz-surface);
+    border: 1px solid var(--hz-border);
+    border-radius: var(--hz-radius);
+    transition: border-color .15s ease-out, box-shadow .15s ease-out;
+
+    &.is-ouvert {
+        border-color: var(--hz-border-strong);
+        box-shadow: var(--hz-shadow-pop);
+    }
+
+    &.is-modification {
+        border-color: var(--hz-accent);
+        box-shadow: 0 0 0 1px var(--hz-accent);
+    }
+}
+
+.suivi-item__tete {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.suivi-item__bascule {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .125rem .75rem;
+    min-width: 0;
+    padding: .625rem .75rem;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--hz-radius);
+
+    &:hover {
+        background: var(--hz-row-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--hz-focus);
+        outline-offset: -2px;
+    }
+}
+
+.suivi-item__num {
+    grid-row: span 2;
+    align-self: start;
+    min-width: 2.25rem;
+    padding: .25rem .375rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--hz-heading);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    background: var(--hz-surface-alt);
+    border-radius: var(--hz-radius-sm);
+}
+
+.suivi-item__icone {
+    display: inline-flex;
+    grid-row: span 2;
+    align-self: start;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.05rem;
+    color: var(--hz-muted);
+    background: var(--hz-surface-alt);
+    border-radius: var(--hz-radius-sm);
+}
+
+.suivi-item__ligne1 {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    min-width: 0;
+    font-size: .8125rem;
+    color: var(--#{$prefix}secondary-color);
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    strong {
+        overflow: hidden;
+        font-size: .875rem;
+        font-weight: 600;
+        color: var(--hz-heading);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // La date ne se tronque jamais : c'est le reste de la ligne qui cède.
+    .suivi-item__date {
+        flex: none;
+        overflow: visible;
+    }
+}
+
+.suivi-item__extrait {
+    grid-column: 2;
+    overflow: hidden;
+    font-size: .875rem;
+    color: var(--hz-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suivi-item__temps {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--hz-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.suivi-item__chevron {
+    grid-row: 1 / span 2;
+    grid-column: 4;
+    color: var(--hz-muted);
+    transition: transform .2s cubic-bezier(.16, 1, .3, 1);
+
+    .suivi-item.is-ouvert & {
+        transform: rotate(180deg);
+    }
+}
+
+.suivi-item__etiquette {
+    flex: none;
+    padding: .05rem .4rem;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--hz-link);
+    white-space: nowrap;
+    background: var(--hz-accent-soft);
+    border-radius: var(--#{$prefix}border-radius-pill);
+}
+
+.suivi-item__corps {
+    padding: .25rem 0 .75rem;
+    margin: 0 .75rem;
+    border-top: 1px solid var(--hz-border);
+}
+
+.suivi-item__texte {
+    max-width: 70ch;
+    margin: .75rem 0;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--hz-ink);
+    white-space: pre-line;
+}
+
+.suivi-item__infos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .5rem 1rem;
+    margin: .75rem 0;
+    font-size: .875rem;
+
+    dt {
+        font-size: .8125rem;
+        font-weight: 400;
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    dd {
+        margin: 0;
+        color: var(--hz-ink);
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.suivi-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.suivi-confirmation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    color: var(--#{$prefix}danger-text-emphasis);
+    background: var(--#{$prefix}danger-bg-subtle);
+    border-radius: var(--hz-radius-sm);
+
+    span {
+        flex: 1 1 14rem;
+    }
+}
+
+.suivi-vide {
+    max-width: 30rem;
+    padding: 2.5rem 1.5rem;
+    margin: 0 auto;
+    color: var(--#{$prefix}secondary-color);
+    text-align: center;
+
+    .fa-light,
+    svg {
+        display: block;
+        margin: 0 auto .75rem;
+        font-size: 1.75rem;
+        color: var(--hz-muted);
+    }
+
+    strong {
+        display: block;
+        margin-bottom: .25rem;
+        color: var(--hz-heading);
+    }
+}
+
+// Volet contextuel ---------------------------------------------------------------
+.suivi-volet {
+    background: var(--hz-surface);
+
+    > form {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    h3.suivi-volet__section {
+        margin: 0 0 .75rem;
+        font-size: .8125rem;
+        font-weight: 600;
+        color: var(--#{$prefix}secondary-color);
+    }
+}
+
+.suivi-volet__tete {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .875rem 1.25rem;
+    background: var(--hz-surface-alt);
+    border-bottom: 1px solid var(--hz-border);
+    transition: background-color .2s ease-out;
+
+    .suivi-volet[data-mode="modification"] & {
+        background: var(--hz-accent-soft);
+        border-bottom-color: rgba(var(--hz-accent-rgb), .3);
+    }
+}
+
+.suivi-volet__pastille {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--hz-muted);
+    background: var(--hz-surface);
+    border: 1px solid var(--hz-border);
+    border-radius: var(--hz-radius-sm);
+
+    .suivi-volet[data-mode="modification"] & {
+        color: var(--hz-on-accent);
+        background: var(--hz-accent);
+        border-color: var(--hz-accent);
+    }
+}
+
+.suivi-volet__titre {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--hz-heading);
+}
+
+.suivi-volet__sous {
+    margin: .125rem 0 0;
+    font-size: .8125rem;
+    color: var(--#{$prefix}secondary-color);
+}
+
+.suivi-volet__corps {
+    flex: 1 1 auto;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.suivi-volet__pied {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .75rem 1.25rem;
+    background: var(--hz-surface);
+    border-top: 1px solid var(--hz-border);
+}
+
+.suivi-fichier-actuel {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .75rem;
+    margin-bottom: 1rem;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--hz-border);
+    border-radius: var(--hz-radius-sm);
+}
+
+// Mobile : une vue à la fois -----------------------------------------------------
+@include media-breakpoint-down(lg) {
+    .suivi-modale .modal-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .suivi-modale .modal-body[data-vue="liste"] .suivi-volet,
+    .suivi-modale .modal-body[data-vue="volet"] .suivi-liste {
+        display: none;
+    }
+
+    .suivi-liste {
+        border-right: 0;
+    }
+
+    .suivi-item__bascule {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .suivi-item__chevron {
+        display: none;
+    }
+
+    .suivi-volet__tete,
+    .suivi-volet__corps,
+    .suivi-volet__pied {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .suivi-seulement-mobile {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suivi-item,
+    .suivi-item__chevron,
+    .suivi-volet__tete {
+        transition: none;
+    }
+}
