@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
+use App\Models\Client;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,8 +31,19 @@ class ClientRequest extends FormRequest
     public function rules(): array
     {
         $client = $this->route('client');
+
+        return self::regles($client instanceof Client ? $client : null, $this->boolean('est_complexe'));
+    }
+
+    /**
+     * Règles d'une fiche client, partagées avec la modale d'ajout
+     * (App\Livewire\AjoutClientModal) : `$client` vaut null à la création.
+     *
+     * @return array<string, mixed>
+     */
+    public static function regles(?Client $client, bool $complexe): array
+    {
         $creation = $client === null;
-        $complexe = $this->boolean('est_complexe');
 
         return [
             'code_prospect' => ['nullable', 'string', 'max:255'],
@@ -96,6 +108,14 @@ class ClientRequest extends FormRequest
     }
 
     public function attributes(): array
+    {
+        return self::libelles();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function libelles(): array
     {
         return [
             'code_prospect' => '« code prospect »',

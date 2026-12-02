@@ -57,33 +57,6 @@ class ClientsController
         return view('admin.clients.archives', $listing->viewData('clients'));
     }
 
-    public function create(): View
-    {
-        Gate::authorize('create', Client::class);
-
-        return view('admin.clients.create', [
-            'client' => new Client,
-            'intervenants' => $this->intervenants(),
-        ]);
-    }
-
-    public function store(ClientRequest $request): RedirectResponse
-    {
-        Gate::authorize('create', Client::class);
-
-        $donnees = $this->donnees($request);
-
-        // Le legacy fixait la date de création au jour de l'insertion, puis
-        // l'affichait en lecture seule : comportement conservé.
-        $donnees['date_creation'] = now()->toDateString();
-
-        $client = Client::create($donnees);
-
-        notify()->success('Le client a été créé.');
-
-        return redirect()->route('admin.clients.edit', $client);
-    }
-
     public function edit(Client $client): View
     {
         Gate::authorize('update', $client);

@@ -66,6 +66,7 @@ it('réserve l’exclusion de Virtual Select aux cas documentés', function (): 
     // global (elles perdraient leur lien avec Livewire).
     expect(array_values(array_unique($exclusions)))->toEqualCanonicalizing([
         'admin/parameters/app-settings/partials/tab/contact-details/coordonnees.blade.php',
+        'livewire/ajout-client-modal.blade.php',
         'livewire/partials/champs-compte-rendu.blade.php',
         'livewire/envoi-fiche-intervention-modal.blade.php',
     ]);

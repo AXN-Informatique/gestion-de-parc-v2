@@ -9,14 +9,16 @@
         <a href="{{ route('admin.clients.demandes-interventions.create', $client) }}" class="btn btn-primary">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
-        <x-btn-create
-            :url="route('admin.clients.create')"
-            title="Ajouter un client" />
+        <x-btn-create title="Ajouter un client"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-client')" />
         <x-btn-back-list :url="route('admin.clients.list', session('clients-qs', []))" />
     </div>
 @endsection
 
 @section('content')
+    {{-- Modale d'ajout d'un client (bouton « Ajouter un client »). --}}
+    <livewire:ajout-client-modal />
+
     @php
         // Un seul point de vérité pour les 12 domaines de la fiche : « alerte » signale un
         // sous-compteur à voir tout de suite (demandes sans état), par opposition aux neutres.

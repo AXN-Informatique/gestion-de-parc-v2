@@ -100,11 +100,6 @@ Breadcrumbs::for('admin.clients.archives', function (BreadcrumbTrail $trail): vo
     $trail->push(Str::ucfirst(trans('misc.archives')), route('admin.clients.archives'));
 });
 
-Breadcrumbs::for('admin.clients.create', function (BreadcrumbTrail $trail): void {
-    $trail->parent('admin.clients.list');
-    $trail->push(trans('action.add'), route('admin.clients.create'));
-});
-
 Breadcrumbs::for('admin.clients.edit', function (BreadcrumbTrail $trail, Client $client): void {
     $trail->parent('admin.clients.list');
     $trail->push((string) $client->raison_sociale, route('admin.clients.edit', $client));

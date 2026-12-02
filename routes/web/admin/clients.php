@@ -61,9 +61,6 @@ Route::get('/', [ClientsController::class, 'list'])->name('list');
 
 Route::get('/archives', [ClientsController::class, 'archives'])->name('archives');
 
-Route::get('/ajouter', [ClientsController::class, 'create'])->name('create');
-Route::post('/ajouter', [ClientsController::class, 'store'])->name('store');
-
 // Écrans transverses à tous les clients (donc hors du préfixe `{client}`), mais
 // bien dans ce domaine et sous sa permission `manage clients`.
 

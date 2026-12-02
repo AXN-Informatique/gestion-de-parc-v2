@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Livewire\AjoutClientModal;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Imprimante;
 use App\Models\Poste;
+use Livewire\Livewire;
 
 /*
 |--------------------------------------------------------------------------
@@ -168,28 +170,76 @@ it('liste les derniers événements du client dans l’historique récent', func
         ->assertSee('Panne imprimante étage 2');
 });
 
-it('affiche le formulaire partagé sur la création, sans colonne de contexte ni tiroir', function (): void {
+it('ouvre l’ajout d’un client en modale depuis la liste et la fiche, sans écran dédié', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $this->get(route('admin.clients.create'))
-        ->assertSuccessful()
-        ->assertSee('Coordonnées')
-        ->assertSee('Validation de la gestion de parc')
-        ->assertSee('form-savebar', false)
-        ->assertDontSee('fiche-edition', false)
-        ->assertDontSee('Client depuis');
+    $client = Client::factory()->create();
+
+    foreach ([route('admin.clients.list'), route('admin.clients.edit', $client)] as $url) {
+        $this->get($url)
+            ->assertSuccessful()
+            ->assertSeeLivewire(AjoutClientModal::class)
+            ->assertSee("\$dispatch('ouvrir-ajout-client')", false);
+    }
+
+    expect(Route::has('admin.clients.create'))->toBeFalse()
+        ->and(Route::has('admin.clients.store'))->toBeFalse();
 });
 
-it('crée un client depuis le formulaire partagé', function (): void {
+it('crée un client depuis la modale, date de création du jour, et ouvre sa fiche', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $this->post(route('admin.clients.store'), [
-        'raison_sociale' => 'Sarl Nouvelle Création',
-        'identifiant_connexion' => 'nouveau-client',
-        'mot_de_passe' => 'MotDePasse-Solide-123',
-    ])->assertRedirect();
+    $composant = Livewire::test(AjoutClientModal::class)
+        ->set('champs.raison_sociale', 'Sarl Nouvelle Création')
+        ->set('champs.identifiant_connexion', 'nouveau-client')
+        ->set('champs.mot_de_passe', 'MotDePasse-Solide-123')
+        ->set('champs.code_postal', '41000')
+        ->call('enregistrer')
+        ->assertHasNoErrors();
 
-    expect(Client::where('raison_sociale', 'Sarl Nouvelle Création')->exists())->toBeTrue();
+    $client = Client::where('raison_sociale', 'Sarl Nouvelle Création')->firstOrFail();
+
+    $composant->assertRedirect(route('admin.clients.edit', $client));
+
+    expect($client->date_creation->toDateString())->toBe(now()->toDateString())
+        ->and($client->code_postal)->toBe('41000')
+        ->and($client->est_complexe)->toBeFalse()
+        ->and($client->identifiant_connexion_administrateur)->toBeNull();
+});
+
+it('exige le compte administrateur en mode « Administrateur + Utilisateur »', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    Livewire::test(AjoutClientModal::class)
+        ->assertDontSee('Identifiant administrateur')
+        ->set('champs.est_complexe', true)
+        ->assertSee('Identifiant administrateur')
+        ->set('champs.raison_sociale', 'Client complexe')
+        ->set('champs.identifiant_connexion', 'client-complexe')
+        ->set('champs.mot_de_passe', 'MotDePasse-Solide-123')
+        ->call('enregistrer')
+        ->assertHasErrors(['identifiant_connexion_administrateur', 'mot_de_passe_administrateur', 'email_administrateur']);
+
+    expect(Client::where('raison_sociale', 'Client complexe')->exists())->toBeFalse();
+});
+
+it('refuse un identifiant de connexion déjà pris', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+    Client::factory()->create(['identifiant_connexion' => 'deja-pris']);
+
+    Livewire::test(AjoutClientModal::class)
+        ->set('champs.raison_sociale', 'Doublon')
+        ->set('champs.identifiant_connexion', 'deja-pris')
+        ->set('champs.mot_de_passe', 'MotDePasse-Solide-123')
+        ->call('enregistrer')
+        ->assertHasErrors(['identifiant_connexion'])
+        ->assertNoRedirect();
+});
+
+it('réserve la modale d’ajout aux gestionnaires de clients', function (): void {
+    actingAsUserWith(['access admin']);
+
+    Livewire::test(AjoutClientModal::class)->assertForbidden();
 });
 
 it('affiche les 7 onglets du sommaire avec leurs compteurs réels', function (): void {

@@ -10,9 +10,8 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <x-btn-create
-            :url="route('admin.clients.create')"
-            title="Ajouter un client" />
+        <x-btn-create title="Ajouter un client"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-client')" />
         <a href="{!! route('admin.clients.journal-connexions.list') !!}" class="btn btn-outline-secondary"
             title="Journal des connexions à l’extranet client">
             <i class="fa-light fa-right-to-bracket"></i> Connexions
@@ -60,6 +59,9 @@
 @endsection
 
 @section('content')
+    {{-- Modale d'ajout d'un client (bouton « Ajouter un client »). --}}
+    <livewire:ajout-client-modal />
+
     <div id="clients-list-content-wrapper">
         {{-- Filtres rapides, en complément de la recherche avancée ci-dessous :
              couvrent les 2 questions les plus fréquentes sur cette liste sans
