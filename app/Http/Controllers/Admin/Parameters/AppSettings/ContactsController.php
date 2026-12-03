@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Admin\Parameters\AppSettings;
 
 use App\Http\Requests\Admin\Parameters\AppSettingsRequest;
 use App\Services\Settings\AppSettings;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 
 class ContactsController
 {
@@ -24,6 +24,6 @@ class ContactsController
 
         notify()->success('Les contacts ont été modifiés.');
 
-        return redirect()->route('admin.parameters.app-settings.contacts.edit');
+        return to_route('admin.parameters.app-settings.contacts.edit');
     }
 }

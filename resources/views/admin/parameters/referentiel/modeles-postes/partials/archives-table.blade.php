@@ -32,7 +32,7 @@
                                 :form-id="'modele-poste-'.$modelePoste->id"
                                 title="Restaurer ce modèle de poste" />
                             @can('remplacer', $modelePoste)
-                                <a href="{!! route('admin.parameters.referentiel.modeles-postes.replace', $modelePoste) !!}"
+                                <a href="{{ route('admin.parameters.referentiel.modeles-postes.replace', $modelePoste) }}"
                                     class="btn btn-outline-danger" data-bs-toggle="tooltip"
                                     title="Remplacer et supprimer ce modèle de poste">
                                     <i class="fa-light fa-arrow-right-arrow-left"></i>

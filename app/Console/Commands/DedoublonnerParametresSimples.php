@@ -47,6 +47,6 @@ class DedoublonnerParametresSimples extends Command
             $nombreSupprimes,
         ));
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 }

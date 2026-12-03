@@ -18,7 +18,7 @@
                 <span class="badge text-bg-light">{{ $objetsCompteRenduArchives }}</span>
             </x-slot>
         </x-btn-archives>
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.edit', $client) }}#support" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>

@@ -24,7 +24,7 @@
             @forelse ($procedures as $procedure)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.procedures.show', $procedure) !!}" class="fw-semibold">
+                        <a href="{{ route('espace-client.procedures.show', $procedure) }}" class="fw-semibold">
                             {!! $procedure->titre ? highlight_search($procedure->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
                         </a>
                     </td>

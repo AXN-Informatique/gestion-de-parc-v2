@@ -53,10 +53,10 @@
                             <tr @class(['table-active' => $estSelectionne])>
                                 <td class="text-nowrap">
                                     @if ($cleMois !== null)
-                                        <a href="{!! route('espace-client.contrats-maintenance.show', [
+                                        <a href="{{ route('espace-client.contrats-maintenance.show', [
                                             'contrat_maintenance' => $contratMaintenance,
                                             'mois' => $cleMois,
-                                        ]) !!}">
+                                        ]) }}">
                                             {{ $historique->mois->format('m/Y') }}
                                         </a>
                                     @else

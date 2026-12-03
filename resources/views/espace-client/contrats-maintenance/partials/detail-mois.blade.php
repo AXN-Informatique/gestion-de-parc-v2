@@ -45,7 +45,7 @@
                             <td class="text-nowrap">{{ $intervention->date_realisation?->format('d/m/Y') ?: '—' }}</td>
                             <td>
                                 @if ($intervention->demandeIntervention)
-                                    <a href="{!! route('espace-client.demandes-interventions.edit', $intervention->demandeIntervention) !!}">
+                                    <a href="{{ route('espace-client.demandes-interventions.edit', $intervention->demandeIntervention) }}">
                                         {{ $intervention->demandeIntervention->titre ?: 'Sans titre' }}
                                     </a>
                                 @else

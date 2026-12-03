@@ -66,7 +66,7 @@
                         <td>{{ $intervention->sujet ?: '—' }}</td>
                         <td>{{ $intervention->objetCompteRendu?->libelle ?: '—' }}</td>
                         <td>
-                            <a href="{!! route('espace-client.demandes-interventions.interventions.show', [$demande, $intervention]) !!}">
+                            <a href="{{ route('espace-client.demandes-interventions.interventions.show', [$demande, $intervention]) }}">
                                 {{ Str::limit((string) $intervention->compte_rendu, 80) ?: 'Voir le compte-rendu' }}
                             </a>
                         </td>

@@ -63,7 +63,7 @@
             @forelse ($postes as $poste)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.postes.edit', [$client, $poste]) !!}" class="table-title listing-card__name" title="{{ $poste->nom }}">
+                        <a href="{{ route('admin.clients.postes.edit', [$client, $poste]) }}" class="table-title listing-card__name" title="{{ $poste->nom }}">
                             {!! highlight_search($poste->nom, $search, 'nom') !!}
                         </a>
                     </td>

@@ -41,7 +41,7 @@
                                 :form-id="'processeur-'.$processeur->id"
                                 :title="'Restaurer '.e($processeur->nom)" />
                             @can('remplacer', $processeur)
-                                <a href="{!! route('admin.parameters.referentiel.processeurs.replace', $processeur) !!}"
+                                <a href="{{ route('admin.parameters.referentiel.processeurs.replace', $processeur) }}"
                                     class="btn btn-outline-danger" data-bs-toggle="tooltip"
                                     title="Remplacer et supprimer {{ $processeur->nom }}">
                                     <i class="fa-light fa-arrow-right-arrow-left"></i>

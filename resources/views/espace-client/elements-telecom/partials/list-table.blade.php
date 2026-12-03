@@ -19,7 +19,7 @@
             @forelse ($elementsTelecom as $elementTelecom)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.elements-telecom.show', $elementTelecom) !!}" class="fw-semibold">
+                        <a href="{{ route('espace-client.elements-telecom.show', $elementTelecom) }}" class="fw-semibold">
                             {!! $elementTelecom->libelle ? highlight_search($elementTelecom->libelle, $search, 'libelle') : '<em>Sans libellé</em>' !!}
                         </a>
                     </td>

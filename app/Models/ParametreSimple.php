@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\TypeParametreSimple;
 use Database\Factories\ParametreSimpleFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Carbon;
@@ -67,7 +68,8 @@ abstract class ParametreSimple extends ModeleReferentiel
      * `ORDER BY ordre, libelle` avec `ordre` à 0 pour la quasi-totalité des
      * lignes, ce qui rejetait les éléments explicitement ordonnés en fin de liste.
      */
-    public function scopeOrdonnes(Builder $query): void
+    #[Scope]
+    protected function ordonnes(Builder $query): void
     {
         $query
             ->orderBy('ordre')

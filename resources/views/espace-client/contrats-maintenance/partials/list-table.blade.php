@@ -23,7 +23,7 @@
             @forelse ($contratsMaintenance as $contratMaintenance)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.contrats-maintenance.show', $contratMaintenance) !!}" class="fw-semibold">
+                        <a href="{{ route('espace-client.contrats-maintenance.show', $contratMaintenance) }}" class="fw-semibold">
                             {!! highlight_search($contratMaintenance->numero_contrat, $search, 'numero_contrat') !!}
                         </a>
                     </td>

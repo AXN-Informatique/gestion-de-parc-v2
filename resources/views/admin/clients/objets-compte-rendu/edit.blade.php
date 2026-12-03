@@ -9,7 +9,7 @@
         <x-btn-create
             :url="route('admin.clients.objets-compte-rendu.create', $client)"
             title="Ajouter un objet de compte-rendu" />
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.edit', $client) }}#support" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>

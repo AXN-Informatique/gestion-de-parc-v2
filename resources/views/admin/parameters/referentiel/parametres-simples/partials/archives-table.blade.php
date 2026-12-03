@@ -19,7 +19,7 @@
                                 :form-id="'parametre-simple-'.$element->id"
                                 :title="'Restaurer '.e($element->libelle)" />
                             @can('remplacer', $element)
-                                <a href="{!! route('admin.parameters.referentiel.parametres-simples.replace', [$parametre, $element->id]) !!}"
+                                <a href="{{ route('admin.parameters.referentiel.parametres-simples.replace', [$parametre, $element->id]) }}"
                                     class="btn btn-outline-danger" data-bs-toggle="tooltip"
                                     title="Remplacer et supprimer {{ $element->libelle }}">
                                     <i class="fa-light fa-arrow-right-arrow-left"></i>

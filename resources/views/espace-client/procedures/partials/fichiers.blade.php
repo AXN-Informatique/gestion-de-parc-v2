@@ -38,7 +38,7 @@
                         <tr>
                             <td>{{ $fichier->getCustomProperty('titre') ?: '—' }}</td>
                             <td>
-                                <a href="{!! route('espace-client.procedures.fichiers.download', [$procedure, $fichier]) !!}">
+                                <a href="{{ route('espace-client.procedures.fichiers.download', [$procedure, $fichier]) }}">
                                     {{ $fichier->file_name }}
                                 </a>
                             </td>
@@ -50,7 +50,7 @@
                                     : '—' }}
                             </td>
                             <td class="text-end">
-                                <a href="{!! route('espace-client.procedures.fichiers.download', [$procedure, $fichier]) !!}"
+                                <a href="{{ route('espace-client.procedures.fichiers.download', [$procedure, $fichier]) }}"
                                     class="btn btn-sm btn-outline-secondary" title="Télécharger">
                                     <i class="fa-light fa-download"></i>
                                     <span class="visually-hidden">Télécharger</span>

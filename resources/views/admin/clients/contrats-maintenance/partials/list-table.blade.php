@@ -48,7 +48,7 @@
             @forelse ($contratsMaintenance as $contratMaintenance)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]) !!}" class="table-title listing-card__name" title="{{ $contratMaintenance->numero_contrat }}">
+                        <a href="{{ route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]) }}" class="table-title listing-card__name" title="{{ $contratMaintenance->numero_contrat }}">
                             {!! highlight_search($contratMaintenance->numero_contrat, $search, 'numero_contrat') !!}
                         </a>
                     </td>
@@ -60,10 +60,6 @@
                     <td class="text-nowrap"><span class="status-dot">{{ $contratMaintenance->etat?->libelle }}</span></td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <a href="{!! route('admin.clients.contrats-maintenance.synthese', [$client, $contratMaintenance]) !!}"
-                                class="btn btn-outline-secondary" title="Suivi du solde">
-                                <i class="fa-light fa-chart-line"></i>
-                            </a>
                             <x-btn-edit
                                 :url="route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance])"
                                 :title="'Modifier le contrat '.e($contratMaintenance->numero_contrat)" />

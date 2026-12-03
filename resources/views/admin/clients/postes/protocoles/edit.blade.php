@@ -9,7 +9,7 @@
         <x-btn-create
             :url="route('admin.clients.postes.protocoles.create', [$client, $poste])"
             title="Ajouter un protocole" />
-        <a href="{!! route('admin.clients.postes.edit', [$client, $poste]) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.postes.edit', [$client, $poste]) }}" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au poste
         </a>
     </div>

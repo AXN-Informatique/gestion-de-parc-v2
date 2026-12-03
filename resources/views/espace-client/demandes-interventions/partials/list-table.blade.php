@@ -24,7 +24,7 @@
                 <tr>
                     <td>{{ $demande->numero_ticket_client ?: '—' }}</td>
                     <td>
-                        <a href="{!! route('espace-client.demandes-interventions.edit', $demande) !!}">
+                        <a href="{{ route('espace-client.demandes-interventions.edit', $demande) }}">
                             {!! $demande->titre ? highlight_search($demande->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
                         </a>
                         @if ($demande->numero_affaire)

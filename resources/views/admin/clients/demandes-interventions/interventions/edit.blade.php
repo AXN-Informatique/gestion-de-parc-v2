@@ -11,18 +11,18 @@
         {{-- Mêmes sorties documentaires que sur la demande, limitées à ce seul
              compte-rendu (legacy : `id_intervention` transmis à
              clt_tache_pdf.php / clt_tache_mail.php). --}}
-        <a href="{!! route('admin.clients.demandes-interventions.interventions.fiche', [$client, $demande, $intervention]) !!}"
+        <a href="{{ route('admin.clients.demandes-interventions.interventions.fiche', [$client, $demande, $intervention]) }}"
             target="_blank" rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-print"></i> Imprimer
         </a>
-        <a href="{!! route('admin.clients.demandes-interventions.interventions.fiche.pdf', [$client, $demande, $intervention]) !!}"
+        <a href="{{ route('admin.clients.demandes-interventions.interventions.fiche.pdf', [$client, $demande, $intervention]) }}"
             target="_blank" rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>
         <button type="button" class="btn btn-outline-secondary" x-data x-on:click="$dispatch('ouvrir-envoi-fiche')">
             <i class="fa-light fa-envelope"></i> Envoyer par e-mail
         </button>
-        <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}"
+        <a href="{{ route('admin.clients.demandes-interventions.edit', [$client, $demande]) }}"
             class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour à la demande
         </a>

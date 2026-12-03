@@ -80,7 +80,7 @@
                                 {{ $imprimante->nom ?: 'Imprimante #'.$imprimante->id }}
                                 <span class="badge text-bg-light text-body-secondary">archivée</span>
                             @else
-                                <a href="{!! route('espace-client.imprimantes.show', $imprimante) !!}">
+                                <a href="{{ route('espace-client.imprimantes.show', $imprimante) }}">
                                     {{ $imprimante->nom ?: 'Imprimante #'.$imprimante->id }}
                                 </a>
                             @endif

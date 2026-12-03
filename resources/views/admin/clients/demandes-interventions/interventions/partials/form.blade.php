@@ -67,7 +67,7 @@
                         @endforeach
                     </select>
                     <div class="form-text">
-                        <a href="{!! route('admin.clients.objets-compte-rendu.list', $client) !!}">
+                        <a href="{{ route('admin.clients.objets-compte-rendu.list', $client) }}">
                             Gérer le référentiel de ce client
                         </a>
                     </div>

@@ -34,7 +34,7 @@
             @forelse ($clients as $client)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.edit', $client) !!}"
+                        <a href="{{ route('admin.clients.edit', $client) }}"
                             class="table-title listing-card__name"
                             title="{{ $client->raison_sociale }}">
                             {!! highlight_search($client->raison_sociale, $search, 'raison_sociale') !!}

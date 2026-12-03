@@ -21,11 +21,11 @@
         {{-- Les critères de recherche/tri courants sont repris dans l'URL pour que
              l'export corresponde exactement aux lignes affichées (« page » exclu :
              l'export n'est pas paginé). --}}
-        <a href="{!! route('admin.clients.postes.export', ['client' => $client] + request()->except('page')) !!}"
+        <a href="{{ route('admin.clients.postes.export', ['client' => $client] + request()->except('page')) }}"
             class="btn btn-outline-secondary" title="Exporter les postes affichés">
             <i class="fa-light fa-file-excel"></i> Exporter
         </a>
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.edit', $client) }}#parc" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>

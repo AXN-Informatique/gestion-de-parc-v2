@@ -24,7 +24,7 @@
             @forelse ($postes as $poste)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.postes.show', $poste) !!}">
+                        <a href="{{ route('espace-client.postes.show', $poste) }}">
                             {!! $poste->nom ? highlight_search($poste->nom, $search, 'nom') : '<em>Sans nom</em>' !!}
                         </a>
                     </td>

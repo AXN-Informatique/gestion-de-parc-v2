@@ -7,12 +7,12 @@
     <div class="collapse {!! Route::is('sb-admin.tests.index') ? 'show' : '' !!}" id="collapse-kitchen" data-bs-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
             @if (Route::has('sb-admin.tests.index'))
-                <a href="{!! route('sb-admin.tests.index') !!}" class="nav-link" target="_blank">
+                <a href="{{ route('sb-admin.tests.index') }}" class="nav-link" target="_blank">
                     SB Admin <span class="ms-2"><i class="fa-light fa-external-link"></i></span>
                 </a>
             @endif
             @if (Route::has('blade-ui-kit-bs.tests.index'))
-                <a href="{!! route('blade-ui-kit-bs.tests.index') !!}" class="nav-link" target="_blank">
+                <a href="{{ route('blade-ui-kit-bs.tests.index') }}" class="nav-link" target="_blank">
                     Blade UI Kit <span class="ms-2"><i class="fa-light fa-external-link"></i></span>
                 </a>
             @endif

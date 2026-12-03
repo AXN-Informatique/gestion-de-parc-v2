@@ -24,11 +24,11 @@
 
 @section('context-zone')
     <div class="btn-group" role="group">
-        <a href="{!! route('espace-client.demandes-interventions.interventions.fiche', [$demande, $intervention]) !!}"
+        <a href="{{ route('espace-client.demandes-interventions.interventions.fiche', [$demande, $intervention]) }}"
             target="_blank" rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-print"></i> Imprimer
         </a>
-        <a href="{!! route('espace-client.demandes-interventions.interventions.fiche.pdf', [$demande, $intervention]) !!}"
+        <a href="{{ route('espace-client.demandes-interventions.interventions.fiche.pdf', [$demande, $intervention]) }}"
             target="_blank" rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>
@@ -166,14 +166,14 @@
                             <tr>
                                 <td>{{ $fichier->getCustomProperty('titre') ?: '—' }}</td>
                                 <td>
-                                    <a href="{!! route('espace-client.demandes-interventions.interventions.fichiers.download', [$demande, $intervention, $fichier]) !!}">
+                                    <a href="{{ route('espace-client.demandes-interventions.interventions.fichiers.download', [$demande, $intervention, $fichier]) }}">
                                         {{ $fichier->file_name }}
                                     </a>
                                 </td>
                                 <td class="text-nowrap">{{ $fichier->human_readable_size }}</td>
                                 <td class="text-nowrap">{{ $fichier->created_at?->format('d/m/Y') ?: '—' }}</td>
                                 <td class="text-end">
-                                    <a href="{!! route('espace-client.demandes-interventions.interventions.fichiers.download', [$demande, $intervention, $fichier]) !!}"
+                                    <a href="{{ route('espace-client.demandes-interventions.interventions.fichiers.download', [$demande, $intervention, $fichier]) }}"
                                         class="btn btn-sm btn-outline-secondary" title="Télécharger">
                                         <i class="fa-light fa-download"></i>
                                         <span class="visually-hidden">Télécharger</span>

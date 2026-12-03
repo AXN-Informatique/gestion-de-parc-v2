@@ -19,7 +19,7 @@
             @forelse ($objetsCompteRendu as $objetCompteRendu)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.objets-compte-rendu.edit', [$client, $objetCompteRendu]) !!}" class="table-title listing-card__name" title="{{ $objetCompteRendu->libelle }}">
+                        <a href="{{ route('admin.clients.objets-compte-rendu.edit', [$client, $objetCompteRendu]) }}" class="table-title listing-card__name" title="{{ $objetCompteRendu->libelle }}">
                             {!! highlight_search($objetCompteRendu->libelle, $search, 'libelle') !!}
                         </a>
                     </td>

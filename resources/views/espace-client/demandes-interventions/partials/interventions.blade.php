@@ -18,7 +18,7 @@
             <span class="badge text-bg-secondary">{{ $interventions->count() }}</span>
         </h2>
         @if ($interventions->isNotEmpty())
-            <a href="{!! route('espace-client.demandes-interventions.interventions.list', $demande) !!}"
+            <a href="{{ route('espace-client.demandes-interventions.interventions.list', $demande) }}"
                 class="btn btn-sm btn-outline-secondary">
                 <i class="fa-light fa-list"></i> Tout voir
             </a>
@@ -44,7 +44,7 @@
                             <td class="text-nowrap">{{ $intervention->date_realisation?->format('d/m/Y') ?: '—' }}</td>
                             <td>{{ $intervention->sujet ?: '—' }}</td>
                             <td>
-                                <a href="{!! route('espace-client.demandes-interventions.interventions.show', [$demande, $intervention]) !!}">
+                                <a href="{{ route('espace-client.demandes-interventions.interventions.show', [$demande, $intervention]) }}">
                                     {{ Str::limit((string) $intervention->compte_rendu, 80) ?: 'Voir le compte-rendu' }}
                                 </a>
                             </td>

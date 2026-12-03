@@ -57,13 +57,13 @@
             @if ($afficheLangues || $afficheReglages)
                 <div class="sb-sidenav-menu-heading">Application</div>
                 @if ($afficheLangues)
-                    <a href="{!! route('admin.parameters.languages.list') !!}"
+                    <a href="{{ route('admin.parameters.languages.list') }}"
                         class="nav-link {!! Route::is('admin.parameters.languages.*') ? ' active' : '' !!}">
                             {!! trans('multilingual::languages-parameter.navigation') !!}
                     </a>
                 @endif
                 @if ($afficheReglages)
-                    <a href="{!! route('admin.parameters.app-settings.index') !!}"
+                    <a href="{{ route('admin.parameters.app-settings.index') }}"
                         class="nav-link {!! Route::is('admin.parameters.app-settings.*') ? 'active' : '' !!}">
                             {!! trans('navigation.app-settings') !!}
                     </a>

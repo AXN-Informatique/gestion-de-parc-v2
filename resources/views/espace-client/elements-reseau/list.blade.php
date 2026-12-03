@@ -33,7 +33,7 @@
 @endphp
 
 @section('context-zone')
-    <a href="{!! route('espace-client.elements-reseau.list', $parametresBascule) !!}" class="btn btn-outline-secondary">
+    <a href="{{ route('espace-client.elements-reseau.list', $parametresBascule) }}" class="btn btn-outline-secondary">
         @if ($caracteristiquesVisibles)
             <i class="fa-light fa-eye-slash"></i> Masquer les caractéristiques
         @else

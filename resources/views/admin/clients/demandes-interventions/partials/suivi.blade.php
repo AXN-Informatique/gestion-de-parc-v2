@@ -11,7 +11,7 @@
         <h2 class="card-title h5 mb-0" id="suivi-carte-titre">
             <i class="fa-light fa-list-check" aria-hidden="true"></i> Suivi
         </h2>
-        <a href="{!! route('admin.clients.demandes-interventions.interventions.list', [$client, $demande]) !!}" class="card-meta">
+        <a href="{{ route('admin.clients.demandes-interventions.interventions.list', [$client, $demande]) }}" class="card-meta">
             Liste complète des comptes-rendus
         </a>
     </div>

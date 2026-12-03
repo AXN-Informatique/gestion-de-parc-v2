@@ -23,7 +23,7 @@
     {{-- Export réservé à l'administrateur client, comme le legacy
          (`if ($Log_ClientADM != 0)`). Le contrôleur revérifie le profil. --}}
     @if ($peutExporter)
-        <a href="{!! route('espace-client.postes.export', request()->query()) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('espace-client.postes.export', request()->query()) }}" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-excel"></i> Exporter
         </a>
     @endif

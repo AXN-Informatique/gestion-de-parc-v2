@@ -41,7 +41,7 @@
                 <tr>
                     <td class="text-nowrap listing-card__date">{{ $connexion->login_at?->format('d/m/Y H:i:s') }}</td>
                     <td>
-                        <a href="{!! route('admin.clients.edit', $connexion->authenticatable_id) !!}" class="table-title listing-card__name" title="{{ $connexion->client_raison_sociale }}">
+                        <a href="{{ route('admin.clients.edit', $connexion->authenticatable_id) }}" class="table-title listing-card__name" title="{{ $connexion->client_raison_sociale }}">
                             {!! highlight_search($connexion->client_raison_sociale, $search, 'raison_sociale') !!}
                         </a>
                     </td>

@@ -32,7 +32,7 @@
                                 :form-id="'logiciel-'.$logiciel->id"
                                 :title="'Restaurer '.e($logiciel->nom)" />
                             @can('remplacer', $logiciel)
-                                <a href="{!! route('admin.parameters.referentiel.logiciels.replace', $logiciel) !!}"
+                                <a href="{{ route('admin.parameters.referentiel.logiciels.replace', $logiciel) }}"
                                     class="btn btn-outline-danger" data-bs-toggle="tooltip"
                                     title="Remplacer et supprimer {{ $logiciel->nom }}">
                                     <i class="fa-light fa-arrow-right-arrow-left"></i>

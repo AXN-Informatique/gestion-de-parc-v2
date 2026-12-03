@@ -24,7 +24,7 @@
             @forelse ($elementsReseau as $elementReseau)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.elements-reseau.show', $elementReseau) !!}" class="fw-semibold">
+                        <a href="{{ route('espace-client.elements-reseau.show', $elementReseau) }}" class="fw-semibold">
                             {!! $elementReseau->libelle ? highlight_search($elementReseau->libelle, $search, 'libelle') : '<em>Sans libellé</em>' !!}
                         </a>
                     </td>

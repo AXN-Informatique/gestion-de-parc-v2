@@ -26,7 +26,7 @@
                 <i class="fa-light fa-list-check"></i> Demandes d’intervention en cours
                 <span class="badge text-bg-secondary">{{ $nombreDemandesEnCours }}</span>
             </h2>
-            <a href="{!! route('espace-client.demandes-interventions.list') !!}" class="btn btn-sm btn-outline-secondary">
+            <a href="{{ route('espace-client.demandes-interventions.list') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="fa-light fa-list"></i> Tout voir
             </a>
         </div>
@@ -48,7 +48,7 @@
                             <tr>
                                 <td>{{ $demande->numero_ticket_client ?: '—' }}</td>
                                 <td>
-                                    <a href="{!! route('espace-client.demandes-interventions.edit', $demande) !!}">
+                                    <a href="{{ route('espace-client.demandes-interventions.edit', $demande) }}">
                                         {{ $demande->titre ?: 'Sans titre' }}
                                     </a>
                                     @if ($demande->numero_affaire)

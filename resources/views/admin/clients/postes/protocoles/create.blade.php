@@ -6,7 +6,7 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <a href="{!! route('admin.clients.postes.edit', [$client, $poste]) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.postes.edit', [$client, $poste]) }}" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au poste
         </a>
     </div>

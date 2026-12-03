@@ -97,7 +97,7 @@
                 <tr @class(['text-body-secondary' => ! $poste->actif])>
                     <td><span class="listing-card__name" title="{{ $poste->client_raison_sociale }}">{{ $poste->client_raison_sociale }}</span></td>
                     <td>
-                        <a href="{!! route('admin.clients.postes.edit', [$poste->client_id, $poste]) !!}" class="table-title listing-card__name" title="{{ $poste->nom ?: 'Poste n° '.$poste->id }}">
+                        <a href="{{ route('admin.clients.postes.edit', [$poste->client_id, $poste]) }}" class="table-title listing-card__name" title="{{ $poste->nom ?: 'Poste n° '.$poste->id }}">
                             {{ $poste->nom ?: 'Poste n° '.$poste->id }}
                         </a>
                     </td>

@@ -6,11 +6,11 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <a href="{!! route('admin.clients.recherche-postes') !!}" class="btn btn-outline-secondary"
+        <a href="{{ route('admin.clients.recherche-postes') }}" class="btn btn-outline-secondary"
             title="Vider tous les critères de recherche">
             <i class="fa-light fa-arrow-rotate-left"></i> Réinitialiser
         </a>
-        <a href="{!! route('admin.clients.list') !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.list') }}" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour aux clients
         </a>
     </div>

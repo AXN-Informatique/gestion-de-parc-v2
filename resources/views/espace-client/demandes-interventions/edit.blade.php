@@ -9,11 +9,11 @@
         {{-- Sorties documentaires de la fiche complète : demande et tous ses
              comptes-rendus (legacy : liens « imprimer » et « PDF » de
              clt_tache.php). Pas d'envoi par e-mail : c'est un écran AXN. --}}
-        <a href="{!! route('espace-client.demandes-interventions.fiche', $demande) !!}" target="_blank"
+        <a href="{{ route('espace-client.demandes-interventions.fiche', $demande) }}" target="_blank"
             rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-print"></i> Imprimer
         </a>
-        <a href="{!! route('espace-client.demandes-interventions.fiche.pdf', $demande) !!}" target="_blank"
+        <a href="{{ route('espace-client.demandes-interventions.fiche.pdf', $demande) }}" target="_blank"
             rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>

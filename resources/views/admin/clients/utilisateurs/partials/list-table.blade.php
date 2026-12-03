@@ -32,7 +32,7 @@
             @forelse ($utilisateurs as $utilisateur)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.utilisateurs.edit', [$client, $utilisateur]) !!}" class="table-title listing-card__name" title="{{ $utilisateur->nom }}">
+                        <a href="{{ route('admin.clients.utilisateurs.edit', [$client, $utilisateur]) }}" class="table-title listing-card__name" title="{{ $utilisateur->nom }}">
                             {!! highlight_search($utilisateur->nom, $search, 'nom') !!}
                         </a>
                     </td>

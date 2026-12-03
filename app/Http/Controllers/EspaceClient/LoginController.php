@@ -6,10 +6,10 @@ namespace App\Http\Controllers\EspaceClient;
 
 use App\Http\Requests\EspaceClient\LoginRequest;
 use Axn\UsersAccess\Auth\LoginRateLimiter;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class LoginController
 {
@@ -33,6 +33,6 @@ class LoginController
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('espace-client.login');
+        return to_route('espace-client.login');
     }
 }

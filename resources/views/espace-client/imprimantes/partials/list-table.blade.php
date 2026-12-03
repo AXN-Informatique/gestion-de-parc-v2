@@ -21,7 +21,7 @@
             @forelse ($imprimantes as $imprimante)
                 <tr>
                     <td>
-                        <a href="{!! route('espace-client.imprimantes.show', $imprimante) !!}" class="fw-semibold">
+                        <a href="{{ route('espace-client.imprimantes.show', $imprimante) }}" class="fw-semibold">
                             {!! $imprimante->nom ? highlight_search($imprimante->nom, $search, 'nom') : '<em>Sans nom</em>' !!}
                         </a>
                         <div class="small text-body-secondary">{{ $imprimante->modeleImprimante?->libelleComplet() ?: '—' }}</div>
