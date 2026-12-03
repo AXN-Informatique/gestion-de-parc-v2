@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ModeEnvoiCompteRendu;
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Axn\MediaLibraryHelpers\Models\Media;
 use Database\Factories\InterventionFactory;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -105,7 +104,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 class Intervention extends Model implements HasMedia
 {
     /** @use HasFactory<InterventionFactory> */
-    use AuthorableTrait;
+    use Authorable;
 
     use HasFactory;
     use InteractsWithMedia;
@@ -135,20 +134,6 @@ class Intervention extends Model implements HasMedia
         'contrat_maintenance_id',
         'hors_decompte_contrat_maintenance',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     /**
      * Collection unique de documents attachés au compte-rendu.

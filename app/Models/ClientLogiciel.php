@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\Archivable;
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Database\Factories\ClientLogicielFactory;
-use Illuminate\Auth\SessionGuard;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -89,7 +89,7 @@ use Illuminate\Support\Carbon;
 class ClientLogiciel extends Model
 {
     use Archivable;
-    use AuthorableTrait;
+    use Authorable;
 
     /** @use HasFactory<ClientLogicielFactory> */
     use HasFactory;
@@ -110,20 +110,6 @@ class ClientLogiciel extends Model
         'nombre_licences',
         'commentaires',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     public function client(): BelongsTo
     {
@@ -162,7 +148,8 @@ class ClientLogiciel extends Model
      * achetées : non-conformité, jamais détectée automatiquement côté legacy.
      * Partagé entre la synthèse de la fiche client et le tableau de bord.
      */
-    public function scopeEnDepassement(Builder $query): void
+    #[Scope]
+    protected function enDepassement(Builder $query): void
     {
         $query->withCount('postes')
             ->whereNotNull('nombre_licences')
@@ -172,7 +159,8 @@ class ClientLogiciel extends Model
     /**
      * Licences payées mais jamais installées sur un poste.
      */
-    public function scopeJamaisInstallees(Builder $query): void
+    #[Scope]
+    protected function jamaisInstallees(Builder $query): void
     {
         $query->withCount('postes')->having('postes_count', 0);
     }
@@ -188,7 +176,7 @@ class ClientLogiciel extends Model
 
         // L'absence d'installation prime sur l'absence de plafond déclaré :
         // une licence à 0 poste est « jamais installée » qu'on connaisse ou
-        // non son nombre de licences achetées (cohérent avec scopeJamaisInstallees()).
+        // non son nombre de licences achetées (cohérent avec jamaisInstallees()).
         if ($postesCount === 0) {
             return 'jamais_installee';
         }

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Axn\MediaLibraryHelpers\Models\Media;
 use Database\Factories\ProcedureFactory;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -80,7 +79,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 class Procedure extends Model implements HasMedia
 {
     /** @use HasFactory<ProcedureFactory> */
-    use AuthorableTrait;
+    use Authorable;
 
     use HasFactory;
     use InteractsWithMedia;
@@ -105,20 +104,6 @@ class Procedure extends Model implements HasMedia
         'date_creation',
         'date_revision',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     /**
      * Collection unique de documents attachés à la procédure.

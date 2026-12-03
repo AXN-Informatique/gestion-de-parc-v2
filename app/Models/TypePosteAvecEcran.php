@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Database\Factories\TypePosteAvecEcranFactory;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,7 +49,7 @@ use Illuminate\Support\Carbon;
 class TypePosteAvecEcran extends Model
 {
     /** @use HasFactory<TypePosteAvecEcranFactory> */
-    use AuthorableTrait;
+    use Authorable;
 
     use HasFactory;
 
@@ -59,20 +58,6 @@ class TypePosteAvecEcran extends Model
     protected $fillable = [
         'type_poste_id',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     /**
      * Type de poste concerné — item de la famille `type_poste`

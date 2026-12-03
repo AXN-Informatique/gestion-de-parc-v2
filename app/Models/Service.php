@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\Archivable;
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Database\Factories\ServiceFactory;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,7 +61,7 @@ use Illuminate\Support\Carbon;
 class Service extends Model
 {
     use Archivable;
-    use AuthorableTrait;
+    use Authorable;
 
     /** @use HasFactory<ServiceFactory> */
     use HasFactory;
@@ -71,20 +70,6 @@ class Service extends Model
         'client_id',
         'nom',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     public function client(): BelongsTo
     {

@@ -26,7 +26,9 @@ arch('typage strict partout')
 
 arch('les contrôleurs sont suffixés « Controller »')
     ->expect('App\Http\Controllers')
-    ->toHaveSuffix('Controller');
+    ->toHaveSuffix('Controller')
+    // Les dossiers Concerns regroupent des traits partagés entre contrôleurs.
+    ->ignoring('App\Http\Controllers\EspaceClient\Concerns');
 
 arch('les form requests étendent FormRequest')
     ->expect('App\Http\Requests')
