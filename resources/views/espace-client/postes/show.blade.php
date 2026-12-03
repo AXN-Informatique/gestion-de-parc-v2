@@ -21,7 +21,7 @@
     `$demandesInterventions`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Poste '.($poste->nom ?: '#'.$poste->id),
+    'title' => 'Poste '.e($poste->nom ?: '#'.$poste->id),
     'titlePage' => $poste->nom ?: 'Poste sans nom',
     'titlePageComplement' => $poste->modelePoste ? e($poste->modelePoste->libelleComplet()) : null,
 ])
@@ -31,10 +31,10 @@
         {{-- Legacy : bouton « Nouvelle demande d'intervention » pointant sur
              clt_tache.php?id_poste=… Ici les deux paramètres du formulaire de
              création pré-sélectionnent le matériel concerné. --}}
-        <a href="{!! route('espace-client.demandes-interventions.create', [
+        <a href="{{ route('espace-client.demandes-interventions.create', [
             'elementable_type' => \App\Models\Poste::class,
             'elementable_id' => $poste->id,
-        ]) !!}" class="btn btn-primary">
+        ]) }}" class="btn btn-primary">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
         <x-btn-back-list :url="route('espace-client.postes.list', session('espace-client-postes-qs', []))" />

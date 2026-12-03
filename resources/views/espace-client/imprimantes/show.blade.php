@@ -10,7 +10,7 @@
     Variables attendues : `$client`, `$imprimante`, `$demandesInterventions`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Imprimante '.($imprimante->nom ?: '#'.$imprimante->id),
+    'title' => 'Imprimante '.e($imprimante->nom ?: '#'.$imprimante->id),
     'titlePage' => $imprimante->nom ?: 'Imprimante sans nom',
     'titlePageComplement' => $imprimante->modeleImprimante ? e($imprimante->modeleImprimante->libelleComplet()) : null,
 ])
@@ -20,10 +20,10 @@
         {{-- Legacy : bouton « Nouvelle demande d'intervention » pointant sur
              clt_tache.php?id_imprimante=… Ici les deux paramètres du formulaire de
              création pré-sélectionnent le matériel concerné. --}}
-        <a href="{!! route('espace-client.demandes-interventions.create', [
+        <a href="{{ route('espace-client.demandes-interventions.create', [
             'elementable_type' => \App\Models\Imprimante::class,
             'elementable_id' => $imprimante->id,
-        ]) !!}" class="btn btn-primary">
+        ]) }}" class="btn btn-primary">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
         <x-btn-back-list :url="route('espace-client.imprimantes.list', session('espace-client-imprimantes-qs', []))" />
@@ -87,7 +87,7 @@
                             {{ $poste->nom ?: 'Poste #'.$poste->id }}
                             <span class="badge text-bg-light text-body-secondary">archivé</span>
                         @else
-                            <a href="{!! route('espace-client.postes.show', $poste) !!}">
+                            <a href="{{ route('espace-client.postes.show', $poste) }}">
                                 {{ $poste->nom ?: 'Poste #'.$poste->id }}
                             </a>
                         @endif

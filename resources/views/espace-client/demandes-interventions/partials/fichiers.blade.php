@@ -41,7 +41,7 @@
                         <tr>
                             <td>{{ $fichier->getCustomProperty('titre') ?: '—' }}</td>
                             <td>
-                                <a href="{!! route('espace-client.demandes-interventions.fichiers.download', [$demande, $fichier]) !!}">
+                                <a href="{{ route('espace-client.demandes-interventions.fichiers.download', [$demande, $fichier]) }}">
                                     {{ $fichier->file_name }}
                                 </a>
                             </td>
@@ -54,7 +54,7 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{!! route('espace-client.demandes-interventions.fichiers.download', [$demande, $fichier]) !!}"
+                                    <a href="{{ route('espace-client.demandes-interventions.fichiers.download', [$demande, $fichier]) }}"
                                         class="btn btn-outline-secondary" title="Télécharger">
                                         <i class="fa-light fa-download"></i>
                                         <span class="visually-hidden">Télécharger</span>
@@ -138,7 +138,7 @@
                 <div class="col-md-5">
                     <label for="nouveau-demande-fichier" class="form-label">Fichier <x-required-field-marker /></label>
                     <input type="file" name="fichier" id="nouveau-demande-fichier" required class="form-control" />
-                    <div class="form-text">20 Mo maximum, tous formats.</div>
+                    <div class="form-text">20 Mo maximum, tous formats sauf pages web, SVG et scripts serveur.</div>
                 </div><!-- .col-* -->
                 <div class="col-md-2 mb-3">
                     <button type="submit" class="btn btn-outline-primary w-100">

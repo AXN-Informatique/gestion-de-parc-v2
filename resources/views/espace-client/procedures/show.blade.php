@@ -17,7 +17,7 @@
     Variables attendues : `$client`, `$procedure`, `$fichiers`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Procédure '.($procedure->titre ?: '#'.$procedure->id),
+    'title' => 'Procédure '.e($procedure->titre ?: '#'.$procedure->id),
     'titlePage' => $procedure->titre ?: 'Procédure sans titre',
 ])
 

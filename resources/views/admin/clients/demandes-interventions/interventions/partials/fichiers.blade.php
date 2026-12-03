@@ -27,7 +27,7 @@
                         <tr>
                             <td>{{ $fichier->getCustomProperty('titre') ?: '—' }}</td>
                             <td>
-                                <a href="{!! route('admin.clients.demandes-interventions.interventions.fichiers.download', [$client, $demande, $intervention, $fichier]) !!}">
+                                <a href="{{ route('admin.clients.demandes-interventions.interventions.fichiers.download', [$client, $demande, $intervention, $fichier]) }}">
                                     {{ $fichier->file_name }}
                                 </a>
                             </td>
@@ -40,7 +40,7 @@
                             </td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a href="{!! route('admin.clients.demandes-interventions.interventions.fichiers.download', [$client, $demande, $intervention, $fichier]) !!}"
+                                    <a href="{{ route('admin.clients.demandes-interventions.interventions.fichiers.download', [$client, $demande, $intervention, $fichier]) }}"
                                         class="btn btn-outline-secondary" title="Télécharger">
                                         <i class="fa-light fa-download"></i>
                                         <span class="visually-hidden">Télécharger</span>
@@ -125,7 +125,7 @@
                         Fichier <x-required-field-marker />
                     </label>
                     <input type="file" name="fichier" id="nouveau-intervention-fichier" required class="form-control" />
-                    <div class="form-text">20 Mo maximum, tous formats.</div>
+                    <div class="form-text">20 Mo maximum, tous formats sauf pages web, SVG et scripts serveur.</div>
                 </div><!-- .col-* -->
                 <div class="col-md-2 mb-3">
                     <button type="submit" class="btn btn-outline-primary w-100">

@@ -12,7 +12,7 @@
     Variables attendues : `$client`, `$elementReseau`, `$demandesInterventions`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Élément réseau '.($elementReseau->libelle ?: '#'.$elementReseau->id),
+    'title' => 'Élément réseau '.e($elementReseau->libelle ?: '#'.$elementReseau->id),
     'titlePage' => $elementReseau->libelle ?: 'Élément réseau sans libellé',
 ])
 
@@ -21,10 +21,10 @@
         {{-- Legacy : bouton « Nouvelle demande d'intervention » pointant sur
              clt_tache.php?id_element_reseau=… Ici les deux paramètres du
              formulaire de création pré-sélectionnent le matériel concerné. --}}
-        <a href="{!! route('espace-client.demandes-interventions.create', [
+        <a href="{{ route('espace-client.demandes-interventions.create', [
             'elementable_type' => \App\Models\ElementReseau::class,
             'elementable_id' => $elementReseau->id,
-        ]) !!}" class="btn btn-primary">
+        ]) }}" class="btn btn-primary">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
         <x-btn-back-list :url="route('espace-client.elements-reseau.list', session('espace-client-elements-reseau-qs', []))" />

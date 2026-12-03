@@ -18,9 +18,9 @@
     `$consommations`, `$moisSelectionne`, `$interventionsDuMois`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Contrat '.$contratMaintenance->numero_contrat,
+    'title' => 'Contrat '.e($contratMaintenance->numero_contrat),
     'titlePage' => 'Contrat '.$contratMaintenance->numero_contrat,
-    'titlePageComplement' => $contratMaintenance->intitule ?: null,
+    'titlePageComplement' => $contratMaintenance->intitule ? e($contratMaintenance->intitule) : null,
 ])
 
 @section('context-zone')

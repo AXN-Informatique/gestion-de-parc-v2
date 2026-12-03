@@ -16,16 +16,16 @@
     Variables attendues : `$client`, `$elementTelecom`, `$demandesInterventions`.
 --}}
 @extends('layouts.espace-client', [
-    'title' => 'Élément télécom '.($elementTelecom->libelle ?: '#'.$elementTelecom->id),
+    'title' => 'Élément télécom '.e($elementTelecom->libelle ?: '#'.$elementTelecom->id),
     'titlePage' => $elementTelecom->libelle ?: 'Élément télécom sans libellé',
 ])
 
 @section('context-zone')
     <div class="btn-group" role="group">
-        <a href="{!! route('espace-client.demandes-interventions.create', [
+        <a href="{{ route('espace-client.demandes-interventions.create', [
             'elementable_type' => \App\Models\ElementTelecom::class,
             'elementable_id' => $elementTelecom->id,
-        ]) !!}" class="btn btn-primary">
+        ]) }}" class="btn btn-primary">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
         <x-btn-back-list :url="route('espace-client.elements-telecom.list', session('espace-client-elements-telecom-qs', []))" />
