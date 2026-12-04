@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Models\Client;
 use App\Models\ContratMaintenance;
 use App\Models\ElementReseau;
-use App\Models\ElementTelecom;
 use App\Models\ObjetCompteRendu;
 use App\Models\Procedure;
 use App\Models\Service;
@@ -53,13 +52,6 @@ $domaines = [
         fn (Client $client, bool $archive = false) => ($archive ? ElementReseau::factory()->trashed() : ElementReseau::factory())
             ->for($client)->create(['libelle' => 'Élément réseau témoin']),
         'Élément réseau témoin',
-    ],
-    'éléments télécom' => [
-        'admin.clients.elements-telecom.list',
-        'admin.clients.elements-telecom.archives',
-        fn (Client $client, bool $archive = false) => ($archive ? ElementTelecom::factory()->trashed() : ElementTelecom::factory())
-            ->for($client)->create(['libelle' => 'Élément télécom témoin']),
-        'Élément télécom témoin',
     ],
     'objets du compte rendu' => [
         'admin.clients.objets-compte-rendu.list',

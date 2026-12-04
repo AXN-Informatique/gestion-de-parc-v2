@@ -12,13 +12,13 @@ use App\Models\Poste;
 |
 | Le filtre « Processeur » de la recherche avancée référence tout le
 | référentiel (400+ entrées) : il passe, comme toutes les listes du
-| back-office, par Virtual Select (recherche intégrée), appliqué globalement
-| par resources/js/admin/setup/virtual-select.js. Couvre juste le markup
+| back-office, par Tom Select (recherche intégrée), appliqué globalement
+| par resources/js/admin/setup/tom-select.js. Couvre juste le markup
 | attendu par ce script, pas le comportement de la librairie elle-même.
 |
 */
 
-it('rend les filtres de référentiel en listes standard, prises en charge par Virtual Select', function (): void {
+it('rend les filtres de référentiel en listes standard, prises en charge par Tom Select', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
@@ -28,7 +28,7 @@ it('rend les filtres de référentiel en listes standard, prises en charge par V
         ->getContent();
 
     expect(substr_count($content, '<select'))->toBeGreaterThanOrEqual(4)
-        ->and($content)->not->toContain('data-virtual-select="off"')
+        ->and($content)->not->toContain('data-tom-select="off"')
         ->and($content)->not->toMatch('/<select[^>]*class="[^"]*select2/');
 });
 

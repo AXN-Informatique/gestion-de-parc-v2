@@ -13,16 +13,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing de l'annuaire des utilisateurs d'un client
- * (legacy `clt_utilisateur.php`, liste filtrée par `$SQL_WhereClient`, actifs
- * d'abord puis tri par nom).
- *
- * Les mots de passe de session/messagerie et les autres champs annuaire
- * (alias, redirections, commentaires) sont chiffrés en base (cast `encrypted`)
- * et volontairement pas recherchables : un LIKE SQL sur une colonne chiffrée ne
- * peut rien donner. `identifiant_session`/`identifiant_messagerie` restent en
- * texte simple (jamais chiffrés côté legacy non plus) mais ne sont pas non plus
- * inclus dans la recherche ici, la fiche utilisateur suffisant à les consulter.
+ * Listing de l'annuaire des utilisateurs d'un client (legacy `clt_utilisateur.php`, filtré par `$SQL_WhereClient`, actifs d'abord puis nom).
+ * Mots de passe et champs annuaire (alias, redirections, commentaires) chiffrés (cast `encrypted`), donc non recherchables ; `identifiant_session`/`identifiant_messagerie` aussi exclus de la recherche (la fiche suffit).
  */
 class UtilisateursListing extends Listing
 {

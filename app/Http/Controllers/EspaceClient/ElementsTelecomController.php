@@ -4,33 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
+use App\Http\Controllers\EspaceClient\Concerns\PortailClient;
 use App\Http\Listings\EspaceClient\ElementsTelecomListing;
-use App\Models\Client;
 use App\Models\ElementTelecom;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
- * Éléments télécom du client connecté — portail self-service (legacy
- * `clt_element_telecom.php` vu depuis un compte client).
- *
- * **Lecture seule intégrale**, administrateur client compris, pour la même raison
- * que les éléments réseau : le legacy réserve l'édition au profil AXN
- * (`$LogProfil == "ADM"`). ElementTelecomPolicy répond `false` à `create` et
- * `update` pour tout `Client`.
- *
- * Le modèle est le plus pauvre du parc : un libellé et un statut d'archivage —
- * ni adresse IP, ni caractéristiques, ni champ chiffré.
- *
- * Même correction d'accès que les éléments réseau et les imprimantes : l'écran
- * n'apparaissait dans aucune entrée de `$permissions` legacy alors que son
- * contenu est conçu pour un accès client. La règle appliquée est celle du trait
- * App\Policies\Concerns\AccesPortailClient.
+ * Éléments télécom du client connecté (legacy `clt_element_telecom.php` côté client).
+ * **Lecture seule intégrale**, administrateur client compris, comme les éléments réseau (édition réservée au profil AXN, `$LogProfil == "ADM"`). ElementTelecomPolicy répond `false` à `create`/`update` pour tout `Client`.
+ * Modèle minimal : un libellé et un statut d'archivage.
+ * Même correction d'accès que réseau et imprimantes (absent de `$permissions` legacy) : règle du trait App\Policies\Concerns\AccesPortailClient.
  */
 class ElementsTelecomController
 {
+    use PortailClient;
+
     public function list(Request $request): View
     {
         $client = $this->clientConnecte();
@@ -49,12 +39,8 @@ class ElementsTelecomController
     /**
      * Fiche d'un élément télécom, en consultation.
      *
-     * Le legacy ne proposait aucun bloc « demandes d'intervention » sur cet écran
-     * (cf. `doc/analyse-metier/07-reseau-telecom.md`), mais la relation
-     * polymorphique `elementable` existe bien côté modèle depuis la Phase 7 et le
-     * formulaire de demande du portail propose déjà les éléments télécom : la
-     * donnée est donc réelle, et la masquer serait un trou d'affichage plutôt
-     * qu'une fidélité utile. Elle est affichée ici — écart documenté.
+     * Fiche d'un élément télécom, en consultation.
+     * **Écart documenté** : le legacy n'affichait pas de demandes d'intervention ici (cf. `doc/analyse-metier/07-reseau-telecom.md`), mais la relation `elementable` existe et le formulaire de demande propose déjà ces éléments ; les masquer serait un trou d'affichage.
      */
     public function show(ElementTelecom $elementTelecom): View
     {
@@ -72,20 +58,5 @@ class ElementsTelecomController
                 ->orderByDesc('numero_ticket_client')
                 ->get(),
         ]);
-    }
-
-    /**
-     * Client authentifié sur le garde `client`.
-     *
-     * Le groupe de middlewares `axn-auth-client` garantit sa présence ; le
-     * `abort_unless` n'est qu'un garde-fou de typage.
-     */
-    private function clientConnecte(): Client
-    {
-        $client = Auth::guard('client')->user();
-
-        abort_unless($client instanceof Client, 403);
-
-        return $client;
     }
 }

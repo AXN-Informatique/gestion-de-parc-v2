@@ -26,6 +26,12 @@ Route::prefix('clients')
     ->middleware('can:manage clients')
     ->group(__DIR__.'/admin/clients.php');
 
+// exports Excel (écran unique)
+Route::prefix('exports')
+    ->name('exports.')
+    ->middleware('can:manage clients')
+    ->group(__DIR__.'/admin/exports.php');
+
 // paramètres
 Route::prefix('parametres')
     ->name('parameters.')

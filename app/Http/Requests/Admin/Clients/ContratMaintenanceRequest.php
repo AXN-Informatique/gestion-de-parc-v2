@@ -12,36 +12,33 @@ use App\Models\PeriodiciteContratMaintenance;
 use App\Models\TypeContratMaintenance;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Enum;
 
 /**
  * Validation d'un contrat de maintenance (legacy `contrat_maintenance.php`).
  *
- * Le legacy ne valide rien côté serveur : pas de `CheckForm()` bloquant, pas de
- * contrôle d'unicité sur `num_cm` (explicitement constaté dans l'analyse
- * métier), et la date de fin y est calculée en JavaScript puis acceptée telle
- * quelle. Les champs rendus obligatoires ici sont exactement ceux que le schéma
- * legacy déclare `NOT NULL` — rien de plus :
- * `id_client_fk` (imposé par la route), `num_cm`, `date_debut`, `date_fin`,
- * `duree`, `id_type_fk`, `id_etat_fk`.
- *
- * Aucune règle d'unicité sur `numero_contrat` : les données reprises en
- * contiendraient, la durcir rendrait des contrats existants non modifiables.
- *
- * `date_fin` n'est pas contrainte à `date_debut + duree_mois` : les données
- * legacy divergent de ce calcul (saisie manuelle possible), et durcir ici
- * bloquerait la modification de contrats existants.
- *
- * Les sites couverts sont validés par leur appartenance au client de la route
- * (même contrôle IDOR que PosteRequest::site_id, généralisé en Phase 7).
+ * Validation d'un contrat de maintenance (legacy `contrat_maintenance.php`, sans validation serveur : pas de `CheckForm()`, pas d'unicité sur `num_cm`, date de fin calculée en JavaScript).
+ * Obligatoires : uniquement les champs `NOT NULL` du schéma legacy (`id_client_fk` imposé par la route, `num_cm`, `date_debut`, `date_fin`, `duree`, `id_type_fk`, `id_etat_fk`).
+ * Pas d'unicité sur `numero_contrat`, et `date_fin` non contrainte à `date_debut + duree_mois` : les données reprises divergent, durcir bloquerait la modification de contrats existants.
+ * Sites couverts validés par appartenance au client de la route (même contrôle IDOR que PosteRequest::site_id).
+ * Durées saisies en heures + minutes (`<x-duree-input>`, champs `{champ}_h` / `{champ}_m`), recomposées en minutes ; un envoi direct en minutes (sans `_h`/`_m`) reste accepté.
  */
 class ContratMaintenanceRequest extends FormRequest
 {
     public function rules(): array
     {
         $client = $this->route('client');
-        $clientId = $client instanceof Client ? $client->id : 0;
 
+        return self::regles($client instanceof Client ? $client->id : 0);
+    }
+
+    /**
+     * Règles d'un contrat, partagées avec la modale d'ajout
+     * (App\Livewire\AjoutContratMaintenanceModal).
+     *
+     * @return array<string, mixed>
+     */
+    public static function regles(int $clientId): array
+    {
         return [
             'numero_contrat' => ['required', 'string', 'max:20'],
             'intitule' => ['nullable', 'string', 'max:100'],
@@ -65,8 +62,7 @@ class ContratMaintenanceRequest extends FormRequest
                 'integer',
                 Rule::exists(PeriodiciteContratMaintenance::class, 'id'),
             ],
-            // Colonne `paiement_id` (nom réservé), mais famille réellement
-            // référencée : `type_facturation`.
+            // Colonne `paiement_id` (nom réservé), mais famille réellement référencée : `type_facturation`.
             'paiement_id' => [
                 'nullable',
                 'integer',
@@ -75,11 +71,8 @@ class ContratMaintenanceRequest extends FormRequest
 
             'commentaire_contractuel' => ['nullable', 'string', 'max:100'],
             'commentaire_interne' => ['nullable', 'string', 'max:100'],
-            // Pas de contrainte de format : le legacy recopie ce champ tel
-            // quel, jamais validé (`contrat_maintenance.php:300`), et 8
-            // contrats réels y stockent plusieurs adresses séparées par des
-            // virgules — une règle `email` stricte empêcherait de les
-            // réenregistrer sans en détruire le contenu.
+            // Pas de format imposé : le legacy ne valide pas ce champ (`contrat_maintenance.php:300`) et 8 contrats
+            // réels y stockent plusieurs adresses séparées par des virgules ; une règle `email` empêcherait de les réenregistrer.
             'email_envoi_compte_rendu' => ['nullable', 'string', 'max:100'],
 
             'duree_forfait_minutes' => ['required', 'integer', 'min:0'],
@@ -93,20 +86,14 @@ class ContratMaintenanceRequest extends FormRequest
             'prix_forfait' => ['nullable', 'numeric', 'min:0'],
             'prix_heure_hors_forfait' => ['nullable', 'numeric', 'min:0'],
 
-            'mode_envoi' => ['nullable', new Enum(ModeEnvoiCompteRendu::class)],
+            'mode_envoi' => ['nullable', Rule::enum(ModeEnvoiCompteRendu::class)],
 
             'est_plafonne' => ['sometimes', 'boolean'],
             'acces_telemaintenance' => ['sometimes', 'boolean'],
             'depassement_facturable' => ['sometimes', 'boolean'],
 
-            // Sites couverts par le contrat (bloc présent sur l'écran de
-            // modification seulement) : contrôle d'appartenance au client de la
-            // route, comme les contrôles IDOR généralisés en Phase 7 — un id de
-            // site d'un autre client est rejeté, pas silencieusement ignoré.
-            //
-            // La durée de déplacement est portée par le pivot : `sites` contient
-            // les sites cochés, `durees_deplacement` leur durée, indexée par id
-            // de site.
+            // Sites couverts (écran de modification seulement) : appartenance au client de la route (IDOR), un id d'un autre client est rejeté.
+            // `sites` contient les sites cochés, `durees_deplacement` leur durée de déplacement (pivot), indexée par id de site.
             'sites' => ['sometimes', 'array'],
             'sites.*' => [
                 'integer',
@@ -114,11 +101,106 @@ class ContratMaintenanceRequest extends FormRequest
             ],
             'durees_deplacement' => ['sometimes', 'array'],
             'durees_deplacement.*' => ['nullable', 'integer', 'min:0'],
-        ];
+        ] + self::reglesSaisieHeuresMinutes();
+    }
+
+    /**
+     * Durées en minutes saisies en heures + minutes par le formulaire.
+     *
+     * @var array<string, bool> champ => durée négative autorisée
+     */
+    public const array DUREES_HEURES_MINUTES = [
+        'duree_forfait_minutes' => false,
+        'depassement_autorise_minutes' => false,
+        'plafond_minutes' => false,
+        'solde_initial_minutes' => true,
+    ];
+
+    /**
+     * Règles des champs heures / minutes : leur format est contrôlé ici, la
+     * durée recomposée l'est ensuite par la règle du champ en minutes.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function reglesSaisieHeuresMinutes(): array
+    {
+        $regles = [];
+
+        foreach (self::DUREES_HEURES_MINUTES as $champ => $negatifAutorise) {
+            $regles[$champ.'_h'] = ['nullable', $negatifAutorise ? 'regex:/^-?\d*$/' : 'regex:/^\d+$/'];
+            $regles[$champ.'_m'] = ['nullable', 'integer', 'between:0,59'];
+        }
+
+        $regles['durees_deplacement_h'] = ['sometimes', 'array'];
+        $regles['durees_deplacement_h.*'] = ['nullable', 'regex:/^\d+$/'];
+        $regles['durees_deplacement_m'] = ['sometimes', 'array'];
+        $regles['durees_deplacement_m.*'] = ['nullable', 'integer', 'between:0,59'];
+
+        return $regles;
+    }
+
+    /**
+     * Minutes d'une durée saisie en heures + minutes, null si une partie est
+     * mal formée (la règle du champ `_h` / `_m` porte alors l'erreur).
+     *
+     * Le signe se saisit sur les heures : « -0 » h 15 vaut -15 minutes.
+     */
+    public static function minutesDepuisHeuresMinutes(mixed $heures, mixed $minutes): ?int
+    {
+        $heures = trim((string) $heures);
+        $minutes = trim((string) $minutes);
+
+        if (preg_match('/^-?\d*$/', $heures) !== 1 || preg_match('/^\d*$/', $minutes) !== 1) {
+            return null;
+        }
+
+        $total = abs((int) $heures) * 60 + (int) $minutes;
+
+        return str_starts_with($heures, '-') ? -$total : $total;
+    }
+
+    /**
+     * Recompose en minutes les durées postées en heures + minutes.
+     */
+    private function recomposerDurees(): void
+    {
+        $durees = [];
+
+        foreach (array_keys(self::DUREES_HEURES_MINUTES) as $champ) {
+            if (! $this->has($champ.'_h') && ! $this->has($champ.'_m')) {
+                continue;
+            }
+
+            $valeur = self::minutesDepuisHeuresMinutes($this->input($champ.'_h'), $this->input($champ.'_m'));
+
+            if ($valeur !== null) {
+                $durees[$champ] = $valeur;
+            }
+        }
+
+        if ($this->has('durees_deplacement_h') || $this->has('durees_deplacement_m')) {
+            $heures = $this->array('durees_deplacement_h');
+            $minutes = $this->array('durees_deplacement_m');
+            $deplacements = [];
+
+            foreach (array_keys($heures + $minutes) as $idSite) {
+                $valeur = self::minutesDepuisHeuresMinutes($heures[$idSite] ?? '', $minutes[$idSite] ?? '');
+
+                if ($valeur !== null) {
+                    $deplacements[$idSite] = $valeur;
+                }
+            }
+
+            $durees['durees_deplacement'] = $deplacements;
+        }
+
+        $this->merge($durees);
     }
 
     protected function prepareForValidation(): void
     {
+        $this->recomposerDurees();
+
         // Une liste déroulante laissée sur « — » poste une chaîne vide : elle
         // vaut « non renseigné », pas 0.
         $this->merge([
@@ -140,6 +222,14 @@ class ContratMaintenanceRequest extends FormRequest
     }
 
     public function attributes(): array
+    {
+        return self::libelles();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function libelles(): array
     {
         return [
             'numero_contrat' => '« n° de contrat »',
@@ -167,6 +257,16 @@ class ContratMaintenanceRequest extends FormRequest
             'depassement_facturable' => '« dépassement facturable »',
             'sites' => '« sites couverts »',
             'durees_deplacement' => '« durées de déplacement »',
+            'duree_forfait_minutes_h' => '« forfait (heures) »',
+            'duree_forfait_minutes_m' => '« forfait (minutes) »',
+            'depassement_autorise_minutes_h' => '« dépassement autorisé (heures) »',
+            'depassement_autorise_minutes_m' => '« dépassement autorisé (minutes) »',
+            'plafond_minutes_h' => '« plafond (heures) »',
+            'plafond_minutes_m' => '« plafond (minutes) »',
+            'solde_initial_minutes_h' => '« solde initial (heures) »',
+            'solde_initial_minutes_m' => '« solde initial (minutes) »',
+            'durees_deplacement_h.*' => '« déplacement (heures) »',
+            'durees_deplacement_m.*' => '« déplacement (minutes) »',
         ];
     }
 }

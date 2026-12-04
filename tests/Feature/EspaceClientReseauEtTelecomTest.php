@@ -14,32 +14,22 @@ use Illuminate\Support\Facades\Gate;
 | Portail client — éléments réseau et télécom en consultation (Lot 3)
 |--------------------------------------------------------------------------
 |
-| Couvre les règles métier du lot, reprises du legacy
-| (`clt_element_reseau.php` / `clt_element_telecom.php`) :
+| Règles du lot, reprises du legacy (`clt_element_reseau.php` / `clt_element_telecom.php`) :
 |
-|  1. **Règle d'accès à l'écran**, identique à celle des postes et imprimantes
-|     (trait App\Policies\Concerns\AccesPortailClient) : seul l'utilisateur simple
+|  1. **Accès**, comme postes et imprimantes (trait App\Policies\Concerns\AccesPortailClient) : seul l'utilisateur simple
 |     d'un client « complexe » est bloqué.
-|  2. **Lecture seule intégrale**, administrateur client compris : contrairement
-|     au poste, aucun champ n'est saisissable — aucune route d'écriture n'existe.
-|  3. **Isolation multi-client** (`inc/restrictions.php`) : l'élément d'un autre
-|     client répond 403.
-|  4. **Caractéristiques chiffrées** (cast `encrypted`) : en clair sur la fiche,
-|     masquées par défaut sur la liste et révélées par `?caracteristiques=visible`
-|     (legacy `?liste_masque`).
+|  2. **Lecture seule intégrale**, administrateur client compris : aucun champ saisissable, aucune route d'écriture.
+|  3. **Isolation multi-client** (`inc/restrictions.php`) : l'élément d'un autre client répond 403.
+|  4. **Caractéristiques chiffrées** (cast `encrypted`) : en clair sur la fiche, masquées par défaut sur la liste et
+|     révélées par `?caracteristiques=visible` (legacy `?liste_masque`).
 |
-| Les tests passent par le vrai cycle HTTP (middleware `axn-auth-client` +
-| session), comme aux Lots 1 et 2.
+| Vrai cycle HTTP (middleware `axn-auth-client` + session), comme aux Lots 1 et 2.
 |
 */
 
 /**
- * Session d'un administrateur client : le garde porte l'entreprise, la session
- * porte lequel de ses deux comptes a servi (cf. LoginRequest).
- *
- * Helper distinct de celui de EspaceClientPostesEtImprimantesTest : Pest charge
- * les deux fichiers dans le même process, deux fonctions de même nom entreraient
- * en collision.
+ * Session d'un administrateur client : le garde porte l'entreprise, la session lequel de ses deux comptes a servi (cf. LoginRequest).
+ * Helper distinct de celui de EspaceClientPostesEtImprimantesTest : Pest charge les deux fichiers dans le même process (collision de noms).
  */
 function sessionAdministrateurClientReseau(): array
 {
@@ -239,10 +229,8 @@ it('affiche les demandes d’intervention liées à un élément réseau', funct
 });
 
 it('affiche les demandes d’intervention liées à un élément télécom', function (): void {
-    // Écart assumé du Lot 3 : le formulaire legacy ne proposait pas ce bloc sur
-    // l'écran télécom, alors que la relation polymorphique existe bien côté
-    // modèle et que le formulaire de demande du portail propose déjà ces
-    // éléments.
+    // Écart assumé du Lot 3 : le formulaire legacy n'avait pas ce bloc sur l'écran télécom, alors que la relation
+    // polymorphique existe et que le formulaire de demande du portail propose déjà ces éléments.
     $client = Client::factory()->create();
     $element = ElementTelecom::factory()->for($client)->create();
 

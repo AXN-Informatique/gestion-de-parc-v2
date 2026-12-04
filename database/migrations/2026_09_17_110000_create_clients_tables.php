@@ -50,10 +50,8 @@ return new class extends Migration
             $table->timestamps();
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
-            // Côté extranet, la recherche d'identifiants de
-            // App\Http\Requests\EspaceClient\LoginRequest passe par `Client::query()`,
-            // donc par le scope global d'archivage : un client archivé ne peut plus
-            // se connecter.
+            // Le login extranet (App\Http\Requests\EspaceClient\LoginRequest) passe par `Client::query()` :
+            // le scope d'archivage empêche un client archivé de se connecter.
             $table->softDeletes();
         });
 
@@ -75,10 +73,8 @@ return new class extends Migration
             // Legacy `nom_site` : NOT NULL DEFAULT '', repris tel quel.
             $table->string('nom', 100)->default('');
             $table->string('adresse', 100)->nullable();
-            // Legacy `cp` était un `int`, ce qui tronque le zéro initial des codes
-            // postaux français (« 01000 » stocké 1000). Le défaut n'est pas corrigé
-            // à l'import (zéro-padding non fiable sans certitude que tous les sites
-            // sont français) mais n'est plus aggravé pour les saisies futures.
+            // Legacy `cp` était un `int` : le zéro initial des codes postaux est tronqué (« 01000 » stocké 1000).
+            // Non corrigé à l'import (zéro-padding non fiable), mais plus aggravé pour les saisies futures.
             $table->string('code_postal', 10)->nullable();
             $table->string('ville', 100)->nullable();
             $table->timestamps();

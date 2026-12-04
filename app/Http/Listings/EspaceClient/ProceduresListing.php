@@ -14,28 +14,11 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des procédures documentaires du client connecté (portail
- * self-service, legacy `procedure.php` vu depuis un compte client).
- *
- * Même patron que App\Http\Listings\Clients\ProceduresListing (côté AXN), à deux
- * différences près :
- *
- *  1. Le client vient du garde `client`, pas de la route — il n'y a aucun
- *     paramètre `{client}` dans les URL du portail.
- *  2. **Filtre `visible_client` obligatoire.** Le legacy ajoutait `$sql_visible`
- *     (`AND visible_client = '1'`) à la requête de liste dès que le profil
- *     connecté n'était pas `ADM` : une procédure non cochée « visible au client »
- *     est un document de travail interne AXN, elle ne doit jamais apparaître
- *     dans une liste servie au client. Ce filtre est porté ici, pas dans la
- *     policy : c'est un critère de liste, pas une capacité par ligne (la policy
- *     applique la sienne, de son côté, sur la consultation d'une fiche).
- *
- * La description est chiffrée en base (cast `encrypted`) et volontairement pas
- * recherchable : un LIKE SQL sur une colonne chiffrée ne peut rien donner. Seul
- * le titre l'est — c'est aussi la seule colonne sur laquelle le legacy triait.
- *
- * Le nombre de fichiers joints est agrégé en une seule requête, là où le legacy
- * comptait ligne par ligne.
+ * Listing des procédures documentaires du client connecté (portail, legacy `procedure.php` côté client).
+ * Même patron que App\Http\Listings\Clients\ProceduresListing, avec deux différences :
+ *  1. Le client vient du garde `client`, pas de la route.
+ *  2. **Filtre `visible_client` obligatoire** (legacy `$sql_visible` hors profil `ADM`) : une procédure non visible est un document interne AXN. C'est un critère de liste, pas une capacité de policy (qui l'applique de son côté sur la fiche).
+ * Description chiffrée (cast `encrypted`), non recherchable : seul le titre l'est. Fichiers joints comptés en une requête.
  */
 class ProceduresListing extends Listing
 {

@@ -13,17 +13,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des postes d'un client (legacy `clt_poste_lst.php`, liste filtrée par
- * `$SQL_WhereClient`).
- *
- * Le client parent est imposé par la route : la requête est toujours scopée sur
- * lui, jamais sur le modèle global.
- *
- * Les critères de recherche du legacy portant sur l'imprimante et le logiciel ne
- * sont pas repris : ces deux domaines ne sont pas encore migrés (phases 4 et 5).
- * Les commentaires et le mot de passe BIOS sont chiffrés en base (cast
- * `encrypted`) et volontairement pas recherchables : un LIKE SQL sur une colonne
- * chiffrée ne peut rien donner.
+ * Listing des postes d'un client (legacy `clt_poste_lst.php`, filtré par `$SQL_WhereClient`), toujours scopé sur le client de la route.
+ * Critères imprimante et logiciel du legacy non repris (domaines non migrés, phases 4 et 5). Commentaires et mot de passe BIOS (cast `encrypted`) non recherchables.
  */
 class PostesListing extends Listing
 {

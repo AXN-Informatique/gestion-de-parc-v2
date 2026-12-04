@@ -55,18 +55,13 @@ return new class extends Migration
             $table->timestamps();
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
-            // Archiver un poste n'est pas le supprimer : ses rattachements restent
-            // en base et réapparaissent tels quels à la restauration. La demande
-            // d'intervention qui le cible continue de l'afficher
-            // (App\Models\DemandeIntervention::elementable() charge la relation
-            // polymorphique avec `withTrashed()`).
+            // Archiver un poste ne supprime pas ses rattachements, restaurés tels quels. La demande qui le cible
+            // l'affiche encore (App\Models\DemandeIntervention::elementable() charge avec `withTrashed()`).
             $table->softDeletes();
         });
 
-        // Tables de liaison pures (legacy `t03_09_poste_ecran`,
-        // `t03_05_poste_carte`, `t03_13_poste_peripherique`,
-        // `t03_02_poste_utilisateur`) : aucune donnée propre, donc ni timestamps
-        // ni colonnes d'auteur.
+        // Tables de liaison pures (legacy `t03_09_poste_ecran`, `t03_05_poste_carte`,
+        // `t03_13_poste_peripherique`, `t03_02_poste_utilisateur`) : ni timestamps ni colonnes d'auteur.
         Schema::create('postes_ecrans', function (Blueprint $table): void {
             $table->foreignId('poste_id')->constrained('postes')->cascadeOnDelete();
             $table->foreignId('ecran_id')->constrained('ecrans')->cascadeOnDelete();

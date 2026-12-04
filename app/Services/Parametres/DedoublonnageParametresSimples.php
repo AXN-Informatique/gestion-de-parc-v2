@@ -14,30 +14,22 @@ use Illuminate\Support\Str;
 /**
  * Fusion des doublons des paramètres simples hérités du legacy.
  *
- * Le legacy n'avait aucun contrôle serveur sur `t00_liste` (RT-3) : 57 libellés y
- * sont saisis plusieurs fois (`MGE` ×9, `ASUS`/`Asus`, `slimline `/`Slimline`…),
- * et les fiches sont réparties entre les copies. Deux éléments sont des doublons
- * lorsque leurs libellés sont identiques aux majuscules, aux accents et aux
- * espaces près, ou lorsque l'un est une faute de frappe de l'autre, recensée
- * dans CORRECTIONS (validées avec Sylvain le 2026-12-01).
+ * Le legacy n'avait aucun contrôle serveur sur `t00_liste` (RT-3) : 57 libellés y sont saisis
+ * plusieurs fois (`MGE` ×9, `ASUS`/`Asus`…). Sont doublons les libellés identiques à la casse,
+ * aux accents et aux espaces près, ou une faute de frappe recensée dans CORRECTIONS.
  *
- * Dans chaque groupe, l'élément conservé est celui qui porte le libellé correct
- * (pas une faute recensée), puis l'élément actif, puis le plus utilisé, puis le
- * plus ancien. Toutes les fiches des autres copies lui sont
- * rattachées, puis les copies sont supprimées définitivement. Les contraintes
- * d'unicité des tables référençantes sont respectées :
- *  - `types_postes_avec_ecran.type_poste_id` et `postes_protocoles (poste_id,
- *    protocole_id)` : la ligne de la copie est supprimée si l'élément conservé
- *    est déjà présent ;
- *  - `modeles_postes (marque_id, type_poste_id, modele)` : un modèle qui
- *    entrerait en collision est fusionné dans le modèle existant (ses postes y
- *    sont rattachés, puis il est supprimé).
+ * Par groupe, l'élément conservé est : libellé correct, puis actif, puis le plus utilisé, puis
+ * le plus ancien. Les fiches des copies lui sont rattachées, puis les copies sont supprimées.
+ * Contraintes d'unicité :
+ *  - `types_postes_avec_ecran.type_poste_id` et `postes_protocoles (poste_id, protocole_id)` :
+ *    la ligne de la copie est supprimée si l'élément conservé y figure déjà ;
+ *  - `modeles_postes (marque_id, type_poste_id, modele)` : un modèle en collision est fusionné
+ *    dans le modèle existant.
  */
 class DedoublonnageParametresSimples
 {
     /**
-     * Fautes de frappe du legacy, par paramètre : clé de comparaison de la faute
-     * => clé de comparaison du libellé correct.
+     * Fautes de frappe du legacy, par paramètre : clé de comparaison de la faute => du libellé correct.
      *
      * @var array<string, array<string, string>>
      */
@@ -121,8 +113,7 @@ class DedoublonnageParametresSimples
     }
 
     /**
-     * Libellé ramené à sa forme comparable : minuscules, sans accents, espaces
-     * normalisés.
+     * Libellé ramené à sa forme comparable : minuscules, sans accents, espaces normalisés.
      */
     public static function cleDeComparaison(string $libelle): string
     {
@@ -197,9 +188,8 @@ class DedoublonnageParametresSimples
     }
 
     /**
-     * Réaffectation sur une table où la colonne fait partie d'une clé unique : la
-     * ligne de la copie est supprimée lorsque l'élément conservé y figure déjà
-     * pour les mêmes valeurs des autres colonnes de la clé.
+     * Réaffectation sur une table où la colonne fait partie d'une clé unique : la ligne de la copie
+     * est supprimée si l'élément conservé y figure déjà pour les mêmes autres colonnes de la clé.
      *
      * @param  array<int, string>  $autresColonnesDeLaCle
      */
@@ -223,8 +213,8 @@ class DedoublonnageParametresSimples
     }
 
     /**
-     * Réaffectation des modèles de postes, uniques sur (marque, type, modèle) : un
-     * modèle qui entrerait en collision est fusionné dans le modèle existant.
+     * Réaffectation des modèles de postes, uniques sur (marque, type, modèle) : un modèle en
+     * collision est fusionné dans le modèle existant.
      */
     private function reaffecterModelesPostes(string $colonne, int $doublonId, int $conserveId): void
     {

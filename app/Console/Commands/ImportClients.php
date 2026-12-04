@@ -17,37 +17,23 @@ use Illuminate\Support\Facades\Schema;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Clients & annuaire » (gestion-de-parc)
- * vers les tables clients/services/sites/utilisateurs (Phase 2, doc/migration-laravel/
- * 00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Clients & annuaire » vers clients/services/sites/utilisateurs
+ * (Phase 2, doc/migration-laravel/00-plan-migration.md du dépôt gestion-de-parc).
  *
- * Encodage : lecture via la connexion `legacy` (config/database.php, latin1
- * explicite). Contrairement à la Phase 1 (INSERT...SELECT SQL pur), cet import
- * passe par PHP car deux transformations ne sont faisables qu'à ce niveau :
- *  - déchiffrement des champs chiffrés par l'Encrypter legacy (App\Services\Legacy\LegacyEncrypter) ;
- *  - re-chiffrement/hachage via les casts Eloquent `'hashed'`/`'encrypted'` des
- *    modèles cibles (bcrypt pour l'authentification client, `encrypted` pour
- *    l'annuaire consultable en clair par le support).
- * Chaque valeur texte lue transite donc explicitement par mb_convert_encoding
- * (ISO-8859-1 → UTF-8) avant stockage — jamais une conversion implicite.
+ * Passe par PHP (connexion `legacy` en latin1) : déchiffrement via
+ * App\Services\Legacy\LegacyEncrypter puis re-chiffrement par le cast `'encrypted'`
+ * des modèles cibles. Chaque texte lu passe par mb_convert_encoding (ISO-8859-1 → UTF-8).
+ * Identifiants legacy préservés (les phases suivantes y font référence par FK).
  *
- * Identifiants : préservés à l'identique (les Phases 3+ y font référence par FK :
- * postes.client_id, etc.).
- *
- * `clients.intervenant_validateur_id` : laissé à NULL pour toutes les lignes —
- * `t01_client.id_tech_validation` référence `t98_intervenant` (106 lignes côté
- * legacy), mais aucune phase ne prévoit encore l'import du personnel AXN dans la
- * table `users` (axn/laravel-users-access). Sans cette table de correspondance,
- * mapper les id legacy vers des id `users` serait une supposition non vérifiable
- * (51 clients sur 381 concernés) — à reprendre le jour où cet import existe.
+ * `clients.intervenant_validateur_id` reste NULL : `t01_client.id_tech_validation`
+ * référence `t98_intervenant`, dont l'import vers `users` n'existait pas à ce stade.
  */
 #[Signature('clients:import {--fresh : Vide les tables de destination avant import}')]
 #[Description("Importe les données legacy du domaine clients (clients, services, sites, utilisateurs de l'annuaire)")]
 class ImportClients extends Command
 {
     /**
-     * Tables de destination, dans l'ordre de dépendance (FK vers `clients`, puis
-     * `utilisateurs` qui dépend aussi de `services`).
+     * Tables de destination, dans l'ordre de dépendance des FK.
      *
      * @var array<int, string>
      */
@@ -66,7 +52,7 @@ class ImportClients extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -81,7 +67,7 @@ class ImportClients extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -100,7 +86,7 @@ class ImportClients extends Command
 
         $this->components->info('Import des clients terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function viderTables(): void
@@ -115,8 +101,7 @@ class ImportClients extends Command
     }
 
     /**
-     * Convertit un champ texte legacy (octets ISO-8859-1) en UTF-8. Jamais de
-     * conversion implicite — voir la section « Encodage » du plan de migration.
+     * Convertit un texte legacy ISO-8859-1 en UTF-8, jamais de conversion implicite.
      */
     private function text(?string $valeur): ?string
     {
@@ -144,11 +129,11 @@ class ImportClients extends Command
                         'email' => $this->text($ligne->mail),
                         'site_web' => $this->text($ligne->site),
                         'identifiant_connexion' => $this->text($ligne->app_login),
-                        'mot_de_passe' => $this->encrypter->decrypt($ligne->app_password),
+                        'mot_de_passe' => $this->text($this->encrypter->decrypt($ligne->app_password)),
                         'est_complexe' => (bool) $ligne->client_complexe,
                         'email_administrateur' => $this->text($ligne->mail_adm_client),
                         'identifiant_connexion_administrateur' => $this->text($ligne->app_login_adm),
-                        'mot_de_passe_administrateur' => $this->encrypter->decrypt($ligne->app_password_adm),
+                        'mot_de_passe_administrateur' => $this->text($this->encrypter->decrypt($ligne->app_password_adm)),
                         'date_creation' => $ligne->date_creation,
                         'deleted_at' => $ligne->actif === '1' ? null : now(),
                         'intervenant_validateur_id' => null,
@@ -235,9 +220,7 @@ class ImportClients extends Command
     }
 
     /**
-     * Contrôle visuel obligatoire (section « Encodage » du plan de migration) :
-     * échantillonne des lignes réellement accentuées côté legacy et affiche leur
-     * valeur en face de celle importée, pour vérification humaine.
+     * Contrôle visuel de l'encodage : affiche des lignes accentuées legacy face à leur valeur importée.
      */
     private function controleVisuel(): void
     {

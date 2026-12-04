@@ -11,27 +11,20 @@ use App\Models\Client;
 use App\Models\ClientLogiciel;
 use App\Models\Logiciel;
 use App\Models\TypeLicence;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des licences logicielles d'un client
  * (legacy `clt_logiciel.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, jamais
- * choisi dans le formulaire — le legacy forçait déjà `id_client_fk` au client de
- * session à la création. Pas de suppression : elle passait par une popup dédiée
- * (`clt_modif_logiciel_pop.php`, hors périmètre), la dépréciation passe désormais
- * par l'archivage (soft delete) comme sur les autres ressources clientes.
- *
- * Aucun chiffrement manuel ici : le cast `encrypted` du modèle chiffre les
- * commentaires AXN à l'assignation et les déchiffre à la lecture pour le support.
- *
- * L'installation d'une licence sur un poste ne se pilote pas depuis cet écran
- * mais depuis la fiche poste (PostesClientsLogicielsController) ; la fiche
- * licence se contente d'afficher les postes concernés.
+ * Ressource imbriquée : le client est imposé par la route. Pas de suppression
+ * (popup legacy `clt_modif_logiciel_pop.php` hors périmètre) : archivage soft delete.
+ * Le cast `encrypted` du modèle gère les commentaires AXN. Création et
+ * modification en modale. L'installation sur un poste se pilote depuis la fiche
+ * poste (PostesClientsLogicielsController).
  */
 class ClientsLogicielsController
 {
@@ -52,6 +45,11 @@ class ClientsLogicielsController
         return view('admin.clients.logiciels.list', $listing->viewData('clientsLogiciels', [
             'client' => $client,
             'typesLicence' => TypeLicence::options(),
+            // Instance vierge pour la modale de création ; les logiciels actifs
+            // sont calculés une fois pour toutes les modales (la modale d'une
+            // licence ajoute elle-même son logiciel s'il a été désactivé).
+            'clientLogiciel' => new ClientLogiciel,
+            'logiciels' => $this->logiciels(null),
             'nombreLicencesTotal' => $nombreLicencesTotal,
             'nombreLicencesEnDepassement' => $nombreLicencesEnDepassement,
             'nombreLicencesJamaisInstallees' => $nombreLicencesJamaisInstallees,
@@ -75,39 +73,15 @@ class ClientsLogicielsController
         ]));
     }
 
-    public function create(Client $client): View
-    {
-        Gate::authorize('create', ClientLogiciel::class);
-
-        $clientLogiciel = new ClientLogiciel;
-
-        return view('admin.clients.logiciels.create', [
-            'client' => $client,
-            'clientLogiciel' => $clientLogiciel,
-        ] + $this->optionsDeSaisie($clientLogiciel));
-    }
-
     public function store(Client $client, ClientLogicielRequest $request): RedirectResponse
     {
         Gate::authorize('create', ClientLogiciel::class);
 
-        $clientLogiciel = $client->logiciels()->create($request->validated());
+        $client->logiciels()->create($request->validated());
 
         notify()->success('La licence a été créée.');
 
-        return redirect()->route('admin.clients.logiciels.edit', [$client, $clientLogiciel]);
-    }
-
-    public function edit(Client $client, ClientLogiciel $logiciel): View
-    {
-        Gate::authorize('update', $logiciel);
-
-        $logiciel->load(['logiciel.editeur', 'postes.site']);
-
-        return view('admin.clients.logiciels.edit', [
-            'client' => $client,
-            'clientLogiciel' => $logiciel,
-        ] + $this->optionsDeSaisie($logiciel));
+        return $this->retourListe($client);
     }
 
     public function update(Client $client, ClientLogiciel $logiciel, ClientLogicielRequest $request): RedirectResponse
@@ -118,12 +92,12 @@ class ClientsLogicielsController
 
         notify()->success('La licence a été modifiée.');
 
-        return redirect()->route('admin.clients.logiciels.edit', [$client, $logiciel]);
+        return $this->retourListe($client);
     }
 
     /**
-     * Archivage d'une licence : elle disparaît des listes de saisie et de la
-     * liste principale, sans être supprimée (soft delete).
+     * Archivage d'une licence : retirée des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, ClientLogiciel $logiciel): RedirectResponse
     {
@@ -148,22 +122,19 @@ class ClientsLogicielsController
     }
 
     /**
-     * Listes déroulantes du formulaire de licence.
-     *
-     * @return array<string, array<int, string>>
+     * Retour à la liste, filtres et pagination de l'utilisateur conservés.
      */
-    private function optionsDeSaisie(ClientLogiciel $clientLogiciel): array
+    private function retourListe(Client $client): RedirectResponse
     {
-        return [
-            'logiciels' => $this->logiciels($clientLogiciel->logiciel_id),
-            'typesLicence' => TypeLicence::options($clientLogiciel->type_licence_id),
-        ];
+        return to_route(
+            'admin.clients.logiciels.list',
+            array_merge(['client' => $client], session('clients-logiciels-qs', [])),
+        );
     }
 
     /**
-     * Logiciels du catalogue proposés : les logiciels actifs (comportement du
-     * legacy, `t08_actif = '1'`), plus celui déjà enregistré sur la fiche même
-     * s'il a été désactivé depuis (RT-4d).
+     * Logiciels actifs du catalogue (legacy `t08_actif = '1'`), plus celui déjà
+     * enregistré sur la fiche même désactivé (RT-4d).
      *
      * @return array<int, string>
      */

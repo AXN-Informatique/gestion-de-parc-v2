@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Archivable;
+use App\Models\Concerns\Authorable;
 use Axn\MediaLibraryHelpers\Models\Media;
 use Database\Factories\DemandeInterventionFactory;
-use Illuminate\Auth\SessionGuard;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,6 +63,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
  * @property int|null $etat_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property-read Client|null $client
@@ -108,8 +110,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 class DemandeIntervention extends Model implements HasMedia
 {
     /** @use HasFactory<DemandeInterventionFactory> */
-    use AuthorableTrait;
+    use Archivable;
 
+    use Authorable;
     use HasFactory;
     use InteractsWithMedia;
 
@@ -123,7 +126,7 @@ class DemandeIntervention extends Model implements HasMedia
 
     /**
      * Libellés des états qui closent une demande (table `etats_taches`),
-     * utilisés par scopeEnCours().
+     * utilisés par enCours().
      *
      * Résolution par libellé, faute de mieux : le référentiel, repris tel quel
      * du legacy, ne porte aucun code technique. C'est
@@ -165,20 +168,6 @@ class DemandeIntervention extends Model implements HasMedia
         'duree_totale_minutes',
         'etat_id',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     /**
      * Collection unique de documents attachés à la demande.
@@ -277,7 +266,9 @@ class DemandeIntervention extends Model implements HasMedia
      */
     public static function prochainNumeroPour(Client $client): int
     {
-        return (int) $client->demandesInterventions()->max('numero_ticket_client') + 1;
+        // Corbeille comprise : un numéro archivé reste réservé, sans quoi l'index
+        // unique (client_id, numero_ticket_client) refuserait la création.
+        return (int) $client->demandesInterventions()->withTrashed()->max('numero_ticket_client') + 1;
     }
 
     /**
@@ -295,7 +286,8 @@ class DemandeIntervention extends Model implements HasMedia
      * le même parti pris que DemandesInterventionsController::etatAnnuleInterne(),
      * qui retombe sur un refus sans changement d'état.
      */
-    public function scopeEnCours(Builder $query): void
+    #[Scope]
+    protected function enCours(Builder $query): void
     {
         $etatsTerminaux = EtatTache::query()
             ->whereIn('libelle', self::LIBELLES_ETATS_TERMINAUX)

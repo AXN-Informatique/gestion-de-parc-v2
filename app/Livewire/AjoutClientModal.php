@@ -15,14 +15,12 @@ use Livewire\Component;
 
 /**
  * Modale d'ajout d'un client (legacy `clt.php` en création), ouverte par
- * l'événement navigateur `ouvrir-ajout-client` depuis la liste des clients et
- * la fiche d'un client.
+ * l'événement navigateur `ouvrir-ajout-client` depuis la liste et la fiche client.
  *
- * Mêmes règles que la modification (ClientRequest::regles()). Les champs du
- * compte administrateur client n'apparaissent qu'en mode « Administrateur +
- * Utilisateur ». La date de création est fixée au jour de l'insertion, comme
- * dans le legacy. Après l'ajout, redirection vers la fiche du nouveau client,
- * où se gèrent ensuite sites, services, utilisateurs et parc.
+ * Mêmes règles que la modification (ClientRequest::regles()). Les champs du compte
+ * administrateur client n'apparaissent qu'en mode « Administrateur + Utilisateur ».
+ * Date de création = jour de l'insertion (comme le legacy). Redirection ensuite
+ * vers la fiche du nouveau client.
  */
 class AjoutClientModal extends Component
 {

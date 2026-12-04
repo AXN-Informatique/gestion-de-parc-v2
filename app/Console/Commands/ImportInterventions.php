@@ -18,36 +18,18 @@ use Illuminate\Support\Facades\Schema;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Demandes d'intervention & interventions »
- * (gestion-de-parc) vers les tables objets_compte_rendu/demandes_interventions/
- * interventions/intervenants_interventions (Phase 7, doc/migration-laravel/
- * 00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Demandes d'intervention & interventions » vers objets_compte_rendu,
+ * demandes_interventions, interventions et intervenants_interventions (Phase 7).
  *
- * Dépend des Phases 1 (référentiel), 2 (clients, services, sites), 3 (postes),
- * 4 (imprimantes, éléments réseau/télécom) et 5 (clients_logiciels) déjà
- * importées : les id legacy y ayant été préservés à l'identique, les FK de
- * `t95_demande_intervention` et `t96_intervention` sont reprises sans mapping.
+ * Dépend des Phases 1 à 5 : les id legacy y sont préservés, les FK sont reprises sans mapping.
+ * 100 % SQL natif (INSERT ... SELECT) : aucune colonne chiffrée côté legacy ; texte converti
+ * par CONVERT(... USING utf8mb4) sur la connexion `legacy` (latin1).
  *
- * **100 % SQL natif**, contrairement aux Phases 2 à 6 : aucune colonne de ce
- * domaine n'est chiffrée côté legacy (vérifié par recherche des appels
- * `encrypt()`/`decrypt()` dans `clt_tache.php` et les fichiers associés), il n'y
- * a donc rien qui doive transiter par les casts Eloquent. Tout passe par des
- * INSERT ... SELECT, comme la Phase 1 — ni `forceCreate`, ni boucle PHP.
+ * Durées : les colonnes TIME deviennent des minutes (`ROUND(TIME_TO_SEC(...) / 60)`),
+ * valeurs négatives et saturée `838:59:59` comprises.
  *
- * Encodage (section « Encodage » du plan de migration) : lecture via la
- * connexion `legacy`, déclarée explicitement en latin1, et chaque colonne texte
- * passe par CONVERT(... USING utf8mb4), effectué nativement par MySQL. Les deux
- * bases vivant sur le même serveur, l'INSERT ... SELECT qualifie directement la
- * base de destination.
- *
- * Durées : toutes les colonnes TIME du legacy deviennent des entiers minutes
- * (`ROUND(TIME_TO_SEC(...) / 60)`). Les valeurs négatives (régularisations, ex.
- * `-95:15:00`) et la valeur saturée `838:59:59` du type TIME sont converties
- * correctement, ce qui a été vérifié sur les données réelles avant écriture de
- * cette commande (-5715 et 50340 minutes respectivement).
- *
- * Fichiers joints (`t95_01_fichiers_joints`, 568 lignes ; `t96_01_fichiers_joints`,
- * 851 lignes) : volontairement NON importés, cf. afficherAvertissementFichiersJoints().
+ * Fichiers joints (`t95_01_fichiers_joints`, `t96_01_fichiers_joints`) : non importés,
+ * cf. afficherAvertissementFichiersJoints().
  */
 #[Signature('interventions:import {--fresh : Vide les tables de destination avant import}')]
 #[Description('Importe les données legacy des demandes d’intervention, comptes-rendus, temps par intervenant et objets de compte-rendu')]
@@ -73,7 +55,7 @@ class ImportInterventions extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -88,7 +70,7 @@ class ImportInterventions extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -108,7 +90,7 @@ class ImportInterventions extends Command
 
         $this->components->info('Import des demandes d’intervention et interventions terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function viderTables(): void
@@ -123,8 +105,7 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Base de destination, pour qualifier les tables cibles dans les requêtes
-     * exécutées sur la connexion `legacy` (dont la base par défaut est le legacy).
+     * Base de destination, pour qualifier les tables cibles sur la connexion `legacy`.
      */
     private function destination(): string
     {
@@ -132,12 +113,8 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Nom de classe échappé pour insertion dans un littéral SQL.
-     *
-     * `elementable_type` stocke le nom de classe complet (le projet n'utilise pas
-     * de morphMap). Les antislashs doivent donc être doublés dans la chaîne SQL,
-     * et la valeur est dérivée de la classe elle-même plutôt qu'écrite en dur :
-     * un renommage de modèle se répercute ici sans oubli.
+     * Nom de classe échappé pour un littéral SQL : `elementable_type` stocke le nom complet
+     * (pas de morphMap), antislashs doublés, dérivé de la classe pour suivre un renommage.
      */
     private function classeSql(string $classe): string
     {
@@ -145,9 +122,8 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Référentiel client des objets de compte-rendu (legacy
-     * `t19_objets_compte_rendu`, 5 lignes). Importé en premier : `interventions`
-     * le référence.
+     * Référentiel client des objets de compte-rendu (legacy `t19_objets_compte_rendu`),
+     * importé en premier : `interventions` le référence.
      */
     private function importerObjetsCompteRendu(): void
     {
@@ -168,28 +144,16 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Demandes d'intervention (legacy `t95_demande_intervention`, 46021 lignes).
+     * Demandes d'intervention (legacy `t95_demande_intervention`).
      *
-     * Trois transformations notables, toutes faisables en SQL :
-     *
-     * 1. Les quatre FK exclusives deviennent la relation polymorphique
-     *    `elementable` : le type est déduit par un CASE, l'identifiant par un
-     *    COALESCE. L'exclusivité a été vérifiée sur les données réelles (aucune
-     *    ligne avec deux FK renseignées), le COALESCE ne masque donc rien.
-     * 2. `validation_adm_client` (0 = non lue, 1 = validée, 2 = refusée) devient
-     *    le booléen tri-état `validee_par_administrateur` (NULL/true/false).
-     *    Correction du 2026-09-23 : la version précédente mappait 0 ET 2 sur
-     *    `false`, faisant passer 8525 demandes « non lues » pour « refusées ».
-     * 3. `probleme` (→ `objet`) est normalisé : 56 lignes stockent
-     *    « Pr&eacute;ventif » au lieu de « Préventif ». Le remplacement se fait
-     *    AVANT la conversion de charset, avec un littéral `_latin1 0xE9`
-     *    explicite — écrire « é » directement dans la requête l'enverrait en
-     *    UTF-8 sur une connexion latin1 et produirait « Ã© ».
-     *    Les champs de texte libre (`titre`, `description_tache`, `compte_rendu`)
-     *    contiennent aussi des entités HTML (771 et 841 lignes) mais ne sont PAS
-     *    normalisés : sur du texte libre, un remplacement aveugle risquerait
-     *    d'altérer un contenu légitime. C'est un nettoyage de données à traiter
-     *    pour lui-même, pas en passant.
+     * 1. Les quatre FK exclusives deviennent la relation polymorphique `elementable`
+     *    (type par CASE, identifiant par COALESCE).
+     * 2. `validation_adm_client` (0 non lue, 1 validée, 2 refusée) devient le booléen
+     *    tri-état `validee_par_administrateur` (NULL/true/false).
+     * 3. `probleme` (→ `objet`) : « Pr&eacute;ventif » est normalisé avant la conversion de
+     *    charset, avec un littéral `_latin1 0xE9` (un « é » UTF-8 donnerait « Ã© »).
+     *    Les textes libres (`titre`, `description_tache`, `compte_rendu`) contiennent aussi
+     *    des entités HTML mais ne sont pas normalisés : nettoyage à traiter à part.
      */
     private function importerDemandesInterventions(): void
     {
@@ -244,22 +208,13 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Comptes-rendus d'intervention (legacy `t96_intervention`, 54466 lignes).
+     * Comptes-rendus d'intervention (legacy `t96_intervention`).
      *
-     * `temps_intervention` (total legacy) n'est pas repris : c'est désormais un
-     * accessor (Intervention::dureeTotaleMinutes()), recalculé depuis les temps
-     * par intervenant et le temps de trajet.
-     *
-     * `date_mail`/`destinataires_mail` sont déclarés NOT NULL côté legacy mais
-     * portent en réalité la zero-date '0000-00-00' et une chaîne vide sur 50670
-     * lignes sur 54466. Ils sont ramenés à NULL : la comparaison passe par
-     * CAST(... AS CHAR), une comparaison directe de DATE à '0000-00-00' étant
-     * rejetée par le sql_mode strict de la session.
-     *
-     * `id_cm_fk` est recopié brut dans `contrat_maintenance_id`, colonne sans
-     * contrainte de clé étrangère : `contrats_maintenance` relève de la Phase 8
-     * (49131 lignes sur 54466 sont concernées, elles resteront valides, les id
-     * legacy étant préservés à l'identique par toutes les phases).
+     * `temps_intervention` n'est pas repris : accessor Intervention::dureeTotaleMinutes().
+     * `date_mail`/`destinataires_mail` portent la zero-date et une chaîne vide sur la plupart
+     * des lignes : ramenés à NULL (comparaison via CAST(... AS CHAR), le sql_mode strict
+     * rejetant `'0000-00-00'`).
+     * `id_cm_fk` est recopié brut dans `contrat_maintenance_id` (contrats importés en Phase 8).
      */
     private function importerInterventions(): void
     {
@@ -301,18 +256,11 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Temps passé par intervenant (legacy `t97_intervenant_tache`, 58343 lignes).
+     * Temps passé par intervenant (legacy `t97_intervenant_tache`).
      *
-     * `intervenant_id` est forcé à NULL : `id_intervenant_fk` référence
-     * `t98_intervenant` (106 membres du personnel AXN), qu'aucune phase
-     * n'importe dans `users` — même limite que `clients.intervenant_validateur_id`
-     * (Phase 2) et que `created_by`/`updated_by` (Phase 6).
-     *
-     * Les lignes sont importées malgré tout : les durées restent des données
-     * réelles, nécessaires au calcul de Intervention::dureeTotaleMinutes(). Seul
-     * le rattachement nominatif est perdu, et il sera récupérable plus tard à
-     * partir de `t97_intervenant_tache.id_intervenant_fk`, l'id legacy de la
-     * ligne étant lui aussi préservé.
+     * `intervenant_id` est forcé à NULL : `t98_intervenant` n'était pas importé dans `users`
+     * (récupérable ensuite via `id_intervenant_fk`). Les lignes sont importées malgré tout :
+     * les durées servent à Intervention::dureeTotaleMinutes().
      */
     private function importerIntervenantsInterventions(): void
     {
@@ -346,18 +294,10 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Les fichiers joints du domaine ne sont pas importés, et c'est délibéré.
-     *
-     * spatie/laravel-medialibrary ne sait pas créer un media sans fichier réel :
-     * importer les seules métadonnées produirait des lignes `media` pointant vers
-     * des fichiers inexistants, donc des liens de téléchargement cassés et un
-     * état plus difficile à rattraper qu'une absence franche.
-     *
-     * Or ce dépôt de développement ne contient aucun fichier physique pour ce
-     * domaine : `_demande_intervention_fichier/` et `_intervention_fichier/` sont
-     * vides (contrairement à `_procedure_fichier/` en Phase 6, qui portait un
-     * échantillon de 181 fichiers). Les lignes de métadonnées sont donc comptées
-     * et signalées, pas importées.
+     * Les fichiers joints ne sont pas importés, volontairement : spatie/laravel-medialibrary
+     * ne crée pas de media sans fichier réel (liens cassés), et `_demande_intervention_fichier/`
+     * et `_intervention_fichier/` sont vides en dev. Les lignes de métadonnées sont comptées
+     * et signalées.
      */
     private function afficherAvertissementFichiersJoints(): void
     {
@@ -387,14 +327,8 @@ class ImportInterventions extends Command
     }
 
     /**
-     * Contrôle visuel obligatoire (section « Encodage » du plan de migration) :
-     * échantillonne des lignes réellement accentuées côté legacy et affiche leur
-     * valeur en face de celle importée, pour vérification humaine — un comptage
-     * de lignes ne suffit pas à détecter une corruption de charset.
-     *
-     * La valeur source est récupérée en hexadécimal (HEX()) puis décodée en PHP
-     * depuis ses octets latin1 bruts : cela évite toute dépendance au charset de
-     * la session utilisée pour l'affichage, qui fausserait le contrôle lui-même.
+     * Contrôle visuel de l'encodage : affiche des lignes accentuées legacy face à leur valeur
+     * importée. La source est lue en HEX() puis décodée en PHP, indépendamment du charset de session.
      */
     private function controleVisuel(): void
     {

@@ -13,14 +13,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des contrats de maintenance d'un client (legacy
- * `contrat_maintenance.php`, dont la liste portait sur tous les clients à la
- * fois, avec une recherche sur la raison sociale et un filtre par état).
- *
- * Le client parent est ici imposé par la route, comme pour toutes les
- * sous-ressources clients depuis la Phase 2 : la recherche sur la raison sociale
- * n'a donc plus lieu d'être, elle est remplacée par une recherche sur le numéro
- * et l'intitulé du contrat. Le filtre par état, lui, est repris tel quel.
+ * Listing des contrats de maintenance d'un client (legacy `contrat_maintenance.php`, liste tous clients avec recherche sur la raison sociale et filtre par état).
+ * Client imposé par la route : recherche sur le numéro et l'intitulé du contrat à la place de la raison sociale ; filtre par état repris tel quel.
  */
 class ContratsMaintenanceListing extends Listing
 {
@@ -52,8 +46,7 @@ class ContratsMaintenanceListing extends Listing
      */
     protected function defaultSortParams(): array
     {
-        // Les contrats les plus récents d'abord : c'est l'entrée naturelle sur
-        // un client qui en a plusieurs générations successives.
+        // Contrats les plus récents d'abord (un client en a plusieurs générations).
         return [
             'date_debut' => SortDirection::Desc,
         ];

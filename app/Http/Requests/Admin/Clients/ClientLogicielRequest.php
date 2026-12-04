@@ -11,13 +11,8 @@ use Illuminate\Validation\Rule;
 /**
  * Validation d'une licence logicielle d'un client (legacy `clt_logiciel.php`).
  *
- * Le legacy ne contrôlait côté client que la validité de la date d'achat si elle
- * était renseignée (`CheckDate`) — le contrôle sur le logiciel sélectionné
- * existait mais était commenté. Il est rétabli ici : une licence sans logiciel
- * n'a aucun sens et la colonne est NOT NULL (0 ligne à NULL en données).
- *
- * Le client de rattachement n'est jamais accepté depuis le formulaire : il est
- * imposé par la route imbriquée, comme le legacy le forçait depuis la session.
+ * Le legacy ne contrôlait que la date d'achat (`CheckDate`) ; le contrôle du logiciel, commenté, est rétabli (colonne NOT NULL).
+ * Le client de rattachement vient de la route imbriquée, jamais du formulaire.
  */
 class ClientLogicielRequest extends FormRequest
 {

@@ -18,6 +18,8 @@ require __DIR__.'/profile.php';
 
 require __DIR__.'/clients.php';
 
+require __DIR__.'/exports.php';
+
 require __DIR__.'/parameters/parameters.php';
 
 require __DIR__.'/tools/tools.php';

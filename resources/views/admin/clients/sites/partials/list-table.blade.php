@@ -26,7 +26,8 @@
             @forelse ($sites as $site)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.sites.edit', [$client, $site]) !!}" class="table-title listing-card__name" title="{{ $site->nom }}">
+                        <a href="#" class="table-title listing-card__name" title="{{ $site->nom }}"
+                            data-bs-toggle="modal" data-bs-target="#clients-sites-modal-edit-{{ $site->id }}">
                             {!! highlight_search($site->nom, $search, 'nom') !!}
                         </a>
                     </td>
@@ -37,9 +38,10 @@
                     </td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.sites.edit', [$client, $site])"
-                                :title="'Modifier '.e($site->nom)" />
+                            <x-btn-edit :hide-text="true"
+                                :title="'Modifier '.e($site->nom)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clients-sites-modal-edit-{{ $site->id }}" />
                             <x-btn-archive
                                 :url="route('admin.clients.sites.archive', [$client, $site])"
                                 :form-id="'site-'.$site->id"

@@ -6,27 +6,18 @@
     par cet écran : contrairement au legacy, afficher un suivi ne déclenche
     aucun recalcul ni aucune écriture en base.
 
-    Attend : $historiquesSolde (collection triée), et éventuellement $lienComplet.
+    Affiché dans la modale « Historique complet » du panneau de suivi
+    (suivi-solde.blade.php) : tableau seul, sans carte.
+
+    Attend : $historiquesSolde (collection triée du mois le plus récent au plus ancien).
 --}}
-<div class="card card-outline card-secondary mt-3">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="card-title h5 mb-0">
-            <i class="fa-light fa-chart-line"></i> Suivi mensuel du solde
-        </h2>
-        @isset ($lienComplet)
-            <a href="{!! $lienComplet !!}" class="btn btn-outline-secondary btn-sm">
-                Voir tout l’historique
-            </a>
-        @endisset
-    </div>
-    <div class="card-body">
         @if ($historiquesSolde->isEmpty())
-            <p class="text-body-secondary mb-0">
+            <p class="text-body-secondary m-3">
                 Aucun mois enregistré pour ce contrat.
             </p>
         @else
             <div class="table-responsive">
-                <table class="table table-sm table-hover bg-white border mb-0">
+                <table class="table table-sm table-hover mb-0">
                     <thead>
                         <tr class="text-nowrap">
                             <th scope="col">Mois</th>
@@ -68,5 +59,3 @@
                 </table>
             </div><!-- .table-responsive -->
         @endif
-    </div><!-- .card-body -->
-</div><!-- .card -->

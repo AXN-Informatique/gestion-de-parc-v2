@@ -60,3 +60,8 @@ arch('les préréglages de sécurité de Laravel')
     ->preset()
     ->security()
     ->ignoring(['array_rand', 'md5']);
+
+arch('les modèles passent par App\Models\Concerns\Authorable, pas par le trait du package')
+    ->expect('App\Models')
+    ->not->toUse('Axn\EloquentAuthorable\AuthorableTrait')
+    ->ignoring('App\Models\Concerns\Authorable');

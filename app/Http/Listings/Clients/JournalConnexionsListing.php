@@ -14,17 +14,8 @@ use Illuminate\Http\Request;
 
 /**
  * Journal des connexions à l'extranet client (legacy `suivi_clients_csv.php`).
- *
- * La source est `authentication_logs`, alimentée par
- * axn/laravel-authentication-logs dès qu'un client se connecte (cf. le trait
- * AuthenticationLoggable branché sur App\Models\Client). La table `logs` du
- * legacy n'est pas reprise : elle était lue sur un schéma `parc_preprod` codé en
- * dur, donc sur les données d'un autre environnement que celui qui exécutait la
- * page.
- *
- * Seules les lignes du guard `client` sont listées : celles des intervenants AXN
- * (guard par défaut) relèvent de leur propre profil et des outils du package,
- * pas du suivi des accès clients.
+ * Source : `authentication_logs` (axn/laravel-authentication-logs, trait AuthenticationLoggable sur App\Models\Client), pas la table `logs` legacy (schéma `parc_preprod` codé en dur).
+ * Seules les lignes du guard `client` sont listées, pas celles des intervenants AXN.
  */
 class JournalConnexionsListing extends Listing
 {
@@ -46,9 +37,8 @@ class JournalConnexionsListing extends Listing
             ->select([
                 'authentication_logs.*',
                 'clients.raison_sociale as client_raison_sociale',
-                // `clients` porte elle aussi une colonne `identifiant_connexion` :
-                // sans cet alias, un tri sur cette colonne serait ambigu pour
-                // MySQL (le tri du listing s'applique sur un nom non qualifié).
+                // `clients` porte aussi une colonne `identifiant_connexion` : sans cet alias, le tri
+                // sur nom non qualifié serait ambigu pour MySQL.
                 'authentication_logs.identifiant_connexion as identifiant_utilise',
             ])
             ->where('authentication_logs.authenticatable_type', Client::class)
@@ -60,9 +50,8 @@ class JournalConnexionsListing extends Listing
      */
     protected function defaultSortParams(): array
     {
-        // Les connexions les plus récentes d'abord : c'est la question posée à
-        // ce journal (« qui s'est connecté dernièrement ? »), là où le legacy
-        // triait du plus ancien au plus récent sur un dump intégral.
+        // Connexions les plus récentes d'abord (« qui s'est connecté dernièrement ? »),
+        // là où le legacy triait du plus ancien au plus récent.
         return [
             'login_at' => SortDirection::Desc,
         ];

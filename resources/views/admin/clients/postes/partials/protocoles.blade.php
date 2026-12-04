@@ -1,17 +1,20 @@
-<div class="card card-outline card-primary mt-3">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="card-title h5 mb-0">
-            <i class="fa-light fa-network-wired"></i> Protocoles réseau
-            <span class="badge text-bg-secondary">{{ $protocoles->count() }}</span>
+<section class="card poste-assoc" id="poste-protocoles" aria-labelledby="poste-protocoles-titre">
+    <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <h2 class="card-title poste-assoc__title" id="poste-protocoles-titre">
+            <i class="fa-light fa-network-wired" aria-hidden="true"></i>
+            Configurations réseau
+            <span class="poste-assoc__count">{{ $protocoles->count() }}</span>
         </h2>
-        <a href="{!! route('admin.clients.postes.protocoles.create', [$client, $poste]) !!}"
-            class="btn btn-outline-primary btn-sm">
-            <i class="fa-light fa-plus"></i> Ajouter un protocole
-        </a>
+        @can('create', \App\Models\PosteProtocole::class)
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                data-bs-toggle="modal" data-bs-target="#poste-protocoles-modal-create">
+                <i class="fa-light fa-plus" aria-hidden="true"></i> Ajouter<span class="visually-hidden"> une configuration réseau</span>
+            </button>
+        @endcan
     </div>
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover bg-white border mb-0">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr class="text-nowrap">
                         <th scope="col">Protocole</th>
@@ -50,7 +53,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-body-secondary">
+                            <td colspan="5" class="text-center text-body-secondary py-3">
                                 Aucune configuration réseau pour ce poste.
                             </td>
                         </tr>
@@ -59,4 +62,21 @@
             </table>
         </div><!-- .table-responsive -->
     </div><!-- .card-body -->
-</div><!-- .card -->
+</section><!-- .card -->
+
+@can('create', \App\Models\PosteProtocole::class)
+    {{-- Modale d'ajout : réaffichée après une erreur de validation grâce au champ _modal. --}}
+    @include('admin.clients.postes.protocoles.partials.form-modal', [
+        'useOld' => old('_modal') === 'poste-protocole-create',
+    ])
+
+    @if (old('_modal') === 'poste-protocole-create')
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('poste-protocoles-modal-create')).show();
+                });
+            </script>
+        @endpush
+    @endif
+@endcan

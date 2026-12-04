@@ -10,10 +10,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 /**
  * Listing des éléments réseau archivés d'un client.
  *
- * Étend le listing de l'écran principal plutôt que `Axn\SearchHelpers\Listing` :
- * la recherche simple, la recherche avancée et le tri par colonne des archives
- * sont exactement ceux de la liste courante, sans duplication. Seules la portée
- * de la requête et le tri par défaut changent.
+ * Étend le listing principal plutôt que `Axn\SearchHelpers\Listing` : recherche et tri identiques,
+ * seules la portée de la requête et le tri par défaut changent.
  */
 class ElementsReseauArchivesListing extends ElementsReseauListing
 {

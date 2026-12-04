@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Demandes d'intervention (« tâches ») des clients, comptes-rendus
- * d'intervention et temps passés par les intervenants AXN.
+ * Demandes d'intervention (« tâches ») des clients, comptes-rendus d'intervention et temps
+ * passés par les intervenants AXN.
  *
  * Archivage (`deleted_at`) : voir 2026_09_17_100000_create_referentiels_parc_tables.
  */
@@ -16,14 +16,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Référentiel « Objets de compte-rendu » propre à chaque client (legacy
-        // `t19_objets_compte_rendu`, 5 lignes) : catégorisation libre, définie
-        // par client, proposée dans le formulaire de compte-rendu d'intervention
-        // (legacy `clt_objets_compte_rendu.php`).
-        //
-        // C'est un référentiel *client*, pas un référentiel global : il suit donc
-        // le patron de `services`/`sites` (rattachement au client + archivage),
-        // pas celui des tables de `Parametres`.
+        // Référentiel « Objets de compte-rendu » propre à chaque client (legacy `t19_objets_compte_rendu`),
+        // proposé dans le compte-rendu (legacy `clt_objets_compte_rendu.php`). Référentiel client, pas global :
+        // patron de `services`/`sites` (client + archivage), pas celui des tables de `Parametres`.
         Schema::create('objets_compte_rendu', function (Blueprint $table): void {
             $table->id();
 
@@ -39,34 +34,24 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
 
-            // Remplace le legacy `t19_actif`. La FK `RESTRICT` posée par
-            // `interventions.objet_compte_rendu_id` garde tout son sens :
-            // l'archivage ne supprime pas la ligne, un compte-rendu existant
-            // continue d'afficher son objet (RT-4d), qui cesse seulement d'être
-            // proposé à la saisie.
+            // Remplace le legacy `t19_actif`. La FK `RESTRICT` de `interventions.objet_compte_rendu_id` reste
+            // pertinente : l'archivage garde la ligne, l'objet cesse seulement d'être proposé (RT-4d).
             $table->softDeletes();
 
             // Reprend la contrainte legacy `uq_id_client_fk_designation`.
             $table->unique(['client_id', 'libelle']);
         });
 
-        // Demande d'intervention émise par un client, dite « tâche » côté legacy
-        // (`t95_demande_intervention`, 46021 lignes). C'est la fiche pivot du
-        // domaine : elle porte le besoin, les interventions (comptes-rendus) qui
-        // y répondent sont dans `interventions`.
+        // Demande d'intervention émise par un client, dite « tâche » côté legacy (`t95_demande_intervention`).
+        // Fiche pivot du domaine : les comptes-rendus qui y répondent sont dans `interventions`.
         //
-        // Les fichiers joints (legacy `t95_01_fichiers_joints` + répertoire
-        // physique `_demande_intervention_fichier/`) n'ont PAS de table dédiée :
-        // ils passent par spatie/laravel-medialibrary (collection
-        // `fichiers-joints` du modèle DemandeIntervention), même patron qu'en
-        // Phase 6 pour les procédures.
+        // Fichiers joints (legacy `t95_01_fichiers_joints`) : collection media Spatie `fichiers-joints` de
+        // DemandeIntervention, pas de table dédiée (comme les procédures en Phase 6).
         Schema::create('demandes_interventions', function (Blueprint $table): void {
             $table->id();
 
-            // Legacy `id_client_fk` nullable au schéma, mais vérifié sur les
-            // données réelles : 0 ligne sur 46021 sans client. La colonne est donc
-            // obligatoire ici — une demande sans client n'a aucun sens métier
-            // (tout le legacy la filtre par `$SQL_WhereClient`).
+            // Legacy `id_client_fk` nullable, mais 0 ligne sans client : colonne obligatoire ici (le legacy
+            // filtre tout par `$SQL_WhereClient`).
             $table->foreignId('client_id')->constrained('clients')->cascadeOnDelete();
 
             $table->string('titre', 205)->nullable();
@@ -75,16 +60,11 @@ return new class extends Migration
             // (MAX+1 sur les demandes du client), pas un identifiant global.
             $table->integer('numero_ticket_client')->nullable();
 
-            // Remplace les 4 FK nullables mutuellement exclusives du legacy
-            // (`id_poste_fk`, `id_imprimante_fk`, `id_element_reseau_fk`,
-            // `id_element_telecom_fk`) par une relation polymorphique : une
-            // demande porte sur zéro ou un élément du parc, jamais plusieurs
-            // (vérifié sur les données réelles : 0 ligne avec deux FK renseignées).
+            // Remplace les 4 FK nullables exclusives du legacy (`id_poste_fk`, `id_imprimante_fk`,
+            // `id_element_reseau_fk`, `id_element_telecom_fk`) par une relation polymorphique : zéro ou un
+            // élément du parc par demande (vérifié : jamais deux FK renseignées).
             //
-            // `elementable_type` stocke le nom de classe complet du modèle : le
-            // projet n'utilise pas de morphMap (aucun `Relation::enforceMorphMap`
-            // dans AppServiceProvider ni bootstrap/app.php), on ne l'introduit pas
-            // pour ce seul domaine.
+            // `elementable_type` stocke le nom de classe complet : le projet n'utilise pas de morphMap.
             $table->nullableMorphs('elementable');
 
             $table->date('date_demande')->nullable();
@@ -110,38 +90,27 @@ return new class extends Migration
             // Legacy `description_tache`.
             $table->text('description')->nullable();
 
-            // Legacy `validation_adm_client` (int, 3 valeurs), porté par un
-            // booléen nullable à trois états :
-            //  - `NULL`  = demande non lue par l'administrateur client (legacy 0) ;
+            // Legacy `validation_adm_client` (int, 3 valeurs), porté par un booléen nullable à trois états :
+            //  - `NULL`  = non lue par l'administrateur client (legacy 0) ;
             //  - `true`  = validée (legacy 1) ;
-            //  - `false` = refusée (legacy 2, 171 lignes sur 46021), doublée comme
-            //              dans le legacy par l'état « Annulé interne »
-            //              (`id_annule_interne` sur `id_etat_fk`, cf. clt_tache.php)
-            //              quand la demande n'a pas encore d'état AXN.
+            //  - `false` = refusée (legacy 2), doublée dans le legacy par l'état « Annulé interne »
+            //              (`id_annule_interne` sur `id_etat_fk`, cf. clt_tache.php) sans état AXN.
             $table->boolean('validee_par_administrateur')->nullable();
 
             // Legacy `demandeur_axn` : texte libre côté AXN, pas une FK.
             $table->string('demandeur_axn', 250)->nullable();
 
-            // Legacy `temps_total` (TIME) : total de la demande, converti en
-            // entier minutes à l'import (TIME_TO_SEC/60). Le type TIME MySQL
-            // sature à 838:59:59 et fait de l'arithmétique horaire, pas de
-            // l'arithmétique de durée — bug latent sur les cumuls.
-            //
-            // Contrairement à `interventions` (où le total devient un accessor,
-            // cf. Intervention::dureeTotaleMinutes()), ce total-ci reste stocké :
-            // c'est l'agrégat de toutes les interventions de la demande, y compris
-            // les régularisations négatives saisies au fil de l'eau.
+            // Legacy `temps_total` (TIME) : converti en minutes à l'import (TIME sature à 838:59:59).
+            // Contrairement à `interventions` (accessor, cf. Intervention::dureeTotaleMinutes()), ce total reste
+            // stocké : agrégat de toutes les interventions, régularisations négatives comprises.
             $table->integer('duree_totale_minutes')->default(0);
 
             // Item de la famille `etat_tache` de la table générique `listes`
             // (nom de colonne contractuel, réservé par FamilleListe::references()).
             $table->foreignId('etat_id')->nullable()->constrained('listes')->restrictOnDelete()->restrictOnUpdate();
 
-            // Le legacy n'a pas d'auteur sur cette table ; AuthorableTrait est
-            // appliqué par cohérence avec le reste du projet. Comme en Phase 6,
-            // les lignes reprises restent à NULL : le personnel AXN
-            // (`t98_intervenant`) n'est importé dans `users` par aucune phase.
+            // Le legacy n'a pas d'auteur ici ; AuthorableTrait est appliqué par cohérence. Les lignes reprises
+            // restent à NULL (personnel AXN `t98_intervenant` non importé dans `users`).
             $table->timestamps();
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
@@ -151,13 +120,9 @@ return new class extends Migration
             $table->unique(['client_id', 'numero_ticket_client']);
         });
 
-        // Compte-rendu d'intervention rattaché à une demande (legacy
-        // `t96_intervention`, 54466 lignes). Une demande en compte zéro à N,
-        // numérotés séquentiellement en son sein.
-        //
-        // Fichiers joints (legacy `t96_01_fichiers_joints` + répertoire physique
-        // `_intervention_fichier/`) : collection media Spatie sur le modèle
-        // Intervention, pas de table dédiée (même patron que les procédures).
+        // Compte-rendu d'intervention rattaché à une demande (legacy `t96_intervention`), numérotés
+        // séquentiellement dans la demande. Fichiers joints (legacy `t96_01_fichiers_joints`) : collection
+        // media Spatie sur Intervention, pas de table dédiée.
         Schema::create('interventions', function (Blueprint $table): void {
             $table->id();
 
@@ -169,10 +134,8 @@ return new class extends Migration
 
             $table->date('date_realisation')->nullable();
 
-            // Legacy `sujet` (varchar(20)) : catégorie principale en vocabulaire
-            // fermé (Matériel / Réseau / Logiciel / Utilisateur), qui coexiste avec
-            // les trois booléens ci-dessous (sous-catégories cumulables) — ce n'est
-            // pas une redondance, les deux niveaux sont saisis séparément.
+            // Legacy `sujet` (varchar(20)) : catégorie principale en vocabulaire fermé (Matériel / Réseau /
+            // Logiciel / Utilisateur), distincte des trois booléens ci-dessous (sous-catégories cumulables).
             $table->string('sujet', 20)->nullable();
 
             // Legacy `sujet_install` / `sujet_maintenance` / `sujet_formation`
@@ -192,12 +155,9 @@ return new class extends Migration
 
             $table->text('compte_rendu')->nullable();
 
-            // Legacy `temps_trajet` (TIME) → entier minutes. C'est une valeur
-            // saisie, pas dérivée : elle entre dans le total calculé par
-            // Intervention::dureeTotaleMinutes(), aux côtés des temps par
-            // intervenant. Le legacy `temps_intervention` (total) n'est donc PAS
-            // repris en colonne — c'est un accessor, même principe que
-            // Poste::ficheComplete() en Phase 3 (plus de risque de désynchronisation).
+            // Legacy `temps_trajet` (TIME) → minutes. Valeur saisie, qui entre dans le total calculé par
+            // Intervention::dureeTotaleMinutes(). Le legacy `temps_intervention` (total) n'est pas repris :
+            // c'est un accessor, comme Poste::ficheComplete().
             $table->integer('duree_trajet_minutes')->default(0);
 
             // Legacy `pieces_vente`.
@@ -206,24 +166,17 @@ return new class extends Migration
             // Legacy `commentaire_axn` : note interne, jamais affichée au client.
             $table->text('commentaire_interne')->nullable();
 
-            // Legacy `date_mail` / `destinataires_mail` : historique du dernier
-            // envoi de la fiche par e-mail (renseigné par `clt_tache_mail.php`).
+            // Legacy `date_mail` / `destinataires_mail` : dernier envoi de la fiche par e-mail (`clt_tache_mail.php`).
             //
-            // Déclarés NOT NULL côté legacy, mais nullables ici : vérifié sur les
-            // données réelles, 50670 lignes sur 54466 portent la zero-date
-            // '0000-00-00' et une chaîne vide (contradiction schéma/données
-            // héritée d'un sql_mode non strict). Durcir au-delà de la réalité des
-            // données rendrait l'import impossible sans inventer des valeurs.
+            // NOT NULL côté legacy, nullables ici : 50670 lignes sur 54466 portent la zero-date '0000-00-00'
+            // et une chaîne vide (sql_mode non strict). Durcir rendrait l'import impossible.
             $table->date('date_envoi_mail')->nullable();
             $table->text('destinataires_mail')->nullable();
 
             $table->foreignId('site_id')->nullable()->constrained('sites')->nullOnDelete();
 
-            // Legacy `id_cm_fk` vers `t90_contrat_maintenance` (id préservés à
-            // l'identique par l'import). `nullOnDelete` et non `cascade` : la
-            // disparition d'un contrat ne doit jamais emporter les comptes-rendus
-            // d'intervention correspondants, qui restent la trace du travail
-            // réellement effectué.
+            // Legacy `id_cm_fk` vers `t90_contrat_maintenance` (id préservés). `nullOnDelete` et non `cascade` :
+            // supprimer un contrat n'emporte pas les comptes-rendus, trace du travail effectué.
             $table->foreignId('contrat_maintenance_id')->nullable()->constrained('contrats_maintenance')->nullOnDelete();
 
             // Legacy `hors_decompte_cm` (enum('0','1')) : intervention explicitement
@@ -239,41 +192,26 @@ return new class extends Migration
             $table->unique(['demande_intervention_id', 'numero_sequence']);
         });
 
-        // Temps passé par un intervenant AXN sur une intervention (legacy
-        // `t97_intervenant_tache`, 58343 lignes). Ce n'est pas un pivot pur : la
-        // ligne porte ses propres données (temps bureau et temps site, saisis
-        // séparément), elle a donc une clé primaire auto-incrémentée — même
-        // traitement que `postes_protocoles` en Phase 3.
+        // Temps passé par un intervenant AXN sur une intervention (legacy `t97_intervenant_tache`). Pas un
+        // pivot pur (temps bureau et site propres) : clé primaire auto-incrémentée, comme `postes_protocoles`.
         Schema::create('intervenants_interventions', function (Blueprint $table): void {
             $table->id();
 
-            // Legacy `id_intervenant_fk` vers `t98_intervenant` (106 membres du
-            // personnel AXN). Aucune phase n'importe ce personnel dans `users`
-            // (même limite déjà documentée pour `clients.intervenant_validateur_id`
-            // en Phase 2 et pour `created_by`/`updated_by` en Phase 6) : la colonne
-            // est nullable et reste à NULL sur toutes les lignes reprises.
+            // Legacy `id_intervenant_fk` vers `t98_intervenant`. Colonne nullable, à NULL sur les lignes reprises
+            // tant que le personnel AXN n'est pas importé dans `users`.
             //
-            // Les lignes sont importées malgré tout : les durées restent des
-            // données réelles, indispensables au calcul de
-            // Intervention::dureeTotaleMinutes(). Seul le rattachement nominatif
-            // est perdu, jusqu'à ce qu'une phase importe `t98_intervenant`.
+            // Les lignes sont importées malgré tout : les durées servent à Intervention::dureeTotaleMinutes().
             $table->foreignId('intervenant_id')->nullable()->constrained('users')->nullOnDelete();
 
             $table->foreignId('intervention_id')->constrained('interventions')->cascadeOnDelete();
 
-            // Legacy `temps_intervention_bureau` / `temps_intervention_site`
-            // (TIME) → entiers minutes. Les valeurs négatives sont légitimes
-            // (régularisations : le legacy gère explicitement un préfixe « - »),
-            // d'où un entier signé et non un unsigned.
+            // Legacy `temps_intervention_bureau` / `temps_intervention_site` (TIME) → minutes. Valeurs négatives
+            // légitimes (régularisations) : entier signé.
             $table->integer('duree_bureau_minutes')->default(0);
             $table->integer('duree_site_minutes')->default(0);
 
-            // Pas de `created_by`/`updated_by` ici, contrairement aux autres
-            // tables du domaine : c'est une ligne de saisie de temps rattachée à
-            // une personne, pas une ressource éditée pour elle-même. L'auteur
-            // pertinent est déjà l'intervenant porté par `intervenant_id`, et
-            // l'intervention parente porte, elle, ses auteurs. Les timestamps
-            // sont conservés (traçabilité de la saisie).
+            // Pas de `created_by`/`updated_by` : ligne de saisie de temps, dont l'auteur est `intervenant_id`
+            // (l'intervention parente porte ses auteurs). Timestamps conservés.
             $table->timestamps();
         });
     }

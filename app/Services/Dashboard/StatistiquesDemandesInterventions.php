@@ -88,7 +88,9 @@ final class StatistiquesDemandesInterventions
             $parLibelle[$libelle] = ($parLibelle[$libelle] ?? 0) + (int) $ligne->total;
         }
 
-        arsort($parLibelle);
+        // Départage les ex æquo par libellé : l'ordre des groupes renvoyé par la base
+        // n'est pas garanti, le rendu doit rester stable.
+        uksort($parLibelle, fn (string $a, string $b): int => [$parLibelle[$b], $a] <=> [$parLibelle[$a], $b]);
 
         $segments = [];
         $autres = 0;

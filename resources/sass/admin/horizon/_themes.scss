@@ -1,24 +1,17 @@
 //==============================================================================
 // Thèmes du back-office : seule source des couleurs, polices, rayons et ombres
 //------------------------------------------------------------------------------
-// Chaque thème est une entrée de map ; le mixin hz-emit() la transforme en
-// custom properties --hz-* (+ variantes générées). Les composants
-// (horizon/components/, _runtime-bridge) ne lisent que var(--hz-*) : aucune
-// valeur de palette hors de ce fichier et de _bootstrap-variables.
+// Chaque thème est une entrée de map ; le mixin hz-emit() l'émet en custom properties --hz-* (+ variantes générées).
+// Les composants (horizon/components/, _runtime-bridge) ne lisent que var(--hz-*) : aucune palette hors de ce fichier
+// et de _bootstrap-variables.
 //
-//   - Horizon (défaut) : :root et [data-theme="horizon"], valeurs reprises des
-//     variables SASS $horizon-* / $gray-* (aucun hex dupliqué). Les tons
-//     (subtle, emphasis, bordure, survol) y sont calculés avec les formules de
-//     Bootstrap, pour un rendu identique à l'ancien CSS compilé.
-//   - Les autres thèmes sont fusionnés sur Horizon (map-merge) : un thème est
-//     autonome, rien n'est hérité du thème de la page (aperçus du profil).
-//   - Sélecteur [data-theme] (et non html[data-theme]) : une carte d'aperçu
-//     reçoit les tokens localement, sans JavaScript.
-//   - Thème sombre (Nuit) : le balisage pose aussi data-bs-theme="dark" sur
-//     <html> ; la map porte color-scheme: dark.
+//   - Horizon (défaut) : :root et [data-theme="horizon"], valeurs reprises de $horizon-* / $gray-* ; tons calculés
+//     avec les formules de Bootstrap (rendu identique à l'ancien CSS).
+//   - Les autres thèmes sont fusionnés sur Horizon (map-merge) : rien n'est hérité du thème de la page (aperçus du profil).
+//   - Sélecteur [data-theme] (pas html[data-theme]) : une carte d'aperçu reçoit les tokens localement, sans JS.
+//   - Thème sombre (Nuit) : data-bs-theme="dark" aussi posé sur <html> ; la map porte color-scheme: dark.
 //
-// Ajouter un thème : une entrée dans $hz-themes (valeurs vérifiées WCAG :
-// texte >= 4,5:1, hover d'un bouton à texte blanc jamais éclairci).
+// Ajouter un thème : une entrée dans $hz-themes (WCAG : texte >= 4,5:1, hover d'un bouton à texte blanc jamais éclairci).
 //------------------------------------------------------------------------------
 
 //------------------------------------------------------------------------------
@@ -37,9 +30,9 @@ $hz-horizon: (
     rail-active: rgba($horizon-accent-light, .18),
     rail-accent: $horizon-accent-light,
     rail-edge: transparent,
-    // Barre de 5 px de l'entrée active du rail (blanche chez Horizon, comme avant ; couleur d'accent du rail ailleurs)
+    // Barre de 5 px de l'entrée active du rail (blanche chez Horizon, couleur d'accent du rail ailleurs)
     rail-active-bar: $white,
-    // En-tête du menu utilisateur (avatar, date d'inscription) : ardoise sombre chez Horizon, fond du rail ailleurs
+    // En-tête du menu utilisateur : ardoise sombre chez Horizon, fond du rail ailleurs
     menu-header-bg: $gray-800,
     menu-header-text: $gray-200,
     rail-divider: rgba($white, .14),
@@ -238,7 +231,7 @@ $hz-themes: (
         row-hover: rgba(#8ab8ff, .07),
         overlay: rgba(#000000, .65),
         avatar-bg: #2f6fe0,
-        // Secondaire clair : lisible en texte sur surface sombre (outline, text-secondary, pied de page), texte foncé dessus
+        // Secondaire clair : lisible en texte sur surface sombre, texte foncé dessus
         secondary: #9aa6b5,
         on-secondary: #0a0e13,
         success: #4cc38a, success-subtle: #1f3835, success-emphasis: #4cc38a, success-border: #2a5748, on-success: #0a0e13,

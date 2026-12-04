@@ -2,13 +2,9 @@
 // Actions de ligne des tableaux (Modifier, Archiver, Restaurer, Supprimer,
 // Emprunter l'identité…)
 //------------------------------------------------------------------------------
-// Au repos : fond teinté léger (variantes -subtle de Bootstrap), texte de la
-// couleur « emphasis », sans ombre. Au survol et au focus : couleur pleine.
-// Cible les boutons placés dans les cellules d'un tableau de carte de listing
-// (groupes .btn-group comme boutons seuls) ; les boutons d'en-tête de page
-// (Ajouter, Exports, Archives…) restent des boutons pleins.
-// Tout passe par les variables --bs-btn-* : les composants et les états de
-// Bootstrap (hover, focus, active, disabled) font le reste.
+// Au repos : fond teinté léger (variantes -subtle), texte « emphasis », sans ombre ; au survol et focus : couleur pleine.
+// Cible les boutons des cellules d'un tableau de listing (.btn-group comme boutons seuls) ; les boutons d'en-tête
+// (Ajouter, Exports, Archives…) restent pleins. Tout passe par les --bs-btn-* : Bootstrap gère hover, focus, active, disabled.
 //------------------------------------------------------------------------------
 
 $row-actions-selector: ".listing-card .table td .btn";

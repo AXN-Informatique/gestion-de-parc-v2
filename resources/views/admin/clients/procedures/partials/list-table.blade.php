@@ -33,7 +33,8 @@
             @forelse ($procedures as $procedure)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.procedures.edit', [$client, $procedure]) !!}" class="table-title listing-card__name" title="{{ $procedure->titre }}">
+                        <a href="#" class="table-title listing-card__name" title="{{ $procedure->titre }}"
+                            x-data x-on:click.prevent="$dispatch('modifier-procedure', { id: {{ $procedure->id }} })">
                             {!! highlight_search($procedure->titre, $search, 'titre') !!}
                         </a>
                     </td>
@@ -49,9 +50,8 @@
                     <td>{{ $procedure->fichiers_count }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.procedures.edit', [$client, $procedure])"
-                                :title="'Modifier '.e($procedure->titre)" />
+                            <x-btn-edit :title="'Modifier '.e($procedure->titre)"
+                                x-data x-on:click.prevent="$dispatch('modifier-procedure', { id: {{ $procedure->id }} })" />
                         </div>
                     </td>
                 </tr>

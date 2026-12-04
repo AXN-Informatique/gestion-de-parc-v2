@@ -4,39 +4,24 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
+use App\Http\Controllers\EspaceClient\Concerns\PortailClient;
 use App\Http\Listings\EspaceClient\ImprimantesListing;
-use App\Models\Client;
 use App\Models\Imprimante;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
- * Imprimantes du client connecté — portail self-service (legacy
- * `clt_imprimante.php` vu depuis un compte client).
- *
- * **Lecture seule intégrale**, administrateur client compris : le legacy
- * verrouillait déjà tous les champs de cet écran hors profil AXN. Il n'y a donc
- * ni `create`/`store`, ni `update`, ni archivage — ImprimantePolicy répond
- * `false` à `create` et `update` pour tout `Client`.
- *
- * Le champ « Commentaires » (`commentaires`, cast `encrypted`) n'est **jamais**
- * transmis aux vues du portail : le legacy le réservait au profil `ADM`, c'est
- * une note d'exploitation AXN.
- *
- * Comme les autres contrôleurs du portail : pas de `{client}` dans les URL (il
- * vient du garde), et `Gate::forUser()` partout — `Gate::authorize()` résoudrait
- * l'utilisateur du garde par défaut (`web`), vide ici.
- *
- * L'écran n'apparaissait dans aucune entrée de `$permissions` côté legacy, ce qui
- * le rendait théoriquement inaccessible aux clients alors que tout son contenu
- * est conçu pour eux : oubli de configuration corrigé ici (décision du
- * 2026-09-22). Il suit la même règle d'accès que les postes, portée par
- * App\Policies\Concerns\AccesPortailClient.
+ * Imprimantes du client connecté (legacy `clt_imprimante.php` côté client).
+ * **Lecture seule intégrale**, administrateur client compris (champs déjà verrouillés hors profil AXN dans le legacy). ImprimantePolicy répond `false` à `create`/`update` pour tout `Client`.
+ * `commentaires` (cast `encrypted`) n'est **jamais** transmis aux vues : note d'exploitation réservée au profil `ADM`.
+ * Pas de `{client}` dans les URL (garde) ; `Gate::forUser()` partout (cf. App\Http\Controllers\EspaceClient\Concerns\PortailClient).
+ * Accès : écran absent de `$permissions` legacy (oubli corrigé le 2026-09-22) ; même règle que les postes, via App\Policies\Concerns\AccesPortailClient.
  */
 class ImprimantesController
 {
+    use PortailClient;
+
     public function list(Request $request): View
     {
         $client = $this->clientConnecte();
@@ -77,20 +62,5 @@ class ImprimantesController
                 ->orderByDesc('numero_ticket_client')
                 ->get(),
         ]);
-    }
-
-    /**
-     * Client authentifié sur le garde `client`.
-     *
-     * Le groupe de middlewares `axn-auth-client` garantit sa présence ; le
-     * `abort_unless` n'est qu'un garde-fou de typage.
-     */
-    private function clientConnecte(): Client
-    {
-        $client = Auth::guard('client')->user();
-
-        abort_unless($client instanceof Client, 403);
-
-        return $client;
     }
 }

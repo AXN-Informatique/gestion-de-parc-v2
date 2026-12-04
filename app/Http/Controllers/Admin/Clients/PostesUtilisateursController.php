@@ -14,10 +14,8 @@ use Illuminate\Support\Facades\Gate;
  * Association des utilisateurs de l'annuaire à un poste
  * (legacy `clt_poste_utilisateur_frm.php`).
  *
- * Même principe que PostesEcransController, avec un contrôle supplémentaire : le
- * catalogue est restreint aux utilisateurs du client propriétaire du poste, un
- * poste ne pouvant pas être rattaché à l'annuaire d'un autre client (le legacy ne
- * revérifiait rien à ce stade).
+ * Même principe que PostesEcransController, mais le catalogue est restreint aux
+ * utilisateurs du client du poste (le legacy ne revérifiait rien).
  */
 class PostesUtilisateursController
 {

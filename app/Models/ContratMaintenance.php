@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ModeEnvoiCompteRendu;
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Database\Factories\ContratMaintenanceFactory;
-use Illuminate\Auth\SessionGuard;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -119,7 +119,7 @@ use Illuminate\Support\Carbon;
 class ContratMaintenance extends Model
 {
     /** @use HasFactory<ContratMaintenanceFactory> */
-    use AuthorableTrait;
+    use Authorable;
 
     use HasFactory;
 
@@ -137,6 +137,9 @@ class ContratMaintenance extends Model
      * tel quel, vérifié par lecture directe des deux fichiers source.
      */
     public const int ID_HORS_CM = 1;
+
+    /** Fenêtre, en jours, d'un contrat « à renouveler » (échéance proche). */
+    public const int JOURS_ECHEANCE_PROCHE = 30;
 
     protected $table = 'contrats_maintenance';
 
@@ -167,23 +170,40 @@ class ContratMaintenance extends Model
         'depassement_facturable',
     ];
 
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
-
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * Contrats couvrant la date du jour (« actifs » : un contrat n'a pas de
+     * statut actif/inactif, sa fin de vie passe par `date_fin`), hors contrat
+     * « hors CM ».
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function enCours(Builder $query): void
+    {
+        $query
+            ->whereKeyNot(self::ID_HORS_CM)
+            ->where($this->qualifyColumn('date_debut'), '<=', today()->toDateString())
+            ->where($this->qualifyColumn('date_fin'), '>=', today()->toDateString());
+    }
+
+    /**
+     * Contrats dont la fin tombe entre aujourd'hui inclus et dans 30 jours :
+     * un contrat qui se termine le jour même est encore à renouveler.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function procheEcheance(Builder $query): void
+    {
+        $query->whereBetween($this->qualifyColumn('date_fin'), [
+            today()->toDateString(),
+            today()->addDays(self::JOURS_ECHEANCE_PROCHE)->toDateString(),
+        ]);
     }
 
     /**

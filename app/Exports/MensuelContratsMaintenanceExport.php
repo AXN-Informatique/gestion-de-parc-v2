@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exports;
 
+use App\Exports\Concerns\FormateLeTableur;
 use App\Exports\Concerns\NeutraliseLesFormules;
 use App\Models\ContratMaintenance;
 use App\Models\HistoriqueSoldeContratMaintenance;
@@ -11,78 +12,43 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
+use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\DefaultValueBinder;
 
 /**
- * Export tableur mensuel détaillé des contrats de maintenance (legacy
- * `suivi_cm_csv.php`, qui produisait une table HTML servie en
- * `application/vnd.ms-excel` malgré son nom).
+ * Export tableur mensuel détaillé des contrats de maintenance (legacy `suivi_cm_csv.php`).
  *
- * Une ligne par contrat encore en cours au mois demandé, avec échéance de
- * facturation, solde à reporter, alertes de dépassement et de renouvellement,
- * et valorisation du surplus horaire.
+ * Une ligne par contrat en cours au mois demandé : échéance de facturation, solde à reporter,
+ * alertes de dépassement et de renouvellement, valorisation du surplus horaire.
  *
- * **Périmètre** : tous les contrats dont `date_fin >= premier jour du mois
- * demandé`, y compris le contrat « hors CM ». Contrairement à
- * SituationContratsMaintenanceExport, le legacy ne l'excluait pas ici (son seul
- * filtre est la date de fin) — vérifié par lecture directe de
- * `www/suivi_cm_csv.php`, comportement reproduit tel quel.
+ * Périmètre : `date_fin >= premier jour du mois demandé`, contrat « hors CM » inclus
+ * (le legacy ne l'excluait pas ici, contrairement à SituationContratsMaintenanceExport).
  *
- * **Deux écarts de fond, assumés, par rapport au legacy :**
+ * Écarts assumés avec le legacy :
+ * 1. Aucun recalcul de solde : l'export lit la ligne d'historique du mois, il n'écrit rien
+ *    (le legacy réécrivait tout l'historique). Le recalcul passe par CalculSyntheseContratMaintenance.
+ * 2. Aucune formule vivante : tout est calculé en PHP, NeutraliseLesFormules évite l'injection.
+ *    Les colonnes « en heures » viennent des minutes stockées (le `*24` legacy n'est pas métier).
  *
- * 1. *Aucun calcul de solde n'est refait ici.* Le legacy appelait
- *    `calcul_synthese_contrat()` pour chaque contrat listé, ce qui réécrivait en
- *    base l'historique mensuel complet de tous les contrats exportés — une
- *    simple consultation modifiait les données. Cet export se contente de
- *    **lire** la ligne d'historique du mois demandé ; générer l'export n'écrit
- *    rien. Le recalcul reste déclenché explicitement, via le seul moteur du
- *    projet (App\Services\ContratsMaintenance\CalculSyntheseContratMaintenance).
- * 2. *Aucune formule vivante.* Le legacy écrivait des formules `=SI(…)` dans six
- *    colonnes et cinq sommes `=SOMME(…)` dans sa ligne de totaux : le fichier se
- *    recalculait à chaque ouverture. Tout est calculé ici en PHP à la
- *    génération, et NeutraliseLesFormules garantit qu'aucune donnée saisie ne
- *    redevient une formule (injection de formule).
+ * Prix : le montant mensuel repose sur `prix_forfait` (legacy `t90_contrat_maintenance.prix`),
+ * pas sur `prix_unitaire_ht` (legacy `unite`). Le surplus est valorisé au prix du forfait, pas à
+ * `prix_hors_forfait` (formule legacy `(P+(-2)*O)*F`) : reproduit tel quel.
  *
- * Le `*24` des formules legacy convertit en heures une valeur TIME sérialisée
- * par Excel en fraction de jour : ce n'est pas une règle métier, d'où les
- * colonnes « en heures » calculées directement depuis les minutes stockées.
- *
- * **Attention au prix employé** : la colonne « Prix » du legacy, et donc le
- * montant mensuel qui en découle, reposent sur `prix_forfait` et non sur
- * `prix_unitaire_ht` malgré son nom. Le champ que le formulaire legacy intitule
- * « Prix unitaire » est la colonne `t90_contrat_maintenance.prix`, que
- * `php artisan contrats-maintenance:import` verse dans `prix_forfait` ;
- * `prix_unitaire_ht` reçoit la colonne legacy `unite`, que le formulaire
- * n'expose pas et qui n'est renseignée que sur 71 contrats sur 903.
- *
- * **Surplus valorisé au prix du forfait, pas au taux hors forfait** : vérifié
- * ligne à ligne dans `www/suivi_cm_csv.php`, la formule Excel legacy
- * (`(P+(-2)*O)*F`) référence la colonne `F` = `prix` = `prix_forfait`, jamais
- * `prix_hors_forfait` (colonne `L`, affichée séparément mais non utilisée dans
- * ce calcul) — contre-intuitif au vu du nom de la colonne, mais fidèle à la
- * source. Reproduit tel quel : ce n'est pas un bug legacy, pas une
- * amélioration à faire ici.
- *
- * FromCollection plutôt que FromQuery, contrairement aux autres exports du
- * projet : la ligne de totaux doit être émise dans la même feuille et dépend de
- * l'ensemble des lignes. Elle est placée **en fin de feuille** et non en tête
- * comme le legacy — `WithHeadings` est résolu avant que la collection ne soit
- * parcourue, un total en en-tête imposerait de parcourir les données deux fois.
- * La volumétrie le permet (environ 900 contrats au total, dont seule une partie
- * est encore en cours un mois donné).
+ * FromCollection (et non FromQuery) car la ligne de totaux dépend de toutes les lignes ; elle est
+ * placée en fin de feuille (`WithHeadings` est résolu avant le parcours).
  */
-class MensuelContratsMaintenanceExport extends DefaultValueBinder implements FromCollection, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithStrictNullComparison
+class MensuelContratsMaintenanceExport extends DefaultValueBinder implements FromCollection, ShouldAutoSize, WithColumnFormatting, WithCustomValueBinder, WithHeadings, WithStrictNullComparison, WithStyles
 {
+    use FormateLeTableur;
     use NeutraliseLesFormules;
 
     /**
-     * Mention portée par les colonnes dérivées de l'historique quand aucune
-     * ligne n'a encore été calculée pour ce contrat et ce mois. Un 0 y serait
-     * trompeur : un solde nul et une absence de calcul ne sont pas la même
-     * chose.
+     * Mention des colonnes dérivées de l'historique quand aucun calcul n'existe pour ce contrat
+     * et ce mois : un 0 serait trompeur (solde nul et absence de calcul diffèrent).
      */
     public const string NON_CALCULE = 'Non calculé';
 
@@ -106,6 +72,24 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
         $lignes = $this->contrats()->map(fn (ContratMaintenance $contrat): array => $this->ligne($contrat));
 
         return $lignes->push($this->totaux($lignes))->values();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function columnFormats(): array
+    {
+        return [
+            'C:C' => self::FORMAT_DATE,
+            'D:D' => self::FORMAT_DATE,
+            'F:F' => self::FORMAT_EURO,
+            'G:G' => self::FORMAT_EURO,
+            'L:L' => self::FORMAT_EURO,
+            'O:O' => self::FORMAT_DECIMAL,
+            'P:P' => self::FORMAT_DECIMAL,
+            'Q:Q' => self::FORMAT_DECIMAL,
+            'R:R' => self::FORMAT_EURO,
+        ];
     }
 
     /**
@@ -136,12 +120,8 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
     }
 
     /**
-     * Contrats encore en cours au mois demandé, triés par raison sociale puis
-     * numéro de contrat.
-     *
-     * Le report du mois demandé est ramené par sous-requête corrélée : une seule
-     * requête, et l'absence de ligne d'historique ressort à `null`
-     * (`a_reporter_minutes` n'est jamais nul en base).
+     * Contrats en cours au mois demandé, triés par raison sociale puis numéro de contrat.
+     * Le report du mois est ramené par sous-requête corrélée (`null` si pas d'historique).
      *
      * @return Collection<int, ContratMaintenance>
      */
@@ -153,11 +133,11 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
                 'a_reporter_mois_minutes' => HistoriqueSoldeContratMaintenance::query()
                     ->select('a_reporter_minutes')
                     ->whereColumn('historiques_solde_contrat_maintenance.contrat_maintenance_id', 'contrats_maintenance.id')
-                    ->whereDate('historiques_solde_contrat_maintenance.mois', $this->mois->toDateString())
+                    ->where('historiques_solde_contrat_maintenance.mois', $this->mois->toDateString())
                     ->limit(1),
             ])
             ->join('clients', 'clients.id', '=', 'contrats_maintenance.client_id')
-            ->whereDate('contrats_maintenance.date_fin', '>=', $this->mois->toDateString())
+            ->where('contrats_maintenance.date_fin', '>=', $this->mois->toDateString())
             ->with(['client', 'periodicite', 'paiement'])
             ->orderBy('clients.raison_sociale')
             ->orderBy('contrats_maintenance.numero_contrat')
@@ -170,10 +150,8 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
      */
     private function ligne(ContratMaintenance $contrat): array
     {
-        // Contrat qui s'achève dans le mois demandé : il ne sera plus facturé au
-        // titre de la période suivante, le legacy neutralise donc tout ce qui
-        // relève de cette facturation (montant, échéance, périodicité, mode de
-        // paiement, et les colonnes décimales dont dérive le surplus).
+        // Contrat qui s'achève dans le mois : plus facturé ensuite, le legacy neutralise donc
+        // montant, échéance, périodicité, mode de paiement et colonnes décimales du surplus.
         $sortant = $this->sortAuMoisDemande($contrat);
 
         $aReporter = $this->aReporterMinutes($contrat);
@@ -193,8 +171,8 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
         return [
             $contrat->numero_contrat,
             $contrat->client?->raison_sociale,
-            $contrat->date_debut->format('d/m/Y'),
-            $contrat->date_fin->format('d/m/Y'),
+            $this->dateExcel($contrat->date_debut),
+            $this->dateExcel($contrat->date_fin),
             duree_heures_minutes($contrat->duree_forfait_minutes),
             $prixForfait,
             round($quotaHeures * $prixForfait, 2),
@@ -208,22 +186,15 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
             $quotaHeures,
             $aReporterHeures,
             round($surplusMinutes / 60, 2),
-            // Valorisé au prix du forfait (colonne F du legacy), pas au taux
-            // hors forfait affiché juste au-dessus — vérifié ligne à ligne dans
-            // `www/suivi_cm_csv.php` : la formule Excel du surplus valorisé
-            // (`(P+(-2)*O)*F`) référence bien la colonne F = `prix` =
-            // `prix_forfait`, jamais la colonne L (`prix_hors_forfait`). Contre-
-            // intuitif (le nom « hors forfait » suggérerait l'inverse) mais
-            // fidèle à la source : ce n'est pas un bug, juste un choix legacy à
-            // reproduire tel quel, pas à corriger.
+            // Valorisé au prix du forfait (colonne F legacy `prix_forfait`), pas au taux hors
+            // forfait : fidèle à la formule legacy `(P+(-2)*O)*F` de `www/suivi_cm_csv.php`.
             round($surplusMinutes / 60 * $prixForfait, 2),
         ];
     }
 
     /**
-     * Ligne de totaux, sur les mêmes colonnes que les cinq `=SOMME(…)` du
-     * legacy : montant mensuel, quota en heures, à reporter en heures, surplus
-     * horaire et surplus valorisé.
+     * Ligne de totaux (cinq `=SOMME(…)` legacy) : montant mensuel, quota en heures, à reporter
+     * en heures, surplus horaire et surplus valorisé.
      *
      * @param  Collection<int, array<int, mixed>>  $lignes
      * @return array<int, mixed>
@@ -246,12 +217,8 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
     }
 
     /**
-     * Report de fin de mois du contrat pour le mois demandé.
-     *
-     * Cas particulier repris du legacy : un contrat qui démarre exactement au
-     * premier jour du mois suivant (la date des « éléments de facturation »)
-     * n'a par construction aucun mois calculé ; c'est son solde de début de
-     * contrat qui est reporté.
+     * Report de fin de mois du contrat pour le mois demandé. Un contrat qui démarre le premier
+     * jour du mois suivant n'a aucun mois calculé : son solde de début est reporté (règle legacy).
      */
     private function aReporterMinutes(ContratMaintenance $contrat): ?int
     {
@@ -275,14 +242,9 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
     /**
      * Une échéance de facturation tombe-t-elle sur le mois demandé ?
      *
-     * Le mois de facturation est celui qui suit le mois demandé (les « éléments
-     * de facturation au 1er du mois suivant » du legacy) ; l'écart en mois avec
-     * le début du contrat décide, selon la périodicité.
-     *
-     * Le legacy comparait les seuls numéros de mois, sans les années
-     * (`($mois_liste + 1) - $mois_debut`) : l'écart en diffère d'un multiple de
-     * 12, ce qui ne change aucun des trois modulos utilisés (3, 6, 12). L'écart
-     * complet est donc calculé ici, sans changer le résultat.
+     * La facturation vise le mois suivant ; l'écart en mois avec le début du contrat décide,
+     * selon la périodicité (modulos 3, 6, 12). Le legacy ignorait les années, sans effet sur ces
+     * modulos : l'écart complet est calculé ici.
      */
     private function echeanceCeMois(ContratMaintenance $contrat): bool
     {
@@ -314,11 +276,8 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
     /**
      * Le contrat est-il à renouveler ?
      *
-     * Legacy : `=SI(date_fin <= DATE(ANNEE(solde_au); MOIS(solde_au) + 3; 0); …)`,
-     * c'est-à-dire le dernier jour du deuxième mois qui suit le mois demandé.
-     * Combiné au périmètre (`date_fin >= 1er du mois demandé`), cela désigne les
-     * contrats qui s'achèvent dans les trois mois à compter du mois demandé,
-     * celui-ci inclus.
+     * Legacy : `date_fin <= DATE(ANNEE(solde_au); MOIS(solde_au) + 3; 0)`. Avec le périmètre,
+     * cela désigne les contrats qui s'achèvent dans les trois mois à compter du mois demandé.
      */
     private function aRenouveler(ContratMaintenance $contrat): bool
     {
@@ -327,9 +286,7 @@ class MensuelContratsMaintenanceExport extends DefaultValueBinder implements Fro
 
     /**
      * Surplus horaire : part du report qui dépasse deux mois de forfait cumulés.
-     *
-     * En deçà du seuil (report non calculé ou contrat sortant compris), le
-     * surplus vaut 0, comme les deux colonnes valorisées qui en découlent.
+     * Sous le seuil (report non calculé ou contrat sortant), il vaut 0.
      */
     private function surplusMinutes(ContratMaintenance $contrat, ?int $aReporter): int
     {

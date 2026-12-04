@@ -10,15 +10,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Procédure documentaire d'un client (legacy `t16_procedure`, 798 lignes) :
-        // une fiche de documentation rédigée par AXN, éventuellement publiée au
-        // client, à laquelle sont attachés des fichiers.
-        //
-        // Les fichiers joints (legacy `t16_01_fichiers_joints` + répertoire
-        // physique `_procedure_fichier/`) n'ont PAS de table dédiée ici : ils
-        // passent par spatie/laravel-medialibrary (collection `fichiers-joints`
-        // du modèle Procedure), et leur titre / date de révision sont des
-        // `custom_properties` du media, pas des colonnes.
+        // Procédure documentaire d'un client (legacy `t16_procedure`), éventuellement publiée au client.
+        // Les fichiers joints (legacy `t16_01_fichiers_joints`) passent par spatie/laravel-medialibrary
+        // (collection `fichiers-joints` de Procedure) : titre et date de révision sont des `custom_properties`.
         Schema::create('procedures', function (Blueprint $table): void {
             $table->id();
 
@@ -31,10 +25,8 @@ return new class extends Migration
             // legacy contrôlait la saisie (côté JS uniquement).
             $table->string('titre', 250)->default('');
 
-            // Chiffrement réversible (cast `encrypted`) : le legacy chiffrait déjà
-            // ce champ via encrypt()/decrypt(). Le bug du legacy (affichage sans
-            // déchiffrement dans `procedure_print_pop.php`) devient impossible par
-            // construction — le cast est l'unique point de lecture/écriture.
+            // Chiffrement réversible (cast `encrypted`), comme le legacy : le cast est l'unique point de
+            // lecture/écriture (le bug d'affichage de `procedure_print_pop.php` devient impossible).
             $table->text('description')->nullable();
 
             // Legacy enum('0','1') : publication de la fiche côté extranet client.
@@ -48,11 +40,9 @@ return new class extends Migration
             // Legacy `date_revision`, remise à jour à chaque modification.
             $table->date('date_revision')->nullable();
 
-            // Les colonnes legacy `id_intervenant_fk_createur` /
-            // `id_intervenant_fk_modificateur` (vers `t98_intervenant`) ne sont
-            // pas reprises : AuthorableTrait les remplace. Comme en Phase 2 pour
-            // `clients.intervenant_validateur_id`, le personnel AXN n'étant pas
-            // importé dans `users`, elles restent à NULL sur les lignes reprises.
+            // Les colonnes legacy `id_intervenant_fk_createur`/`_modificateur` (vers `t98_intervenant`) sont
+            // remplacées par AuthorableTrait ; elles restent à NULL sur les lignes reprises tant que le
+            // personnel AXN n'est pas importé dans `users`.
             $table->timestamps();
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');

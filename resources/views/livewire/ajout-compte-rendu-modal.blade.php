@@ -2,8 +2,8 @@
     Modale d'ajout d'un compte-rendu d'intervention, ouverte par l'événement
     `ouvrir-ajout-compte-rendu`. Coquille Alpine commune :
     components/modale-livewire.blade.php. Champs et libellés de l'ancien écran
-    d'ajout ; les listes sont des Virtual Select reliés à Livewire
-    (virtualSelect.lier, conteneurs wire:ignore).
+    d'ajout ; les listes sont des Tom Select reliés à Livewire
+    (components/liste-livewire.blade.php).
 --}}
 <x-modale-livewire id="ajout-compte-rendu" evenement="ouvrir-ajout-compte-rendu" icone="screwdriver-wrench"
     action="enregistrer" :titre="'Ajouter un compte-rendu — demande n° '.$demande->numero_ticket_client">

@@ -14,21 +14,10 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des demandes d'intervention du client connecté (portail self-service,
- * legacy `clt_tache.php` vu depuis un compte client).
- *
- * Même patron que App\Http\Listings\Clients\DemandesInterventionsListing (côté
- * AXN), à une différence près : le client n'est pas celui de la route, c'est
- * celui du garde `client` — il n'y a aucun paramètre `{client}` dans les URL du
- * portail, et donc aucune façon de demander les demandes d'un autre.
- *
- * Les deux listings restent distincts plutôt que mutualisés : celui-ci n'offre
- * pas les mêmes filtres (pas de recherche par n° de ticket, superflue quand le
- * n° est la première colonne d'une liste déjà courte) et n'a pas vocation à
- * suivre les évolutions du back-office.
- *
- * Tri par défaut : date de demande décroissante, comme côté AXN et comme le
- * legacy, qui affichait les demandes les plus récentes en tête.
+ * Listing des demandes d'intervention du client connecté (portail, legacy `clt_tache.php` côté client).
+ * Même patron que App\Http\Listings\Clients\DemandesInterventionsListing, mais le client vient du garde `client` (pas de `{client}` dans les URL).
+ * Listings distincts : pas de recherche par n° de ticket ici, et pas de suivi des évolutions du back-office.
+ * Tri par défaut : date de demande décroissante, comme côté AXN et legacy.
  */
 class DemandesInterventionsListing extends Listing
 {
@@ -63,8 +52,7 @@ class DemandesInterventionsListing extends Listing
     }
 
     /**
-     * Recherche simple : titre ou n° d'affaire, comme le filtre legacy « Titre »
-     * qui couvrait déjà ces deux colonnes d'un seul tenant.
+     * Recherche simple : titre ou n° d'affaire (le filtre legacy « Titre » couvrait les deux).
      */
     protected function applySimpleSearch(Builder $query, string $search): void
     {
@@ -76,18 +64,8 @@ class DemandesInterventionsListing extends Listing
     }
 
     /**
-     * Filtres cumulables repris du legacy : titre/n° d'affaire, description,
-     * contenu des comptes-rendus, plus l'état.
-     *
-     * Le filtre « en cours » du legacy (liste des demandes non terminées,
-     * opposée à la liste des demandes terminées) n'est PAS reproduit : il
-     * reposait sur une liste d'états codée en dur côté legacy, alors que la
-     * famille `etat_tache` est un référentiel librement éditable dans
-     * l'application cible (8 items aujourd'hui, dont « Terminé », « Annulé /
-     * Refusé », « Annulé interne » et « Traité (en attente validation) », sans
-     * `code` renseigné pour les reconnaître autrement que par leur libellé).
-     * Le filtre par état, exposé ici comme côté AXN, couvre le même besoin sans
-     * figer une interprétation du référentiel.
+     * Filtres cumulables du legacy : titre/n° d'affaire, description, contenu des comptes-rendus, plus l'état.
+     * Le filtre « en cours » du legacy n'est PAS reproduit : il reposait sur une liste d'états codée en dur, alors que `etat_tache` est un référentiel éditable sans `code` pour reconnaître « Terminé », « Annulé / Refusé », etc. Le filtre par état couvre le besoin.
      */
     protected function applyAdvancedSearch(Builder $query, array $search): void
     {

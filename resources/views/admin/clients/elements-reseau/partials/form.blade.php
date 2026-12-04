@@ -1,45 +1,43 @@
-<div class="card card-outline card-primary">
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="mb-3">
-                    <label for="libelle" class="form-label">Libellé de l’élément <x-required-field-marker /></label>
-                    <input type="text" name="libelle" id="libelle" maxlength="100"
-                        value="{{ old('libelle', $elementReseau->libelle) }}" class="form-control" required />
-                </div>
-            </div><!-- .col-* -->
-            <div class="col-md-3">
-                <div class="mb-3">
-                    <label for="adresse_ip" class="form-label">Adresse IP</label>
-                    {{-- Le legacy saisissait quatre octets séparés, recomposés à
-                         l'enregistrement : un champ unique le remplace ici. --}}
-                    <input type="text" name="adresse_ip" id="adresse_ip" maxlength="15" inputmode="numeric"
-                        placeholder="192.168.0.1"
-                        value="{{ old('adresse_ip', $elementReseau->adresse_ip) }}" class="form-control" />
-                </div>
-            </div><!-- .col-* -->
-        </div><!-- .row -->
+{{--
+    Corps de la modale de création / modification d'un élément réseau.
 
-        <div class="row">
-            <div class="col-md-8">
-                <div class="mb-3">
-                    <label for="caracteristiques" class="form-label">
-                        Caractéristiques <i class="fa-light fa-shield-halved text-body-secondary" title="Donnée chiffrée en base"></i>
-                    </label>
-                    <textarea name="caracteristiques" id="caracteristiques" rows="8" class="form-control">{{ old('caracteristiques', $elementReseau->caracteristiques) }}</textarea>
-                    <div class="form-text">Caractéristiques techniques, chiffrées en base de données.</div>
-                </div>
-            </div><!-- .col-* -->
-        </div><!-- .row -->
-    </div><!-- .card-body -->
-</div><!-- .card -->
-
-<div class="card mt-3">
-    <div class="card-body d-flex justify-content-between align-items-center">
-        <div class="btn-group me-auto" role="group">
-            <x-btn-save />
-            <x-btn-back-list :url="route('admin.clients.elements-reseau.list', array_merge(['client' => $client], session('clients-elements-reseau-qs', [])))" />
+    Une modale est rendue par ligne de la liste : les identifiants des champs sont
+    suffixés par $formKey pour rester uniques dans la page, et $useOld n'est vrai
+    que pour la modale qui a produit l'erreur de validation.
+--}}
+@php
+    $valeur = fn (string $champ) => $useOld ? old($champ, $elementReseau->{$champ}) : $elementReseau->{$champ};
+@endphp
+<div class="row">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <label for="libelle_{{ $formKey }}" class="form-label">Libellé de l’élément <x-required-field-marker /></label>
+            <input type="text" name="libelle" id="libelle_{{ $formKey }}" maxlength="100"
+                value="{{ $valeur('libelle') }}" class="form-control @if ($useOld) @error('libelle') is-invalid @enderror @endif" required />
+            @if ($useOld) @error('libelle') <div class="invalid-feedback">{{ $message }}</div> @enderror @endif
         </div>
-        <div class="text-body-secondary">{!! trans('misc.info_required_fields') !!} <x-required-field-marker /></div>
-    </div><!-- .card-body -->
-</div><!-- .card -->
+    </div><!-- .col-* -->
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label for="adresse_ip_{{ $formKey }}" class="form-label">Adresse IP</label>
+            {{-- Le legacy saisissait quatre octets séparés, recomposés à
+                 l'enregistrement : un champ unique le remplace ici. --}}
+            <input type="text" name="adresse_ip" id="adresse_ip_{{ $formKey }}" maxlength="15" inputmode="numeric"
+                placeholder="192.168.0.1"
+                value="{{ $valeur('adresse_ip') }}" class="form-control @if ($useOld) @error('adresse_ip') is-invalid @enderror @endif" />
+            @if ($useOld) @error('adresse_ip') <div class="invalid-feedback">{{ $message }}</div> @enderror @endif
+        </div>
+    </div><!-- .col-* -->
+</div><!-- .row -->
+
+<div class="mb-3">
+    <label for="caracteristiques_{{ $formKey }}" class="form-label">
+        Caractéristiques <i class="fa-light fa-shield-halved text-body-secondary" title="Donnée chiffrée en base"></i>
+    </label>
+    <textarea name="caracteristiques" id="caracteristiques_{{ $formKey }}" rows="6"
+        class="form-control @if ($useOld) @error('caracteristiques') is-invalid @enderror @endif">{{ $valeur('caracteristiques') }}</textarea>
+    @if ($useOld) @error('caracteristiques') <div class="invalid-feedback">{{ $message }}</div> @enderror @endif
+    <div class="form-text">Caractéristiques techniques, chiffrées en base de données.</div>
+</div>
+
+<div class="text-body-secondary small">{!! trans('misc.info_required_fields') !!} <x-required-field-marker /></div>

@@ -14,19 +14,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * Export tableur des temps d'intervention, tous clients confondus (legacy
  * `export_temps_csv.php`).
  *
- * Contrôleur invocable : l'export n'a aucun critère, il n'y a donc ni écran de
- * paramétrage ni seconde action — le bouton de la liste des clients suffit.
- *
- * Écran transverse : il ne dépend d'aucun client, d'où une route hors du préfixe
- * `{client}`, contrairement à l'export des heures d'un client.
- *
- * Permission : `manage clients`, portée par le groupe de routes. Le legacy
- * réservait cette page au profil « ADM », c'est-à-dire à l'ensemble des
- * intervenants AXN sans distinction — il n'existe pas dans le legacy de niveau
- * intermédiaire entre « intervenant » et « super-administrateur » sur lequel
- * s'appuyer, et le projet Laravel ne définit rien de tel non plus (seul
- * `is_super_admin()` existe, réservé aux outils techniques). Restreindre
- * davantage serait un durcissement inventé, pas une reprise.
+ * Contrôleur invocable sans critère, transverse (route hors du préfixe `{client}`).
+ * Permission `manage clients`. Le legacy réservait la page au profil « ADM » (tous les
+ * intervenants AXN) : aucun niveau intermédiaire n'existe, restreindre davantage
+ * serait inventé.
  */
 class ExportTempsInterventionsController
 {

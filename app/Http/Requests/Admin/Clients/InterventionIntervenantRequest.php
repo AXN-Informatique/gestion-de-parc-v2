@@ -11,19 +11,8 @@ use Illuminate\Validation\Rule;
  * Validation d'une ligne de temps par intervenant (legacy `clt_tache.php`,
  * bloc « intervenants », `t97_intervenant_tache`).
  *
- * Le legacy ne contrôlait que le format des heures/minutes (numérique ou « - »
- * pour une régularisation, minutes ≤ 59) côté JavaScript. Les valeurs
- * négatives sont réelles en données (régularisations) et volontairement
- * acceptées ici : aucune borne basse n'est posée sur les deux durées,
- * contrairement au temps de trajet de l'intervention (InterventionRequest),
- * qui n'en a jamais côté legacy.
- *
- * Requête partagée entre `store()` (ajout d'une ligne) et `update()` (édition
- * d'une ligne déjà rattachée à un intervenant précis, cf. le paramètre de
- * route) : `intervenant_id` n'est donc obligatoire qu'à l'ajout — régression
- * du 2026-09-23, le formulaire de mise à jour d'une ligne ne l'a jamais posté
- * et échouait silencieusement la validation (« le champ intervenant est
- * obligatoire ») quoi que l'utilisateur saisisse.
+ * Le legacy ne contrôlait que le format heures/minutes (numérique ou « - » pour une régularisation, minutes ≤ 59). Les valeurs négatives sont réelles (régularisations) : aucune borne basse, contrairement au temps de trajet (InterventionRequest).
+ * Partagée par `store()` et `update()` : `intervenant_id` n'est obligatoire qu'à l'ajout (le formulaire de mise à jour ne le poste pas).
  */
 class InterventionIntervenantRequest extends FormRequest
 {

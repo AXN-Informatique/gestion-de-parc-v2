@@ -26,13 +26,11 @@
             @forelse ($elementsReseau as $elementReseau)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.elements-reseau.edit', [$client, $elementReseau]) !!}" class="table-title listing-card__name" title="{{ $elementReseau->libelle }}">
-                            {!! highlight_search($elementReseau->libelle, $search, 'libelle') !!}
-                        </a>
+                        <span class="listing-card__name" title="{{ $elementReseau->libelle }}">{!! highlight_search($elementReseau->libelle, $search, 'libelle') !!}</span>
                     </td>
                     {{-- Donnée chiffrée : comme le legacy, qui la masquait par
                          défaut derrière un bouton « Afficher les données de la
-                         liste », elle n'est lisible que sur la fiche. --}}
+                         liste », elle n'est lisible dans la modale de modification. --}}
                     <td>
                         @if (filled($elementReseau->caracteristiques))
                             <i class="fa-light fa-shield-halved text-body-secondary" title="Caractéristiques renseignées (chiffrées)"></i>
@@ -42,9 +40,10 @@
                     <td>{!! highlight_search($elementReseau->adresse_ip, $search, 'adresse_ip') !!}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.elements-reseau.edit', [$client, $elementReseau])"
-                                :title="'Modifier '.e($elementReseau->libelle)" />
+                            <x-btn-edit :hide-text="true"
+                                :title="'Modifier '.e($elementReseau->libelle)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clients-elements-reseau-modal-edit-{{ $elementReseau->id }}" />
                             <x-btn-archive
                                 :url="route('admin.clients.elements-reseau.archive', [$client, $elementReseau])"
                                 :form-id="'element-reseau-'.$elementReseau->id"

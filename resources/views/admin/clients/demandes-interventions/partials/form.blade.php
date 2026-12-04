@@ -1,7 +1,5 @@
 @php
-    // Type d'élément actuellement sélectionné : valeur repostée en priorité,
-    // sinon celle de la demande. Chaîne vide = « parc général » (aucun élément),
-    // ce qui est le cas majoritaire côté legacy.
+    // Type d'élément sélectionné : valeur repostée en priorité, sinon celle de la demande. Chaîne vide = « parc général » (cas majoritaire du legacy).
     $typeSelectionne = old('elementable_type', $demande->elementable_type) ?? '';
 @endphp
 
@@ -48,7 +46,7 @@
                             <label for="objet" class="form-label">Niveau du problème</label>
                             <select name="objet" id="objet" class="form-select">
                                 <option value="">—</option>
-                                @foreach (['Mineur', 'Majeur', 'Bloquant', 'Préventif'] as $niveau)
+                                @foreach (\App\Services\DemandesInterventions\ListesDemandeIntervention::NIVEAUX as $niveau)
                                     <option value="{{ $niveau }}" @selected(old('objet', $demande->objet) === $niveau)>
                                         {{ $niveau }}
                                     </option>
@@ -99,11 +97,8 @@
                         <div class="mb-3">
                             <label class="form-label">Élément</label>
 
-                            {{-- Un select par type, dont un seul est actif à la fois : les
-                                 selects masqués sont `disabled`, donc non soumis. C'est la
-                                 traduction directe des boutons radio du legacy
-                                 (`type_materiel_1..4`), qui activaient/désactivaient les
-                                 quatre listes déroulantes de la même façon. --}}
+                            {{-- Un select par type, un seul actif : les selects masqués sont `disabled`, donc non soumis
+                                 (équivalent des radios legacy `type_materiel_1..4`). --}}
                             @foreach ($elements as $type => $element)
                                 <select name="elementable_id"
                                     data-element-select="{{ $type }}"
@@ -249,12 +244,9 @@
 
 @push('scripts')
     <script>
-        // Bascule des listes d'éléments selon le type de matériel choisi.
-        // JavaScript natif : le projet proscrit jQuery et Select2 dans les
-        // nouvelles vues. La liste masquée est aussi désactivée, pour qu'elle
-        // ne soit pas soumise — un seul `elementable_id` part avec le formulaire.
-        // Les listes sont des Virtual Select (setup/virtual-select.js) : leur
-        // API disable()/enable()/reset() remplace celle du <select> natif.
+        // Bascule des listes d'éléments selon le type de matériel (JS natif : pas de jQuery/Select2 dans les nouvelles vues).
+        // La liste masquée est aussi désactivée : un seul `elementable_id` part avec le formulaire.
+        // Listes = Tom Select (setup/tom-select.js) : instance sur select.tomselect, classes sur son habillage.
         document.addEventListener('DOMContentLoaded', function () {
             const typeSelect = document.querySelector('[data-element-type-select]');
 
@@ -271,16 +263,16 @@
                 elementSelects.forEach(function (select) {
                     const actif = select.dataset.elementSelect === type;
 
-                    if (typeof select.disable === 'function') {
-                        actif ? select.enable() : select.disable();
+                    if (select.tomselect) {
+                        actif ? select.tomselect.enable() : select.tomselect.disable();
                     } else {
                         select.disabled = !actif;
                     }
 
-                    select.classList.toggle('d-none', !actif);
+                    window.tomSelect.basculerClasse(select, 'd-none', !actif);
 
                     if (!actif) {
-                        typeof select.reset === 'function' ? select.reset() : (select.value = '');
+                        select.tomselect ? select.tomselect.setValue('', true) : (select.value = '');
                     }
                 });
 

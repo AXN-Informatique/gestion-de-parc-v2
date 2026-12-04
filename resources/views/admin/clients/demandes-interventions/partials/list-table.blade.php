@@ -55,9 +55,17 @@
                 <tr>
                     <td>{{ $demande->numero_ticket_client ?: '—' }}</td>
                     <td>
-                        <a href="{!! route('admin.clients.demandes-interventions.edit', [$client, $demande]) !!}" class="table-title">
-                            {!! $demande->titre ? highlight_search($demande->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
-                        </a>
+                        {{-- Une demande archivée n'est pas modifiable (la route
+                             d'édition ne résout pas la corbeille) : pas de lien. --}}
+                        @if ($demande->trashed())
+                            <span class="table-title">
+                                {!! $demande->titre ? highlight_search($demande->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
+                            </span>
+                        @else
+                            <a href="{{ route('admin.clients.demandes-interventions.edit', [$client, $demande]) }}" class="table-title">
+                                {!! $demande->titre ? highlight_search($demande->titre, $search, 'titre') : '<em>Sans titre</em>' !!}
+                            </a>
+                        @endif
                         @if ($demande->numero_affaire)
                             <div class="text-body-secondary small">Affaire {{ $demande->numero_affaire }}</div>
                         @endif
@@ -85,15 +93,29 @@
                     <td class="text-nowrap table-figure">{{ duree_heures_minutes($demande->duree_totale_minutes) }}</td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.demandes-interventions.edit', [$client, $demande])"
-                                title="Modifier cette demande" />
+                            @if ($demande->trashed())
+                                <x-btn-restore
+                                    :url="route('admin.clients.demandes-interventions.restore', [$client, $demande])"
+                                    :form-id="'demande-'.$demande->id"
+                                    title="Restaurer cette demande" />
+                            @else
+                                <x-btn-edit
+                                    :url="route('admin.clients.demandes-interventions.edit', [$client, $demande])"
+                                    title="Modifier cette demande" />
+                                <x-btn-archive
+                                    :url="route('admin.clients.demandes-interventions.archive', [$client, $demande])"
+                                    :form-id="'demande-'.$demande->id"
+                                    title="Archiver cette demande"
+                                    confirm="Archiver cette demande d’intervention ? Elle quittera les listes, ses comptes-rendus sont conservés." />
+                            @endif
                         </div>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center text-body-secondary">Aucune demande d’intervention.</td>
+                    <td colspan="9" class="text-center text-body-secondary">
+                        {{ request()->routeIs('*.archives') ? 'Aucune demande d’intervention archivée.' : 'Aucune demande d’intervention.' }}
+                    </td>
                 </tr>
             @endforelse
         </tbody>

@@ -10,11 +10,10 @@ use Illuminate\Support\Facades\Schema;
  * Éclatement de la table générique `listes` (legacy `t00_liste`) en une table par
  * paramètre (voir App\Enums\TypeParametreSimple).
  *
- * Aucune donnée n'est recopiée : les identifiants repartent de 1 dans chaque
- * table, et c'est la reprise complète des données legacy (`referentiel:import
- * --fresh` puis les imports suivants) qui remplit ces tables et rattache les
- * fiches via `legacy_id`. Les clés étrangères sont donc posées sans contrôle des
- * lignes déjà présentes, appelées à être remplacées par cette reprise.
+ * Aucune donnée recopiée : les id repartent de 1 par table, la reprise complète du legacy
+ * (`referentiel:import --fresh` puis les imports suivants) remplit les tables et rattache les
+ * fiches via `legacy_id`. Les clés étrangères sont posées sans contrôler les lignes présentes,
+ * appelées à être remplacées.
  */
 return new class extends Migration
 {

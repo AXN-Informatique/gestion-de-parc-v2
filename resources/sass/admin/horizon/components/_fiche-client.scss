@@ -1,8 +1,6 @@
 //==============================================================================
-// Fiche client (édition) : sommaire vertical à onglets, panneau central, colonne
-// de contexte et tiroir d'édition. Racine .fiche-contexte ; le tiroir (.fv-drawer)
-// est hors de la grille. Les composants partagés (avatar, statut, carte de section,
-// icône de domaine) vivent dans _cards et _status.
+// Fiche client (édition) : sommaire vertical à onglets, panneau central, colonne de contexte et tiroir d'édition.
+// Racine .fiche-contexte ; le tiroir (.fv-drawer) est hors de la grille. Composants partagés dans _cards et _status.
 //------------------------------------------------------------------------------
 
 // Le texte de l'identité peut rétrécir et couper la raison sociale longue
@@ -177,6 +175,42 @@
     }
 }
 
+// Valeur secrète d'une liste (mot de passe extranet) : texte comme ses voisines,
+// suivi de deux actions discrètes (afficher, copier) sans cadre au repos.
+.fiche-contexte .fv-secret {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .125rem;
+
+    &__value {
+        margin-right: .375rem;
+        font-family: var(--#{$prefix}font-monospace);
+        letter-spacing: .02em;
+    }
+
+    .btn {
+        --#{$prefix}btn-padding-y: .1875rem;
+        --#{$prefix}btn-padding-x: .4375rem;
+        --#{$prefix}btn-color: var(--#{$prefix}secondary-color);
+        --#{$prefix}btn-bg: transparent;
+        --#{$prefix}btn-border-color: transparent;
+        --#{$prefix}btn-hover-color: var(--#{$prefix}emphasis-color);
+        --#{$prefix}btn-hover-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}btn-hover-border-color: transparent;
+        --#{$prefix}btn-active-color: var(--#{$prefix}emphasis-color);
+        --#{$prefix}btn-active-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}btn-active-border-color: transparent;
+        --#{$prefix}btn-box-shadow: none;
+        line-height: 1;
+
+        &[aria-pressed="true"] {
+            color: var(--#{$prefix}emphasis-color);
+            background-color: var(--#{$prefix}tertiary-bg);
+        }
+    }
+}
+
 .fiche-contexte .fv-stack {
     display: grid;
     gap: .75rem;
@@ -344,4 +378,564 @@
     background-color: var(--hz-surface);
     border: 1px solid var(--hz-border);
     border-radius: var(--hz-radius-lg);
+}
+
+//==============================================================================
+// Aperçu des dernières demandes d'intervention (onglet Support) : accordéon à lignes compactes, détail en 3 zones.
+// Container query : la mise en page suit la largeur de la carte, pas celle de la fenêtre.
+//------------------------------------------------------------------------------
+
+.apercu-di {
+    width: 100%;
+    padding-top: .25rem;
+    container-type: inline-size;
+}
+
+.apercu-di__synthese {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem 1.25rem;
+    margin: 0 0 .625rem;
+    font-size: .8125rem;
+    color: var(--bs-secondary-color);
+
+    strong {
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-emphasis-color);
+    }
+}
+
+.apercu-di__aide {
+    margin-left: auto;
+
+    kbd {
+        padding: .15rem .3rem;
+        font-size: .6875rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--bs-emphasis-color);
+        background: var(--bs-tertiary-bg);
+        border: 1px solid var(--bs-border-color);
+        border-bottom-width: 2px;
+        border-radius: .25rem;
+    }
+
+    @media (pointer: coarse) {
+        display: none;
+    }
+}
+
+.apercu-di__pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-top: .625rem;
+    font-size: .8125rem;
+
+    span {
+        color: var(--bs-secondary-color);
+    }
+}
+
+.di-list {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+}
+
+.di + .di {
+    border-top: 1px solid var(--bs-border-color);
+}
+
+// Séparation nette entre demandes ouvertes et closes
+.di--first-closed {
+    border-top-color: var(--bs-border-color-translucent) !important;
+    box-shadow: inset 0 1px 0 var(--bs-border-color);
+}
+
+.di__row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 13.25rem 5.5rem 1rem;
+    gap: .25rem .875rem;
+    align-items: center;
+    width: 100%;
+    padding: .6875rem 1rem;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    transition: background-color .15s;
+
+    &:hover {
+        background: var(--bs-tertiary-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid rgba(var(--bs-primary-rgb), .55);
+        outline-offset: -2px;
+        border-radius: .75rem;
+    }
+}
+
+// Icône du type de matériel
+.di__type {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: .9375rem;
+    color: var(--bs-secondary-color);
+    background: var(--bs-secondary-bg);
+    border-radius: .5rem;
+    place-items: center;
+}
+
+.di__type--aucun {
+    font-size: .8125rem;
+    background: transparent;
+    border: 1px dashed var(--bs-border-color);
+}
+
+.di__main {
+    min-width: 0;
+}
+
+.di__titre,
+.di__meta {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.di__titre {
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+}
+
+.di__meta {
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+}
+
+// Âge et urgence (ambre dès 7 j, rouge dès 10 j sur une demande ouverte)
+.di__age {
+    display: inline-flex;
+    gap: .35rem;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+
+    i {
+        font-size: .75rem;
+    }
+}
+
+.di__age--amber {
+    font-weight: 600;
+    color: var(--bs-warning-text-emphasis);
+}
+
+.di__age--red {
+    font-weight: 700;
+    color: var(--bs-danger-text-emphasis);
+}
+
+.di__chevron {
+    justify-self: end;
+    font-size: .75rem;
+    color: var(--bs-secondary-color);
+    transition: transform .25s cubic-bezier(.16, 1, .3, 1);
+}
+
+// Demandes closes : nettement atténuées
+.di--closed {
+    .di__titre {
+        font-weight: 500;
+        color: var(--bs-secondary-color);
+    }
+
+    .di__type {
+        background: transparent;
+        border: 1px solid var(--bs-border-color);
+    }
+}
+
+.di.is-open {
+    background: var(--bs-tertiary-bg);
+
+    .di__row:hover {
+        background: transparent;
+    }
+
+    .di__chevron {
+        color: var(--bs-emphasis-color);
+        transform: rotate(180deg);
+    }
+
+    .di__titre {
+        white-space: normal;
+    }
+}
+
+// Dépliage : grid-template-rows 0fr → 1fr
+.di__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s cubic-bezier(.16, 1, .3, 1);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.di.is-open .di__panel {
+    grid-template-rows: 1fr;
+}
+
+.di__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+// Panneau : 3 zones titrées, alignées sur la colonne du titre
+.di__body {
+    display: flex;
+    flex-direction: column;
+    padding: .25rem 1rem 1.125rem 4.125rem;
+}
+
+.di-zone + .di-zone {
+    padding-top: 1rem;
+    margin-top: 1.125rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.di-zone__h {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+    margin: 0 0 .625rem;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+
+    i {
+        width: 1rem;
+        font-size: .8125rem;
+        color: var(--bs-secondary-color);
+        text-align: center;
+    }
+
+    small {
+        font-size: .8125rem;
+        font-weight: 400;
+        color: var(--bs-secondary-color);
+    }
+}
+
+.di__desc {
+    max-width: 72ch;
+    margin: 0 0 .875rem;
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.di-ctx {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr .9fr;
+    gap: .75rem 1.25rem;
+    margin: 0;
+
+    > div {
+        min-width: 0;
+    }
+
+    dt {
+        margin-bottom: .125rem;
+        font-size: .75rem;
+        font-weight: 500;
+        color: var(--bs-secondary-color);
+    }
+
+    dd {
+        margin: 0;
+        font-size: .8125rem;
+        line-height: 1.4;
+        overflow-wrap: break-word;
+    }
+
+    .sub {
+        display: block;
+        color: var(--bs-secondary-color);
+    }
+}
+
+.di-cr-list {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.di-cr {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    gap: .125rem .875rem;
+    padding: .5rem 0;
+    font-size: .8125rem;
+
+    + .di-cr {
+        border-top: 1px dashed var(--bs-border-color);
+    }
+
+    &:first-child {
+        padding-top: 0;
+    }
+}
+
+.di-cr__date {
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+}
+
+.di-cr__qui {
+    font-weight: 500;
+}
+
+.di-cr__sujet {
+    display: inline-block;
+    padding: 0 .45rem;
+    margin-right: .4rem;
+    font-size: .6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--bs-secondary-color);
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+}
+
+.di-cr__duree {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.di-cr__texte {
+    display: -webkit-box;
+    max-width: 80ch;
+    overflow: hidden;
+    line-height: 1.45;
+    color: var(--bs-secondary-color);
+    grid-column: 2 / 4;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.di-cr-vide {
+    margin: 0;
+    font-size: .8125rem;
+    color: var(--bs-secondary-color);
+}
+
+.di-cr-plus {
+    display: inline-block;
+    margin-top: .375rem;
+    font-size: .8125rem;
+}
+
+.di-suivi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: flex-end;
+}
+
+.di-suivi__faits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 2rem;
+    margin: 0;
+
+    dt {
+        margin-bottom: .125rem;
+        font-size: .75rem;
+        font-weight: 500;
+        color: var(--bs-secondary-color);
+    }
+
+    dd {
+        margin: 0;
+        font-size: .875rem;
+    }
+
+    .is-total {
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-emphasis-color);
+    }
+}
+
+.di-valid {
+    display: inline-flex;
+    gap: .35rem;
+    align-items: center;
+    font-weight: 600;
+}
+
+.di-valid--ok {
+    color: var(--bs-success);
+}
+
+.di-valid--refus {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.di-valid--aucune {
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+.di__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    margin-left: auto;
+
+    .btn {
+        --bs-btn-padding-y: .375rem;
+        --bs-btn-padding-x: .875rem;
+        --bs-btn-font-size: .8125rem;
+        --bs-btn-font-weight: 600;
+        border-radius: .5rem;
+    }
+}
+
+.di__note {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    flex-basis: 100%;
+    padding: .5rem .75rem;
+    margin: 0;
+    font-size: .8125rem;
+    color: var(--bs-warning-text-emphasis);
+    background: var(--bs-warning-bg-subtle);
+    border: 1px solid var(--bs-warning-border-subtle);
+    border-radius: .5rem;
+}
+
+// Conteneur étroit (mobile ou carte rétrécie)
+@container (max-width: 600px) {
+    .di__row {
+        grid-template-columns: 2rem minmax(0, 1fr) 1rem;
+        grid-template-areas: "type main chev" "type etat chev";
+        gap: .5rem .75rem;
+        align-items: start;
+        padding: .75rem .875rem;
+    }
+
+    .di__type {
+        width: 2rem;
+        height: 2rem;
+        grid-area: type;
+    }
+
+    .di__main {
+        grid-area: main;
+    }
+
+    .di__titre {
+        display: -webkit-box;
+        white-space: normal;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .di__etat-age {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem .75rem;
+        align-items: center;
+        grid-area: etat;
+    }
+
+    .etat {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .etat__long {
+        display: none;
+    }
+
+    .etat__mini {
+        display: inline;
+    }
+
+    .di__chevron {
+        padding-top: .375rem;
+        grid-area: chev;
+    }
+
+    .apercu-di__aide {
+        display: none;
+    }
+
+    .di__body {
+        padding: 0 .875rem 1rem;
+    }
+
+    .di-ctx {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .di-suivi__faits {
+        gap: .75rem 1.5rem;
+    }
+
+    .di__actions {
+        width: 100%;
+        margin-left: 0;
+
+        .btn {
+            --bs-btn-padding-y: .5625rem;
+            flex: 1 1 auto;
+        }
+    }
+
+    .di-cr {
+        grid-template-columns: 3rem minmax(0, 1fr) auto;
+        column-gap: .625rem;
+    }
+}
+
+@container (min-width: 601px) {
+    .di__etat-age {
+        display: contents;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .di__panel,
+    .di__chevron,
+    .di__row {
+        transition: none;
+    }
 }

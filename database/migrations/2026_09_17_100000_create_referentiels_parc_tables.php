@@ -9,12 +9,9 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Référentiels globaux de la gestion de parc, communs à tous les clients.
  *
- * Archivage : les tables éditables portent `deleted_at` (« soft delete »),
- * conformément au pattern « archivable » du générateur de CRUD AXN, qui documente
- * `archivable` comme l'alternative à `activatable`. Il remplace l'indicateur
- * `actif` 0/1 du legacy ; les commandes d'import dérivent la date d'archivage des
- * lignes inactives de leur `updated_at` (seule approximation disponible, le
- * legacy ne datant pas la désactivation).
+ * Archivage : les tables éditables portent `deleted_at` (« soft delete »), pattern « archivable »
+ * du générateur de CRUD AXN. Il remplace l'indicateur `actif` 0/1 du legacy ; l'import dérive la
+ * date d'archivage de `updated_at` des lignes inactives (le legacy ne datait pas la désactivation).
  */
 return new class extends Migration
 {

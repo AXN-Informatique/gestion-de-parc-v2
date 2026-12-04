@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exports;
 
+use App\Exports\Concerns\FormateLeTableur;
 use App\Exports\Concerns\NeutraliseLesFormules;
 use App\Models\Poste;
 use Carbon\CarbonImmutable;
@@ -12,59 +13,43 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomChunkSize;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
+use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\DefaultValueBinder;
 
 /**
- * Export tableur de l'intégralité des postes, tous clients confondus (legacy
- * `export_postes_csv.php`, qui produisait une table HTML servie en
- * `application/vnd.ms-excel`).
+ * Export tableur de tous les postes, tous clients confondus (legacy `export_postes_csv.php`).
  *
- * Reporting interne AXN : ancienneté du parc, compatibilité Windows 11 et
- * contrats de maintenance en cours du client sur une même ligne. Aucun critère,
- * comme le legacy — l'export porte sur tout le parc, postes archivés compris.
+ * Reporting interne AXN : ancienneté du parc, compatibilité Windows 11 et contrats de maintenance
+ * en cours du client. Aucun critère, postes archivés compris.
  *
- * Écarts assumés par rapport au legacy :
- *
- *  - La vue SQL `v90_client_contrats_en_cours` n'est pas reprise : aucune vue
- *    n'existe dans ce projet. Son agrégat (numéros et intitulés concaténés,
- *    `MIN(date_debut)`, `MAX(date_fin)` des contrats dont la date du jour tombe
- *    dans la période) est recalculé ici en PHP sur la relation
- *    `Client::contratsMaintenance()` filtrée à la date du jour.
- *  - `poste_actif` / `client.actif` ont disparu avec le chantier d'archivage :
- *    « ACTIF » / « CLIENT ACTIF » se lisent désormais sur `deleted_at`.
- *  - La parade legacy contre l'interprétation d'une raison sociale commençant
- *    par « = » (apostrophe préfixée en SQL) est remplacée par
- *    `NeutraliseLesFormules`, qui couvre toutes les colonnes et pas seulement
- *    celle-là.
- *  - Le libellé « COMPATIBLE W11* » perd son astérisque : elle renvoyait à une
- *    note de bas de page qui n'existait nulle part.
- *  - Deux en-têtes suivent l'unité réellement stockée et non le libellé legacy :
- *    la mémoire est en Mo (`capacite_memoire_mo`, le legacy affichait
- *    « Mémoire en Go » sur une colonne qui ne l'était pas) et la garantie en
+ * Écarts avec le legacy :
+ *  - la vue `v90_client_contrats_en_cours` est recalculée en PHP sur `Client::contratsMaintenance()`
+ *    filtrée à la date du jour ;
+ *  - `poste_actif` / `client.actif` se lisent sur `deleted_at` ;
+ *  - `NeutraliseLesFormules` remplace l'apostrophe préfixée contre les raisons sociales en « = » ;
+ *  - « COMPATIBLE W11* » perd son astérisque (note de bas de page inexistante) ;
+ *  - les en-têtes suivent l'unité stockée : mémoire en Mo (`capacite_memoire_mo`), garantie en
  *    mois (`duree_garantie_mois`).
  *
- * Les relations sont chargées avec leurs enregistrements archivés
- * (`withTrashed()`) : un site, un service, un modèle ou un processeur archivé
- * après coup ne doit pas vider la cellule d'un poste qui le porte toujours
- * (RT-4d, même règle que la fiche poste).
+ * Les relations sont chargées avec `withTrashed()` : un élément archivé ne vide pas la cellule
+ * (RT-4d, comme la fiche poste).
  *
- * Pas de ShouldAutoSize, comme TempsInterventionsExport : le calcul de largeur
- * relit chaque cellule du fichier, hors de portée sur la volumétrie de cet
- * export (près de 7 000 postes sur les données reprises).
+ * Pas de ShouldAutoSize (le calcul de largeur est hors de portée pour près de 7 000 postes).
  */
-class PostesTransversalExport extends DefaultValueBinder implements FromQuery, WithCustomChunkSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison
+class PostesTransversalExport extends DefaultValueBinder implements FromQuery, WithColumnFormatting, WithCustomChunkSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison, WithStyles
 {
+    use FormateLeTableur;
     use NeutraliseLesFormules;
 
     /**
-     * Tranches de 5 000 lignes plutôt que les 1 000 par défaut : chaque tranche
-     * rejoue la requête triée avec un OFFSET, d'où un coût fixe par tranche qui
-     * dominait la durée de l'export (≈ 0,45 s × 58 tranches sur les temps).
+     * Tranches de 5 000 lignes plutôt que 1 000 : chaque tranche rejoue la requête triée avec un
+     * OFFSET, coût fixe qui dominait la durée de l'export.
      */
     public function chunkSize(): int
     {
@@ -76,18 +61,13 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
     private const int JOURS_PAR_AN = 365;
 
     /**
-     * La date d'observation est injectable pour que l'ancienneté et la sélection
-     * des contrats en cours restent déterministes en test.
+     * Date d'observation injectable pour garder l'ancienneté et les contrats en cours déterministes en test.
      */
     public function __construct(private readonly ?CarbonImmutable $aujourdhui = null) {}
 
     /**
-     * Tous les postes, archivés compris, triés comme le legacy : raison sociale
-     * du client, puis postes actifs avant postes archivés, puis date d'achat.
-     *
-     * L'export est parcouru par tranches (LIMIT/OFFSET) : un tri secondaire sur
-     * la clé primaire est indispensable, faute de quoi des lignes à tri identique
-     * pourraient être dupliquées ou omises entre deux tranches.
+     * Tous les postes, archivés compris, triés comme le legacy : raison sociale du client, postes
+     * actifs avant archivés, date d'achat. Tri secondaire sur la clé primaire (parcours par tranches).
      */
     public function query(): QueryBuilder|Builder|Relation
     {
@@ -101,8 +81,8 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
             ->with([
                 'client' => $avecArchives,
                 'client.contratsMaintenance' => fn ($query) => $query
-                    ->whereDate('date_debut', '<=', $aujourdhui)
-                    ->whereDate('date_fin', '>=', $aujourdhui)
+                    ->where('date_debut', '<=', $aujourdhui->toDateString())
+                    ->where('date_fin', '>=', $aujourdhui->toDateString())
                     ->orderBy('date_debut')
                     ->orderBy('date_fin')
                     ->orderBy('id'),
@@ -119,6 +99,25 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
             ->orderByRaw('postes.deleted_at is null desc')
             ->orderBy('postes.date_achat')
             ->orderBy('postes.id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function columnFormats(): array
+    {
+        return [
+            'A:A' => '0',
+            'B:B' => '0',
+            'G:G' => self::FORMAT_DATE,
+            'H:H' => self::FORMAT_DATE,
+            'P:P' => self::FORMAT_DATE,
+            'Q:Q' => self::FORMAT_ENTIER,
+            'R:R' => self::FORMAT_DECIMAL,
+            'S:S' => self::FORMAT_DECIMAL,
+            'Y:Y' => self::FORMAT_ENTIER,
+            'AF:AF' => self::FORMAT_ENTIER,
+        ];
     }
 
     /**
@@ -179,8 +178,8 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
             $client?->deleted_at === null ? 'CLIENT ACTIF' : 'CLIENT INACTIF',
             $this->concatene($contrats->pluck('numero_contrat')),
             $this->concatene($contrats->pluck('intitule')),
-            $contrats->sortBy('date_debut')->first()?->date_debut?->format('d/m/Y'),
-            $contrats->sortByDesc('date_fin')->first()?->date_fin?->format('d/m/Y'),
+            $this->dateExcel($contrats->sortBy('date_debut')->first()?->date_debut),
+            $this->dateExcel($contrats->sortByDesc('date_fin')->first()?->date_fin),
             $client?->raison_sociale,
             $client?->code_prospect,
             $client?->adresse,
@@ -188,10 +187,10 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
             $client?->ville,
             $client?->email,
             $row->nom,
-            $row->date_achat?->format('d/m/Y'),
+            $this->dateExcel($row->date_achat),
             $jours,
-            $this->nombreFrancais($jours === null ? null : $jours / (self::JOURS_PAR_AN / 12)),
-            $this->nombreFrancais($jours === null ? null : $jours / self::JOURS_PAR_AN),
+            $jours === null ? null : round($jours / (self::JOURS_PAR_AN / 12), 2),
+            $jours === null ? null : round($jours / self::JOURS_PAR_AN, 2),
             $row->modelePoste?->marque?->libelle,
             $row->modelePoste?->typePoste?->libelle,
             $row->os?->libelle,
@@ -214,11 +213,8 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
     }
 
     /**
-     * Ancienneté du poste en jours entiers (legacy
-     * `TO_DAYS(CURDATE()) - TO_DAYS(date_achat)`).
-     *
-     * Vide, et surtout pas 0, quand la date d'achat n'est pas renseignée : une
-     * fiche incomplète est un état normal du parc, ce n'est pas un poste neuf.
+     * Ancienneté du poste en jours entiers (legacy `TO_DAYS(CURDATE()) - TO_DAYS(date_achat)`).
+     * Vide, pas 0, sans date d'achat : une fiche incomplète n'est pas un poste neuf.
      */
     private function ancienneteEnJours(Poste $poste): ?int
     {
@@ -230,22 +226,8 @@ class PostesTransversalExport extends DefaultValueBinder implements FromQuery, W
     }
 
     /**
-     * Nombre à 2 décimales avec la virgule décimale française, comme le
-     * `REPLACE(FORMAT(...), '.', ',')` du legacy — sans séparateur de milliers,
-     * qui rendrait la valeur illisible par le tableur.
-     */
-    private function nombreFrancais(?float $valeur): ?string
-    {
-        return $valeur === null ? null : number_format($valeur, 2, ',', '');
-    }
-
-    /**
-     * Compatibilité Windows 11 du processeur du poste.
-     *
-     * Trois cas, comme le legacy : compatible, non compatible, ou vide. Le vide
-     * ne vient plus d'un `compatible_windows_11` à NULL (la colonne est
-     * désormais NOT NULL avec défaut `false`) mais d'un poste sans processeur
-     * renseigné — même signification : on ne peut pas se prononcer.
+     * Compatibilité Windows 11 du processeur : compatible, non compatible, ou vide quand le
+     * poste n'a pas de processeur renseigné (on ne peut pas se prononcer).
      */
     private function compatibiliteWindows11(Poste $poste): ?string
     {

@@ -11,33 +11,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 /**
- * Validation d'une demande d'intervention saisie depuis le portail client.
- *
- * Sous-ensemble strict de App\Http\Requests\Admin\Clients\DemandeInterventionRequest :
- * les champs pilotés par AXN ou par le workflow de validation sont **absents**,
- * et pas seulement désactivés à l'affichage. Le legacy s'appuyait sur l'astuce
- * inverse (listes déroulantes rendues `disabled` et requêtes de peuplement
- * restreintes), ce qui ne résistait pas à un POST forgé. Ici, un champ non
- * déclaré n'est jamais validé, donc jamais enregistré, quoi qu'il soit soumis :
- *
- *  - `etat_id` : piloté par AXN seul (legacy : `$LogProfil == "ADM"`) ;
- *  - `demandeur_axn` : champ de saisie interne AXN ;
- *  - `numero_ticket_client` : calculé côté serveur (MAX+1 par client), comme
- *    côté AXN et comme le legacy ;
- *  - `validee_par_administrateur` : ni saisi ni reposté, il n'évolue que par les
- *    deux actions dédiées `valider()` / `refuser()` du contrôleur, et par la
- *    règle de validation implicite appliquée à la création.
- *
- * Le client de rattachement n'est pas non plus un champ : il vient du garde
- * `client`, et c'est lui qui borne les listes de saisie (élément du parc,
- * service) — un id appartenant à un autre client est rejeté par les règles
- * `exists` ci-dessous, pas seulement absent de la liste déroulante.
+ * Validation d'une demande saisie depuis le portail client.
+ * Sous-ensemble strict de App\Http\Requests\Admin\Clients\DemandeInterventionRequest : les champs AXN ou du workflow sont **absents** (pas seulement `disabled`, que le legacy utilisait et qu'un POST forgé contourne), donc jamais enregistrés :
+ *  - `etat_id` (AXN seul, legacy `$LogProfil == "ADM"`), `demandeur_axn` (interne AXN) ;
+ *  - `numero_ticket_client` : calculé côté serveur (MAX+1 par client) ;
+ *  - `validee_par_administrateur` : n'évolue que par `valider()` / `refuser()` et la validation implicite à la création.
+ * Le client vient du garde `client` et borne les listes de saisie : un id d'un autre client est rejeté par les règles `exists`.
  */
 class DemandeInterventionRequest extends FormRequest
 {
     /**
-     * Niveaux de problème proposés par le legacy (`clt_tache.php`), repris tels
-     * quels par le formulaire AXN.
+     * Niveaux de problème du legacy (`clt_tache.php`), repris tels quels par le formulaire AXN.
      *
      * @var list<string>
      */
@@ -50,9 +34,7 @@ class DemandeInterventionRequest extends FormRequest
 
         $type = $this->input('elementable_type');
 
-        // Les quatre types d'éléments du parc et leur table d'appartenance sont
-        // ceux du formulaire AXN : une seule liste de référence, pas deux à tenir
-        // synchronisées.
+        // Types d'éléments et tables d'appartenance identiques au formulaire AXN : une seule liste de référence.
         $table = \is_string($type) ? (DemandeInterventionRequestAdmin::ELEMENTS[$type] ?? null) : null;
 
         return [
@@ -63,9 +45,8 @@ class DemandeInterventionRequest extends FormRequest
                 'nullable',
                 'required_with:elementable_type',
                 'integer',
-                // La table cible dépend du type choisi ; sans type valide, la
-                // règle d'appartenance ne s'applique pas (`elementable_type` est
-                // alors déjà rejeté par la règle ci-dessus).
+                // Table cible selon le type choisi ; sans type valide, pas de règle d'appartenance
+                // (`elementable_type` est déjà rejeté plus haut).
                 ...($table !== null
                     ? [Rule::exists($table, 'id')->where('client_id', $clientId)]
                     : []),
@@ -82,12 +63,8 @@ class DemandeInterventionRequest extends FormRequest
             'lieu_intervention' => ['nullable', 'string', 'max:250'],
             'site_geographique' => ['nullable', 'string', 'max:250'],
 
-            // Legacy `probleme` : niveau de criticité, vocabulaire fermé
-            // (Mineur / Majeur / Bloquant / Préventif) stocké en varchar(50)
-            // avec une valeur par défaut vide. La liste est contrainte ici,
-            // contrairement au formulaire AXN qui n'en contrôle que la
-            // longueur : côté client, la saisie ne vient que de la liste
-            // déroulante, il n'y a pas de variante historique à préserver.
+            // Legacy `probleme` : niveau de criticité (Mineur / Majeur / Bloquant / Préventif), varchar(50) à défaut vide.
+            // Liste contrainte ici (le formulaire AXN ne contrôle que la longueur) : côté client, la saisie vient de la liste, sans variante historique à préserver.
             'objet' => ['nullable', Rule::in(self::NIVEAUX_PROBLEME)],
 
             'description' => ['nullable', 'string', 'max:65535'],

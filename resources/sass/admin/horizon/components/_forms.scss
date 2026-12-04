@@ -17,6 +17,32 @@
     color: var(--#{$prefix}emphasis-color);
 }
 
+// Action accolée à un champ (ex. afficher le mot de passe) : même cadre que
+// l'addon .input-group-text, donc que la bordure du champ, avec un retour au
+// survol et le même anneau de focus que les champs.
+button.input-group-text {
+    color: var(--#{$prefix}secondary-color);
+    cursor: pointer;
+    transition: color .15s ease-out, background-color .15s ease-out;
+
+    &:hover,
+    &[aria-pressed="true"] {
+        color: var(--#{$prefix}emphasis-color);
+        background-color: var(--#{$prefix}secondary-bg);
+    }
+
+    &:focus-visible {
+        z-index: 5;
+        border-color: var(--hz-focus-border);
+        outline: 0;
+        box-shadow: $hz-focus-ring;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
 // Valeur en lecture seule posée dans une carte de statut (ex. validation client)
 .form-readonly-value {
     display: inline-flex;

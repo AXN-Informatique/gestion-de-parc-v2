@@ -12,44 +12,18 @@
     <div class="btn-group" role="group">
         <x-btn-create title="Ajouter un client"
             x-data x-on:click.prevent="$dispatch('ouvrir-ajout-client')" />
-        <a href="{!! route('admin.clients.journal-connexions.list') !!}" class="btn btn-outline-secondary"
+        <a href="{{ route('admin.clients.journal-connexions.list') }}" class="btn btn-outline-secondary"
             title="Journal des connexions à l’extranet client">
             <i class="fa-light fa-right-to-bracket"></i> Connexions
         </a>
-        <a href="{!! route('admin.clients.recherche-postes') !!}" class="btn btn-outline-secondary"
+        <a href="{{ route('admin.clients.recherche-postes') }}" class="btn btn-outline-secondary"
             title="Rechercher un poste dans le parc de tous les clients">
             <i class="fa-light fa-magnifying-glass"></i> Recherche postes
         </a>
-        {{-- Les 4 exports Excel étaient jusqu'ici alignés en boutons individuels
-             à côté des actions courantes : regroupés dans un menu pour ne pas
-             noyer les 2 actions ci-dessus, les plus utilisées au quotidien. --}}
-        <div class="btn-group" role="group">
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fa-light fa-file-excel"></i> Exports
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                    <a class="dropdown-item" href="{!! route('admin.clients.export-temps-interventions') !!}">
-                        Temps d’intervention (tous clients)
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" href="{!! route('admin.clients.export-situation-contrats-maintenance') !!}">
-                        Situation des contrats de maintenance
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" href="{!! route('admin.clients.export-mensuel-contrats-maintenance') !!}">
-                        Détail mensuel des contrats de maintenance
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" href="{!! route('admin.clients.export-postes-transversal') !!}">
-                        Parc de postes (tous clients)
-                    </a>
-                </li>
-            </ul>
-        </div>
+        <a href="{{ route('admin.exports.index') }}" class="btn btn-outline-secondary"
+            title="Exports Excel de la gestion de parc">
+            <i class="fa-light fa-file-excel"></i> Exports
+        </a>
         <x-btn-archives :url="route('admin.clients.archives')">
             <x-slot:end-content>
                 <span class="badge text-bg-light">{{ $clientsArchives }}</span>

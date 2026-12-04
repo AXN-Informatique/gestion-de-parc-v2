@@ -9,22 +9,16 @@ use App\Models\Client;
 use App\Models\Poste;
 use App\Models\PosteProtocole;
 use App\Models\Protocole;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Configurations réseau d'un poste (legacy `clt_poste_protocole_frm.php`).
  *
- * Ressource imbriquée sous le poste, lui-même imbriqué sous le client. Pas de
- * `list` : les configurations sont affichées directement sur la fiche poste, leur
- * volume par poste ne justifiant ni pagination ni recherche. Pas de
- * `enable`/`disable` non plus : une configuration réseau n'a pas d'indicateur
- * d'activité.
- *
- * `destroy` est un écart assumé : le legacy n'offrait aucun moyen de retirer une
- * configuration une fois créée, alors que c'est une opération légitime (poste
- * changeant de protocole, ligne saisie par erreur).
+ * Ressource imbriquée sous le poste. Pas de `list` (affichées sur la fiche poste), ni
+ * d'`enable`/`disable`. `destroy` est un écart assumé : le legacy n'offrait aucun
+ * moyen de retirer une configuration.
  */
 class PostesProtocolesController
 {
@@ -48,7 +42,7 @@ class PostesProtocolesController
 
         notify()->success('La configuration réseau a été ajoutée.');
 
-        return redirect()->route('admin.clients.postes.edit', [$client, $poste]);
+        return to_route('admin.clients.postes.edit', [$client, $poste]);
     }
 
     public function edit(Client $client, Poste $poste, PosteProtocole $protocole): View
@@ -75,7 +69,7 @@ class PostesProtocolesController
 
         notify()->success('La configuration réseau a été modifiée.');
 
-        return redirect()->route('admin.clients.postes.edit', [$client, $poste]);
+        return to_route('admin.clients.postes.edit', [$client, $poste]);
     }
 
     public function destroy(Client $client, Poste $poste, PosteProtocole $protocole): RedirectResponse
@@ -86,6 +80,6 @@ class PostesProtocolesController
 
         notify()->success('La configuration réseau a été supprimée.');
 
-        return redirect()->route('admin.clients.postes.edit', [$client, $poste]);
+        return to_route('admin.clients.postes.edit', [$client, $poste]);
     }
 }

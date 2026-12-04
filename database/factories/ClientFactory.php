@@ -30,7 +30,7 @@ class ClientFactory extends Factory
             'email' => fake()->companyEmail(),
             'site_web' => fake()->domainName(),
             'identifiant_connexion' => fake()->unique()->bothify('clt-####'),
-            // Le cast « hashed » du modèle applique bcrypt à l'assignation.
+            // Le cast « encrypted » du modèle chiffre à l'assignation.
             'mot_de_passe' => 'password',
             'est_complexe' => false,
             'email_administrateur' => null,

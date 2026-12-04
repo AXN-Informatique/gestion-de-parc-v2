@@ -11,11 +11,9 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Factory des utilisateurs de l'application.
  *
- * Le package users-access fournit une factory, mais elle n'est pas
- * autochargeable (hors PSR-4 du package) et produit des données aléatoires
- * (« must_change_password », « deleted_at »…) qui rendent les tests instables.
- * Celle-ci produit par défaut un utilisateur actif et prévisible ; les cas
- * particuliers sont couverts par les états ci-dessous.
+ * Celle du package users-access n'est pas autochargeable et produit des données aléatoires
+ * (« must_change_password », « deleted_at »…) qui rendent les tests instables. Celle-ci produit
+ * par défaut un utilisateur actif et prévisible ; les cas particuliers passent par les états.
  *
  * @extends Factory<User>
  */

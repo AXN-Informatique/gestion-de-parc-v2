@@ -15,15 +15,13 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 
 /**
- * Modale d'envoi de la fiche d'intervention par e-mail, ouverte depuis la
- * fiche d'une demande ou d'un compte-rendu (bouton « Envoyer par e-mail »,
- * événement navigateur `ouvrir-envoi-fiche`).
+ * Modale d'envoi de la fiche d'intervention par e-mail, ouverte depuis la fiche
+ * d'une demande ou d'un compte-rendu (événement navigateur `ouvrir-envoi-fiche`).
  *
- * L'affichage est piloté par Alpine (ouverture, fermeture, Échap, focus
- * maintenu dans la modale) ; Livewire porte le formulaire, sa validation et
- * l'envoi, délégué à App\Services\Interventions\EnvoiFicheParEmail. Après
- * l'envoi, la page est rechargée : le message de confirmation s'affiche et la
- * mention « Envoi au client » de la fiche est à jour.
+ * L'affichage est piloté par Alpine (ouverture, fermeture, Échap, focus) ;
+ * Livewire porte le formulaire, la validation et l'envoi, délégué à
+ * App\Services\Interventions\EnvoiFicheParEmail. La page est rechargée après
+ * l'envoi pour mettre à jour la mention « Envoi au client ».
  */
 class EnvoiFicheInterventionModal extends Component
 {

@@ -17,29 +17,16 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Postes & composants » (gestion-de-parc)
- * vers les tables postes/postes_ecrans/postes_cartes/postes_peripheriques/
- * postes_utilisateurs/postes_protocoles (Phase 3, doc/migration-laravel/
- * 00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Postes & composants » vers postes, postes_ecrans, postes_cartes,
+ * postes_peripheriques, postes_utilisateurs et postes_protocoles (Phase 3).
  *
- * Dépend des Phases 1 (paramètres simples, processeurs, modeles_postes, ecrans, cartes,
- * peripheriques) et 2 (clients, services, sites, utilisateurs) déjà importées :
- * les id legacy y ont été préservés à l'identique, ce qui permet de reprendre
- * directement les FK de `t03_poste` et de ses tables de liaison sans mapping.
+ * Dépend des Phases 1 et 2 : les id legacy y sont préservés, les FK sont reprises sans mapping.
+ * `postes` seul passe par Eloquent (`forceCreate`) : `notes`/`mot_de_passe_bios` sont déchiffrés
+ * (legacy) puis re-chiffrés par le cast `'encrypted'`. Les pivots sont en INSERT...SELECT SQL.
  *
- * `postes` seul passe par Eloquent (`forceCreate`) : `notes`/`mot_de_passe_bios`
- * doivent être déchiffrés (legacy) puis re-chiffrés via le cast `'encrypted'` du
- * modèle. Les 4 pivots purs et `postes_protocoles` sont de l'INSERT...SELECT SQL
- * pur (comme la Phase 1), aucune donnée n'y nécessite de traitement PHP.
- *
- * 12 colonnes de `t03_poste` ne sont pas reprises (`immobilise`, `libelle_comptable`,
- * `num_immo_comptable`, `commentaires`, `prix_achat`, `date_achat_immo`,
- * `date_debut_immo`, `duree_immo`, `valeur_residuelle`, `present`, `date_sortie`,
- * `cause_absence`) : reliquat mort d'une fonctionnalité d'immobilisation comptable
- * déjà supprimée, zéro occurrence dans le code legacy actuel (même famille que
- * `type_immobilisation`/`immo_absence` déjà écartés en Phase 1, décision D5).
- *
- * `fiche_complete` n'est pas une colonne : c'est un accessor (`Poste::ficheComplete()`).
+ * 12 colonnes de `t03_poste` (immobilisation comptable : `immobilise`, `prix_achat`,
+ * `duree_immo`, `present`, `date_sortie`...) ne sont pas reprises : fonctionnalité supprimée
+ * (décision D5). `fiche_complete` est un accessor (`Poste::ficheComplete()`).
  */
 #[Signature('postes:import {--fresh : Vide les tables de destination avant import}')]
 #[Description('Importe les données legacy des postes et de leurs composants (écrans, cartes, périphériques, utilisateurs, protocoles réseau)')]
@@ -48,8 +35,7 @@ class ImportPostes extends Command
     use RattacheParametresSimples;
 
     /**
-     * Tables de destination, dans l'ordre de dépendance (les pivots dépendent de
-     * `postes`).
+     * Tables de destination, dans l'ordre de dépendance (les pivots dépendent de `postes`).
      *
      * @var array<int, string>
      */
@@ -75,7 +61,7 @@ class ImportPostes extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -90,7 +76,7 @@ class ImportPostes extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -112,7 +98,7 @@ class ImportPostes extends Command
 
         $this->components->info('Import des postes terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function viderTables(): void
@@ -132,11 +118,8 @@ class ImportPostes extends Command
     }
 
     /**
-     * Convertit un champ texte legacy (octets ISO-8859-1) en UTF-8. Jamais de
-     * conversion implicite (section « Encodage » du plan de migration) — un champ
-     * a priori "sûrement ASCII" (login, téléphone...) peut en réalité contenir du
-     * texte libre accentué (leçon de la Phase 2 : `app_login` contenait
-     * « pas d'accès »). Tout champ texte legacy passe systématiquement ici.
+     * Convertit un texte legacy ISO-8859-1 en UTF-8, jamais de conversion implicite : un champ
+     * « sûrement ASCII » peut contenir du texte accentué (ex. `app_login` : « pas d'accès »).
      */
     private function text(?string $valeur): ?string
     {
@@ -148,13 +131,9 @@ class ImportPostes extends Command
     }
 
     /**
-     * Déchiffre une valeur legacy en tolérant une donnée corrompue isolée
-     * (constaté : `t03_poste.details` de la ligne 1029 contient un simple octet
-     * espace au lieu d'un chiffré valide — ni `null` ni `''`, donc pas intercepté
-     * par `LegacyEncrypter::decrypt()`, mais indéchiffrable par construction, la
-     * valeur d'origine étant irrécupérable). Le champ est mis à `null` et un
-     * avertissement est affiché, plutôt que d'interrompre tout l'import pour une
-     * ligne isolée.
+     * Déchiffre une valeur legacy en tolérant une donnée corrompue isolée (ex. `t03_poste.details`
+     * ligne 1029 : un simple espace, non intercepté par `LegacyEncrypter::decrypt()`) : valeur
+     * mise à `null` et avertissement affiché, sans interrompre l'import.
      */
     private function decrypterTolerant(int $idPoste, string $champ, ?string $valeur): ?string
     {
@@ -189,10 +168,8 @@ class ImportPostes extends Command
                         'modele_poste_id' => $ligne->id_poste_modele_fk,
                         'numero_serie' => $this->text($ligne->num_serie),
                         'numero_serie_os' => $this->text($ligne->num_serie_os),
-                        // Legacy `0000-00-00` (zero-date MySQL, 78 lignes) : Carbon
-                        // interprète cette chaîne comme une date invalide
-                        // (`-0001-11-30`) plutôt que de la rejeter, ce que la
-                        // connexion de destination (stricte) refuse à l'écriture.
+                        // Zero-date legacy `0000-00-00` : Carbon la lit comme une date invalide
+                        // (`-0001-11-30`) que la connexion stricte refuse à l'écriture.
                         'date_achat' => $ligne->date_achat === '0000-00-00' ? null : $ligne->date_achat,
                         'duree_garantie_mois' => $ligne->duree_garantie,
                         'notes' => $this->text($this->decrypterTolerant($ligne->id_poste, 'details', $ligne->details)),
@@ -204,8 +181,7 @@ class ImportPostes extends Command
     }
 
     /**
-     * Copie un pivot pur (données purement numériques, aucun traitement PHP requis)
-     * via INSERT...SELECT natif MySQL, comme les tables de la Phase 1.
+     * Copie un pivot pur via INSERT...SELECT natif MySQL.
      */
     private function importerPivot(
         string $tableSource,
@@ -243,8 +219,7 @@ class ImportPostes extends Command
     }
 
     /**
-     * Affiche les champs chiffrés indéchiffrables rencontrés (donnée corrompue
-     * isolée, valeur d'origine irrécupérable — mis à `null`, pas bloquant).
+     * Affiche les champs chiffrés indéchiffrables rencontrés (mis à `null`, non bloquant).
      */
     private function afficherAvertissementsDechiffrement(): void
     {
@@ -275,9 +250,7 @@ class ImportPostes extends Command
     }
 
     /**
-     * Contrôle visuel obligatoire (section « Encodage » du plan de migration) :
-     * échantillonne des lignes réellement accentuées côté legacy et affiche leur
-     * valeur en face de celle importée.
+     * Contrôle visuel de l'encodage : affiche des lignes accentuées legacy face à leur valeur importée.
      */
     private function controleVisuel(): void
     {
@@ -325,9 +298,7 @@ class ImportPostes extends Command
     }
 
     /**
-     * `postes_protocoles` n'a pas d'id legacy préservé (clé composite d'origine
-     * non reprise) : l'échantillon se fait par `poste_id` + `nom_ordinateur` plutôt
-     * que par id.
+     * `postes_protocoles` n'a pas d'id legacy préservé : échantillon par `poste_id` + `nom_ordinateur`.
      */
     private function comparerEchantillonProtocoles(): void
     {

@@ -14,11 +14,8 @@ use Illuminate\Validation\Rule;
  * Validation d'un modèle de poste (legacy `modele_poste.php` / `_pop.php`).
  *
  * Écarts assumés :
- *  - D20 : `type_poste_id` est obligatoire. Le legacy ne contrôlait que la marque
- *    et proposait « Aucun » pour le type, ce qui produisait un `INSERT … NULL` sur
- *    une colonne NOT NULL contrainte par FK, donc un échec systématique (R14-2).
- *  - D24 : l'unicité du triplet est validée ici, au lieu de laisser remonter
- *    l'erreur MySQL 1062 brute (index `marque_type_modele`, R14-1).
+ *  - D20 : `type_poste_id` obligatoire. Le legacy proposait « Aucun » pour le type, d'où un `INSERT … NULL` toujours en échec sur une colonne NOT NULL (R14-2).
+ *  - D24 : unicité du triplet validée ici plutôt que l'erreur MySQL 1062 brute (index `marque_type_modele`, R14-1).
  */
 class ModelePosteRequest extends FormRequest
 {

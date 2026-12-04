@@ -14,24 +14,9 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des demandes d'intervention d'un client (legacy `clt_tache.php`,
- * bloc de recherche et listes « en cours » / « terminées »).
- *
- * Le client parent est imposé par la route : la requête est toujours scopée sur
- * lui, jamais sur le modèle global.
- *
- * La recherche reprend les trois filtres cumulables du legacy, qui étaient
- * mémorisés en session (`$_SESSION['titre-recherche']`,
- * `$_SESSION['description-recherche']`, `$_SESSION['compte-rendu-recherche']`) :
- * titre ou n° d'affaire, description de la demande, contenu des comptes-rendus.
- * La mémorisation en session est remplacée par la persistance de la query string
- * déjà en place dans le projet (`demandes-interventions-qs`).
- *
- * Le tri par défaut est la date de demande décroissante : le legacy affichait
- * d'abord les demandes en cours, les plus récentes en tête.
- *
- * Le nombre d'interventions n'est pas recompté ligne par ligne comme le legacy
- * (une requête par ligne affichée) mais agrégé en une seule requête.
+ * Listing des demandes d'intervention d'un client (legacy `clt_tache.php`), toujours scopé sur le client de la route.
+ * Trois filtres cumulables du legacy (mémorisés en `$_SESSION`, remplacés par la query string `demandes-interventions-qs`) : titre ou n° d'affaire, description, contenu des comptes-rendus.
+ * Tri par défaut : date de demande décroissante. Le nombre d'interventions est agrégé en une requête (le legacy : une par ligne).
  */
 class DemandesInterventionsListing extends Listing
 {
@@ -66,8 +51,7 @@ class DemandesInterventionsListing extends Listing
     }
 
     /**
-     * Recherche simple : titre ou n° d'affaire, comme le filtre legacy « Titre »
-     * qui couvrait déjà ces deux colonnes d'un seul tenant.
+     * Recherche simple : titre ou n° d'affaire (le filtre legacy « Titre » couvrait les deux).
      */
     protected function applySimpleSearch(Builder $query, string $search): void
     {
@@ -105,8 +89,7 @@ class DemandesInterventionsListing extends Listing
             ->unless(empty($search['etat_id']), function (Builder $query) use ($search): void {
                 $query->where('demandes_interventions.etat_id', $search['etat_id']);
             })
-            // Filtre rapide (chips) de l'écran liste, distinct du filtre par état
-            // précis ci-dessus : réutilise DemandeIntervention::scopeEnCours()
+            // Filtre rapide (chips), distinct du filtre par état : réutilise DemandeIntervention::enCours()
             // pour ne pas dupliquer la définition d'un état « terminal ».
             ->unless(empty($search['groupe']), function (Builder $query) use ($search): void {
                 match ($search['groupe']) {

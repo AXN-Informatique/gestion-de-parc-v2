@@ -13,24 +13,11 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des postes du client connecté (portail self-service, legacy
- * `clt_poste_lst.php` vu depuis un compte client).
- *
- * Même patron que App\Http\Listings\Clients\PostesListing (côté AXN), à une
- * différence près : le client n'est pas celui de la route, c'est celui du garde
- * `client` — il n'y a aucun paramètre `{client}` dans les URL du portail, et donc
- * aucune façon de demander le parc d'un autre.
- *
- * Les deux listings restent distincts plutôt que mutualisés : celui-ci n'offre
- * pas le filtre par processeur (information de production interne, absente des
- * critères utiles à un client) et n'a pas vocation à suivre les évolutions du
- * back-office.
- *
- * Les postes archivés restent hors de la liste : `Client::postes()` applique déjà
- * le soft delete, et le portail n'a pas d'écran « archives » (l'archivage est une
- * action AXN).
- *
- * Tri par défaut : nom croissant, comme côté AXN et comme le legacy.
+ * Listing des postes du client connecté (portail, legacy `clt_poste_lst.php` côté client).
+ * Même patron que App\Http\Listings\Clients\PostesListing, mais le client vient du garde `client` (pas de `{client}` dans les URL).
+ * Listings distincts : pas de filtre processeur (information interne AXN), pas de suivi du back-office.
+ * Postes archivés exclus (`Client::postes()` applique le soft delete ; l'archivage est une action AXN).
+ * Tri par défaut : nom croissant.
  */
 class PostesListing extends Listing
 {
@@ -78,12 +65,8 @@ class PostesListing extends Listing
     }
 
     /**
-     * Filtres repris du legacy : nom, n° de série, site, service et système
-     * d'exploitation.
-     *
-     * Les notes (« Détails / Chronologie ») et le mot de passe BIOS sont chiffrés
-     * en base (cast `encrypted`) et volontairement pas recherchables : un LIKE SQL
-     * sur une colonne chiffrée ne peut rien donner.
+     * Filtres du legacy : nom, n° de série, site, service et système d'exploitation.
+     * Notes et mot de passe BIOS (cast `encrypted`) non recherchables.
      */
     protected function applyAdvancedSearch(Builder $query, array $search): void
     {

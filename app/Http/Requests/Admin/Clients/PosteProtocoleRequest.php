@@ -14,11 +14,8 @@ use Illuminate\Validation\Rule;
  * Validation d'une configuration réseau de poste
  * (legacy `clt_poste_protocole_frm.php`).
  *
- * L'adresse IP était saisie en quatre octets séparés puis concaténée sans aucun
- * contrôle côté legacy : elle est ici validée comme une adresse IP, sur un champ
- * unique. En DHCP, le legacy réinjectait littéralement `adresse_ip` dans le SQL
- * (« garder la valeur actuelle » en UPDATE, erreur SQL en INSERT) : ce bug n'est
- * pas reproduit, l'adresse est simplement vidée.
+ * Adresse IP en champ unique validé comme telle (le legacy concaténait quatre octets sans contrôle).
+ * Bug legacy non reproduit : en DHCP, `adresse_ip` était réinjecté littéralement dans le SQL ; l'adresse est ici simplement vidée.
  */
 class PosteProtocoleRequest extends FormRequest
 {

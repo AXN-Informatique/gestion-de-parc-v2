@@ -13,11 +13,8 @@ use App\Models\User;
 | Temps par intervenant (admin) — écran rouvert le 2026-09-23
 |--------------------------------------------------------------------------
 |
-| Le legacy (`clt_tache.php`, bloc « intervenants ») permet d'ajouter/retirer
-| un intervenant et de saisir ses heures bureau/site, y compris négatives pour
-| une régularisation. La saisie avait été fermée en Phase 7 faute de personnel
-| AXN importé dans `users` ; elle est rouverte maintenant que
-| `intervenants:import` l'a fait.
+| Legacy (`clt_tache.php`, bloc « intervenants ») : ajout/retrait d'un intervenant et saisie de ses heures bureau/site,
+| négatives possibles (régularisation). Saisie fermée en Phase 7 faute de personnel AXN dans `users`, rouverte depuis `intervenants:import`.
 |
 */
 
@@ -80,11 +77,8 @@ it('modifie le temps d’un intervenant déjà saisi', function (): void {
 });
 
 it('modifie le temps d’un intervenant sans reposter « intervenant_id », régression du 2026-09-23', function (): void {
-    // Le formulaire réel de mise à jour d'une ligne (partials/intervenants.blade.php)
-    // ne poste jamais `intervenant_id` : il est déjà fixé par la ligne visée
-    // (paramètre de route). La requête partagée avec `store()` l'exigeait pourtant
-    // toujours, faisant échouer silencieusement toute modification en conditions
-    // réelles (validation 422, jamais affichée sur cet écran).
+    // Le formulaire de mise à jour d'une ligne ne poste jamais `intervenant_id` (fixé par la route) : la requête partagée
+    // avec `store()` l'exigeait, faisant échouer silencieusement la modification (422 jamais affichée).
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();
@@ -106,13 +100,9 @@ it('modifie le temps d’un intervenant sans reposter « intervenant_id », rég
 });
 
 it('rattache le formulaire de mise à jour d’une ligne hors du tableau, régression du 2026-09-23', function (): void {
-    // `<form>` n'est pas un contenu de table valide entre <tr> et <td> : un
-    // navigateur en sort le tag (foster parenting), détachant silencieusement
-    // ses champs. Le bouton « Enregistrer » de chaque ligne ne soumettait donc
-    // plus rien en conditions réelles, alors que les tests HTTP directs sur le
-    // contrôleur (ci-dessus) passaient — ils ne rendent jamais le HTML dans un
-    // navigateur. Verrouille la structure : chaque champ de saisie référence,
-    // par l'attribut `form`, un <form> déclaré en dehors du tableau.
+    // `<form>` n'est pas valide entre <tr> et <td> : le navigateur en sort le tag (foster parenting) et détache ses champs.
+    // Les tests HTTP directs ne rendent pas le HTML en navigateur. Verrouille la structure : chaque champ de saisie
+    // référence par l'attribut `form` un <form> déclaré hors du tableau.
     actingAsUserWith(['access admin', 'manage clients']);
 
     $client = Client::factory()->create();

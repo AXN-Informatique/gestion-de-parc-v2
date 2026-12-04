@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\Archivable;
+use App\Models\Concerns\Authorable;
 use Axn\AuthenticationLogs\AuthenticationLoggable;
 use Axn\AuthenticationLogs\Contracts\AuthenticationLoggable as AuthenticationLoggableContract;
 use Axn\AuthenticationLogs\Models\AuthenticationLog;
-use Axn\EloquentAuthorable\AuthorableTrait;
 use Database\Factories\ClientFactory;
 use Illuminate\Auth\Authenticatable;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,10 +30,11 @@ use Illuminate\Support\Carbon;
  * sont portés directement par cette table, fidèlement au legacy. Le modèle
  * Utilisateur est un annuaire IT, pas un compte d'authentification.
  *
- * Les deux mots de passe passent par le cast `hashed` : bcrypt est appliqué
- * automatiquement à l'assignation d'une valeur en clair (no-op si la valeur est
- * déjà hashée), il n'y a donc jamais d'appel manuel à Hash::make() côté code
- * applicatif ni côté import.
+ * Les deux mots de passe passent par le cast `encrypted` (chiffrement réversible
+ * par APP_KEY, comme le legacy et comme AccessManager dans Savane) et non par
+ * `hashed` : le support doit pouvoir les relire pour les communiquer au client
+ * (permission `view client passwords`). La connexion extranet compare donc la
+ * valeur déchiffrée (LoginRequest), sans Hash::check().
  *
  * Les connexions à l'extranet sont journalisées dans `authentication_logs`
  * (axn/laravel-authentication-logs), comme celles des intervenants AXN sur le
@@ -149,7 +149,7 @@ class Client extends Model implements AuthenticatableContract, AuthenticationLog
     use Archivable;
     use Authenticatable;
     use AuthenticationLoggable;
-    use AuthorableTrait;
+    use Authorable;
 
     /**
      * Habilitations : nécessaire pour que le portail client puisse interroger le
@@ -201,20 +201,6 @@ class Client extends Model implements AuthenticatableContract, AuthenticationLog
         'mot_de_passe',
         'mot_de_passe_administrateur',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     /**
      * Colonne consultée par la mécanique d'authentification native de Laravel
@@ -396,8 +382,8 @@ class Client extends Model implements AuthenticatableContract, AuthenticationLog
             'est_complexe' => 'boolean',
             'date_creation' => 'date',
             'date_validation' => 'date',
-            'mot_de_passe' => 'hashed',
-            'mot_de_passe_administrateur' => 'hashed',
+            'mot_de_passe' => 'encrypted',
+            'mot_de_passe_administrateur' => 'encrypted',
         ];
     }
 }

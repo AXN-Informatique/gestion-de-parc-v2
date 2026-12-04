@@ -11,29 +11,21 @@ use App\Models\Marque;
 use App\Models\ModelePoste;
 use App\Models\TypePoste;
 use App\Services\Parametres\RemplacementReferentielService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 use RuntimeException;
 
 /**
  * Administration des modèles de postes (legacy `modele_poste.php`).
  *
  * Écarts assumés (ANALYSE-PARAMETRES.md § 6) :
- *  - D20 : le type de poste devient obligatoire côté serveur — le legacy laissait
- *    passer « Aucun », ce qui produisait un échec SQL brut (colonne NOT NULL) ;
- *  - D24 : l'unicité du triplet (marque, type, modèle) est validée avant écriture,
- *    au lieu de laisser remonter l'erreur MySQL 1062 ;
- *  - D21 : le type de poste reste modifiable après création (comportement legacy),
- *    mais l'écran signale l'impact sur l'obligation d'écran des postes rattachés ;
- *  - D16 : les listes de marques et de types n'affichent que les items actifs,
- *    plus la valeur courante (le legacy divergeait entre page et popup).
- *
- * Création et modification se font en modale depuis la liste (pattern
- * « sb-admin-parameter-modal » du générateur de CRUD AXN) : il n'y a plus de page
- * dédiée. La dépréciation passe par l'archivage (soft delete) et non plus par un
- * indicateur `actif`.
+ *  - D20 : type de poste obligatoire (le legacy laissait passer « Aucun », échec SQL) ;
+ *  - D24 : unicité du triplet (marque, type, modèle) validée avant écriture ;
+ *  - D21 : type modifiable après création, avec alerte sur l'obligation d'écran ;
+ *  - D16 : marques et types actifs, plus la valeur courante.
+ * Création et modification en modale (« sb-admin-parameter-modal »). Archivage soft delete.
  */
 class ModelesPostesController
 {
@@ -53,12 +45,9 @@ class ModelesPostesController
             'modelesPostesArchives' => ModelePoste::onlyTrashed()->count(),
         ]);
 
-        // RT-4d : les marques et types archivés restent proposés lorsqu'ils sont la
-        // valeur courante d'une des lignes affichées, dont la modale de
-        // modification est rendue avec la liste.
-        // `pluck()` porte sur les lignes, qu'il s'agisse d'une Collection ou d'un
-        // paginateur (qui délègue à sa collection) — `collect($paginateur)` en
-        // extrairait au contraire les métadonnées de pagination.
+        // RT-4d : marques et types archivés conservés s'ils sont la valeur courante d'une ligne
+        // affichée. `pluck()` porte sur les lignes (Collection ou paginateur) ;
+        // `collect($paginateur)` extrairait les métadonnées de pagination.
         $lignes = $viewData['modelesPostes'];
 
         $viewData['marques'] = Marque::options($lignes->pluck('marque_id')->all());
@@ -100,8 +89,8 @@ class ModelesPostesController
     }
 
     /**
-     * Archivage d'un modèle de poste : il disparaît des listes de saisie et de la
-     * liste principale, sans être supprimé (soft delete).
+     * Archivage d'un modèle de poste : retiré des listes de saisie et de la liste
+     * principale (soft delete).
      */
     public function archive(ModelePoste $modelePoste): RedirectResponse
     {
@@ -160,7 +149,7 @@ class ModelesPostesController
      */
     private function retourListe(): RedirectResponse
     {
-        return redirect()->route(
+        return to_route(
             'admin.parameters.referentiel.modeles-postes.list',
             session('referentiel-modeles-postes-qs', []),
         );

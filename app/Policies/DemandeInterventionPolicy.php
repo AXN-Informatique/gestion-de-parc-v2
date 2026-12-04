@@ -30,11 +30,11 @@ use App\Models\User;
  * par défaut (`web`). Les contrôleurs du portail client passent donc
  * explicitement par `Gate::forUser(Auth::guard('client')->user())`.
  *
- * Pas de `delete` : aucun des fichiers legacy du domaine ne supprime une demande
- * ni une intervention — le cycle de vie passe uniquement par `id_etat_fk`
- * (Terminé, Annulé/Refusé, Annulé interne). Seuls les fichiers joints
- * individuels sont supprimables, et cette action repasse par `update` sur la
- * demande (cf. DemandeInterventionFichiersController).
+ * Pas de `delete` : l'archivage (soft delete) et la restauration d'une demande
+ * sont des actions AXN gardées par `update`, comme les autres entités du domaine
+ * « Clients & annuaire ». Les fichiers joints individuels se suppriment aussi
+ * via `update` (cf. DemandeInterventionFichiersController). Le client du portail
+ * ne peut pas archiver : le contrôleur du portail n'expose pas cette action.
  *
  * Pas de `enable`/`disable` non plus : contrairement aux ressources des Phases 2
  * à 5, une demande n'a pas de statut actif/inactif, elle a un état.

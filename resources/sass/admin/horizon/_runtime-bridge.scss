@@ -1,11 +1,9 @@
 //==============================================================================
 // Pont Bootstrap : les --bs-* et les composants Bootstrap suivent les --hz-*
 //------------------------------------------------------------------------------
-// Bootstrap compile ses couleurs en SASS (tint-color, shade-color, color-contrast,
-// rgba) : elles ne peuvent pas recevoir var(). Ce partiel, importé après
-// Bootstrap, réécrit en CSS les variables et les règles concernées avec les
-// tokens de _themes. Pour Horizon les tokens valent les anciennes valeurs
-// compilées : aucun changement de rendu.
+// Bootstrap compile ses couleurs en SASS (tint-color, shade-color, color-contrast, rgba) : elles ne reçoivent pas var().
+// Ce partiel, importé après Bootstrap, réécrit en CSS les variables et règles concernées avec les tokens de _themes.
+// Pour Horizon les tokens valent les anciennes valeurs compilées : rendu inchangé.
 //------------------------------------------------------------------------------
 
 // Bootstrap => token (primary est porté par l'accent)
@@ -256,58 +254,13 @@ h1, h2, h3, h4, h5, h6,
     border: var(--hz-card-border);
 }
 
-//------------------------------------------------------------------------------
-// Select2 (thème select2-bootstrap-5)
-//------------------------------------------------------------------------------
-.select2-container--bootstrap-5 {
-    &.select2-container--focus .select2-selection,
-    &.select2-container--open .select2-selection {
-        border-color: var(--hz-focus-border);
-        box-shadow: $hz-focus-ring;
-    }
-
-    .select2-dropdown {
-        border-color: var(--hz-focus-border);
-
-        .select2-search .select2-search__field:focus {
-            border-color: var(--hz-focus-border);
-            box-shadow: $hz-focus-ring;
-        }
-
-        .select2-results__options .select2-results__option {
-            &.select2-results__option--highlighted {
-                color: var(--hz-emphasis);
-                background-color: var(--hz-border);
-            }
-
-            &.select2-results__option--selected,
-            &[aria-selected="true"]:not(.select2-results__option--highlighted) {
-                color: var(--hz-on-accent);
-                background-color: var(--hz-accent);
-            }
-
-            &.select2-results__option--disabled,
-            &[aria-disabled="true"] {
-                color: var(--#{$prefix}secondary-color);
-            }
-        }
-    }
-
-    &.select2-container--disabled .select2-selection,
-    .select2-selection--multiple .select2-selection__rendered,
-    .select2-selection,
-    .select2-dropdown .select2-search .select2-search__field {
-        border-color: var(--hz-border-strong);
-    }
-}
-
 // Colonnes triables du tableau (search-helpers)
 th.sortable-asc,
 th.sortable-desc {
     background-color: var(--hz-border);
 }
 
-// Marqueur de champ requis : rouge figé du partiel commun (partagé avec l'espace client) ; thèmes sombres seulement, Horizon inchangé
+// Marqueur de champ requis : rouge figé du partiel commun (partagé avec l'espace client) ; thèmes sombres seulement.
 [data-bs-theme="dark"] .required-field-marker {
     color: var(--hz-danger);
 }
@@ -317,7 +270,7 @@ th.sortable-desc {
     background-color: rgba(var(--hz-surface-rgb), var(--#{$prefix}bg-opacity, 1)) !important;
 }
 
-// Ligne .table-light : couleurs compilées par Bootstrap, reprises des tokens en thème sombre (Horizon inchangé)
+// Ligne .table-light : couleurs compilées par Bootstrap, reprises des tokens en thème sombre.
 [data-bs-theme="dark"] .table-light {
     --#{$prefix}table-color: var(--hz-ink);
     --#{$prefix}table-bg: var(--hz-surface-alt);
@@ -330,14 +283,14 @@ th.sortable-desc {
     --#{$prefix}table-hover-color: var(--hz-ink);
 }
 
-// Fenêtres et notifications SweetAlert2 (variables du composant, déclarées sur :root : html[data-theme] les surcharge)
+// SweetAlert2 : variables du composant déclarées sur :root (html[data-theme] les surcharge).
 html[data-theme] {
     --swal2-background: var(--hz-surface);
     --swal2-color: var(--hz-ink);
     --swal2-close-button-color: var(--hz-muted);
 }
 
-// Bandeaux de l'environnement preprod : jaune d'avertissement du thème (aplat léger et bordure légère, formules de Bootstrap chez Horizon)
+// Bandeaux preprod : jaune d'avertissement du thème (aplat et bordure légers).
 [data-app-env="preprod"] #sb-sidenav_content {
     header {
         background-color: var(--hz-warning-subtle);
@@ -350,7 +303,7 @@ html[data-theme] {
     }
 }
 
-// Variantes de tableau (.table-primary…) : couleurs compilées par Bootstrap, reprises des tons du thème en thème sombre
+// Variantes de tableau (.table-primary…) : tons du thème en thème sombre (couleurs compilées par Bootstrap).
 @each $bs in (primary, secondary, success, info, warning, danger) {
     [data-bs-theme="dark"] .table-#{$bs} {
         --#{$prefix}table-color: var(--#{$prefix}#{$bs}-text-emphasis);

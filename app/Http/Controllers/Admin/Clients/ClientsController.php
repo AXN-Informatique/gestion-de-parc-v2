@@ -9,30 +9,22 @@ use App\Http\Listings\Clients\ClientsListing;
 use App\Http\Requests\Admin\Clients\ClientRequest;
 use App\Models\Client;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des fiches clients (legacy `clt.php`).
  *
- * Pas de suppression : le legacy n'en a jamais proposé sur cette entité, la
- * dépréciation passe par l'archivage (soft delete) et non plus par un
- * indicateur `actif`.
- *
- * Conséquence côté extranet : la recherche d'identifiants de
- * App\Http\Requests\EspaceClient\LoginRequest passe par `Client::query()`, donc
- * par le scope global d'archivage — archiver un client lui coupe l'accès à
- * l'extranet.
- *
- * Les mots de passe des deux comptes extranet ne sont jamais hashés ici : le
- * cast `hashed` du modèle s'en charge à l'assignation. Le contrôleur se contente
- * de retirer des données un champ laissé vide en modification, pour conserver le
- * mot de passe en place.
+ * Pas de suppression : la dépréciation passe par l'archivage (soft delete).
+ * Archiver un client lui coupe l'accès extranet (le scope global d'archivage
+ * s'applique à la recherche de LoginRequest).
+ * Les mots de passe sont chiffrés par le cast `encrypted` du modèle ; un champ vide
+ * en modification est simplement retiré pour conserver l'existant.
  */
 class ClientsController
 {
@@ -76,28 +68,49 @@ class ClientsController
             'nombreLogicielsActifs' => $client->logiciels()->actifs()->count(),
             'nombreElementsReseau' => $client->elementsReseau()->count(),
             'nombreElementsReseauActifs' => $client->elementsReseau()->actifs()->count(),
+            'elementsTelecom' => $client->elementsTelecom()->orderBy('libelle')->get(),
             'nombreElementsTelecom' => $client->elementsTelecom()->count(),
-            'nombreElementsTelecomActifs' => $client->elementsTelecom()->actifs()->count(),
             // Pas de comptage « actives » ici : une procédure n'a pas de statut
             // actif/inactif côté legacy, seulement un flag de publication client.
             'nombreProcedures' => $client->procedures()->count(),
             'nombreProceduresVisibles' => $client->procedures()->where('visible_client', true)->count(),
-            // Pas de comptage « actives » sur les demandes d'intervention : elles
-            // n'ont pas de statut actif/inactif mais un état (`etat_id`). Le
-            // second décompte est celui des demandes encore sans état — les
-            // « en cours » au sens du legacy, qui filtrait sur état NULL ou hors
-            // des trois états de clôture.
+            // Pas de comptage « actives » : les demandes n'ont pas de statut actif mais un
+            // `etat_id`. Second décompte : demandes sans état, les « en cours » du legacy
+            // (état NULL ou hors des trois états de clôture).
             'nombreDemandesInterventions' => $client->demandesInterventions()->count(),
+            // Aperçu déroulant de l'onglet « Support » : les 10 dernières demandes.
+            'dernieresDemandesInterventions' => $client->demandesInterventions()
+                ->with([
+                    'etat',
+                    'service',
+                    'elementable',
+                    // Les 3 derniers comptes-rendus par demande (limite par parent).
+                    'interventions' => fn ($query) => $query
+                        ->orderByDesc('date_realisation')
+                        ->orderByDesc('id')
+                        ->limit(3)
+                        ->with('intervenants.intervenant'),
+                ])
+                ->withCount('interventions')
+                ->orderByDesc('date_demande')
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get(),
+            'nombreDemandesInterventionsEnCours' => $client->demandesInterventions()->enCours()->count(),
+            'tempsTotalDemandesInterventions' => (int) $client->demandesInterventions()->sum('duree_totale_minutes'),
             'nombreDemandesInterventionsSansEtat' => $client->demandesInterventions()->whereNull('etat_id')->count(),
-            // Pas de comptage « actifs » sur les contrats de maintenance : ils
-            // n'ont pas de statut actif/inactif, leur fin de vie passe par
-            // `etat_id` et par la date de fin. Le second décompte est donc celui
-            // des contrats couvrant la date du jour.
+            // Pas de comptage « actifs » : la fin de vie d'un contrat passe par `etat_id` et
+            // la date de fin. Second décompte : contrats couvrant la date du jour.
             'nombreContratsMaintenance' => $client->contratsMaintenance()->count(),
-            'nombreContratsMaintenanceEnCours' => $client->contratsMaintenance()
-                ->whereDate('date_debut', '<=', now())
-                ->whereDate('date_fin', '>=', now())
-                ->count(),
+            'nombreContratsMaintenanceEnCours' => $client->contratsMaintenance()->enCours()->count(),
+            // Aperçu déroulant de l'onglet « Support » : les contrats actifs
+            // seulement (la liste complète reste derrière le lien du bloc).
+            'contratsMaintenanceActifs' => $client->contratsMaintenance()
+                ->enCours()
+                ->with(['type', 'etat', 'periodicite', 'paiement'])
+                ->withCount('sites')
+                ->orderBy('date_fin')
+                ->get(),
             'nombreObjetsCompteRendu' => $client->objetsCompteRendu()->count(),
             'nombreObjetsCompteRenduActifs' => $client->objetsCompteRendu()->actifs()->count(),
         ]);
@@ -111,7 +124,7 @@ class ClientsController
 
         notify()->success('Le client a été modifié.');
 
-        return redirect()->route('admin.clients.edit', $client);
+        return to_route('admin.clients.edit', $client);
     }
 
     /**
@@ -159,13 +172,8 @@ class ClientsController
     }
 
     /**
-     * Derniers événements du client, tous types confondus (demandes
-     * d'intervention créées, contrats de maintenance ajoutés), pour le bloc
-     * « Historique récent » de la fiche client.
-     *
-     * Pas de journal d'activité générique dans ce projet : deux requêtes
-     * ciblées, fusionnées et triées en PHP plutôt qu'une table dédiée pour
-     * un simple aperçu de 5 lignes.
+     * Derniers événements du client (demandes créées, contrats ajoutés) pour le
+     * bloc « Historique récent » : deux requêtes fusionnées et triées en PHP.
      *
      * @return Collection<int, array{date: Carbon, label: string, route: string}>
      */
@@ -191,7 +199,9 @@ class ClientsController
                 'route' => route('admin.clients.contrats-maintenance.edit', [$client, $contrat]),
             ]);
 
-        return $demandes->merge($contrats)->sortByDesc('date')->take(5)->values();
+        // `toBase()` : à vide, `map()` renvoie une collection Eloquent dont `merge()`
+        // appelle `getKey()` sur des tableaux (500 pour un client sans demande).
+        return $demandes->toBase()->merge($contrats->toBase())->sortByDesc('date')->take(5)->values();
     }
 
     /**

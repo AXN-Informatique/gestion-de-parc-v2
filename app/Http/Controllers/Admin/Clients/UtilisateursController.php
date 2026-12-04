@@ -9,24 +9,18 @@ use App\Http\Listings\Clients\UtilisateursListing;
 use App\Http\Requests\Admin\Clients\UtilisateurRequest;
 use App\Models\Client;
 use App\Models\Utilisateur;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration de l'annuaire des utilisateurs d'un client
  * (legacy `clt_utilisateur.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, comme le
- * legacy l'imposait depuis la session. Pas de suppression : la dépréciation
- * passe par l'archivage (soft delete) et non plus par un indicateur `actif`. Un
- * utilisateur archivé reste rattaché aux postes qui le référencent (RT-4d), il
- * n'est simplement plus proposé à l'ajout.
- *
- * Aucun chiffrement manuel ici : les casts `encrypted` du modèle chiffrent les
- * identifiants de session et de messagerie à l'assignation, et les déchiffrent
- * à la lecture pour le support AXN.
+ * Ressource imbriquée : client imposé par la route. Pas de suppression : archivage soft
+ * delete ; un utilisateur archivé reste rattaché à ses postes (RT-4d) mais n'est plus
+ * proposé. Les casts `encrypted` gèrent les identifiants de session et de messagerie.
  */
 class UtilisateursController
 {
@@ -77,7 +71,7 @@ class UtilisateursController
 
         notify()->success('L’utilisateur a été créé.');
 
-        return redirect()->route('admin.clients.utilisateurs.edit', [$client, $utilisateur]);
+        return to_route('admin.clients.utilisateurs.edit', [$client, $utilisateur]);
     }
 
     public function edit(Client $client, Utilisateur $utilisateur): View
@@ -99,12 +93,12 @@ class UtilisateursController
 
         notify()->success('L’utilisateur a été modifié.');
 
-        return redirect()->route('admin.clients.utilisateurs.edit', [$client, $utilisateur]);
+        return to_route('admin.clients.utilisateurs.edit', [$client, $utilisateur]);
     }
 
     /**
-     * Archivage d'un utilisateur : il disparaît des listes de saisie et de la
-     * liste principale, sans être supprimé (soft delete).
+     * Archivage d'un utilisateur : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, Utilisateur $utilisateur): RedirectResponse
     {
@@ -129,9 +123,7 @@ class UtilisateursController
     }
 
     /**
-     * Services du client proposés dans la liste déroulante : les services actifs,
-     * plus celui déjà enregistré sur la fiche même s'il a été archivé depuis
-     * (RT-4d).
+     * Services actifs du client, plus celui déjà enregistré même archivé (RT-4d).
      *
      * @return array<int, string>
      */

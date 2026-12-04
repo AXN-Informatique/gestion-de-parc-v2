@@ -12,14 +12,8 @@ use Illuminate\Validation\Rule;
  * Validation d'une imprimante installée chez un client (legacy
  * `clt_imprimante.php`).
  *
- * Le legacy n'avait aucune validation serveur : seul un `CheckForm()` JavaScript
- * imposait le nom de l'imprimante. Tous les autres champs restent facultatifs,
- * une fiche incomplète étant un état normal du legacy. Le client de rattachement
- * n'est pas validé ici : il est imposé par la route imbriquée ; le site, lui,
- * doit appartenir à ce client (même contrôle que `PosteRequest::site_id`).
- *
- * Les commentaires ne sont pas chiffrés ici : le cast `encrypted` du modèle s'en
- * charge à l'assignation.
+ * Le legacy n'imposait que le nom (`CheckForm()` JavaScript) ; les autres champs restent facultatifs (fiche incomplète = état normal). Le client vient de la route imbriquée ; le site doit lui appartenir (comme `PosteRequest::site_id`).
+ * Les commentaires sont chiffrés par le cast `encrypted` du modèle.
  */
 class ImprimanteRequest extends FormRequest
 {

@@ -15,15 +15,14 @@ use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
 
 /**
- * Modale d'ajout d'un compte-rendu d'intervention (legacy `clt_tache.php`,
- * bloc « compte-rendu »), ouverte par l'événement navigateur
- * `ouvrir-ajout-compte-rendu` depuis la fiche de la demande, la liste de ses
- * comptes-rendus ou la fiche d'un compte-rendu.
+ * Modale d'ajout d'un compte-rendu d'intervention (legacy `clt_tache.php`, bloc
+ * « compte-rendu »), ouverte par l'événement navigateur `ouvrir-ajout-compte-rendu`
+ * depuis la fiche de la demande, la liste de ses comptes-rendus ou la fiche d'un
+ * compte-rendu.
  *
  * Mêmes règles que la modification (InterventionRequest::regles() et
- * ::normaliser()). Après l'ajout, redirection vers la fiche du nouveau
- * compte-rendu, où se saisissent ensuite intervenants et fichiers joints —
- * comme après l'ancien écran d'ajout.
+ * ::normaliser()). Redirection ensuite vers la fiche du compte-rendu créé (saisie
+ * des intervenants et fichiers joints).
  */
 class AjoutCompteRenduModal extends Component
 {

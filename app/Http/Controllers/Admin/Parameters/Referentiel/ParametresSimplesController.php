@@ -10,28 +10,24 @@ use App\Http\Listings\Referentiel\ParametresSimplesListing;
 use App\Http\Requests\Admin\Parameters\Referentiel\ParametreSimpleRequest;
 use App\Models\ParametreSimple;
 use App\Services\Parametres\RemplacementReferentielService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 use RuntimeException;
 
 /**
  * Administration des paramètres simples du référentiel (marques, types de postes,
- * états de tâche…) : un seul contrôleur pour les quatorze paramètres, le
- * paramètre courant venant de l'URL (App\Enums\TypeParametreSimple).
+ * états de tâche…) : un contrôleur pour les quatorze paramètres, le courant venant de l'URL
+ * (App\Enums\TypeParametreSimple).
  *
  * Écarts assumés par rapport au legacy `liste.php` (ANALYSE-PARAMETRES.md § 6) :
- *  - un écran par paramètre, là où le legacy mêlait toutes les familles dans une
- *    seule liste de 672 lignes ;
- *  - D42 : création et modification en modale depuis la liste (pattern
- *    « sb-admin-parameter-modal » du générateur de CRUD AXN), ordre réglé par
- *    glisser-déposer (option « sortable » du même pattern) ;
- *  - la dépréciation d'un élément passe par l'archivage (soft delete) et non plus
- *    par un indicateur `actif` ;
- *  - RT-2 : la validation serveur remplace l'absence d'erreur du legacy (RT-3/D40).
+ *  - un écran par paramètre (le legacy : une liste de 672 lignes) ;
+ *  - D42 : modale de création/modification, ordre par glisser-déposer ;
+ *  - archivage soft delete, plus d'indicateur `actif` ;
+ *  - RT-2 : validation serveur (RT-3/D40).
  */
 class ParametresSimplesController
 {
@@ -105,8 +101,8 @@ class ParametresSimplesController
     }
 
     /**
-     * Enregistre l'ordre issu du glisser-déposer : la liste complète des
-     * identifiants actifs, dans leur nouvel ordre.
+     * Enregistre l'ordre issu du glisser-déposer : identifiants actifs dans leur nouvel
+     * ordre.
      */
     public function sort(TypeParametreSimple $parametre, Request $request): JsonResponse
     {
@@ -133,8 +129,8 @@ class ParametresSimplesController
     }
 
     /**
-     * Archivage d'un élément : il disparaît des listes de saisie et de la liste
-     * principale, sans être supprimé (soft delete).
+     * Archivage d'un élément : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(TypeParametreSimple $parametre, int $element): RedirectResponse
     {
@@ -225,7 +221,7 @@ class ParametresSimplesController
      */
     private function retourListe(TypeParametreSimple $parametre): RedirectResponse
     {
-        return redirect()->route(
+        return to_route(
             'admin.parameters.referentiel.parametres-simples.list',
             ['parametre' => $parametre, ...session($this->cleSession($parametre), [])],
         );

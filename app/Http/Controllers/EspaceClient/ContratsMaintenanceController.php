@@ -4,58 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
+use App\Http\Controllers\EspaceClient\Concerns\PortailClient;
 use App\Http\Listings\EspaceClient\ContratsMaintenanceListing;
-use App\Models\Client;
 use App\Models\ContratMaintenance;
 use App\Models\Intervention;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
- * Suivi mensuel du contrat de maintenance du client connecté — portail
- * self-service (legacy `tache_lst.php` vu depuis un compte client).
- *
- * **Lecture seule stricte, administrateur-client compris.** `www/tache_lst.php`
- * pose `$disabled = 'disabled'` dès que le compte connecté est un compte client
- * hors profil AXN (`$Log_id_client` non vide ET `$LogProfil != "ADM"`), sans
- * exception de profil : champs d'excédent facturé (heures/minutes), case
- * « excédent validé » (`valide_excedent`) et commentaire d'excédent sont tous
- * verrouillés, et les `<input>` correspondants sont même enveloppés dans un
- * `<div style="display:'none';">` pour un profil non-ADM. Le bouton
- * d'enregistrement n'est rendu que `if ($LogProfil == "ADM")`. Aucune route
- * d'écriture n'existe donc ici, et ContratMaintenancePolicy répond `false` à
- * `create`/`update` pour tout `Client`.
- *
- * **Pas de bouton « Recalculer »** non plus : le recalcul du solde est un geste
- * AXN (Admin\Clients\ContratMaintenanceSyntheseController::recalculer(), gardé
- * par `update`). Comme côté Admin, l'affichage lit l'historique déjà persisté
- * dans `historiques_solde_contrat_maintenance` et ne déclenche **aucun** calcul —
- * c'est précisément l'effet de bord du legacy qui n'est pas reproduit, où une
- * simple consultation réécrivait en base tout l'historique du contrat.
- *
- * **Champs réservés à AXN, non transmis aux vues** (legacy : blocs
- * `if ($LogProfil == "ADM")`) : la colonne « Plafonné à » du résumé
- * (`est_plafonne` / `plafond_minutes`), la colonne « Solde Actuel » et la colonne
- * « Plaf. » de la synthèse mensuelle.
- *
- * Comme les autres contrôleurs du portail : pas de `{client}` dans les URL (il
- * vient du garde), et `Gate::forUser()` partout — `Gate::authorize()` résoudrait
- * l'utilisateur du garde par défaut (`web`), vide ici.
+ * Suivi mensuel du contrat de maintenance du client connecté (legacy `tache_lst.php` côté client).
+ * **Lecture seule stricte**, administrateur-client compris : le legacy verrouille tous les champs d'excédent pour un compte client hors profil AXN. ContratMaintenancePolicy répond `false` à `create`/`update` pour tout `Client`.
+ * **Pas de « Recalculer »** (geste AXN) : l'affichage lit `historiques_solde_contrat_maintenance` sans rien écrire, contrairement au legacy.
+ * **Réservés à AXN, non transmis aux vues** : « Plafonné à » (`est_plafonne` / `plafond_minutes`), « Solde Actuel », « Plaf. ».
+ * Pas de `{client}` dans les URL (garde) ; `Gate::forUser()` partout (cf. App\Http\Controllers\EspaceClient\Concerns\PortailClient).
  */
 class ContratsMaintenanceController
 {
+    use PortailClient;
+
     /**
      * Liste des contrats du client connecté.
      *
-     * **Écart assumé : cet écran n'existe pas dans le legacy.** `tache_lst.php`
-     * est atteint avec un `id_cm` déjà connu, depuis un lien externe hors du
-     * périmètre self-service. La liste est ajoutée pour rendre la fiche
-     * atteignable depuis le portail et rester homogène avec les Lots 2 à 4
-     * (toujours un couple liste+fiche).
+     * **Écart assumé** : cet écran n'existe pas dans le legacy (`tache_lst.php` reçoit un `id_cm` connu). Il rend la fiche atteignable depuis le portail, comme les autres lots (liste + fiche).
      */
     public function list(Request $request): View
     {
@@ -73,15 +46,8 @@ class ContratsMaintenanceController
     }
 
     /**
-     * Fiche d'un contrat : résumé + synthèse mensuelle, et, si le paramètre
-     * `mois` est présent, le détail des interventions réalisées ce mois-là sur ce
-     * contrat.
-     *
-     * Le legacy chargeait ce détail en AJAX au clic sur une ligne de la synthèse
-     * (`affiche_detail()`), le portail n'ayant aucun JavaScript applicatif
-     * (convention n°3 du plan de migration) : chaque ligne de la synthèse est ici
-     * un lien classique vers cette même action avec `?mois=AAAA-MM`. Un `mois`
-     * absent ou mal formé n'affiche simplement pas le bloc de détail.
+     * Fiche d'un contrat : résumé + synthèse mensuelle ; avec `?mois=AAAA-MM`, détail des interventions de ce mois.
+     * Le legacy chargeait ce détail en AJAX ; le portail n'a pas de JS applicatif, d'où un lien classique. Un `mois` absent ou mal formé n'affiche pas le détail.
      */
     public function show(Request $request, ContratMaintenance $contratMaintenance): View
     {
@@ -110,11 +76,8 @@ class ContratsMaintenanceController
     }
 
     /**
-     * Mois demandé pour le détail des interventions, au format `AAAA-MM`.
-     *
-     * Une valeur absente ou non conforme vaut « pas de détail demandé » : ce
-     * paramètre n'ouvre aucune ressource, il ne filtre qu'un bloc d'affichage
-     * déjà restreint au contrat servi par la policy — un 404 serait disproportionné.
+     * Mois demandé pour le détail, au format `AAAA-MM`.
+     * Absent ou non conforme = pas de détail (il ne filtre qu'un bloc d'affichage, un 404 serait disproportionné).
      */
     private function moisDemande(Request $request): ?CarbonImmutable
     {
@@ -130,19 +93,8 @@ class ContratsMaintenanceController
     }
 
     /**
-     * Consommation (en minutes) mois par mois, indexée `AAAA-MM`.
-     *
-     * Le legacy affichait cette colonne « Conso » sans jamais la stocker (calcul
-     * AJAX), et `historiques_solde_contrat_maintenance` ne la porte pas non plus :
-     * elle est donc recalculée à l'affichage. La définition reprise est **celle
-     * du service de calcul** (App\Services\ContratsMaintenance\CalculSyntheseContratMaintenance)
-     * — somme des durées totales des interventions rattachées au contrat dont la
-     * `date_realisation` tombe dans le mois —, et non une soustraction
-     * `solde_debut - a_reporter`, qui serait fausse dès qu'un excédent est validé
-     * ou que le mois est plafonné.
-     *
-     * Aucune écriture : contrairement au legacy, afficher ce suivi ne persiste
-     * rien.
+     * Consommation (minutes) par mois, indexée `AAAA-MM`.
+     * Recalculée à l'affichage (le legacy ne la stockait pas), comme CalculSyntheseContratMaintenance : somme des durées des interventions du contrat dont `date_realisation` tombe dans le mois, et non `solde_debut - a_reporter` (faux si excédent validé ou mois plafonné). Aucune écriture.
      *
      * @return array<string, int>
      */
@@ -170,11 +122,7 @@ class ContratsMaintenanceController
     }
 
     /**
-     * Interventions réalisées sur ce contrat pendant le mois demandé.
-     *
-     * Reprise de la requête du legacy (`WHERE id_cm_fk = … AND date_realisation
-     * >= début AND date_realisation < début du mois suivant`), avec les mêmes
-     * colonnes affichées : n°, date, titre de la demande, site, durée.
+     * Interventions du contrat pour le mois demandé (requête du legacy : `date_realisation` dans le mois).
      *
      * @return Collection<int, Intervention>
      */
@@ -191,20 +139,5 @@ class ContratsMaintenanceController
             ->orderBy('demande_intervention_id')
             ->orderBy('numero_sequence')
             ->get();
-    }
-
-    /**
-     * Client authentifié sur le garde `client`.
-     *
-     * Le groupe de middlewares `axn-auth-client` garantit sa présence ; le
-     * `abort_unless` n'est qu'un garde-fou de typage.
-     */
-    private function clientConnecte(): Client
-    {
-        $client = Auth::guard('client')->user();
-
-        abort_unless($client instanceof Client, 403);
-
-        return $client;
     }
 }

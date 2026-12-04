@@ -13,24 +13,15 @@ use App\Models\Intervention;
 use App\Models\Poste;
 
 /**
- * Données du gabarit de fiche d'intervention
- * (`admin.clients.demandes-interventions.fiche`), communes à l'impression
- * navigateur, au PDF et au PDF joint à l'e-mail.
- *
- * Extrait de Admin\Clients\FicheInterventionController au moment de l'ouverture
- * du portail client : la fiche est le même document des deux côtés — c'est
- * d'ailleurs celui que le legacy envoyait au client par e-mail — et le dupliquer
- * aurait exposé les deux copies à diverger sur le contenu d'un document
- * contractuel.
- *
- * Aucun champ interne AXN n'entre ici : `commentaire_interne` n'est pas dans le
- * gabarit, et ce constructeur de données ne le transmet pas non plus.
+ * Données du gabarit de fiche d'intervention (`admin.clients.demandes-interventions.fiche`),
+ * communes à l'impression, au PDF et au PDF joint à l'e-mail. Extrait de
+ * Admin\Clients\FicheInterventionController pour que le back-office et le portail client
+ * partagent le même document. Aucun champ interne AXN (`commentaire_interne`) n'y entre.
  */
 final class DonneesFicheIntervention
 {
     /**
-     * Libellé du type d'élément du parc concerné par la demande, pour la ligne
-     * « Matériel concerné » de la fiche (legacy : une case cochée par type).
+     * Libellé du type d'élément concerné, pour la ligne « Matériel concerné » (legacy : une case par type).
      *
      * @var array<class-string, string>
      */

@@ -27,10 +27,8 @@ Route::prefix('admin')
     ->can('access admin')
     ->group(__DIR__.'/web/admin.php');
 
-// Espace client (extranet) — guard `client`, 2 comptes partagés par entreprise
-// cliente (cf. App\Models\Client et config/auth.php). Pas de permission Spatie
-// ici : ce guard ne porte pas de rôles, seulement la distinction utilisateur
-// / administrateur déjà portée par la session (voir LoginController).
+// Espace client (extranet) : guard `client`, 2 comptes partagés par entreprise (App\Models\Client, config/auth.php).
+// Pas de permission Spatie : seule compte la distinction utilisateur / administrateur de la session (LoginController).
 // ------------------------------------------------------------------------------
 
 Route::prefix('espace-client')

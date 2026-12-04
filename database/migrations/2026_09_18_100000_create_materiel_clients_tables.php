@@ -75,14 +75,10 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        // Licence logicielle détenue par un client (legacy
-        // `t01_08_client_logiciel`) : ce n'est pas une table de liaison pure,
-        // elle porte ses propres données (n° de série, date d'achat, type de
-        // licence, nombre de postes autorisés, commentaires AXN).
-        //
-        // Le nom de table et les colonnes `logiciel_id`/`type_licence_id` sont
-        // contractuels : ils sont déclarés comme références du référentiel
-        // (RemplacementReferentielService::REFERENCES et FamilleListe::references()).
+        // Licence logicielle détenue par un client (legacy `t01_08_client_logiciel`) : pas une liaison pure,
+        // elle porte ses données (n° de série, date d'achat, type de licence, postes autorisés, commentaires AXN).
+        // Nom de table et colonnes `logiciel_id`/`type_licence_id` contractuels (références du référentiel :
+        // RemplacementReferentielService::REFERENCES et FamilleListe::references()).
         Schema::create('clients_logiciels', function (Blueprint $table): void {
             $table->id();
             // Client propriétaire de la licence : 0 ligne à NULL côté legacy, et
@@ -110,10 +106,8 @@ return new class extends Migration
             $table->timestamps();
             $table->foreignId('created_by')->nullable()->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
-            // Une licence archivée reste installée sur les postes qui la portent
-            // (`postes_clients_logiciels`) et affichée sur leur fiche comme sur les
-            // comptes-rendus qui la désignent (`interventions.client_logiciel_id`,
-            // RT-4d) ; elle n'est simplement plus proposée à l'installation.
+            // Une licence archivée reste installée sur les postes et affichée sur leur fiche et les comptes-rendus
+            // (`interventions.client_logiciel_id`, RT-4d) ; elle n'est plus proposée à l'installation.
             $table->softDeletes();
         });
     }

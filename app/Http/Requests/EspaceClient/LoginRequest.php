@@ -8,17 +8,10 @@ use App\Models\Client;
 use Axn\UsersAccess\Auth\LoginRateLimiter;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Authentification extranet : contrairement au guard `web` (1 compte = 1
- * identifiant = 1 mot de passe), un client porte 2 couples identifiant/mot de
- * passe possibles sur la même ligne (`identifiant_connexion` et
- * `identifiant_connexion_administrateur` — fidèle au legacy `Connexion_clt()`
- * dans www/inc/connexion.php). `Auth::attempt()` ne sait vérifier qu'un seul
- * couple de colonnes à la fois : la vérification est donc faite ici à la
- * main, plutôt que via le provider Eloquent standard.
+ * Authentification extranet : un client porte 2 couples identifiant/mot de passe sur la même ligne (`identifiant_connexion` et `identifiant_connexion_administrateur`, legacy `Connexion_clt()` dans www/inc/connexion.php). `Auth::attempt()` ne vérifie qu'un couple de colonnes : la vérification est faite ici à la main.
  */
 class LoginRequest extends FormRequest
 {
@@ -41,12 +34,8 @@ class LoginRequest extends FormRequest
     /**
      * Vérifie les identifiants et connecte le client sur le guard `client`.
      *
-     * Reproduit la logique de Connexion_clt() : les couples utilisateur et
-     * administrateur sont contrôlés indépendamment, et un identifiant qui
-     * correspondrait à plusieurs clients à la fois (l'un en compte
-     * utilisateur, l'autre en compte administrateur) est traité comme une
-     * erreur de configuration plutôt qu'une connexion — même message que le
-     * legacy ("affecté à plusieurs clients").
+     * Reproduit Connexion_clt() : couples utilisateur et administrateur contrôlés indépendamment ; un identifiant correspondant à plusieurs clients
+     * est une erreur de configuration, avec le message legacy (« affecté à plusieurs clients »).
      *
      * @return array{client: Client, est_administrateur: bool}
      */
@@ -72,15 +61,17 @@ class LoginRequest extends FormRequest
             ->orWhere('identifiant_connexion_administrateur', $login)
             ->get()
             ->reduce(function (array $trouves, Client $client) use ($login, $password): array {
+                // Mots de passe chiffrés (cast `encrypted`, cf. App\Models\Client) :
+                // comparaison en temps constant de la valeur déchiffrée.
                 if ($client->identifiant_connexion === $login
                     && filled($client->mot_de_passe)
-                    && Hash::check($password, $client->mot_de_passe)) {
+                    && hash_equals($client->mot_de_passe, $password)) {
                     $trouves[] = ['client' => $client, 'est_administrateur' => false];
                 }
 
                 if ($client->identifiant_connexion_administrateur === $login
                     && filled($client->mot_de_passe_administrateur)
-                    && Hash::check($password, $client->mot_de_passe_administrateur)) {
+                    && hash_equals($client->mot_de_passe_administrateur, $password)) {
                     $trouves[] = ['client' => $client, 'est_administrateur' => true];
                 }
 
@@ -105,11 +96,8 @@ class LoginRequest extends FormRequest
 
         Auth::guard('client')->login($correspondances[0]['client']);
 
-        // `login()` émet Illuminate\Auth\Events\Login, sur lequel
-        // axn/laravel-authentication-logs vient d'écrire la ligne de journal :
-        // il ne reste qu'à y noter lequel des deux identifiants du client a
-        // servi, information que le lien polymorphique vers le client ne porte
-        // pas (deux comptes possibles sur la même ligne `clients`).
+        // `login()` émet Login, sur lequel axn/laravel-authentication-logs vient d'écrire le journal : il reste à y noter
+        // lequel des deux identifiants a servi (le lien polymorphique vers le client ne le porte pas).
         $correspondances[0]['client']
             ->latestAuthentication()
             ->first()

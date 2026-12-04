@@ -19,8 +19,7 @@ use Illuminate\Support\Facades\Schema;
 | Référentiel « gestion de parc » — couche données
 |--------------------------------------------------------------------------
 |
-| Verrouille les règles métier transposées du legacy gestion-de-parc et les
-| décisions de la section 6 du rapport d'analyse.
+| Verrouille les règles métier transposées du legacy et les décisions de la section 6 du rapport d'analyse.
 |
 */
 
@@ -74,9 +73,8 @@ it('empêche de supprimer un élément de référentiel encore actif (RT-5)', fu
 });
 
 it('autorise la suppression d’un processeur archivé maintenant que la table `postes` est migrée (Phase 3)', function (): void {
-    // Garde ajoutée en 2.0 : l'absence de référence n'était pas démontrable tant
-    // que la table `postes` n'existait pas. Elle est migrée depuis la Phase 3
-    // (2026_09_18_110000_create_postes_tables.php) : la garde ne bloque plus rien.
+    // Garde ajoutée en 2.0 : l'absence de référence n'était pas démontrable avant la table `postes`, migrée depuis la
+    // Phase 3 (2026_09_18_110000_create_postes_tables.php) : la garde ne bloque plus rien.
     $processeur = Processeur::factory()->trashed()->create();
 
     $service = app(RemplacementReferentielService::class);
@@ -114,10 +112,8 @@ it('réaffecte puis supprime en une seule opération (D41)', function (): void {
     app(RemplacementReferentielService::class)->remplacerEtSupprimer($ancienne, $nouvelle->id);
 
     expect($ecran->refresh()->marque_id)->toBe($nouvelle->id)
-        // La ligne doit disparaître définitivement de la base, pas seulement du
-        // scope par défaut (qui exclut déjà les éléments archivés) : un simple
-        // second `delete()` sur un item déjà soft-supprimé passerait ce contrôle
-        // sans jamais retirer la ligne (régression constatée).
+        // La ligne doit disparaître de la base, pas seulement du scope par défaut (qui exclut déjà les archivés) : un second
+        // `delete()` sur un item soft-supprimé passerait sans retirer la ligne (régression constatée).
         ->and(Marque::withTrashed()->whereKey($ancienne->id)->exists())->toBeFalse();
 });
 
@@ -151,10 +147,8 @@ it('ne propose comme cibles de remplacement que les éléments non archivés de 
 });
 
 it('évite le N+1 sur les cibles de remplacement d’un modèle de poste (libelleComplet charge marque et typePoste)', function (): void {
-    // `ModelePoste::libelleComplet()` accède à `marque` et `typePoste` : sans
-    // eager loading, `ciblesDeRemplacement()` déclenche deux requêtes par
-    // candidat lors du tri, soit potentiellement plusieurs milliers de
-    // requêtes sur la table complète.
+    // `ModelePoste::libelleComplet()` lit `marque` et `typePoste` : sans eager loading, `ciblesDeRemplacement()` fait
+    // deux requêtes par candidat au tri (potentiellement des milliers).
     $source = ModelePoste::factory()->trashed()->create();
     ModelePoste::factory()->count(30)->create();
 

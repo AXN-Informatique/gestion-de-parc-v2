@@ -11,15 +11,11 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 /**
  * Empêche le tableur d'interpréter une donnée comme une formule.
  *
- * Par défaut, PhpSpreadsheet écrit toute chaîne commençant par « = » en tant que
- * formule. Des raisons sociales réelles commencent par « == » (marquage interne
- * du type « == ARRETE == … »), ce qui fait échouer la génération du fichier —
- * et, plus largement, une donnée saisie par un tiers ne doit jamais devenir une
- * formule exécutée à l'ouverture du fichier (injection de formule).
+ * PhpSpreadsheet écrit toute chaîne commençant par « = » en formule : des raisons sociales
+ * réelles commencent par « == » (« == ARRETE == … »), ce qui fait échouer la génération, et une
+ * donnée saisie par un tiers ne doit jamais devenir une formule (injection de formule).
  *
- * À utiliser avec `extends Maatwebsite\Excel\DefaultValueBinder` et
- * `implements WithCustomValueBinder` sur la classe d'export : la bibliothèque
- * utilise l'export lui-même comme lieur de valeurs.
+ * À utiliser avec `extends Maatwebsite\Excel\DefaultValueBinder` et `implements WithCustomValueBinder`.
  */
 trait NeutraliseLesFormules
 {

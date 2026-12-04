@@ -1,11 +1,9 @@
 //==============================================================================
 // Cartes de choix du thème (profil > Apparence)
 //------------------------------------------------------------------------------
-// Chaque carte est une radio + un libellé. La miniature (.theme-preview) porte
-// data-theme="x" : elle reçoit les tokens --hz-* de ce thème localement, sans
-// JavaScript ni couleur dupliquée. Sélection : bordure d'accent, fond d'accent
-// doux ET coche (jamais la couleur seule). Focus clavier : contour visible sur
-// la carte (la radio, invisible, couvre la carte et reçoit le focus).
+// Carte = radio + libellé. La miniature (.theme-preview) porte data-theme="x" : elle reçoit les tokens --hz-* du thème
+// localement, sans JS ni couleur dupliquée. Sélection : bordure et fond d'accent ET coche (jamais la couleur seule).
+// Focus clavier : contour visible sur la carte (la radio, invisible, la couvre et reçoit le focus).
 //------------------------------------------------------------------------------
 
 .theme-fieldset {

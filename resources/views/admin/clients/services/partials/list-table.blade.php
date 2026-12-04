@@ -19,15 +19,17 @@
             @forelse ($services as $service)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.services.edit', [$client, $service]) !!}" class="table-title listing-card__name" title="{{ $service->nom }}">
+                        <a href="#" class="table-title listing-card__name" title="{{ $service->nom }}"
+                            data-bs-toggle="modal" data-bs-target="#clients-services-modal-edit-{{ $service->id }}">
                             {!! highlight_search($service->nom, $search, 'nom') !!}
                         </a>
                     </td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.services.edit', [$client, $service])"
-                                :title="'Modifier '.e($service->nom)" />
+                            <x-btn-edit :hide-text="true"
+                                :title="'Modifier '.e($service->nom)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clients-services-modal-edit-{{ $service->id }}" />
                             <x-btn-archive
                                 :url="route('admin.clients.services.archive', [$client, $service])"
                                 :form-id="'service-'.$service->id"

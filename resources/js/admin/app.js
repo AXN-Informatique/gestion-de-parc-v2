@@ -27,6 +27,5 @@ import * as BackToTop from '@axn/backtotop';
         BackToTop.applyToElement(btnBackToTop)
     }
 
-    // Les listes déroulantes passent par Virtual Select (setup/virtual-select.js) ;
-    // select2 ne sert plus qu'à la recherche d'adresse BAN (address/autocompletion.js).
+    // Les listes déroulantes passent par Tom Select (setup/tom-select.js).
 })(jQuery);

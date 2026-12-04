@@ -37,19 +37,11 @@
                     <label for="envoi-fiche-utilisateurs" class="form-label">
                         Destinataires de l’annuaire du client
                     </label>
-                    {{-- Virtual Select piloté par Alpine : la liste est soustraite
-                         au morphing Livewire (wire:ignore) et sa valeur remonte par
-                         $wire.set ; le script global l'ignore (data-virtual-select="off"). --}}
-                    <div wire:ignore
-                        x-data
-                        x-init="window.virtualSelect.lier($refs.utilisateurs, $wire, 'destinatairesUtilisateurs', { search: true })">
-                        <select id="envoi-fiche-utilisateurs" multiple class="form-select" x-ref="utilisateurs"
-                            data-virtual-select="off">
-                            @foreach ($destinatairesProposes as $destinataire)
-                                <option value="{{ $destinataire['valeur'] }}">{{ $destinataire['libelle'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <x-liste-livewire model="destinatairesUtilisateurs" id="envoi-fiche-utilisateurs" multiple>
+                        @foreach ($destinatairesProposes as $destinataire)
+                            <option value="{{ $destinataire['valeur'] }}">{{ $destinataire['libelle'] }}</option>
+                        @endforeach
+                    </x-liste-livewire>
                     <div class="form-text">
                         Utilisateurs actifs du client dont l’adresse e-mail est renseignée. Sélection
                         multiple possible.

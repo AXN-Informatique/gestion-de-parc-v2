@@ -15,39 +15,29 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 | Portail client — procédures documentaires (Lot 4)
 |--------------------------------------------------------------------------
 |
-| Couvre les règles métier du lot, reprises du legacy (`procedure.php` /
-| `procedure_fichier_telechargement.php`, cf. doc/analyse-metier/10-procedures.md) :
+| Règles du lot, reprises du legacy (`procedure.php` / `procedure_fichier_telechargement.php`, cf. doc/analyse-metier/10-procedures.md) :
 |
-|  1. **Accès ouvert à tout compte client** : `$permissions['procedure'] = 4`,
-|     le niveau le moins privilégié — contrairement aux écrans de parc (niveau 3),
-|     l'utilisateur simple d'un client « complexe » n'est pas écarté. Les quatre
-|     combinaisons complexe/non complexe × administrateur/simple sont testées.
+|  1. **Accès ouvert à tout compte client** : `$permissions['procedure'] = 4` (niveau le moins privilégié). Contrairement
+|     aux écrans de parc (niveau 3), l'utilisateur simple d'un client « complexe » passe. Les quatre combinaisons
+|     complexe/non complexe × administrateur/simple sont testées.
 |  2. **Filtre `visible_client` sur la liste** (legacy `$sql_visible`).
-|  3. **Filtre `visible_client` aussi sur la fiche et le téléchargement** :
-|     correction du bug de contrôle d'accès du legacy, qui ne vérifiait que
-|     l'appartenance pour un accès direct par identifiant.
-|  4. **Lecture seule intégrale** : aucune route d'écriture n'existe.
+|  3. **Même filtre sur la fiche et le téléchargement** : corrige le bug du legacy, qui ne vérifiait que l'appartenance.
+|  4. **Lecture seule intégrale** : aucune route d'écriture.
 |
-| Les tests passent par le vrai cycle HTTP (middleware `axn-auth-client` +
-| session), comme aux Lots 1 à 3.
+| Vrai cycle HTTP (middleware `axn-auth-client` + session), comme aux Lots 1 à 3.
 |
 */
 
 /**
- * Session d'un administrateur client : le garde porte l'entreprise, la session
- * porte lequel de ses deux comptes a servi (cf. LoginRequest).
- *
- * Helper distinct de ceux des Lots 2 et 3 : Pest charge tous les fichiers dans le
- * même process, deux fonctions de même nom entreraient en collision.
+ * Session d'un administrateur client : le garde porte l'entreprise, la session lequel de ses deux comptes a servi (cf. LoginRequest).
+ * Helper distinct de ceux des Lots 2 et 3 : Pest les charge dans le même process (collision de noms).
  */
 function sessionAdministrateurClientProcedures(): array
 {
     return ['espace_client.est_administrateur' => true];
 }
 
-/**
- * Attache un fichier joint à une procédure, sur le disque simulé.
- */
+/** Attache un fichier joint à une procédure, sur le disque simulé. */
 function fichierJointProcedure(Procedure $procedure, string $nom, string $titre): Media
 {
     return $procedure
@@ -57,18 +47,11 @@ function fichierJointProcedure(Procedure $procedure, string $nom, string $titre)
 }
 
 it('ouvre la liste et la fiche des procédures pour les quatre profils client', function (bool $estComplexe, bool $estAdministrateur): void {
-    // Le legacy déclare `procedure` au niveau 4 : aucune des restrictions des
-    // écrans de parc (niveau 3, trait AccesPortailClient) ne s'applique ici. Le
-    // seul profil bloqué ailleurs — l'utilisateur simple d'un client complexe —
-    // doit donc passer sur ce domaine.
+    // Le legacy déclare `procedure` au niveau 4 : les restrictions des écrans de parc (niveau 3, trait AccesPortailClient)
+    // ne s'appliquent pas, l'utilisateur simple d'un client complexe doit donc passer.
     //
-    // Jeu de données plutôt qu'une boucle : `withSession()` appelé après qu'une
-    // requête a déjà été jouée dans le même test redémarre la session et fait
-    // perdre l'utilisateur posé par `actingAs()` sur un garde de session (le
-    // middleware `auth:client` renvoie alors un 302 vers la page de connexion).
-    // Artefact du harnais de test — reproduit à l'identique sur les écrans du
-    // Lot 3, code non modifié —, contourné en donnant une application neuve à
-    // chaque combinaison.
+    // Jeu de données plutôt qu'une boucle : `withSession()` après une requête déjà jouée redémarre la session et perd
+    // l'utilisateur de `actingAs()` (302 vers la connexion). Artefact du harnais, contourné par une application neuve par combinaison.
     $client = Client::factory()->create(['est_complexe' => $estComplexe]);
     $procedure = Procedure::factory()->for($client)->visibleClient()->create([
         'titre' => 'PROCEDURE-TESTEE',
@@ -113,10 +96,8 @@ it('ne liste que les procédures visibles du client connecté', function (): voi
 });
 
 it('refuse l’accès direct à une procédure non visible de son propre client', function (): void {
-    // **Le test central de ce lot.** Le legacy ne vérifiait, pour un accès direct
-    // par `id_procedure`, que `id_client_fk` — pas `visible_client` : un client
-    // pouvait ouvrir par URL une procédure interne de son propre compte. Bug
-    // corrigé ici (ProcedurePolicy::view), pas reproduit.
+    // **Test central du lot.** Pour un accès direct par `id_procedure`, le legacy ne vérifiait que `id_client_fk`, pas
+    // `visible_client` : bug corrigé (ProcedurePolicy::view), pas reproduit.
     $client = Client::factory()->create();
     $interne = Procedure::factory()->for($client)->create(['titre' => 'PROC-INTERNE']);
 

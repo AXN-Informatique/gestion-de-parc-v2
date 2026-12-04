@@ -16,6 +16,7 @@ use App\Models\SystemeExploitation;
 use App\Models\TypePoste;
 use App\Models\Utilisateur;
 use Carbon\CarbonImmutable;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 /*
 |--------------------------------------------------------------------------
@@ -175,8 +176,8 @@ it('calcule l’ancienneté du poste et la formate avec une virgule', function (
 
     // Colonnes 16/17/18 = ancienneté en jours / mois / années.
     expect($lignes['PC-AGE'][16])->toBe(730)
-        ->and($lignes['PC-AGE'][17])->toBe('24,00')
-        ->and($lignes['PC-AGE'][18])->toBe('2,00');
+        ->and($lignes['PC-AGE'][17])->toBe(24.0)
+        ->and($lignes['PC-AGE'][18])->toBe(2.0);
 
     // Sans date d'achat : cellules vides, surtout pas 0 (une fiche incomplète
     // n'est pas un poste neuf).
@@ -249,8 +250,8 @@ it('concatène les contrats de maintenance en cours du client', function (): voi
     // le GROUP_CONCAT de la vue legacy `v90_client_contrats_en_cours`.
     expect($ligne[4])->toBe('CM-A | CM-B')
         ->and($ligne[5])->toBe('Maintenance postes | Sauvegarde')
-        ->and($ligne[6])->toBe('01/01/2025')
-        ->and($ligne[7])->toBe('28/02/2027');
+        ->and($ligne[6])->toBe(Date::stringToExcel('2025-01-01'))
+        ->and($ligne[7])->toBe(Date::stringToExcel('2027-02-28'));
 });
 
 it('laisse les colonnes de contrat vides pour un client sans contrat en cours', function (): void {

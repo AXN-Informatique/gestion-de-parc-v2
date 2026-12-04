@@ -182,3 +182,20 @@ it('dépose puis télécharge un fichier joint à sa demande', function (): void
         ->get(route('espace-client.demandes-interventions.fichiers.download', [$autreDemande, $media]))
         ->assertNotFound();
 });
+
+it('refuse le dépôt d’une page HTML en fichier joint de sa demande', function (): void {
+    Storage::fake('demandes-interventions-fichiers');
+
+    $client = Client::factory()->create();
+    $demande = DemandeIntervention::factory()->for($client)->create();
+
+    $this->actingAs($client, 'client')
+        ->from(route('espace-client.demandes-interventions.edit', $demande))
+        ->post(route('espace-client.demandes-interventions.fichiers.store', $demande), [
+            'titre' => 'Page piégée',
+            'fichier' => UploadedFile::fake()->createWithContent('page.html', '<html><script>alert(1)</script></html>'),
+        ])
+        ->assertSessionHasErrors('fichier');
+
+    expect($demande->fresh()->fichiersJoints()->count())->toBe(0);
+});

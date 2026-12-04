@@ -14,12 +14,9 @@ use Illuminate\Support\Facades\Gate;
  * Association des imprimantes du client à un poste, avec l'indicateur « locale »
  * (legacy `clt_poste_imprimante_frm.php`).
  *
- * Repris de la Phase 3 (reporté à l'époque : `imprimantes` n'existait pas encore
- * avant la Phase 4). Mêmes principes que `PostesEcransController` : un seul
- * formulaire de cases à cocher sur la fiche poste plutôt qu'une popup, IDOR fermé
- * en confrontant les ids reçus au catalogue des imprimantes du client.
- *
- * Pas de policy dédiée : associer une imprimante, c'est modifier le poste.
+ * Mêmes principes que `PostesEcransController` : un formulaire de cases à cocher sur la
+ * fiche poste, ids reçus confrontés au catalogue des imprimantes du client (IDOR).
+ * Pas de policy dédiée : associer, c'est modifier le poste.
  */
 class PostesImprimantesController
 {

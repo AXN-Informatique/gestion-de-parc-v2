@@ -357,7 +357,7 @@
                 },
                 {
                     "name": "mot_de_passe",
-                    "type": "varchar(255)",
+                    "type": "text",
                     "nullable": true,
                     "default": null
                 },
@@ -381,7 +381,7 @@
                 },
                 {
                     "name": "mot_de_passe_administrateur",
-                    "type": "varchar(255)",
+                    "type": "text",
                     "nullable": true,
                     "default": null
                 },
@@ -683,7 +683,7 @@
                     "columns": [
                         "type_licence_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_licences",
                     "references_columns": [
                         "id"
                     ],
@@ -1028,7 +1028,7 @@
                     "columns": [
                         "etat_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "etats_contrats_maintenance",
                     "references_columns": [
                         "id"
                     ],
@@ -1040,7 +1040,7 @@
                     "columns": [
                         "paiement_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "modes_paiement",
                     "references_columns": [
                         "id"
                     ],
@@ -1052,7 +1052,7 @@
                     "columns": [
                         "periodicite_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "periodicites_contrats_maintenance",
                     "references_columns": [
                         "id"
                     ],
@@ -1064,7 +1064,7 @@
                     "columns": [
                         "type_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_contrats_maintenance",
                     "references_columns": [
                         "id"
                     ],
@@ -1219,6 +1219,12 @@
                     "type": "bigint unsigned",
                     "nullable": true,
                     "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
                 }
             ],
             "primary_key": [
@@ -1300,7 +1306,7 @@
                     "columns": [
                         "etat_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "etats_taches",
                     "references_columns": [
                         "id"
                     ],
@@ -1435,7 +1441,7 @@
                     "columns": [
                         "marque_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "marques",
                     "references_columns": [
                         "id"
                     ],
@@ -1444,6 +1450,117 @@
                 },
                 {
                     "name": "ecrans_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "editeurs_logiciels",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "editeurs_logiciels_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "editeurs_logiciels_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "editeurs_logiciels_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "editeurs_logiciels_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "editeurs_logiciels_updated_by_foreign",
                     "columns": [
                         "updated_by"
                     ],
@@ -1629,12 +1746,6 @@
                     "type": "bigint unsigned",
                     "nullable": true,
                     "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
                 }
             ],
             "primary_key": [
@@ -1703,7 +1814,7 @@
             ]
         },
         {
-            "name": "email_recipient_groups",
+            "name": "etats_contrats_maintenance",
             "columns": [
                 {
                     "name": "id",
@@ -1712,28 +1823,22 @@
                     "default": null
                 },
                 {
-                    "name": "name",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "display_name",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "description",
-                    "type": "text",
+                    "name": "legacy_id",
+                    "type": "int unsigned",
                     "nullable": true,
                     "default": null
                 },
                 {
-                    "name": "order",
-                    "type": "smallint unsigned",
+                    "name": "libelle",
+                    "type": "varchar(255)",
                     "nullable": false,
                     "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
                 },
                 {
                     "name": "created_at",
@@ -1746,6 +1851,24 @@
                     "type": "timestamp",
                     "nullable": true,
                     "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
                 }
             ],
             "primary_key": [
@@ -1753,122 +1876,56 @@
             ],
             "indexes": [
                 {
-                    "name": "email_recipient_groups_name_unique",
+                    "name": "etats_contrats_maintenance_created_by_foreign",
                     "columns": [
-                        "name"
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "etats_contrats_maintenance_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
                     ],
                     "unique": true
-                }
-            ],
-            "foreign_keys": []
-        },
-        {
-            "name": "email_recipient_list_items",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
                 },
                 {
-                    "name": "list_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "source_type",
-                    "type": "varchar(20)",
-                    "nullable": false,
-                    "default": "email"
-                },
-                {
-                    "name": "email",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "name",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "user_id",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "role_name",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "active",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "1"
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "email_recipient_list_items_list_id_foreign",
+                    "name": "etats_contrats_maintenance_updated_by_foreign",
                     "columns": [
-                        "list_id"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "email_recipient_list_items_role_name_index",
-                    "columns": [
-                        "role_name"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "email_recipient_list_items_user_id_index",
-                    "columns": [
-                        "user_id"
+                        "updated_by"
                     ],
                     "unique": false
                 }
             ],
             "foreign_keys": [
                 {
-                    "name": "email_recipient_list_items_list_id_foreign",
+                    "name": "etats_contrats_maintenance_created_by_foreign",
                     "columns": [
-                        "list_id"
+                        "created_by"
                     ],
-                    "references_table": "email_recipient_lists",
+                    "references_table": "users",
                     "references_columns": [
                         "id"
                     ],
                     "on_update": "no action",
-                    "on_delete": "cascade"
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "etats_contrats_maintenance_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
                 }
             ]
         },
         {
-            "name": "email_recipient_lists",
+            "name": "etats_taches",
             "columns": [
                 {
                     "name": "id",
@@ -1877,20 +1934,20 @@
                     "default": null
                 },
                 {
-                    "name": "display_name",
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null
                 },
                 {
-                    "name": "description",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "order",
-                    "type": "smallint unsigned",
+                    "name": "ordre",
+                    "type": "int",
                     "nullable": false,
                     "default": "0"
                 },
@@ -1905,85 +1962,21 @@
                     "type": "timestamp",
                     "nullable": true,
                     "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [],
-            "foreign_keys": []
-        },
-        {
-            "name": "email_recipients",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
                 },
                 {
-                    "name": "group_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "source_type",
-                    "type": "varchar(20)",
-                    "nullable": false,
-                    "default": "email"
-                },
-                {
-                    "name": "user_id",
+                    "name": "created_by",
                     "type": "bigint unsigned",
                     "nullable": true,
                     "default": null
                 },
                 {
-                    "name": "role_name",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "list_id",
+                    "name": "updated_by",
                     "type": "bigint unsigned",
                     "nullable": true,
                     "default": null
                 },
                 {
-                    "name": "email",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "name",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "type",
-                    "type": "smallint unsigned",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "active",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "1"
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
+                    "name": "deleted_at",
                     "type": "timestamp",
                     "nullable": true,
                     "default": null
@@ -1994,41 +1987,46 @@
             ],
             "indexes": [
                 {
-                    "name": "email_recipients_group_id_foreign",
+                    "name": "etats_taches_created_by_foreign",
                     "columns": [
-                        "group_id"
+                        "created_by"
                     ],
                     "unique": false
                 },
                 {
-                    "name": "email_recipients_list_id_index",
+                    "name": "etats_taches_legacy_id_unique",
                     "columns": [
-                        "list_id"
+                        "legacy_id"
                     ],
-                    "unique": false
+                    "unique": true
                 },
                 {
-                    "name": "email_recipients_role_name_index",
+                    "name": "etats_taches_updated_by_foreign",
                     "columns": [
-                        "role_name"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "email_recipients_user_id_index",
-                    "columns": [
-                        "user_id"
+                        "updated_by"
                     ],
                     "unique": false
                 }
             ],
             "foreign_keys": [
                 {
-                    "name": "email_recipients_group_id_foreign",
+                    "name": "etats_taches_created_by_foreign",
                     "columns": [
-                        "group_id"
+                        "created_by"
                     ],
-                    "references_table": "email_recipient_groups",
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "etats_taches_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
                     "references_columns": [
                         "id"
                     ],
@@ -2979,186 +2977,6 @@
             "foreign_keys": []
         },
         {
-            "name": "links",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "model_type",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "model_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "url",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "target_blank",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "name",
-                    "type": "json",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "links_model_type_model_id_index",
-                    "columns": [
-                        "model_type",
-                        "model_id"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": []
-        },
-        {
-            "name": "listes",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "famille",
-                    "type": "varchar(100)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "code",
-                    "type": "varchar(50)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "libelle",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "ordre",
-                    "type": "int",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "listes_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "listes_famille_code_unique",
-                    "columns": [
-                        "famille",
-                        "code"
-                    ],
-                    "unique": true
-                },
-                {
-                    "name": "listes_famille_index",
-                    "columns": [
-                        "famille"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "listes_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "listes_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                },
-                {
-                    "name": "listes_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                }
-            ]
-        },
-        {
             "name": "logiciels",
             "columns": [
                 {
@@ -3260,7 +3078,7 @@
                     "columns": [
                         "editeur_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "editeurs_logiciels",
                     "references_columns": [
                         "id"
                     ],
@@ -3269,6 +3087,117 @@
                 },
                 {
                     "name": "logiciels_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "marques",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "marques_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "marques_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "marques_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "marques_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "marques_updated_by_foreign",
                     "columns": [
                         "updated_by"
                     ],
@@ -3407,182 +3336,6 @@
                 }
             ],
             "foreign_keys": []
-        },
-        {
-            "name": "menus",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "slug",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "name",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "link_type",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "link_model",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "link_value",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "link_depth",
-                    "type": "int",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "link_fragment",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "link_query_string",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "target_blank",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "obfusqued_link",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "children_obfusqued_link",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "no_follow",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "no_opener",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "no_referrer",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "additional_css_classes",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "html_id",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "parent_id",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "order",
-                    "type": "int",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "active",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "1"
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "menus_parent_id_foreign",
-                    "columns": [
-                        "parent_id"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "menus_slug_unique",
-                    "columns": [
-                        "slug"
-                    ],
-                    "unique": true
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "menus_parent_id_foreign",
-                    "columns": [
-                        "parent_id"
-                    ],
-                    "references_table": "menus",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "cascade"
-                }
-            ]
         },
         {
             "name": "migrations",
@@ -3831,7 +3584,7 @@
                     "columns": [
                         "marque_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "marques",
                     "references_columns": [
                         "id"
                     ],
@@ -3843,7 +3596,7 @@
                     "columns": [
                         "technologie_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "technologies_imprimantes",
                     "references_columns": [
                         "id"
                     ],
@@ -3975,7 +3728,7 @@
                     "columns": [
                         "marque_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "marques",
                     "references_columns": [
                         "id"
                     ],
@@ -3987,7 +3740,7 @@
                     "columns": [
                         "type_poste_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_postes",
                     "references_columns": [
                         "id"
                     ],
@@ -3996,6 +3749,117 @@
                 },
                 {
                     "name": "modeles_postes_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "modes_paiement",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "modes_paiement_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "modes_paiement_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "modes_paiement_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "modes_paiement_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "modes_paiement_updated_by_foreign",
                     "columns": [
                         "updated_by"
                     ],
@@ -4194,263 +4058,6 @@
             ]
         },
         {
-            "name": "page_contents",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "page_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "title",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "code",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "type",
-                    "type": "int unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "value",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "required",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "order",
-                    "type": "int unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "page_contents_page_id_code_unique",
-                    "columns": [
-                        "page_id",
-                        "code"
-                    ],
-                    "unique": true
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "page_contents_page_id_foreign",
-                    "columns": [
-                        "page_id"
-                    ],
-                    "references_table": "pages",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "cascade"
-                }
-            ]
-        },
-        {
-            "name": "pages",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "title",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "order",
-                    "type": "int unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "h1_tag",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "slug",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "meta_title",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "meta_description",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "canonical_url",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "no_index",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "seo_field_one",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "seo_field_two",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "settings",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "is_template",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "pages_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "pages_slug_unique",
-                    "columns": [
-                        "slug"
-                    ],
-                    "unique": true
-                },
-                {
-                    "name": "pages_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "pages_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                },
-                {
-                    "name": "pages_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                }
-            ]
-        },
-        {
             "name": "password_reset_tokens",
             "columns": [
                 {
@@ -4490,6 +4097,117 @@
                 }
             ],
             "foreign_keys": []
+        },
+        {
+            "name": "periodicites_contrats_maintenance",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "periodicites_contrats_maintenance_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "periodicites_contrats_maintenance_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "periodicites_contrats_maintenance_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "periodicites_contrats_maintenance_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "periodicites_contrats_maintenance_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
         },
         {
             "name": "peripheriques",
@@ -4600,7 +4318,7 @@
                     "columns": [
                         "marque_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "marques",
                     "references_columns": [
                         "id"
                     ],
@@ -4612,7 +4330,7 @@
                     "columns": [
                         "type_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_peripheriques",
                     "references_columns": [
                         "id"
                     ],
@@ -4782,126 +4500,6 @@
                         "tokenable_id"
                     ],
                     "unique": false
-                }
-            ],
-            "foreign_keys": []
-        },
-        {
-            "name": "post_categories",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "title",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "description",
-                    "type": "json",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "image",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "color",
-                    "type": "varchar(7)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "order",
-                    "type": "int unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "h1_tag",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "slug",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "meta_title",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "meta_description",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "canonical_url",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "no_index",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "seo_field_one",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "seo_field_two",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "post_categories_slug_unique",
-                    "columns": [
-                        "slug"
-                    ],
-                    "unique": true
                 }
             ],
             "foreign_keys": []
@@ -5170,7 +4768,7 @@
                     "columns": [
                         "os_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "systemes_exploitation",
                     "references_columns": [
                         "id"
                     ],
@@ -5218,7 +4816,7 @@
                     "columns": [
                         "type_memoire_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_memoires",
                     "references_columns": [
                         "id"
                     ],
@@ -5665,7 +5263,7 @@
                     "columns": [
                         "protocole_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "protocoles",
                     "references_columns": [
                         "id"
                     ],
@@ -5739,245 +5337,6 @@
                     ],
                     "on_update": "no action",
                     "on_delete": "cascade"
-                }
-            ]
-        },
-        {
-            "name": "posts",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "title",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "content",
-                    "type": "text",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "parsed_content",
-                    "type": "longtext",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "format",
-                    "type": "tinyint unsigned",
-                    "nullable": false,
-                    "default": "2"
-                },
-                {
-                    "name": "language_id",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "category_id",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "excerpt",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "image",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "start_at",
-                    "type": "datetime",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "end_at",
-                    "type": "datetime",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "h1_tag",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "slug",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "meta_title",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "meta_description",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "canonical_url",
-                    "type": "varchar(255)",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "no_index",
-                    "type": "tinyint(1)",
-                    "nullable": false,
-                    "default": "0"
-                },
-                {
-                    "name": "seo_field_one",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "seo_field_two",
-                    "type": "text",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "deleted_at",
-                    "type": "timestamp",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "created_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                },
-                {
-                    "name": "updated_by",
-                    "type": "bigint unsigned",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "posts_category_id_foreign",
-                    "columns": [
-                        "category_id"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "posts_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "posts_language_id_foreign",
-                    "columns": [
-                        "language_id"
-                    ],
-                    "unique": false
-                },
-                {
-                    "name": "posts_slug_unique",
-                    "columns": [
-                        "slug"
-                    ],
-                    "unique": true
-                },
-                {
-                    "name": "posts_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "posts_category_id_foreign",
-                    "columns": [
-                        "category_id"
-                    ],
-                    "references_table": "post_categories",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                },
-                {
-                    "name": "posts_created_by_foreign",
-                    "columns": [
-                        "created_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                },
-                {
-                    "name": "posts_language_id_foreign",
-                    "columns": [
-                        "language_id"
-                    ],
-                    "references_table": "languages",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
-                },
-                {
-                    "name": "posts_updated_by_foreign",
-                    "columns": [
-                        "updated_by"
-                    ],
-                    "references_table": "users",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "no action"
                 }
             ]
         },
@@ -6202,6 +5561,117 @@
                 },
                 {
                     "name": "processeurs_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "protocoles",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "protocoles_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "protocoles_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "protocoles_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "protocoles_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "protocoles_updated_by_foreign",
                     "columns": [
                         "updated_by"
                     ],
@@ -6657,64 +6127,7 @@
             ]
         },
         {
-            "name": "taggables",
-            "columns": [
-                {
-                    "name": "tag_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "taggable_type",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "taggable_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                }
-            ],
-            "primary_key": [],
-            "indexes": [
-                {
-                    "name": "taggables_tag_id_taggable_id_taggable_type_unique",
-                    "columns": [
-                        "tag_id",
-                        "taggable_id",
-                        "taggable_type"
-                    ],
-                    "unique": true
-                },
-                {
-                    "name": "taggables_taggable_type_taggable_id_index",
-                    "columns": [
-                        "taggable_type",
-                        "taggable_id"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": [
-                {
-                    "name": "taggables_tag_id_foreign",
-                    "columns": [
-                        "tag_id"
-                    ],
-                    "references_table": "tags",
-                    "references_columns": [
-                        "id"
-                    ],
-                    "on_update": "no action",
-                    "on_delete": "cascade"
-                }
-            ]
-        },
-        {
-            "name": "tags",
+            "name": "systemes_exploitation",
             "columns": [
                 {
                     "name": "id",
@@ -6723,28 +6136,22 @@
                     "default": null
                 },
                 {
-                    "name": "name",
-                    "type": "json",
-                    "nullable": false,
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
                     "default": null
                 },
                 {
-                    "name": "slug",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "type",
+                    "name": "libelle",
                     "type": "varchar(255)",
-                    "nullable": true,
+                    "nullable": false,
                     "default": null
                 },
                 {
-                    "name": "order_column",
+                    "name": "ordre",
                     "type": "int",
-                    "nullable": true,
-                    "default": null
+                    "nullable": false,
+                    "default": "0"
                 },
                 {
                     "name": "created_at",
@@ -6757,13 +6164,744 @@
                     "type": "timestamp",
                     "nullable": true,
                     "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
                 }
             ],
             "primary_key": [
                 "id"
             ],
-            "indexes": [],
-            "foreign_keys": []
+            "indexes": [
+                {
+                    "name": "systemes_exploitation_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "systemes_exploitation_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "systemes_exploitation_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "systemes_exploitation_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "systemes_exploitation_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "technologies_imprimantes",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "technologies_imprimantes_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "technologies_imprimantes_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "technologies_imprimantes_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "technologies_imprimantes_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "technologies_imprimantes_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "types_contrats_maintenance",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "types_contrats_maintenance_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "types_contrats_maintenance_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "types_contrats_maintenance_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "types_contrats_maintenance_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "types_contrats_maintenance_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "types_licences",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "types_licences_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "types_licences_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "types_licences_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "types_licences_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "types_licences_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "types_memoires",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "types_memoires_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "types_memoires_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "types_memoires_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "types_memoires_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "types_memoires_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "types_peripheriques",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "types_peripheriques_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "types_peripheriques_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "types_peripheriques_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "types_peripheriques_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "types_peripheriques_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
+        },
+        {
+            "name": "types_postes",
+            "columns": [
+                {
+                    "name": "id",
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "legacy_id",
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "libelle",
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null
+                },
+                {
+                    "name": "ordre",
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0"
+                },
+                {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "created_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "updated_by",
+                    "type": "bigint unsigned",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "deleted_at",
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": null
+                }
+            ],
+            "primary_key": [
+                "id"
+            ],
+            "indexes": [
+                {
+                    "name": "types_postes_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "unique": false
+                },
+                {
+                    "name": "types_postes_legacy_id_unique",
+                    "columns": [
+                        "legacy_id"
+                    ],
+                    "unique": true
+                },
+                {
+                    "name": "types_postes_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "unique": false
+                }
+            ],
+            "foreign_keys": [
+                {
+                    "name": "types_postes_created_by_foreign",
+                    "columns": [
+                        "created_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                },
+                {
+                    "name": "types_postes_updated_by_foreign",
+                    "columns": [
+                        "updated_by"
+                    ],
+                    "references_table": "users",
+                    "references_columns": [
+                        "id"
+                    ],
+                    "on_update": "no action",
+                    "on_delete": "no action"
+                }
+            ]
         },
         {
             "name": "types_postes_avec_ecran",
@@ -6849,7 +6987,7 @@
                     "columns": [
                         "type_poste_id"
                     ],
-                    "references_table": "listes",
+                    "references_table": "types_postes",
                     "references_columns": [
                         "id"
                     ],
@@ -7077,6 +7215,12 @@
                 {
                     "name": "gravatar",
                     "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null
+                },
+                {
+                    "name": "admin_theme",
+                    "type": "varchar(20)",
                     "nullable": true,
                     "default": null
                 },
@@ -7400,56 +7544,7 @@
                     "on_delete": "no action"
                 }
             ]
-        },
-        {
-            "name": "youtube_videos",
-            "columns": [
-                {
-                    "name": "id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "model_type",
-                    "type": "varchar(255)",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "model_id",
-                    "type": "bigint unsigned",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "url",
-                    "type": "json",
-                    "nullable": false,
-                    "default": null
-                },
-                {
-                    "name": "title",
-                    "type": "json",
-                    "nullable": true,
-                    "default": null
-                }
-            ],
-            "primary_key": [
-                "id"
-            ],
-            "indexes": [
-                {
-                    "name": "youtube_videos_model_type_model_id_index",
-                    "columns": [
-                        "model_type",
-                        "model_id"
-                    ],
-                    "unique": false
-                }
-            ],
-            "foreign_keys": []
         }
     ],
-    "generated_at": "2026-09-22T23:28:21+02:00"
+    "generated_at": "2026-12-03T15:43:55+01:00"
 }

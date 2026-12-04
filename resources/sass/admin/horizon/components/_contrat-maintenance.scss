@@ -1,0 +1,238 @@
+//==============================================================================
+// Fiche contrat de maintenance : paramétrage à gauche, suivi du solde à droite
+//------------------------------------------------------------------------------
+// Règles du forfait rédigées en phrases à trous, saisie des durées en
+// heures + minutes (<x-duree-input>), panneau de suivi (jauge, graphique
+// mensuel, derniers mois). Uniquement des tokens du thème (--hz-*, --bs-*).
+//------------------------------------------------------------------------------
+
+// Saisie d'une durée en heures + minutes --------------------------------------
+.duree-input {
+    flex-wrap: nowrap;
+    width: auto;
+
+    > .form-control {
+        flex: 0 0 4rem;
+        width: 4rem;
+        padding-inline: .5rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    > .input-group-text {
+        padding-inline: .55rem;
+    }
+
+    &.input-group-sm > .form-control {
+        flex-basis: 3.25rem;
+        width: 3.25rem;
+    }
+}
+
+// Groupe de champs sans effet tant que la case qui le commande est décochée :
+// grisé mais toujours soumis (aucune valeur effacée à l'enregistrement).
+.contrat-inactif {
+    opacity: .55;
+    transition: opacity .15s ease-out;
+}
+
+// Règles du forfait en phrases ------------------------------------------------
+.contrat-regles {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.contrat-regle {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: .25rem .75rem;
+    align-items: start;
+
+    &__icone {
+        display: grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-top: .2rem;
+        color: var(--#{$prefix}primary);
+        background-color: var(--hz-surface-alt);
+        border-radius: var(--hz-radius-sm);
+    }
+
+    &__texte {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem .45rem;
+        line-height: 2.1rem;
+        color: var(--#{$prefix}emphasis-color);
+
+        > .input-group:not(.duree-input) {
+            flex-wrap: nowrap;
+            width: auto;
+
+            > .form-control {
+                flex: 0 0 6.5rem;
+                width: 6.5rem;
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+            }
+        }
+
+        > .form-check {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            min-height: 0;
+            margin-bottom: 0;
+
+            .form-check-input {
+                margin-top: 0;
+            }
+        }
+    }
+
+    // Liste déroulante prise dans la phrase (Virtual Select reprend la classe)
+    &__select {
+        width: auto;
+        min-width: 10rem;
+    }
+
+    &__aide,
+    &__erreur {
+        grid-column: 2;
+        font-size: .8rem;
+        line-height: 1.4;
+    }
+
+    &__aide {
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    &__erreur {
+        color: var(--#{$prefix}danger-text-emphasis);
+    }
+}
+
+// Sites couverts : la durée de déplacement suit la case « couvert »
+.contrat-sites tr.contrat-inactif {
+    opacity: 1;
+
+    > td:not(:first-child) {
+        opacity: .55;
+    }
+}
+
+// Panneau de suivi du solde ---------------------------------------------------
+.contrat-solde {
+    &__chiffre {
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        color: var(--hz-heading);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__graphique {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+
+        .barre-dispo {
+            fill: var(--hz-surface-alt);
+            stroke: var(--hz-border-strong);
+            stroke-width: .5;
+        }
+
+        .barre-report {
+            fill: var(--#{$prefix}primary);
+            opacity: .85;
+        }
+
+        .barre-negatif {
+            fill: var(--#{$prefix}danger);
+        }
+
+        .axe {
+            stroke: var(--hz-border);
+        }
+
+        text {
+            font-size: 10px;
+            fill: var(--#{$prefix}secondary-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        g:hover .barre-dispo {
+            fill: var(--hz-border);
+        }
+    }
+
+    &__legende {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: .8rem;
+        color: var(--#{$prefix}secondary-color);
+
+        i {
+            display: inline-block;
+            width: .7rem;
+            height: .7rem;
+            margin-right: .35rem;
+            vertical-align: -1px;
+            border-radius: 2px;
+        }
+
+        .legende-dispo {
+            background-color: var(--hz-surface-alt);
+            border: 1px solid var(--hz-border-strong);
+        }
+
+        .legende-report {
+            background-color: var(--#{$prefix}primary);
+        }
+    }
+
+    &__mois {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+            gap: .75rem;
+            align-items: center;
+            padding: .4rem 0;
+            font-size: .85rem;
+            font-variant-numeric: tabular-nums;
+
+            + li {
+                border-top: 1px solid var(--hz-border);
+            }
+        }
+    }
+
+    &__mini-jauge {
+        height: .35rem;
+        overflow: hidden;
+        background-color: var(--hz-surface-alt);
+        border-radius: 1rem;
+
+        > span {
+            display: block;
+            height: 100%;
+            background-color: var(--#{$prefix}primary);
+            opacity: .8;
+        }
+    }
+
+    &__valeur {
+        font-weight: 500;
+        text-align: right;
+        color: var(--#{$prefix}emphasis-color);
+    }
+}

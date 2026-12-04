@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin\Clients;
 
+use App\Rules\FichierJointAutorise;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -11,12 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * (legacy `clt_tache_fichier_pop.php`, contexte
  * `fichier_attache_a=intervention`).
  *
- * Mêmes règles que les fichiers joints de la demande (SuiviDemandeModal) : le legacy partageait une
- * seule popup pour les deux contextes, avec le même unique contrôle JS sur le
- * titre. Les deux classes restent distinctes plutôt qu'une classe partagée, pour
- * suivre le découpage par ressource du projet (une requête par ressource) et
- * pouvoir diverger si les pièces jointes d'un compte-rendu prennent des règles
- * propres.
+ * Mêmes règles que les fichiers joints de la demande (SuiviDemandeModal) : le legacy partageait une popup avec le même contrôle sur le titre.
+ * Classes distinctes (une requête par ressource) pour pouvoir diverger.
  */
 class InterventionFichierRequest extends FormRequest
 {
@@ -24,11 +21,7 @@ class InterventionFichierRequest extends FormRequest
     {
         return [
             'titre' => ['required', 'string', 'max:250'],
-            'fichier' => [
-                $this->routeIs('*.fichiers.store') ? 'required' : 'sometimes',
-                'file',
-                'max:20480',
-            ],
+            'fichier' => FichierJointAutorise::regles($this->routeIs('*.fichiers.store') ? 'required' : 'sometimes'),
         ];
     }
 

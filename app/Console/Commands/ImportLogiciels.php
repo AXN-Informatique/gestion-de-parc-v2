@@ -18,14 +18,11 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Logiciels & licences » (gestion-de-parc)
- * vers les tables logiciels/clients_logiciels/postes_clients_logiciels
- * (Phase 5, doc/migration-laravel/00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Logiciels & licences » vers logiciels, clients_logiciels et
+ * postes_clients_logiciels (Phase 5).
  *
- * `logiciels` et `clients_logiciels` passent par Eloquent (`forceCreate`) :
- * `clients_logiciels.commentaires` doit être déchiffré (legacy) puis re-chiffré
- * via le cast `'encrypted'` du modèle. `postes_clients_logiciels` (pivot pur) est
- * un INSERT...SELECT SQL natif, comme la Phase 1.
+ * `logiciels` et `clients_logiciels` passent par Eloquent (`forceCreate`) : `commentaires` est
+ * déchiffré (legacy) puis re-chiffré par le cast `'encrypted'`. Le pivot est un INSERT...SELECT natif.
  */
 #[Signature('logiciels:import {--fresh : Vide les tables de destination avant import}')]
 #[Description('Importe les données legacy des logiciels, licences client et de leur association aux postes')]
@@ -55,7 +52,7 @@ class ImportLogiciels extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -70,7 +67,7 @@ class ImportLogiciels extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -95,7 +92,7 @@ class ImportLogiciels extends Command
 
         $this->components->info('Import des logiciels terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function text(?string $valeur): ?string
@@ -108,9 +105,7 @@ class ImportLogiciels extends Command
     }
 
     /**
-     * Déchiffre en tolérant une donnée corrompue isolée (leçon de la Phase 3 :
-     * un champ chiffré peut contenir autre chose qu'un chiffré valide, valeur
-     * d'origine alors irrécupérable — mise à `null`, avertissement affiché).
+     * Déchiffre en tolérant une donnée corrompue isolée : valeur mise à `null` et avertissement affiché.
      */
     private function decrypterTolerant(string $table, int $id, string $champ, ?string $valeur): ?string
     {
@@ -162,8 +157,7 @@ class ImportLogiciels extends Command
     }
 
     /**
-     * Pivot pur (legacy `t03_08_poste_logiciel`) : données purement numériques,
-     * INSERT...SELECT SQL natif comme la Phase 1.
+     * Pivot pur (legacy `t03_08_poste_logiciel`) : INSERT...SELECT SQL natif.
      */
     private function importerPostesClientsLogiciels(): void
     {

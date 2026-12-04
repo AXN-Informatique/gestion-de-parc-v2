@@ -15,21 +15,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Contrat de maintenance d'un client (legacy `t90_contrat_maintenance`,
-        // ~938 lignes). Un contrat vend un forfait horaire mensuel, consommé par
-        // les interventions qui lui sont rattachées ; le solde mensuel qui en
-        // découle est historisé dans `historiques_solde_contrat_maintenance`.
+        // Contrat de maintenance d'un client (legacy `t90_contrat_maintenance`). Il vend un forfait horaire
+        // mensuel consommé par les interventions ; le solde mensuel est historisé dans
+        // `historiques_solde_contrat_maintenance`.
         //
-        // Aucune colonne de solde calculé n'est portée ici : le calcul relève du
-        // service dédié App\Services\ContratsMaintenance\
-        // CalculSyntheseContratMaintenance (port du moteur legacy
-        // `inc/fonctions_calcul_synthese.php`), qui persiste ses résultats dans
-        // la table d'historique. Le legacy avait deux moteurs divergents, la
-        // version Laravel n'en a qu'un.
-        //
-        // Pas de colonne `actif` : le legacy n'a jamais eu ni suppression ni
-        // statut actif/inactif sur un contrat, la fin de vie passe par `etat_id`
-        // (famille `etat_contrat_maintenance`) et par `date_fin`.
+        // Aucun solde calculé ici : voir App\Services\ContratsMaintenance\CalculSyntheseContratMaintenance.
+        // Pas de colonne `actif` (le legacy n'en avait pas) : la fin de vie passe par `etat_id`
+        // (famille `etat_contrat_maintenance`) et `date_fin`.
         Schema::create('contrats_maintenance', function (Blueprint $table): void {
             $table->id();
 
@@ -42,18 +34,14 @@ return new class extends Migration
 
             $table->string('intitule', 100)->nullable();
 
-            // Legacy `date_debut` / `duree` (mois) / `date_fin`. La date de fin
-            // est bien stockée et non dérivée : le legacy la calcule en
-            // JavaScript à la saisie puis enregistre la valeur soumise, qui peut
-            // donc diverger de `date_debut + duree_mois`.
+            // Legacy `date_debut` / `duree` (mois) / `date_fin`. La date de fin est stockée, pas dérivée :
+            // calculée en JavaScript à la saisie, elle peut diverger de `date_debut + duree_mois`.
             $table->date('date_debut');
             $table->integer('duree_mois');
             $table->date('date_fin');
 
-            // Références au référentiel `listes` (familles
-            // `type_contrat_maintenance` et `etat_contrat_maintenance`).
-            // RESTRICT explicite comme toutes les références de référentiel
-            // depuis la Phase 1.
+            // Références au référentiel `listes` (familles `type_contrat_maintenance` et
+            // `etat_contrat_maintenance`), RESTRICT comme tous les référentiels depuis la Phase 1.
             $table->foreignId('type_id')->constrained('listes')->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('etat_id')->constrained('listes')->restrictOnDelete()->restrictOnUpdate();
 
@@ -83,11 +71,8 @@ return new class extends Migration
             // Legacy `periodicite` : famille `periode_contrat_maintenance`.
             $table->foreignId('periodicite_id')->nullable()->constrained('listes')->restrictOnDelete()->restrictOnUpdate();
 
-            // Legacy `paiement` : malgré son nom (et le libellé « Mode de
-            // paiement » affiché), la famille réellement référencée est
-            // `type_facturation` (requête `famille = 'type_facturation'` de
-            // `contrat_maintenance.php`). Le nom de colonne `paiement_id` est
-            // celui réservé par FamilleListe::references(), il est conservé.
+            // Legacy `paiement` : malgré son nom, la famille référencée est `type_facturation`
+            // (`contrat_maintenance.php`). Le nom `paiement_id` est réservé par FamilleListe::references().
             $table->foreignId('paiement_id')->nullable()->constrained('listes')->restrictOnDelete()->restrictOnUpdate();
 
             // Legacy `excedent_autorise` (TIME) : dépassement toléré avant
@@ -121,17 +106,11 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users');
         });
 
-        // Sites couverts par un contrat de maintenance, avec la durée de
-        // déplacement forfaitaire propre à chaque site (legacy `t90_17_site_cm`).
+        // Sites couverts par un contrat, avec la durée de déplacement forfaitaire propre à chaque site
+        // (legacy `t90_17_site_cm`). Pivot avec donnée propre, d'où le nom de table alphabétique.
         //
-        // Pivot avec donnée propre, d'où le nom au singulier alphabétique
-        // (convention Laravel) plutôt qu'un nom de table métier : la ligne n'a pas
-        // d'existence en dehors du couple (site, contrat).
-        //
-        // `frais` (TIME) devient `duree_deplacement_minutes` : c'est bien une
-        // DURÉE et non un montant, malgré son nom legacy — le formulaire
-        // `contrat_maintenance.php` la compose à partir de deux champs
-        // heures/minutes. Seul le nom était trompeur, le typage TIME était juste.
+        // `frais` (TIME) devient `duree_deplacement_minutes` : c'est une durée, composée de deux champs
+        // heures/minutes dans `contrat_maintenance.php`.
         Schema::create('contrat_maintenance_site', function (Blueprint $table): void {
             $table->foreignId('site_id')->constrained('sites')->cascadeOnDelete();
             $table->foreignId('contrat_maintenance_id')->constrained('contrats_maintenance')->cascadeOnDelete();
@@ -141,19 +120,11 @@ return new class extends Migration
             $table->primary(['site_id', 'contrat_maintenance_id']);
         });
 
-        // Historique mensuel du solde d'un contrat de maintenance (legacy
-        // `t91_historique_solde_cm`).
+        // Historique mensuel du solde d'un contrat (legacy `t91_historique_solde_cm`).
         //
-        // Table de stockage pure : aucune logique de calcul ne lui est attachée,
-        // ni au modèle HistoriqueSoldeContratMaintenance. Les lignes sont écrites
-        // par le service App\Services\ContratsMaintenance\
-        // CalculSyntheseContratMaintenance (port du moteur legacy
-        // `inc/fonctions_calcul_synthese.php`), unique moteur de calcul de la
-        // version Laravel là où le legacy en avait deux, divergents.
-        //
-        // Règle métier legacy reprise telle quelle : une fois la ligne d'un mois
-        // écrite, ses valeurs font foi et ne sont plus recalculées — d'où la
-        // persistance plutôt qu'un calcul à la volée.
+        // Stockage pur, écrit par App\Services\ContratsMaintenance\CalculSyntheseContratMaintenance.
+        // Règle legacy reprise : une fois la ligne d'un mois écrite, ses valeurs font foi (persistance
+        // plutôt que calcul à la volée).
         Schema::create('historiques_solde_contrat_maintenance', function (Blueprint $table): void {
             $table->id();
 
@@ -175,10 +146,8 @@ return new class extends Migration
             $table->boolean('depassement_valide')->default(false);
             $table->string('commentaire_depassement', 255)->nullable();
 
-            // Legacy `plafonnement` : indépendant du `est_plafonne` du contrat,
-            // et volontairement dupliqué mois par mois. Le legacy ne replafonne
-            // pas un mois déjà consulté : la valeur retenue à ce moment-là reste
-            // figée sur la ligne, même si le contrat est modifié ensuite.
+            // Legacy `plafonnement` : indépendant de `est_plafonne` du contrat, dupliqué mois par mois et figé
+            // sur la ligne même si le contrat est modifié ensuite.
             $table->boolean('est_plafonne')->default(false);
 
             $table->integer('a_reporter_minutes')->default(0);

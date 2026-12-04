@@ -17,15 +17,11 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Matériel spécifique client »
- * (gestion-de-parc) vers les tables imprimantes/elements_reseau/elements_telecom
- * (Phase 4, doc/migration-laravel/00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Matériel spécifique client » vers imprimantes, elements_reseau
+ * et elements_telecom (Phase 4).
  *
- * Même patron que la Phase 3 (`ImportPostes`) : passe par Eloquent (`forceCreate`)
- * car `imprimantes.commentaires` et `elements_reseau.caracteristiques` doivent être
- * déchiffrés (legacy) puis re-chiffrés via le cast `'encrypted'` des modèles.
- * `elements_telecom` n'a aucun champ chiffré mais suit le même chemin pour
- * simplicité (volume négligeable : 37 lignes).
+ * Même patron que `ImportPostes` : Eloquent (`forceCreate`), car `imprimantes.commentaires` et
+ * `elements_reseau.caracteristiques` sont déchiffrés (legacy) puis re-chiffrés par le cast `'encrypted'`.
  */
 #[Signature('materiel-client:import {--fresh : Vide les tables de destination avant import}')]
 #[Description('Importe les données legacy du matériel spécifique client (imprimantes, éléments réseau, éléments télécom)')]
@@ -54,7 +50,7 @@ class ImportMaterielClient extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -69,7 +65,7 @@ class ImportMaterielClient extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -95,7 +91,7 @@ class ImportMaterielClient extends Command
 
         $this->components->info('Import du matériel spécifique client terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function text(?string $valeur): ?string
@@ -108,10 +104,7 @@ class ImportMaterielClient extends Command
     }
 
     /**
-     * Déchiffre en tolérant une donnée corrompue isolée (leçon de la Phase 3 :
-     * un champ chiffré peut contenir autre chose qu'un chiffré valide ou `null`/
-     * `''`, auquel cas la valeur d'origine est irrécupérable — mise à `null`,
-     * avertissement affiché, pas d'interruption de tout l'import).
+     * Déchiffre en tolérant une donnée corrompue isolée : valeur mise à `null` et avertissement affiché.
      */
     private function decrypterTolerant(string $table, int $id, string $champ, ?string $valeur): ?string
     {
@@ -170,17 +163,13 @@ class ImportMaterielClient extends Command
                         'id' => $ligne->id_element_telecom,
                         'client_id' => $ligne->id_client_fk,
                         'libelle' => $this->text($ligne->libelle_element),
-                        'deleted_at' => $ligne->element_telecom_actif === 1 ? null : now(),
                     ]);
                 }
             }, 'id_element_telecom');
     }
 
     /**
-     * Pivot poste ↔ imprimante (legacy `t03_10_poste_imprimante`), reporté de la
-     * Phase 3 (`imprimantes` n'existait pas encore). Données purement numériques
-     * (deux booléens) : INSERT...SELECT SQL natif comme la Phase 1, aucun
-     * traitement PHP requis.
+     * Pivot poste ↔ imprimante (legacy `t03_10_poste_imprimante`) : INSERT...SELECT SQL natif.
      */
     private function importerPostesImprimantes(): void
     {

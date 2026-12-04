@@ -12,25 +12,10 @@ use Illuminate\Validation\Rule;
  * Validation d'un compte-rendu d'intervention (legacy `clt_tache.php`,
  * fonction JS `CheckForm2()`).
  *
- * Le legacy ne contrôlait qu'une seule chose, côté JavaScript : la date de
- * réalisation, obligatoire et au format jj/mm/aaaa
- * (`CheckDate(frm2.date_realisation, 'Date de réalisation', true)`). Rien
- * d'autre n'est durci ici.
- *
- * Les champs de temps par intervenant (`heure()`/`minute()` côté legacy, avec
- * minutes ≤ 59) ne sont pas validés ici : ils appartiennent aux lignes
- * `intervenants_interventions`, hors du formulaire d'intervention tant que le
- * personnel AXN n'est pas importé dans `users` (cf. la note du contrôleur).
- *
- * `date_envoi_mail` et `destinataires_mail` ne sont pas acceptés depuis le
- * formulaire : côté legacy, ils ne sont écrits que par l'envoi effectif de la
- * fiche par e-mail (`clt_tache_mail.php`), fonctionnalité relevant de la
- * Phase 10. Ce sont des traces d'envoi, pas des champs de saisie.
- *
- * Contrôles d'appartenance ajoutés (le legacy ne revérifiait rien côté serveur,
- * cf. les IDOR relevées dans l'analyse métier) : licence logicielle, objet de
- * compte-rendu, site et contrat de maintenance doivent appartenir au client de
- * la route.
+ * Le legacy ne contrôlait que la date de réalisation (jj/mm/aaaa, `CheckForm2()`). Rien d'autre n'est durci.
+ * Les temps par intervenant (`intervenants_interventions`) ne sont pas validés ici : hors du formulaire tant que le personnel AXN n'est pas importé dans `users`.
+ * `date_envoi_mail` et `destinataires_mail` ne sont pas acceptés : traces d'envoi écrites par l'envoi de la fiche par e-mail (`clt_tache_mail.php`, Phase 10).
+ * Appartenance au client de la route ajoutée (IDOR) : licence logicielle, objet de compte-rendu, site et contrat de maintenance.
  */
 class InterventionRequest extends FormRequest
 {
@@ -52,10 +37,8 @@ class InterventionRequest extends FormRequest
         return [
             'date_realisation' => ['required', 'date'],
 
-            // Vocabulaire fermé côté legacy (4 valeurs proposées par une liste
-            // déroulante), mais stocké en texte libre varchar(20) : la longueur
-            // est contrôlée, pas la valeur — les données historiques contiennent
-            // aussi des variantes encodées en entités HTML.
+            // Vocabulaire fermé côté legacy (4 valeurs) mais stocké en varchar(20) libre : seule la longueur est contrôlée,
+            // les données historiques contenant des variantes encodées en entités HTML.
             'sujet' => ['nullable', 'string', 'max:20'],
             'est_installation' => ['sometimes', 'boolean'],
             'est_maintenance' => ['sometimes', 'boolean'],
@@ -74,11 +57,8 @@ class InterventionRequest extends FormRequest
 
             'compte_rendu' => ['nullable', 'string', 'max:65535'],
 
-            // Le temps de trajet est saisi en heures/minutes côté écran et
-            // converti en minutes avant validation. Contrairement aux temps par
-            // intervenant (qui acceptent des valeurs négatives pour les
-            // régularisations), aucune valeur négative n'existe en base sur ce
-            // champ : la borne basse est donc posée à 0.
+            // Temps de trajet saisi en heures/minutes, converti en minutes. Aucune valeur négative en base
+            // (contrairement aux temps par intervenant) : borne basse à 0.
             'duree_trajet_minutes' => ['nullable', 'integer', 'min:0'],
 
             'pieces_vendues' => ['nullable', 'string', 'max:250'],
@@ -90,11 +70,8 @@ class InterventionRequest extends FormRequest
                 Rule::exists('sites', 'id')->where('client_id', $clientId),
             ],
 
-            // Le contrat imputé doit appartenir au client de la route, comme les
-            // autres FK de ce formulaire : sans cette règle, un id posté pouvait
-            // décompter du temps sur le contrat d'un autre client. Règle laissée
-            // en attente par la Phase 7 (la table n'existait qu'en Phase 8, qui a
-            // posé la clé étrangère), complétée ici.
+            // Le contrat imputé doit appartenir au client de la route : sans cette règle, un id posté pouvait
+            // décompter du temps sur le contrat d'un autre client.
             'contrat_maintenance_id' => [
                 'nullable',
                 'integer',

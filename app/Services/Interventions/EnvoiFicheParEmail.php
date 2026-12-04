@@ -17,21 +17,15 @@ use Illuminate\Support\Str;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * Envoi de la fiche d'intervention par e-mail (legacy `clt_tache_mail.php`,
- * réservé aux intervenants AXN), depuis la modale
- * App\Livewire\EnvoiFicheInterventionModal.
+ * Envoi de la fiche d'intervention par e-mail (legacy `clt_tache_mail.php`, réservé aux
+ * intervenants AXN), depuis App\Livewire\EnvoiFicheInterventionModal.
  *
- * Deux sources de destinataires, comme le legacy : les utilisateurs actifs du
- * client (adresses issues de la base) et un champ libre au format
- * « Prénom NOM <adresse@exemple.fr> », séparé par des virgules et/ou des
- * points-virgules. Le legacy ne validait rien ; ici au moins une adresse est
- * exigée, et toute adresse mal formée bloque l'envoi plutôt que de produire un
- * envoi partiel.
+ * Destinataires : utilisateurs actifs du client et champ libre « Prénom NOM <adresse> » séparé
+ * par virgules ou points-virgules. Au moins une adresse est exigée, une adresse mal formée
+ * bloque l'envoi (le legacy ne validait rien).
  *
- * Écart assumé : l'expéditeur n'est plus une adresse librement saisie. Le mail
- * part de l'adresse applicative (`mail.from`), avec l'intervenant connecté en
- * « répondre à » et, s'il le demande, en copie cachée. Le legacy laissait écrire
- * n'importe quel `From`, ce qu'un SMTP authentifié refuse aujourd'hui.
+ * Écart : l'expéditeur est l'adresse applicative (`mail.from`), l'intervenant connecté est en
+ * « répondre à » et, sur demande, en copie cachée (un SMTP authentifié refuse un `From` libre).
  */
 class EnvoiFicheParEmail
 {
@@ -46,8 +40,7 @@ class EnvoiFicheParEmail
     ) {}
 
     /**
-     * Destinataires proposés : utilisateurs actifs du client dont l'adresse
-     * e-mail est renseignée (liste déroulante du legacy).
+     * Destinataires proposés : utilisateurs actifs du client avec une adresse e-mail.
      *
      * @return Collection<int, array{valeur: string, libelle: string}>
      */
@@ -77,8 +70,7 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Message pré-rempli : réglage applicatif reprenant l'unique ligne de la
-     * table `parametres` du legacy (Paramètres › Gestion de parc).
+     * Message pré-rempli : réglage reprenant l'unique ligne `parametres` du legacy (Paramètres › Gestion de parc).
      */
     public function messageParDefaut(): string
     {
@@ -94,9 +86,8 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Fichiers proposés en pièces jointes : ceux du compte-rendu ciblé, ou ceux
-     * de tous les comptes-rendus de la demande (legacy `clt_tache_mail.php`,
-     * qui ne propose jamais les fichiers de la demande).
+     * Fichiers proposés en pièces jointes : ceux du compte-rendu ciblé, ou de tous les comptes-rendus
+     * de la demande (le legacy ne proposait jamais les fichiers de la demande).
      *
      * @return Collection<int, Media>
      */
@@ -113,8 +104,7 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Entrées destinataires fusionnées (liste + champ libre), nettoyées et
-     * dédoublonnées.
+     * Entrées destinataires fusionnées (liste + champ libre), nettoyées et dédoublonnées.
      *
      * @param  array<int, string>  $utilisateurs
      * @return array<int, string>
@@ -132,8 +122,7 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Erreurs de validation des destinataires (aucun destinataire, adresse
-     * mal formée).
+     * Erreurs de validation des destinataires (aucun destinataire, adresse mal formée).
      *
      * @param  array<int, string>  $entrees
      * @return array<int, string>
@@ -156,8 +145,7 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Génère le PDF, joint les fichiers cochés, envoie le mail et historise la
-     * trace d'envoi sur les comptes-rendus concernés.
+     * Génère le PDF, joint les fichiers cochés, envoie le mail et historise l'envoi sur les comptes-rendus.
      *
      * @param  array<int, string>  $entrees  destinataires validés
      * @param  array<int, int|string>  $fichiers  identifiants des fichiers cochés
@@ -220,9 +208,8 @@ class EnvoiFicheParEmail
     }
 
     /**
-     * Trace de l'envoi sur les comptes-rendus (legacy `date_mail` /
-     * `destinataires_mail`) : le seul compte-rendu ciblé, ou tous ceux de la
-     * demande quand l'envoi part de la fiche demande.
+     * Trace de l'envoi (legacy `date_mail` / `destinataires_mail`) : sur le compte-rendu ciblé,
+     * ou sur tous ceux de la demande quand l'envoi part de la fiche demande.
      */
     private function historiserEnvoi(DemandeIntervention $demande, ?Intervention $intervention, string $destinataires): void
     {

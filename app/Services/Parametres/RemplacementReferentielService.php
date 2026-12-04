@@ -21,39 +21,30 @@ use RuntimeException;
 /**
  * Workflow « Remplacer » du référentiel : désactiver, réaffecter, supprimer.
  *
- * Transposition de RT-5, implémenté à l'identique dans six popups du legacy
- * (modif_processeur_pop.php, modif_imprimante_pop.php, modif_poste_pop.php,
- * modif_ecran_pop.php, modif_carte_pop.php, modif_logiciel_pop.php), la septième
- * (modif_peripherique_pop.php) étant non fonctionnelle.
+ * Transposition de RT-5, identique dans six popups legacy (modif_processeur_pop.php,
+ * modif_imprimante_pop.php, modif_poste_pop.php, modif_ecran_pop.php, modif_carte_pop.php,
+ * modif_logiciel_pop.php) ; modif_peripherique_pop.php n'était pas fonctionnelle.
  *
  * Règles reproduites :
- *  - garde 1 : un item encore actif ne peut pas être supprimé
- *    (« Impossible de supprimer si encore actif », modif_processeur_pop.php:14-17) ;
- *    décision D33 : cette garde est rétablie pour les périphériques, où le legacy
- *    l'avait laissée commentée (R13-A) ;
+ *  - garde 1 : un item encore actif ne peut pas être supprimé (modif_processeur_pop.php:14-17) ;
+ *    D33 : rétablie pour les périphériques, où le legacy l'avait commentée (R13-A) ;
  *  - garde 2 : un item encore référencé par l'inventaire ne peut pas être supprimé
- *    (`GetRecordCount`, modif_processeur_pop.php:44) ; le formulaire de
- *    réaffectation en masse est le moyen d'atteindre cette condition ;
+ *    (`GetRecordCount`, modif_processeur_pop.php:44) ; la réaffectation en masse permet de la lever ;
  *  - cibles de remplacement : items actifs uniquement (modif_processeur_pop.php:54-58).
  *
  * Écarts assumés (voir ANALYSE-PARAMETRES.md § 6) :
- *  - D41 : la réaffectation et la suppression forment une opération atomique, là où
- *    le legacy imposait deux soumissions successives (artefact de re-rendu de page) ;
- *  - D34 : pour les périphériques, la table et la colonne cibles sont corrigées
- *    (le legacy visait `t03_poste.id_peripherique_fk`, colonne inexistante, et
- *    supprimait dans `t04_processeur`) ;
- *  - garde 3 (nouvelle) : tant qu'une table référençante n'est pas migrée, l'absence
- *    de référence n'est pas démontrable et la suppression est refusée. Sans cette
- *    garde, supprimer un item en phase 1 casserait silencieusement l'inventaire
- *    lors de sa migration.
+ *  - D41 : réaffectation et suppression forment une opération atomique (le legacy imposait deux
+ *    soumissions) ;
+ *  - D34 : pour les périphériques, table et colonne cibles sont corrigées (le legacy visait
+ *    `t03_poste.id_peripherique_fk`, inexistante, et supprimait dans `t04_processeur`) ;
+ *  - garde 3 (nouvelle) : tant qu'une table référençante n'est pas migrée, l'absence de référence
+ *    n'est pas démontrable et la suppression est refusée.
  */
 class RemplacementReferentielService
 {
     /**
-     * Colonnes qui référencent chaque table du référentiel.
-     *
-     * Les tables sont nommées selon les conventions cibles 2.0 ; celles du domaine
-     * inventaire ne sont pas encore migrées (phase ultérieure).
+     * Colonnes qui référencent chaque table du référentiel (noms cibles 2.0, domaine inventaire pas
+     * encore migré).
      *
      * @var array<class-string, array<int, array{table: string, colonne: string, legacy: string}>>
      */
@@ -82,8 +73,7 @@ class RemplacementReferentielService
     ];
 
     /**
-     * Désignation des tables référençantes, pour le détail affiché avant une
-     * réaffectation.
+     * Désignation des tables référençantes, pour le détail affiché avant une réaffectation.
      *
      * @var array<string, string>
      */
@@ -120,8 +110,7 @@ class RemplacementReferentielService
     }
 
     /**
-     * Tables référençantes déclarées mais absentes du schéma : l'absence de
-     * référence n'y est pas vérifiable.
+     * Tables référençantes déclarées mais absentes du schéma (absence de référence non vérifiable).
      *
      * @return array<int, string>
      */
@@ -159,8 +148,8 @@ class RemplacementReferentielService
     }
 
     /**
-     * Enregistrements qui référencent l'item, détaillés par table référençante
-     * (tables migrées seulement, tables sans référence omises).
+     * Enregistrements qui référencent l'item, détaillés par table référençante (tables migrées
+     * seulement, tables sans référence omises).
      *
      * @return array<int, array{table: string, libelle: string, nombre: int}>
      */
@@ -219,8 +208,7 @@ class RemplacementReferentielService
     }
 
     /**
-     * Les deux gardes du legacy (inactif ET plus aucune référence), plus la garde
-     * de démontrabilité.
+     * Les deux gardes du legacy (inactif ET plus aucune référence), plus la garde de démontrabilité.
      */
     public function peutEtreSupprime(Model $item): bool
     {
@@ -228,12 +216,8 @@ class RemplacementReferentielService
     }
 
     /**
-     * Cibles possibles d'une réaffectation : items actifs de la même table,
-     * l'item courant exclu.
-     *
-     * Le scope `actifs()` est celui de ModeleReferentiel : toutes les tables du
-     * référentiel étant passées à l'archivage, il exclut les items dont
-     * `deleted_at` est renseigné.
+     * Cibles possibles d'une réaffectation : items actifs de la même table, l'item courant exclu
+     * (scope `actifs()` de ModeleReferentiel : exclut les items archivés).
      *
      * @return Collection<int, Model>
      */
@@ -243,10 +227,8 @@ class RemplacementReferentielService
             ->whereKeyNot($item->getKey())
             ->actifs();
 
-        // `ModelePoste::libelleComplet()` accède aux relations `marque` et
-        // `typePoste` : sans eager loading, le tri ci-dessous déclenche deux
-        // requêtes par candidat (N+1), soit plusieurs milliers de requêtes sur
-        // la table complète (~1149 lignes actives constatées).
+        // `ModelePoste::libelleComplet()` lit `marque` et `typePoste` : sans eager loading, le tri
+        // fait un N+1 (~1149 lignes actives).
         if ($item instanceof ModelePoste) {
             $query->with(['marque', 'typePoste']);
         }
@@ -255,8 +237,8 @@ class RemplacementReferentielService
     }
 
     /**
-     * Réaffecte les enregistrements qui référencent l'item vers la cible fournie,
-     * puis supprime l'item — en une seule transaction (D41).
+     * Réaffecte les enregistrements qui référencent l'item vers la cible, puis supprime l'item,
+     * en une transaction (D41).
      *
      * @throws RuntimeException si une garde n'est pas satisfaite
      */
@@ -289,10 +271,7 @@ class RemplacementReferentielService
                 ));
             }
 
-            // L'item est déjà archivé (garde ci-dessus) : ce `delete()` doit être
-            // définitif. `delete()` seul ne fait ici qu'un second soft delete
-            // (deleted_at déjà renseigné, simplement republié), ce qui laisse la
-            // ligne en base indéfiniment malgré l'écran « Supprimer ».
+            // Item déjà archivé : `delete()` seul referait un soft delete et laisserait la ligne en base.
             $item->forceDelete();
         });
     }

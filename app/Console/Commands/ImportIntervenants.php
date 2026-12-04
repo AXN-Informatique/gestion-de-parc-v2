@@ -15,29 +15,16 @@ use Illuminate\Support\Str;
 use stdClass;
 
 /**
- * Import du personnel AXN (`t98_intervenant`, 107 lignes) dans `users`
- * (`axn/laravel-users-access`), et backfill des 3 colonnes qui référençaient ce
- * personnel sans jamais avoir pu être remplies (constat transverse n°2,
- * `doc/migration-laravel/03-verification-fonctionnalites.md` du dépôt
- * gestion-de-parc) : `clients.intervenant_validateur_id`,
- * `procedures.created_by`/`updated_by`, `intervenants_interventions.intervenant_id`.
+ * Import du personnel AXN (`t98_intervenant`) dans `users`, et backfill de
+ * `clients.intervenant_validateur_id`, `procedures.created_by`/`updated_by` et
+ * `intervenants_interventions.intervenant_id`.
  *
- * **Décision actée avec Sylvain (2026-09-22)** : les 107 comptes créés sont
- * volontairement inutilisables — mot de passe aléatoire jamais communiqué,
- * aucun rôle ni permission assigné. Cet import ne sert qu'à combler des clés
- * étrangères historiques, pas à onboarder du personnel. « Tout importer tel
- * quel » a aussi été acté : aucune des 107 lignes n'est filtrée, y compris les
- * anomalies connues (comptes génériques, doublons, ligne « A SUPPRIMER »).
+ * Comptes volontairement inutilisables (mot de passe aléatoire, aucun rôle) : l'import ne
+ * comble que des clés étrangères. Toutes les lignes sont importées, anomalies comprises.
  *
- * **Impossible de préserver l'id legacy comme PK `users.id`**, contrairement à
- * toutes les autres tables du projet : `users` porte déjà 3 comptes réels
- * (`axn`=1, `admin`=2, `pipeline-test`=6) dont les id collisionnent avec des id
- * legacy. La correspondance passe donc par la colonne dédiée
- * `legacy_intervenant_id` (migration séparée), jamais par une coïncidence d'id.
- *
- * `username`/`email` sont NOT NULL + UNIQUE sur `users` : légende de résolution
- * des collisions/valeurs vides ci-dessous (méthodes `genererUsername()` et
- * `genererEmail()`).
+ * L'id legacy n'est pas repris comme `users.id` (collision avec les comptes réels) :
+ * la correspondance passe par `legacy_intervenant_id`. `username`/`email` sont uniques
+ * (voir `genererUsername()` et `genererEmail()`).
  */
 #[Signature('intervenants:import {--fresh : Vide les lignes déjà importées avant réimport}')]
 #[Description('Importe le personnel AXN legacy (t98_intervenant) dans users et backfille les FK historiques dépendantes')]
@@ -54,7 +41,7 @@ class ImportIntervenants extends Command
         if (! Schema::hasColumn('users', 'legacy_intervenant_id')) {
             $this->components->error("Colonne absente : users.legacy_intervenant_id. Lancez d'abord php artisan migrate.");
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         $dejaImporte = User::withTrashed()->whereNotNull('legacy_intervenant_id')->exists();
@@ -65,14 +52,12 @@ class ImportIntervenants extends Command
                 '(jamais de réimport sans vider, sous peine de doublons).',
             );
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($dejaImporte) {
-            // Les 3 colonnes backfillées par cette commande référencent
-            // désormais ces users : les FK bloquent le forceDelete() tant
-            // qu'elles n'ont pas été remises à NULL (constaté à l'exécution,
-            // `procedures.created_by` notamment n'a pas de `nullOnDelete()`).
+            // Les FK des colonnes backfillées bloquent forceDelete() : les remettre à NULL
+            // d'abord (`procedures.created_by` n'a pas de `nullOnDelete()`).
             $this->devierLesBackfillsAvantSuppression();
 
             // forceDelete() : repart propre même si deleted_at est déjà posé
@@ -94,15 +79,12 @@ class ImportIntervenants extends Command
 
         $this->components->info('Import des intervenants terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     /**
-     * Remet à NULL les 3 colonnes backfillées par cette commande, sur les
-     * seules lignes qui référencent un user issu de cet import (jamais les 3
-     * comptes réels préexistants, qu'aucun backfill ne cible de toute façon).
-     * Nécessaire avant `forceDelete()` : les FK ne sont pas toutes en
-     * `nullOnDelete()`.
+     * Remet à NULL les colonnes backfillées sur les seules lignes liées à un user importé,
+     * avant `forceDelete()` (les FK ne sont pas toutes en `nullOnDelete()`).
      */
     private function devierLesBackfillsAvantSuppression(): void
     {
@@ -122,9 +104,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * Pré-charge les username/email des comptes `users` déjà existants
-     * (`axn`, `admin`, `pipeline-test`) pour que la génération des 107 nouveaux
-     * comptes détecte une collision avec eux, pas seulement entre eux.
+     * Pré-charge les username/email des comptes existants pour détecter les collisions
+     * avec les nouveaux comptes.
      */
     private function chargerIdentifiantsExistants(): void
     {
@@ -136,8 +117,7 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * Convertit un champ texte legacy (octets ISO-8859-1) en UTF-8. Jamais de
-     * conversion implicite — voir la section « Encodage » du plan de migration.
+     * Convertit un texte legacy ISO-8859-1 en UTF-8, jamais de conversion implicite.
      */
     private function text(?string $valeur): ?string
     {
@@ -169,11 +149,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * `login` legacy si non vide et disponible, sinon `intervenant-{id}`
-     * (déterministe, garanti unique, volontairement reconnaissable comme non
-     * communiqué). Aucun doublon de login non vide n'existe dans le jeu de
-     * données réel (vérifié), le suffixe `-{id}` n'est donc qu'un filet de
-     * sécurité.
+     * `login` legacy si non vide et disponible, sinon `intervenant-{id}` (déterministe,
+     * unique, reconnaissable comme non communiqué).
      */
     private function genererUsername(stdClass $ligne): string
     {
@@ -195,12 +172,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * `mail` legacy si non vide et disponible, sinon un placeholder
-     * déterministe et garanti unique — jamais de chaîne vide (colonne NOT
-     * NULL), jamais une valeur pouvant un jour matcher une vraie adresse.
-     * Couvre à la fois les mails vides, les 2 doublons réels connus (Daniel
-     * BERNARD, Olivier DESSABLES) et la collision avec le compte
-     * `pipeline-test@axn.local` déjà existant (ligne legacy id 107).
+     * `mail` legacy si non vide et disponible, sinon un placeholder déterministe et unique.
+     * Couvre les mails vides, les doublons connus et la collision avec `pipeline-test@axn.local`.
      */
     private function genererEmail(stdClass $ligne): string
     {
@@ -220,9 +193,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * Base de données de destination, pour qualifier les tables cibles dans une
-     * requête exécutée sur la connexion `legacy` (dont la base par défaut est
-     * le legacy) — même patron que ImportInterventions::destination().
+     * Base de destination, pour qualifier les tables cibles sur la connexion `legacy`
+     * (même patron que ImportInterventions::destination()).
      */
     private function destination(): string
     {
@@ -231,8 +203,7 @@ class ImportIntervenants extends Command
 
     /**
      * `clients.intervenant_validateur_id` depuis `t01_client.id_tech_validation`
-     * (51 lignes concernées, vérifié : jamais 0, seulement NULL ou une valeur
-     * valide). Guard `IS NULL` sur la colonne de destination pour l'idempotence.
+     * (garde `IS NULL` pour l'idempotence).
      */
     private function backfillerValidateursClients(): void
     {
@@ -249,10 +220,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * `procedures.created_by`/`updated_by` depuis
-     * `t16_procedure.id_intervenant_fk_createur`/`id_intervenant_fk_modificateur`
-     * (798 et 455 lignes). Deux requêtes séparées : le créateur est toujours
-     * renseigné côté legacy, le modificateur ne l'est pas toujours.
+     * `procedures.created_by`/`updated_by` depuis `t16_procedure.id_intervenant_fk_createur`/
+     * `id_intervenant_fk_modificateur`, en deux requêtes (le modificateur n'est pas toujours renseigné).
      */
     private function backfillerAuteursProcedures(): void
     {
@@ -277,10 +246,8 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * `intervenants_interventions.intervenant_id` depuis
-     * `t97_intervenant_tache.id_intervenant_fk` (58 343 lignes, toujours
-     * renseigné). Jointure directe sur l'id, préservé 1:1 depuis
-     * `t97_intervenant_tache.id_intervenant_tache` par ImportInterventions.
+     * `intervenants_interventions.intervenant_id` depuis `t97_intervenant_tache.id_intervenant_fk`,
+     * par jointure directe sur l'id préservé par ImportInterventions.
      */
     private function backfillerIntervenantsInterventions(): void
     {
@@ -310,9 +277,7 @@ class ImportIntervenants extends Command
     }
 
     /**
-     * Contrôle visuel obligatoire (section « Encodage » du plan de migration) :
-     * échantillonne des lignes réellement accentuées côté legacy et affiche leur
-     * valeur en face de celle importée, pour vérification humaine.
+     * Contrôle visuel de l'encodage : affiche des lignes accentuées legacy face à leur valeur importée.
      */
     private function controleVisuel(): void
     {

@@ -10,10 +10,8 @@ use Illuminate\Support\Facades\Route;
 | Accès à l'administration
 |--------------------------------------------------------------------------
 |
-| Toute route authentifiée passe par le groupe « axn-auth » (jamais « auth »
-| seul) et l'accès à l'admin est conditionné à la permission « access admin ».
-| La couverture du groupe de middlewares lui-même est testée dans
-| AxnAuthMiddlewareGroupTest.
+| Toute route authentifiée passe par le groupe « axn-auth » (jamais « auth » seul) ; l'accès admin exige la permission
+| « access admin ». Le groupe de middlewares lui-même est testé dans AxnAuthMiddlewareGroupTest.
 |
 */
 
@@ -42,11 +40,9 @@ it('refuse les réglages à un utilisateur sans « manage parameters »', functi
 });
 
 it('applique le middleware « superadmin » au groupe des outils', function (): void {
-    // Le groupe « outils » de routes/web/admin.php est protégé par « superadmin ».
-    // Ce test verrouille cette intention. Attention : routes/web/admin/tools.php est
-    // vide, et le générateur de CRUD enregistre ses propres routes depuis le package
-    // avec « can:access admin » seul (config crud-generator.route_middlewares) : il
-    // n'est donc PAS couvert par ce groupe. Voir le test suivant.
+    // Le groupe « outils » de routes/web/admin.php est protégé par « superadmin ». Attention : routes/web/admin/tools.php est
+    // vide et le générateur de CRUD enregistre ses routes avec « can:access admin » seul (crud-generator.route_middlewares) :
+    // il n'est PAS couvert. Voir le test suivant.
     $route = Route::getRoutes()->getByName('admin.tools.crud-generator.step.theme');
 
     expect($route)->not->toBeNull();
@@ -58,10 +54,8 @@ it('applique le middleware « superadmin » au groupe des outils', function (): 
 });
 
 it('documente que le générateur de CRUD n’exige pas le super-administrateur', function (): void {
-    // ⚠️ Écart connu : un simple utilisateur « access admin » atteint le générateur
-    // de code. Le package le déclare via crud-generator.route_middlewares, qui ne
-    // contient pas « superadmin ». Si la configuration est corrigée (publication de
-    // config/crud-generator.php avec « superadmin »), ce test échouera : remplacer
+    // ⚠️ Écart connu : un simple utilisateur « access admin » atteint le générateur de code (crud-generator.route_middlewares
+    // sans « superadmin »). Si config/crud-generator.php est publiée avec « superadmin », ce test échouera : remplacer
     // alors assertSuccessful() par assertForbidden().
     actingAsUserWith(['access admin']);
 

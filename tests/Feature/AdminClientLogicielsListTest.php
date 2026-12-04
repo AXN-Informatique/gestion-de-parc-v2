@@ -64,8 +64,10 @@ it('filtre sur les anomalies uniquement', function (): void {
 
     $this->get(route('admin.clients.logiciels.list', ['client' => $client, 's' => ['conformite' => 'anomalies']]))
         ->assertSuccessful()
-        ->assertSee('Logiciel jamais installé')
-        ->assertDontSee('Logiciel conforme');
+        ->assertSee('title="Logiciel jamais installé"', false)
+        // Le nom reste présent dans les listes déroulantes des modales : on
+        // vérifie l'absence de la ligne du tableau.
+        ->assertDontSee('title="Logiciel conforme"', false);
 });
 
 it('masque la clé de licence sans la permission dédiée', function (): void {

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Models\Concerns\Archivable;
-use Axn\EloquentAuthorable\AuthorableTrait;
+use App\Models\Concerns\Authorable;
 use Database\Factories\ElementTelecomFactory;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,8 +21,9 @@ use Illuminate\Support\Carbon;
  * La plus simple des trois entités du matériel spécifique client : aucun champ
  * chiffré côté legacy, pas d'adresse IP.
  *
- * La dépréciation d'un élément télécom passe par l'archivage (soft delete) et non
- * plus par un indicateur `actif`.
+ * Un élément télécom s'ajoute et se supprime définitivement depuis la fiche client
+ * (ni archivage, ni modification). Sa suppression détache les demandes d'intervention
+ * qui le référençaient.
  *
  * @property int $id
  * @property int $client_id
@@ -33,40 +32,30 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property int|null $created_by
  * @property int|null $updated_by
- * @property Carbon|null $deleted_at
- * @property-read bool $actif
  * @property-read Client|null $client
  * @property-read User|null $createdBy
  * @property-read Collection<int, DemandeIntervention> $demandesInterventions
  * @property-read int|null $demandes_interventions_count
  * @property-read User|null $updatedBy
  *
- * @method static Builder<static>|ElementTelecom actifs()
- * @method static Builder<static>|ElementTelecom actifsOuCourant(array|int|null $idCourant)
  * @method static ElementTelecomFactory factory($count = null, $state = [])
  * @method static Builder<static>|ElementTelecom newModelQuery()
  * @method static Builder<static>|ElementTelecom newQuery()
- * @method static Builder<static>|ElementTelecom onlyTrashed()
  * @method static Builder<static>|ElementTelecom query()
  * @method static Builder<static>|ElementTelecom whereClientId($value)
  * @method static Builder<static>|ElementTelecom whereCreatedAt($value)
  * @method static Builder<static>|ElementTelecom whereCreatedBy($value)
- * @method static Builder<static>|ElementTelecom whereDeletedAt($value)
  * @method static Builder<static>|ElementTelecom whereId($value)
  * @method static Builder<static>|ElementTelecom whereLibelle($value)
  * @method static Builder<static>|ElementTelecom whereUpdatedAt($value)
  * @method static Builder<static>|ElementTelecom whereUpdatedBy($value)
- * @method static Builder<static>|ElementTelecom withTrashed(bool $withTrashed = true)
- * @method static Builder<static>|ElementTelecom withoutTrashed()
- * @method static Builder<static>|ElementTelecom withoutTrashedExcept($exceptId = null)
  *
  * @mixin Model
  * @mixin IdeHelperElementTelecom
  */
 class ElementTelecom extends Model
 {
-    use Archivable;
-    use AuthorableTrait;
+    use Authorable;
 
     /** @use HasFactory<ElementTelecomFactory> */
     use HasFactory;
@@ -77,20 +66,6 @@ class ElementTelecom extends Model
         'client_id',
         'libelle',
     ];
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * Même contournement que App\Models\ModeleReferentiel : le cache statique du
-     * garde dans axn/laravel-eloquent-authorable survit à la reconstruction du
-     * conteneur applicatif.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 
     public function client(): BelongsTo
     {
@@ -105,5 +80,17 @@ class ElementTelecom extends Model
     public function demandesInterventions(): MorphMany
     {
         return $this->morphMany(DemandeIntervention::class, 'elementable');
+    }
+
+    protected static function booted(): void
+    {
+        // La relation `elementable` est polymorphique, sans clé étrangère : on
+        // détache soi-même les demandes pour ne pas laisser de référence orpheline.
+        static::deleting(function (self $elementTelecom): void {
+            $elementTelecom->demandesInterventions()->update([
+                'elementable_type' => null,
+                'elementable_id' => null,
+            ]);
+        });
     }
 }

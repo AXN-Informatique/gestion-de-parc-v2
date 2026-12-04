@@ -9,27 +9,20 @@ use App\Http\Listings\Clients\ElementsReseauListing;
 use App\Http\Requests\Admin\Clients\ElementReseauRequest;
 use App\Models\Client;
 use App\Models\ElementReseau;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des éléments réseau d'un client
  * (legacy `clt_element_reseau.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, jamais
- * choisi dans le formulaire — comme le legacy l'imposait depuis la session.
- * Pas de suppression : la dépréciation passe par l'archivage (soft delete) et non
- * plus par un indicateur `actif`. Un élément archivé reste affiché sur les
- * demandes d'intervention qui le référencent (RT-4d).
- *
- * Aucun chiffrement manuel ici : le cast `encrypted` du modèle chiffre les
- * caractéristiques à l'assignation et les déchiffre à la lecture pour le support.
- *
- * Gap assumé par rapport au legacy : les blocs « Demandes d'intervention en
- * cours » et « Interventions réalisées » relèvent de la Phase 7 (domaine non
- * encore migré).
+ * Ressource imbriquée : client imposé par la route. Pas de suppression : archivage
+ * soft delete ; un élément archivé reste affiché sur les demandes qui le référencent
+ * (RT-4d). Création et modification en modale. Le cast `encrypted` gère les
+ * caractéristiques. Gap legacy : blocs « Demandes en cours » et « Interventions
+ * réalisées » relèvent de la Phase 7.
  */
 class ElementsReseauController
 {
@@ -43,6 +36,8 @@ class ElementsReseauController
 
         return view('admin.clients.elements-reseau.list', $listing->viewData('elementsReseau', [
             'client' => $client,
+            // Instance vierge pour la modale de création.
+            'elementReseau' => new ElementReseau,
             'elementsReseauArchives' => $client->elementsReseau()->onlyTrashed()->count(),
         ]));
     }
@@ -61,35 +56,15 @@ class ElementsReseauController
         ]));
     }
 
-    public function create(Client $client): View
-    {
-        Gate::authorize('create', ElementReseau::class);
-
-        return view('admin.clients.elements-reseau.create', [
-            'client' => $client,
-            'elementReseau' => new ElementReseau,
-        ]);
-    }
-
     public function store(Client $client, ElementReseauRequest $request): RedirectResponse
     {
         Gate::authorize('create', ElementReseau::class);
 
-        $elementReseau = $client->elementsReseau()->create($request->validated());
+        $client->elementsReseau()->create($request->validated());
 
         notify()->success('L’élément réseau a été créé.');
 
-        return redirect()->route('admin.clients.elements-reseau.edit', [$client, $elementReseau]);
-    }
-
-    public function edit(Client $client, ElementReseau $elementReseau): View
-    {
-        Gate::authorize('update', $elementReseau);
-
-        return view('admin.clients.elements-reseau.edit', [
-            'client' => $client,
-            'elementReseau' => $elementReseau,
-        ]);
+        return $this->retourListe($client);
     }
 
     public function update(Client $client, ElementReseau $elementReseau, ElementReseauRequest $request): RedirectResponse
@@ -100,12 +75,12 @@ class ElementsReseauController
 
         notify()->success('L’élément réseau a été modifié.');
 
-        return redirect()->route('admin.clients.elements-reseau.edit', [$client, $elementReseau]);
+        return $this->retourListe($client);
     }
 
     /**
-     * Archivage d'un élément réseau : il disparaît des listes de saisie et de la
-     * liste principale, sans être supprimé (soft delete).
+     * Archivage d'un élément réseau : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, ElementReseau $elementReseau): RedirectResponse
     {
@@ -127,5 +102,16 @@ class ElementsReseauController
         notify()->success('L’élément réseau a été restauré.');
 
         return back();
+    }
+
+    /**
+     * Retour à la liste, filtres et pagination de l'utilisateur conservés.
+     */
+    private function retourListe(Client $client): RedirectResponse
+    {
+        return to_route(
+            'admin.clients.elements-reseau.list',
+            array_merge(['client' => $client], session('clients-elements-reseau-qs', [])),
+        );
     }
 }

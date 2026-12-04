@@ -35,6 +35,8 @@ use App\Http\Controllers\Admin\Clients\ProceduresController;
 use App\Http\Controllers\Admin\Clients\RecherchePostesController;
 use App\Http\Controllers\Admin\Clients\ServicesController;
 use App\Http\Controllers\Admin\Clients\SitesController;
+use App\Http\Controllers\Admin\Clients\TousContratsMaintenanceController;
+use App\Http\Controllers\Admin\Clients\ToutesDemandesInterventionsController;
 use App\Http\Controllers\Admin\Clients\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,16 +45,9 @@ use Illuminate\Support\Facades\Route;
 | Clients & annuaire
 |--------------------------------------------------------------------------
 |
-| Transposition des écrans clients du legacy gestion-de-parc (`clt.php`,
-| `clt_service.php`, `clt_utilisateur.php`, `clt_site_pop.php`), réservés en
-| pratique aux intervenants AXN. L'accès repose sur la permission
-| « manage clients » portée par le groupe parent : le legacy n'avait aucune
-| granularité sur ce domaine, aucune n'est inventée.
-|
-| Aucune route de suppression : le legacy n'en a jamais proposé sur ces quatre
-| entités, la dépréciation passe par l'archivage (soft delete) — routes
-| `archiver`/`restaurer` et écran `archives`, comme sur le référentiel.
-|
+| Écrans clients du legacy (`clt.php`, `clt_service.php`, `clt_utilisateur.php`, `clt_site_pop.php`).
+| Accès : permission « manage clients » du groupe parent (le legacy n'avait aucune granularité).
+| Pas de suppression (absente du legacy) : archivage via `archiver`/`restaurer` et écran `archives`.
 | Voir doc/analyse-metier/02-client-annuaire.md côté gestion-de-parc.
 |
 */
@@ -72,39 +67,43 @@ Route::prefix('journal-connexions')
         Route::get('/export', [JournalConnexionsController::class, 'export'])->name('export');
     });
 
-// Export tableur des temps d'intervention, tous clients confondus
-// (legacy `export_temps_csv.php`) : une ligne par intervenant et par
-// compte-rendu, plus une ligne « Trajet » par intervention concernée.
+// Export tableur des temps d'intervention, tous clients (legacy `export_temps_csv.php`) : une ligne par intervenant
+// et par compte-rendu, plus une ligne « Trajet » par intervention concernée.
 Route::get('/export-temps-interventions', ExportTempsInterventionsController::class)
     ->name('export-temps-interventions');
 
-// Export tableur de la situation de tous les contrats de maintenance à la date
-// du jour (legacy `suivi_cm_a_la_date_du_jour.php`) : une ligne par contrat,
-// hors contrat « hors CM ». Sans critère, d'où un contrôleur invocable.
+// Export tableur de la situation des contrats de maintenance à la date du jour (legacy `suivi_cm_a_la_date_du_jour.php`) :
+// une ligne par contrat, hors « hors CM ». Sans critère : contrôleur invocable.
 Route::get('/export-situation-contrats-maintenance', ExportSituationContratsMaintenanceController::class)
     ->name('export-situation-contrats-maintenance');
 
-// Export tableur mensuel détaillé des contrats de maintenance (legacy
-// `suivi_cm_csv.php`) : échéances de facturation, alertes et surplus horaire du
-// mois demandé. Transverse à tous les clients, d'où sa place ici et non sous le
-// préfixe `{client}` — contrairement à l'export des heures d'intervention.
-Route::get('/export-mensuel-contrats-maintenance', [ExportMensuelContratsMaintenanceController::class, 'form'])
-    ->name('export-mensuel-contrats-maintenance');
+// Export tableur mensuel des contrats de maintenance (legacy `suivi_cm_csv.php`) : échéances de facturation, alertes
+// et surplus horaire du mois. Transverse, donc hors du préfixe `{client}`.
 Route::get('/export-mensuel-contrats-maintenance/generer', [ExportMensuelContratsMaintenanceController::class, 'export'])
     ->name('export-mensuel-contrats-maintenance.generer');
 
-// Export tableur de tout le parc de postes, tous clients confondus (legacy
-// `export_postes_csv.php`) : ancienneté, compatibilité Windows 11 et contrats de
-// maintenance en cours du client. Sans critère, d'où un contrôleur invocable.
+// Export tableur de tout le parc de postes (legacy `export_postes_csv.php`) : ancienneté, compatibilité Windows 11,
+// contrats en cours. Sans critère : contrôleur invocable.
 Route::get('/export-postes-transversal', ExportPostesTransversalController::class)
     ->name('export-postes-transversal');
 
-// Recherche transversale de postes, tous clients confondus (legacy
-// `recherche.php`) : 7 critères (utilisateur, imprimante, processeur, service,
-// logiciel, système d'exploitation, poste actif). L'écran n'est rattaché à aucun
-// client, contrairement à la fiche poste vers laquelle il renvoie.
+// Recherche transversale de postes (legacy `recherche.php`) : 7 critères (utilisateur, imprimante, processeur, service,
+// logiciel, système, poste actif). Rattachée à aucun client.
 Route::get('/recherche-postes', [RecherchePostesController::class, 'list'])
     ->name('recherche-postes');
+
+// Demandes d'intervention de tous les clients, avec archivage (routes imbriquées `admin.clients.demandes-interventions.archive|restore`).
+Route::prefix('toutes-les-demandes-interventions')
+    ->name('toutes-demandes-interventions.')
+    ->group(function (): void {
+        Route::get('/', [ToutesDemandesInterventionsController::class, 'list'])->name('list');
+        Route::get('/archives', [ToutesDemandesInterventionsController::class, 'archives'])->name('archives');
+    });
+
+// Contrats de maintenance tous clients (menu) : même base que la liste d'un client, avec colonne et filtre « client ».
+// Ajout et édition restent propres à un client (routes imbriquées).
+Route::get('/tous-les-contrats-maintenance', [TousContratsMaintenanceController::class, 'list'])
+    ->name('tous-contrats-maintenance.list');
 
 Route::prefix('/{client}')
     ->where(['client' => '[0-9]+'])
@@ -117,9 +116,7 @@ Route::prefix('/{client}')
         // doit inclure la corbeille.
         Route::patch('/restaurer', [ClientsController::class, 'restore'])->name('restore')->withTrashed();
 
-        // Les sous-ressources sont résolues à travers le client parent
-        // (scopeBindings) : un id qui n'appartient pas au client donne un 404,
-        // pas la fiche d'un autre client.
+        // Sous-ressources résolues via le client parent (scopeBindings) : un id d'un autre client donne un 404.
 
         // Services internes (legacy t12_service / clt_service.php)
         Route::prefix('services')
@@ -129,13 +126,11 @@ Route::prefix('/{client}')
                 Route::get('/', [ServicesController::class, 'list'])->name('list');
                 Route::get('/archives', [ServicesController::class, 'archives'])->name('archives');
 
-                Route::get('/ajouter', [ServicesController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ServicesController::class, 'store'])->name('store');
 
                 Route::prefix('/{service}')
                     ->where(['service' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [ServicesController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [ServicesController::class, 'update'])->name('update');
                         Route::patch('/archiver', [ServicesController::class, 'archive'])->name('archive');
 
@@ -153,13 +148,11 @@ Route::prefix('/{client}')
                 Route::get('/', [SitesController::class, 'list'])->name('list');
                 Route::get('/archives', [SitesController::class, 'archives'])->name('archives');
 
-                Route::get('/ajouter', [SitesController::class, 'create'])->name('create');
                 Route::post('/ajouter', [SitesController::class, 'store'])->name('store');
 
                 Route::prefix('/{site}')
                     ->where(['site' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [SitesController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [SitesController::class, 'update'])->name('update');
                         Route::patch('/archiver', [SitesController::class, 'archive'])->name('archive');
 
@@ -202,10 +195,8 @@ Route::prefix('/{client}')
                 Route::get('/', [PostesController::class, 'list'])->name('list');
                 Route::get('/archives', [PostesController::class, 'archives'])->name('archives');
 
-                // Export tableur de la liste courante (legacy
-                // clt_poste_extraction_csv.php) : les critères passent par les
-                // mêmes paramètres de recherche que la liste, jamais par une
-                // requête SQL transmise par le navigateur.
+                // Export tableur de la liste courante (legacy clt_poste_extraction_csv.php) : critères via les paramètres de recherche
+                // de la liste, jamais une requête SQL transmise par le navigateur.
                 Route::get('/export', [PostesController::class, 'export'])->name('export');
 
                 Route::get('/ajouter', [PostesController::class, 'create'])->name('create');
@@ -222,9 +213,7 @@ Route::prefix('/{client}')
                         // résolution du modèle doit inclure la corbeille.
                         Route::patch('/restaurer', [PostesController::class, 'restore'])->name('restore')->withTrashed();
 
-                        // Composants rattachés : formulaires de cases à cocher de la
-                        // fiche poste, chacun appliqué en une seule synchronisation
-                        // (legacy : une popup par type de composant).
+                        // Composants rattachés : cases à cocher de la fiche poste, une synchronisation chacun (legacy : une popup par type).
                         Route::put('/ecrans', [PostesEcransController::class, 'update'])->name('ecrans.update');
                         Route::put('/cartes', [PostesCartesController::class, 'update'])->name('cartes.update');
                         Route::put('/peripheriques', [PostesPeripheriquesController::class, 'update'])->name('peripheriques.update');
@@ -251,15 +240,10 @@ Route::prefix('/{client}')
                     });
             });
 
-        // Licences logicielles du client (legacy t01_08_client_logiciel /
-        // clt_logiciel.php) — pas le catalogue global des logiciels, qui est un
-        // référentiel partagé sous Paramètres.
+        // Licences logicielles du client (legacy t01_08_client_logiciel / clt_logiciel.php), pas le catalogue global (référentiel sous Paramètres).
         //
-        // Le paramètre de route est `{logiciel}` (et non `{client_logiciel}`) :
-        // scopeBindings résout alors la sous-ressource via `Client::logiciels()`
-        // sans surcharge de childRouteBindingRelationshipName(), et l'URL reste
-        // cohérente avec son préfixe. Le modèle lié reste ClientLogiciel, fixé
-        // par le type-hint du contrôleur.
+        // Paramètre `{logiciel}` (et non `{client_logiciel}`) : scopeBindings résout via `Client::logiciels()` sans surcharge de
+        // childRouteBindingRelationshipName(). Le modèle lié reste ClientLogiciel (type-hint du contrôleur).
         Route::prefix('logiciels')
             ->name('logiciels.')
             ->scopeBindings()
@@ -267,13 +251,11 @@ Route::prefix('/{client}')
                 Route::get('/', [ClientsLogicielsController::class, 'list'])->name('list');
                 Route::get('/archives', [ClientsLogicielsController::class, 'archives'])->name('archives');
 
-                Route::get('/ajouter', [ClientsLogicielsController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ClientsLogicielsController::class, 'store'])->name('store');
 
                 Route::prefix('/{logiciel}')
                     ->where(['logiciel' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [ClientsLogicielsController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [ClientsLogicielsController::class, 'update'])->name('update');
                         Route::patch('/archiver', [ClientsLogicielsController::class, 'archive'])->name('archive');
 
@@ -283,105 +265,73 @@ Route::prefix('/{client}')
                     });
             });
 
-        // Procédures documentaires du client (legacy t16_procedure /
-        // procedure.php) et leurs fichiers joints.
+        // Procédures documentaires du client (legacy t16_procedure / procedure.php) et leurs fichiers joints.
         //
-        // Ni activation/désactivation (le legacy n'a aucune notion d'actif sur
-        // une procédure) ni suppression (aucun des 4 fichiers legacy du domaine
-        // ne supprime une procédure) : seuls les fichiers joints se suppriment.
+        // Ni activation/désactivation ni suppression de procédure (absentes du legacy) : seuls les fichiers joints se suppriment.
         Route::prefix('procedures')
             ->name('procedures.')
             ->scopeBindings()
             ->group(function (): void {
                 Route::get('/', [ProceduresController::class, 'list'])->name('list');
 
-                Route::get('/ajouter', [ProceduresController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ProceduresController::class, 'store'])->name('store');
 
                 Route::prefix('/{procedure}')
                     ->where(['procedure' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [ProceduresController::class, 'edit'])->name('edit');
-                        Route::put('/modifier', [ProceduresController::class, 'update'])->name('update');
-
-                        // Fichiers joints (legacy t16_01_fichiers_joints /
-                        // procedure_fichier_pop.php et
-                        // procedure_fichier_telechargement.php) : des media
-                        // Spatie, pas une ressource métier autonome — d'où
-                        // l'absence d'écran de liste dédié et de policy propre.
-                        //
-                        // `{media}` désigne un id de la table `media` : le
-                        // binding implicite le résout comme n'importe quel
-                        // modèle Eloquent, et scopeBindings le contraint à la
-                        // relation `media` de la procédure parente.
+                        // Fichiers joints (legacy t16_01_fichiers_joints / procedure_fichier_pop.php et procedure_fichier_telechargement.php) :
+                        // media Spatie, pas une ressource métier (ni liste dédiée ni policy propre). `{media}` est résolu comme un modèle
+                        // Eloquent et contraint par scopeBindings à la relation `media` de la procédure.
                         Route::prefix('fichiers')
                             ->name('fichiers.')
                             ->group(function (): void {
-                                Route::post('/', [ProcedureFichiersController::class, 'store'])->name('store');
-
                                 Route::prefix('/{media}')
                                     ->where(['media' => '[0-9]+'])
                                     ->group(function (): void {
-                                        Route::put('/', [ProcedureFichiersController::class, 'update'])->name('update');
-                                        Route::delete('/', [ProcedureFichiersController::class, 'destroy'])->name('destroy');
                                         Route::get('/telecharger', [ProcedureFichiersController::class, 'download'])->name('download');
                                     });
                             });
                     });
             });
 
-        // Demandes d'intervention du client, dites « tâches » côté legacy
-        // (t95_demande_intervention / clt_tache.php), leurs fichiers joints et
-        // leurs comptes-rendus d'intervention.
+        // Demandes d'intervention du client, dites « tâches » dans le legacy (t95_demande_intervention / clt_tache.php),
+        // leurs fichiers joints et leurs comptes-rendus.
         //
-        // Ni activation/désactivation (pas de notion d'actif : le cycle de vie
-        // passe par `etat_id`) ni suppression (le legacy ne supprime jamais une
-        // demande ni une intervention) : seuls les fichiers joints se suppriment.
-        //
-        // Le paramètre est `{demande}` et non `{demande_intervention}` : l'URL
-        // est déjà imbriquée à trois niveaux, et la correspondance avec la
-        // relation `demandesInterventions` est assurée par la surcharge de
-        // Client::childRouteBindingRelationshipName().
+        // Ni activation/désactivation (cycle de vie via `etat_id`) ni suppression (jamais dans le legacy) : seuls les fichiers
+        // joints se suppriment. Paramètre `{demande}` (URL déjà imbriquée sur 3 niveaux) : correspondance avec la relation
+        // `demandesInterventions` via Client::childRouteBindingRelationshipName().
         Route::prefix('demandes-interventions')
             ->name('demandes-interventions.')
             ->scopeBindings()
             ->group(function (): void {
                 Route::get('/', [DemandesInterventionsController::class, 'list'])->name('list');
-
-                Route::get('/ajouter', [DemandesInterventionsController::class, 'create'])->name('create');
-                Route::post('/ajouter', [DemandesInterventionsController::class, 'store'])->name('store');
+                Route::get('/archives', [DemandesInterventionsController::class, 'archives'])->name('archives');
 
                 Route::prefix('/{demande}')
                     ->where(['demande' => '[0-9]+'])
                     ->group(function (): void {
                         Route::get('/modifier', [DemandesInterventionsController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [DemandesInterventionsController::class, 'update'])->name('update');
+                        Route::patch('/archiver', [DemandesInterventionsController::class, 'archive'])->name('archive');
 
-                        // Sorties documentaires de la fiche : impression HTML et
-                        // PDF (legacy clt_tache_print_html.php et
-                        // clt_tache_pdf.php). Les deux mêmes routes existent
-                        // plus bas sous un compte-rendu précis : la fiche se
-                        // sort pour la demande entière ou pour l'un seulement
-                        // de ses comptes-rendus. L'envoi par e-mail
-                        // (clt_tache_mail.php) se fait dans une modale Livewire,
+                        // La restauration porte sur une demande archivée : la
+                        // résolution du modèle doit inclure la corbeille.
+                        Route::patch('/restaurer', [DemandesInterventionsController::class, 'restore'])->name('restore')->withTrashed();
+
+                        // Sorties de la fiche : impression HTML et PDF (legacy clt_tache_print_html.php, clt_tache_pdf.php), pour la demande
+                        // entière ou, plus bas, pour un seul compte-rendu. L'envoi par e-mail (clt_tache_mail.php) passe par la modale
                         // App\Livewire\EnvoiFicheInterventionModal, sans route.
                         Route::get('/fiche', [FicheInterventionController::class, 'show'])->name('fiche');
                         Route::get('/fiche.pdf', [FicheInterventionController::class, 'pdf'])->name('fiche.pdf');
 
-                        // Fichiers joints de la demande (legacy
-                        // t95_01_fichiers_joints / clt_tache_fichier_pop.php) :
-                        // ajout, modification et suppression se font dans
-                        // l'espace « Suivi » (App\Livewire\SuiviDemandeModal),
-                        // seul le téléchargement garde une route.
+                        // Fichiers joints de la demande (legacy t95_01_fichiers_joints / clt_tache_fichier_pop.php) : ajout, modification
+                        // et suppression dans l'espace « Suivi » (App\Livewire\SuiviDemandeModal) ; seul le téléchargement a une route.
                         Route::get('/fichiers/{media}/telecharger', [DemandeInterventionFichiersController::class, 'download'])
                             ->where(['media' => '[0-9]+'])
                             ->name('fichiers.download');
 
-                        // Comptes-rendus d'intervention de la demande (legacy
-                        // t96_intervention, bloc « compte-rendu » de
-                        // clt_tache.php) et leurs propres fichiers joints
-                        // (t96_01_fichiers_joints) : troisième niveau
-                        // d'imbrication, même patron que poste → protocoles.
+                        // Comptes-rendus d'intervention (legacy t96_intervention, bloc « compte-rendu » de clt_tache.php) et leurs fichiers
+                        // joints (t96_01_fichiers_joints) : troisième niveau d'imbrication, comme poste → protocoles.
                         Route::prefix('interventions')
                             ->name('interventions.')
                             ->group(function (): void {
@@ -393,9 +343,7 @@ Route::prefix('/{client}')
                                         Route::get('/modifier', [InterventionsController::class, 'edit'])->name('edit');
                                         Route::put('/modifier', [InterventionsController::class, 'update'])->name('update');
 
-                                        // Fiche limitée à ce seul compte-rendu
-                                        // (legacy : `id_intervention` passé à
-                                        // clt_tache_pdf.php / clt_tache_mail.php).
+                                        // Fiche limitée à ce compte-rendu (legacy : `id_intervention` passé à clt_tache_pdf.php / clt_tache_mail.php).
                                         Route::get('/fiche', [FicheInterventionController::class, 'show'])->name('fiche');
                                         Route::get('/fiche.pdf', [FicheInterventionController::class, 'pdf'])->name('fiche.pdf');
 
@@ -413,11 +361,8 @@ Route::prefix('/{client}')
                                                     });
                                             });
 
-                                        // Temps par intervenant (legacy t97_intervenant_tache) : rouvert
-                                        // le 2026-09-23 avec l'import du personnel AXN dans `users`.
-                                        // Le paramètre `{intervenant}` se résout via la relation
-                                        // `Intervention::intervenants()`, sans surcharge de binding
-                                        // nécessaire (pluriel identique par coïncidence).
+                                        // Temps par intervenant (legacy t97_intervenant_tache) : rouvert le 2026-09-23 avec l'import du personnel AXN dans `users`.
+                                        // `{intervenant}` se résout via `Intervention::intervenants()`, sans surcharge de binding.
                                         Route::prefix('intervenants')
                                             ->name('intervenants.')
                                             ->scopeBindings()
@@ -436,13 +381,9 @@ Route::prefix('/{client}')
                     });
             });
 
-        // Référentiel client des objets de compte-rendu
-        // (legacy t19_objets_compte_rendu / clt_objets_compte_rendu.php).
+        // Référentiel client des objets de compte-rendu (legacy t19_objets_compte_rendu / clt_objets_compte_rendu.php).
         //
-        // Pas de suppression : le legacy ne propose que la création, la
-        // modification et l'archivage, et la FK RESTRICT posée par
-        // `interventions` l'interdit de toute façon dès qu'un compte-rendu s'y
-        // réfère.
+        // Pas de suppression : le legacy ne propose que création, modification et archivage, et la FK RESTRICT de `interventions` l'interdit.
         Route::prefix('objets-compte-rendu')
             ->name('objets-compte-rendu.')
             ->scopeBindings()
@@ -466,39 +407,23 @@ Route::prefix('/{client}')
                     });
             });
 
-        // Contrats de maintenance du client (legacy t90_contrat_maintenance /
-        // contrat_maintenance.php).
+        // Contrats de maintenance du client (legacy t90_contrat_maintenance / contrat_maintenance.php).
         //
-        // Ni activation/désactivation ni suppression : le legacy n'a ni l'une ni
-        // l'autre sur un contrat, la fin de vie passe par `etat_id` (référentiel
-        // `etat_contrat_maintenance`) et par la date de fin.
+        // Ni activation/désactivation ni suppression (absentes du legacy) : fin de vie via `etat_id`
+        // (référentiel `etat_contrat_maintenance`) et la date de fin. Paramètre `{contrat}` (URL déjà longue) : relation
+        // `contratsMaintenance` via Client::childRouteBindingRelationshipName().
         //
-        // Le paramètre est `{contrat}` et non `{contrat_maintenance}` : même
-        // raison qu'en Phase 7 pour `{demande}` — l'URL est déjà longue, et la
-        // correspondance avec la relation `contratsMaintenance` est assurée par
-        // la surcharge de Client::childRouteBindingRelationshipName().
-        //
-        // La synthèse mensuelle est en lecture seule : elle affiche l'historique
-        // de solde déjà persisté par le service de calcul, et ne déclenche aucun
-        // recalcul — contrairement au legacy, où consulter un suivi réécrivait
-        // tout l'historique du contrat.
+        // Le suivi mensuel du solde est en lecture seule sur la fiche et ne recalcule rien (le legacy réécrivait tout
+        // l'historique à la consultation) : seul le POST `solde.recalculer` recalcule.
         Route::prefix('contrats-maintenance')
             ->name('contrats-maintenance.')
             ->scopeBindings()
             ->group(function (): void {
                 Route::get('/', [ContratsMaintenanceController::class, 'list'])->name('list');
 
-                Route::get('/ajouter', [ContratsMaintenanceController::class, 'create'])->name('create');
-                Route::post('/ajouter', [ContratsMaintenanceController::class, 'store'])->name('store');
-
-                // Export des heures d'intervention du client (legacy
-                // `export_heures_client.php` pour l'écran de filtres, et
-                // `export_heures_client.xls.php` pour la génération) : le filtre
-                // principal étant le contrat de maintenance, l'écran vit ici et
-                // non sous les demandes d'intervention. Il porte sur tous les
-                // contrats du client à la fois, donc hors du préfixe
-                // `{contrat}`.
-                Route::get('/export-heures', [ExportHeuresInterventionsController::class, 'form'])->name('export-heures');
+                // Export des heures d'intervention du client (legacy `export_heures_client.php` pour les filtres,
+                // `export_heures_client.xls.php` pour la génération) : filtre principal = contrat de maintenance, d'où l'écran ici
+                // et non sous les demandes. Il porte sur tous les contrats du client, donc hors du préfixe `{contrat}`.
                 Route::get('/export-heures/generer', [ExportHeuresInterventionsController::class, 'export'])->name('export-heures.export');
 
                 Route::prefix('/{contrat}')
@@ -507,8 +432,8 @@ Route::prefix('/{client}')
                         Route::get('/modifier', [ContratsMaintenanceController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [ContratsMaintenanceController::class, 'update'])->name('update');
 
-                        Route::get('/synthese', [ContratMaintenanceSyntheseController::class, 'show'])->name('synthese');
-                        Route::post('/synthese/recalculer', [ContratMaintenanceSyntheseController::class, 'recalculer'])->name('synthese.recalculer');
+                        Route::post('/solde/recalculer', [ContratMaintenanceSyntheseController::class, 'recalculer'])->name('solde.recalculer');
+
                     });
             });
 
@@ -521,13 +446,11 @@ Route::prefix('/{client}')
                 Route::get('/', [ImprimantesController::class, 'list'])->name('list');
                 Route::get('/archives', [ImprimantesController::class, 'archives'])->name('archives');
 
-                Route::get('/ajouter', [ImprimantesController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ImprimantesController::class, 'store'])->name('store');
 
                 Route::prefix('/{imprimante}')
                     ->where(['imprimante' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [ImprimantesController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [ImprimantesController::class, 'update'])->name('update');
                         Route::patch('/archiver', [ImprimantesController::class, 'archive'])->name('archive');
 
@@ -545,13 +468,11 @@ Route::prefix('/{client}')
                 Route::get('/', [ElementsReseauController::class, 'list'])->name('list');
                 Route::get('/archives', [ElementsReseauController::class, 'archives'])->name('archives');
 
-                Route::get('/ajouter', [ElementsReseauController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ElementsReseauController::class, 'store'])->name('store');
 
                 Route::prefix('/{element_reseau}')
                     ->where(['element_reseau' => '[0-9]+'])
                     ->group(function (): void {
-                        Route::get('/modifier', [ElementsReseauController::class, 'edit'])->name('edit');
                         Route::put('/modifier', [ElementsReseauController::class, 'update'])->name('update');
                         Route::patch('/archiver', [ElementsReseauController::class, 'archive'])->name('archive');
 
@@ -561,27 +482,15 @@ Route::prefix('/{client}')
                     });
             });
 
-        // Éléments télécom (legacy elements_telecom / clt_element_telecom.php)
+        // Éléments télécom : saisis et affichés en tags dans l'onglet Parc de la
+        // fiche client (pas de page dédiée). Ajout et suppression seulement.
         Route::prefix('elements-telecom')
             ->name('elements-telecom.')
             ->scopeBindings()
             ->group(function (): void {
-                Route::get('/', [ElementsTelecomController::class, 'list'])->name('list');
-                Route::get('/archives', [ElementsTelecomController::class, 'archives'])->name('archives');
-
-                Route::get('/ajouter', [ElementsTelecomController::class, 'create'])->name('create');
                 Route::post('/ajouter', [ElementsTelecomController::class, 'store'])->name('store');
-
-                Route::prefix('/{element_telecom}')
+                Route::delete('/{element_telecom}', [ElementsTelecomController::class, 'destroy'])
                     ->where(['element_telecom' => '[0-9]+'])
-                    ->group(function (): void {
-                        Route::get('/modifier', [ElementsTelecomController::class, 'edit'])->name('edit');
-                        Route::put('/modifier', [ElementsTelecomController::class, 'update'])->name('update');
-                        Route::patch('/archiver', [ElementsTelecomController::class, 'archive'])->name('archive');
-
-                        // La restauration porte sur un élément archivé : la
-                        // résolution du modèle doit inclure la corbeille.
-                        Route::patch('/restaurer', [ElementsTelecomController::class, 'restore'])->name('restore')->withTrashed();
-                    });
+                    ->name('destroy');
             });
     });

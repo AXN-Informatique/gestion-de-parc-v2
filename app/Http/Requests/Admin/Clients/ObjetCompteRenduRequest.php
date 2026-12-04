@@ -13,17 +13,9 @@ use Illuminate\Validation\Rule;
  * Validation d'un objet de compte-rendu
  * (legacy `clt_objets_compte_rendu.php`).
  *
- * Le legacy n'avait qu'un seul contrôle, côté JS (`CheckForm()`) : la
- * désignation obligatoire (« Merci de saisir la désignation »). Il est repris
- * ici côté serveur, sans en inventer d'autres.
- *
- * L'unicité par client est en revanche ajoutée : elle existait déjà en base
- * (contrainte legacy `uq_id_client_fk_designation`) mais sans contrôle
- * applicatif, donc un doublon produisait une erreur SQL brute plutôt qu'un
- * message de formulaire.
- *
- * Le client de rattachement n'est jamais accepté depuis le formulaire : il est
- * imposé par la route imbriquée, comme le legacy le forçait depuis la session.
+ * Le legacy n'avait qu'un contrôle JS (`CheckForm()`) : la désignation obligatoire, repris côté serveur.
+ * Unicité par client ajoutée : la contrainte `uq_id_client_fk_designation` existait en base sans contrôle applicatif (erreur SQL brute sur doublon).
+ * Le client vient de la route imbriquée, jamais du formulaire.
  */
 class ObjetCompteRenduRequest extends FormRequest
 {

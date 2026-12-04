@@ -2,12 +2,7 @@
 window.$ = window.jQuery = require('jquery');
 
 /**
- * Bootstrap 5
- *
- * Ici nous choisissons les composants Bootstrap que nous souhaitons
- * importer et utiliser.
- *
- * Après avoir été importés, les composants sont mis dans le contexte global via un "objet" bootstrap.
+ * Bootstrap 5 : composants importés puis exposés via l'objet global `bootstrap`.
  */
 
 import {
@@ -59,13 +54,17 @@ if (token) {
 // Search helpers
 import '../../vendor/search-helpers/js/sortable-table-columns.js';
 
-// Select2
-require('select2');
-require('select2/dist/js/i18n/fr.js');
-require('./setup/select2.js');
+// Tom Select : toutes les listes déroulantes du back-office
+require('./setup/tom-select.js');
 
-// Virtual Select : toutes les listes déroulantes du back-office
-require('./setup/virtual-select.js');
+// Sélecteur à étiquettes ([data-tag-picker]) des blocs d'association
+require('./setup/tag-picker.js');
+
+// Afficher / masquer une valeur secrète ([data-secret-toggle])
+require('./setup/secret-toggle.js');
+
+// Bloc visible selon une case à cocher ([data-visible-si])
+require('./setup/visible-si.js');
 
 // Sortable JS
 import Sortable from 'sortablejs';
@@ -85,10 +84,7 @@ window.autosize = autosize;
 // Address autocompletion from BAN
 window.addressAutoCompletion = require('./address/autocompletion.js');
 
-// CKEditor 5
-// Les fichiers dans le répertoire ./ckeditor/build/
-// sont générés via le CKEditor 5 online builder
-// https://ckeditor.com/ckeditor-5/online-builder
+// CKEditor 5 : fichiers de ./ckeditor/build/ générés par l'online builder (https://ckeditor.com/ckeditor-5/online-builder)
 window.ClassicEditor = require('./ckeditor/build/ckeditor.js');
 require ('./ckeditor/config.js');
 
@@ -96,3 +92,6 @@ require ('./ckeditor/config.js');
 import Swal from 'sweetalert2'
 window.Swal = Swal;
 
+
+// Accordéon de l'aperçu des demandes d'intervention ([data-accordeon-demandes])
+require('./setup/accordeon-demandes.js');

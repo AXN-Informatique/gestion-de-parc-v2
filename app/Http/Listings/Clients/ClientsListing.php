@@ -12,8 +12,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des clients (legacy `clt.php`, annuaire affiché d'un bloc en bas de
- * page, trié par raison sociale, sans pagination ni recherche sur 381 lignes).
+ * Listing des clients (legacy `clt.php` : annuaire d'un bloc trié par raison sociale,
+ * sans pagination ni recherche).
  */
 class ClientsListing extends Listing
 {
@@ -28,19 +28,16 @@ class ClientsListing extends Listing
     }
 
     /**
-     * Statut de contrat affiché en tête de liste : compte les contrats actifs
-     * (couvrant la date du jour) et signale ceux qui expirent sous 30 jours,
-     * sans charger chaque client pour éviter un N+1 (pattern déjà utilisé par
-     * DemandesInterventionsListing::buildQuery() avec withCount).
+     * Statut de contrat en tête de liste : contrats actifs (couvrant aujourd'hui) et ceux expirant sous 30 jours,
+     * via withCount (pas de N+1, comme DemandesInterventionsListing::buildQuery()).
      */
     public function buildQuery(array $params = []): Builder
     {
         return $this->model->query()
             ->withCount(['contratsMaintenance as contrats_actifs_count' => fn ($query) => $query
-                ->whereDate('date_debut', '<=', now())
-                ->whereDate('date_fin', '>=', now())])
-            ->withExists(['contratsMaintenance as a_contrat_proche_echeance' => fn ($query) => $query
-                ->whereBetween('date_fin', [now(), now()->addDays(30)])]);
+                ->where('date_debut', '<=', today()->toDateString())
+                ->where('date_fin', '>=', today()->toDateString())])
+            ->withExists(['contratsMaintenance as a_contrat_proche_echeance' => fn ($query) => $query->procheEcheance()]);
     }
 
     /**
@@ -73,8 +70,7 @@ class ClientsListing extends Listing
             // Filtres rapides (chips) de l'écran liste, en plus des champs du
             // formulaire de recherche avancée.
             ->unless(empty($search['a_renouveler']), function (Builder $query): void {
-                $query->whereHas('contratsMaintenance', fn (Builder $query) => $query
-                    ->whereBetween('date_fin', [now(), now()->addDays(30)]));
+                $query->whereHas('contratsMaintenance', fn (Builder $query) => $query->procheEcheance());
             })
             ->unless(empty($search['sans_contrat']), function (Builder $query): void {
                 $query->whereDoesntHave('contratsMaintenance');

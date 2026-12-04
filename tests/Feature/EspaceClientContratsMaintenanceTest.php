@@ -16,39 +16,24 @@ use Illuminate\Support\Facades\Gate;
 | Portail client — suivi mensuel de contrat de maintenance (Lot 5)
 |--------------------------------------------------------------------------
 |
-| Couvre les règles métier du lot, relevées dans `www/tache_lst.php` :
+| Règles du lot, relevées dans `www/tache_lst.php` :
 |
-|  1. **Règle d'accès à l'écran** : `$permissions['tache_lst'] = 3`, soit la même
-|     que les postes et les éléments réseau/télécom (trait
-|     App\Policies\Concerns\AccesPortailClient) — seul l'utilisateur simple d'un
-|     client « complexe » est bloqué.
-|  2. **Lecture seule stricte, administrateur client compris** : le legacy pose
-|     `$disabled = 'disabled'` sur ses trois seuls champs saisissables dès que le
-|     compte connecté est un compte client hors profil AXN, sans exception de
-|     profil, et ne rend le bouton d'enregistrement que pour un profil AXN.
-|     Aucune route d'écriture n'existe donc.
-|  3. **Isolation multi-client** (`inc/restrictions.php`) : le contrat d'un autre
-|     client répond 403.
-|  4. **Champs réservés à AXN** (blocs `if ($LogProfil == "ADM")`) : « Plafonné
-|     à » dans le résumé, « Solde Actuel » et « Plaf. » dans la synthèse — absents
-|     de toutes les vues du portail.
-|  5. **Excédent facturé rendu en texte calculé**, et seulement si le dépassement
-|     a été validé ET que le temps facturé est non nul.
-|  6. **Détail des interventions d'un mois** (`?mois=AAAA-MM`), là où le legacy le
-|     chargeait en AJAX.
+|  1. **Accès** : `$permissions['tache_lst'] = 3`, comme postes et éléments réseau/télécom (trait
+|     App\Policies\Concerns\AccesPortailClient) : seul l'utilisateur simple d'un client « complexe » est bloqué.
+|  2. **Lecture seule stricte, administrateur client compris** : le legacy désactive ses trois champs saisissables
+|     pour tout compte client hors AXN. Aucune route d'écriture.
+|  3. **Isolation multi-client** (`inc/restrictions.php`) : le contrat d'un autre client répond 403.
+|  4. **Champs réservés à AXN** (`if ($LogProfil == "ADM")`) : « Plafonné à », « Solde Actuel » et « Plaf. » absents du portail.
+|  5. **Excédent facturé** en texte calculé, seulement si le dépassement est validé ET le temps facturé non nul.
+|  6. **Détail des interventions d'un mois** (`?mois=AAAA-MM`), chargé en AJAX dans le legacy.
 |
-| Les tests passent par le vrai cycle HTTP (middleware `axn-auth-client` +
-| session), comme aux Lots 1 à 4.
+| Vrai cycle HTTP (middleware `axn-auth-client` + session), comme aux Lots 1 à 4.
 |
 */
 
 /**
- * Session d'un administrateur client : le garde porte l'entreprise, la session
- * porte lequel de ses deux comptes a servi (cf. LoginRequest).
- *
- * Helper distinct de ceux des autres fichiers de test du portail : Pest les
- * charge tous dans le même process, deux fonctions de même nom entreraient en
- * collision.
+ * Session d'un administrateur client : le garde porte l'entreprise, la session lequel de ses deux comptes a servi (cf. LoginRequest).
+ * Helper distinct de ceux des autres tests du portail : Pest les charge dans le même process (collision de noms).
  */
 function sessionAdministrateurClientContrats(): array
 {
@@ -91,10 +76,8 @@ it('affiche la liste et la fiche d’un contrat pour un client non complexe', fu
 });
 
 it('applique la règle d’accès des écrans de parc aux quatre profils client', function (bool $estComplexe, bool $estAdministrateur, bool $autorise): void {
-    // Jeu de données plutôt qu'une boucle : `withSession()` appelé après qu'une
-    // requête a déjà été jouée dans le même test redémarre la session et fait
-    // perdre l'utilisateur posé par `actingAs()` (artefact du harnais, relevé au
-    // Lot 4). Une application neuve par combinaison l'évite.
+    // Jeu de données plutôt qu'une boucle : `withSession()` après une requête déjà jouée redémarre la session et fait
+    // perdre l'utilisateur de `actingAs()` (artefact du harnais, Lot 4). Une application neuve par combinaison l'évite.
     $client = Client::factory()->create(['est_complexe' => $estComplexe]);
     $contrat = ContratMaintenance::factory()->for($client)->create();
 
@@ -237,10 +220,8 @@ it('n’affiche l’excédent facturé que si le dépassement a été validé', 
         ->assertSuccessful()
         ->assertSee('2h30')
         ->assertDontSee('1h15')
-        // Aucun champ de saisie de la synthèse, contrairement au legacy (qui les
-        // rendait `disabled` et masqués derrière un `display:none`). Le seul
-        // `<input>` de la page est le jeton CSRF du formulaire de déconnexion du
-        // layout, d'où des assertions ciblées sur les noms de champs legacy.
+        // Aucun champ de saisie dans la synthèse, contrairement au legacy (`disabled` + `display:none`). Le seul `<input>` est le
+        // jeton CSRF de déconnexion du layout : assertions ciblées sur les noms de champs legacy.
         ->assertDontSee('excedent_facture', false)
         ->assertDontSee('valide_excedent', false)
         ->assertDontSee('commentaire_excedent', false)
@@ -394,10 +375,8 @@ it('n’expose aucune route d’écriture sur les contrats de maintenance', func
 
     expect($contrat->fresh()->numero_contrat)->toBe('CM-ORIGINE');
 
-    // Et la policy elle-même refuse l'écriture, administrateur client compris —
-    // c'est la correction de l'ambiguïté de `doc/analyse-metier/08-taches-interventions.md`,
-    // qui laissait croire que la case « excédent validé » et le commentaire
-    // restaient modifiables pour un administrateur client.
+    // La policy refuse aussi l'écriture, administrateur client compris : corrige l'ambiguïté de
+    // `doc/analyse-metier/08-taches-interventions.md` sur les champs « excédent validé » et commentaire.
     $this->withSession(sessionAdministrateurClientContrats());
 
     expect(Gate::forUser($client)->allows('update', $contrat))->toBeFalse()
@@ -419,10 +398,8 @@ it('affiche l’entrée de menu et la carte du tableau de bord du contrat de mai
 });
 
 it('masque l’entrée de contrat de maintenance pour l’utilisateur simple d’un client complexe', function (): void {
-    // Même condition que les écrans de parc (trait AccesPortailClient).
-    // Test séparé du précédent : une application neuve par profil, pour ne pas
-    // rejouer `actingAs()` après qu'une requête a déjà été servie (artefact du
-    // harnais relevé au Lot 4).
+    // Même condition que les écrans de parc (trait AccesPortailClient). Test séparé : une application neuve par profil
+    // (artefact du harnais, Lot 4, cf. `actingAs()` après une requête).
     $clientComplexe = Client::factory()->complexe()->create();
 
     $this->actingAs($clientComplexe, 'client')

@@ -6,7 +6,7 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <a href="{{ route('admin.clients.demandes-interventions.create', $client) }}" class="btn btn-primary">
+        <a href="#" class="btn btn-primary" role="button" x-data x-on:click.prevent="$dispatch('ouvrir-ajout-demande')">
             <i class="fa-light fa-plus"></i> Nouvelle demande d’intervention
         </a>
         <x-btn-create title="Ajouter un client"
@@ -16,6 +16,9 @@
 @endsection
 
 @section('content')
+    {{-- Modale « Nouvelle demande d’intervention ». --}}
+    <livewire:ajout-demande-intervention-modal :client="$client" />
+
     {{-- Modale d'ajout d'un client (bouton « Ajouter un client »). --}}
     <livewire:ajout-client-modal />
 
@@ -86,9 +89,10 @@
             [
                 'label' => 'Éléments télécom',
                 'icone' => 'phone-office',
-                'route' => route('admin.clients.elements-telecom.list', $client),
+                'route' => '#apercu-elements-telecom',
+                'apercu' => 'elements-telecom',
                 'total' => $nombreElementsTelecom,
-                'detail' => $nombreElementsTelecom > 0 ? $nombreElementsTelecomActifs.' actif(s)' : null,
+                'detail' => null,
                 'section' => 'parc',
             ],
             [
@@ -103,6 +107,7 @@
                 'label' => 'Demandes d’intervention',
                 'icone' => 'clipboard-list-check',
                 'route' => route('admin.clients.demandes-interventions.list', $client),
+                'apercu' => 'demandes-interventions',
                 'total' => $nombreDemandesInterventions,
                 'detail' => $nombreDemandesInterventionsSansEtat > 0 ? $nombreDemandesInterventionsSansEtat.' sans état' : null,
                 'alerte' => $nombreDemandesInterventionsSansEtat > 0,
@@ -112,6 +117,7 @@
                 'label' => 'Contrats de maintenance',
                 'icone' => 'file-contract',
                 'route' => route('admin.clients.contrats-maintenance.list', $client),
+                'apercu' => 'contrats-maintenance',
                 'total' => $nombreContratsMaintenance,
                 'detail' => $nombreContratsMaintenance > 0 ? $nombreContratsMaintenanceEnCours.' en cours' : null,
                 'alerte' => $nombreContratsMaintenance > 0 && $nombreContratsMaintenanceEnCours === 0,
@@ -125,7 +131,7 @@
                 'detail' => $nombreObjetsCompteRendu > 0 ? $nombreObjetsCompteRenduActifs.' actif(s)' : null,
                 'section' => 'support',
             ],
-        ])->map(fn (array $domaine): array => $domaine + ['alerte' => false, 'tiroir' => false]);
+        ])->map(fn (array $domaine): array => $domaine + ['alerte' => false, 'tiroir' => false, 'apercu' => null]);
 
         $sectionsDomaines = [
             'support' => ['titre' => 'Support & contrats', 'icone' => 'life-ring', 'meta' => 'Suivi du client : demandes, contrats, utilisateurs'],
@@ -236,10 +242,20 @@
                         </div>
                         <ul class="fv-rows">
                             @foreach ($fvDom->sortByDesc('total') as $d)
-                                <li @class(['fv-rows__item', 'fv-rows__item--vide' => $d['total'] === 0])>
+                                <li @class(['fv-rows__item', 'flex-wrap' => $d['apercu'], 'fv-rows__item--vide' => $d['total'] === 0])>
                                     <span @class(['card-domain__icon', 'card-domain__icon--alert' => $d['alerte']])><i class="fa-light fa-{{ $d['icone'] }}" aria-hidden="true"></i></span>
                                     <div class="fv-rows__txt">
-                                        <a href="{{ $d['route'] }}" class="fw-semibold text-decoration-none">{{ $d['label'] }}</a>
+                                        @if ($d['apercu'] && ($d['total'] > 0 || $d['apercu'] === 'elements-telecom'))
+                                            {{-- Clic = déroule l'aperçu (10 dernières demandes, contrats actifs ; la liste complète
+                                                 reste accessible par le lien en bas du bloc). --}}
+                                            <button type="button" class="btn btn-link p-0 fw-semibold text-decoration-none"
+                                                data-bs-toggle="collapse" data-bs-target="#apercu-{{ $d['apercu'] }}"
+                                                aria-expanded="false" aria-controls="apercu-{{ $d['apercu'] }}">
+                                                {{ $d['label'] }} <i class="fa-light fa-chevron-down fa-xs" aria-hidden="true"></i>
+                                            </button>
+                                        @else
+                                            <a href="{{ $d['route'] }}" class="fw-semibold text-decoration-none">{{ $d['label'] }}</a>
+                                        @endif
                                         @if ($d['detail'])
                                             <span @class(['status-dot', 'status-dot--warning' => $d['alerte']])>{{ $d['detail'] }}</span>
                                         @elseif ($d['total'] === 0)
@@ -253,6 +269,15 @@
                                             onclick="Livewire.dispatch('ouvrir-domaine-client', { domaine: '{{ $d['cle'] }}' })">
                                             <i class="fa-light fa-eye" aria-hidden="true"></i> Aperçu
                                         </button>
+                                    @endif
+                                    @if ($d['apercu'] === 'demandes-interventions' && $d['total'] > 0)
+                                        @include('admin.clients.demandes-interventions.partials.apercu')
+                                    @endif
+                                    @if ($d['apercu'] === 'elements-telecom')
+                                        @include('admin.clients.partials.elements-telecom')
+                                    @endif
+                                    @if ($d['apercu'] === 'contrats-maintenance' && $d['total'] > 0)
+                                        @include('admin.clients.contrats-maintenance.partials.apercu')
                                     @endif
                                 </li>
                             @endforeach
@@ -310,8 +335,10 @@
                     <div class="card-body">
                         <dl class="fv-dl">
                             <div><dt>Identifiant de connexion</dt><dd>{{ $client->identifiant_connexion ?: '—' }}</dd></div>
+                            <div><dt>Mot de passe</dt><dd>@include('admin.clients.partials.mot-de-passe-extranet', ['id' => 'fiche-mot-de-passe', 'valeur' => $client->mot_de_passe])</dd></div>
                             <div><dt>Mode d’utilisation</dt><dd>{{ $client->est_complexe ? 'Administrateur + Utilisateur' : 'Utilisateur seulement' }}</dd></div>
                             <div><dt>Identifiant administrateur</dt><dd>{{ $client->identifiant_connexion_administrateur ?: '—' }}</dd></div>
+                            <div><dt>Mot de passe administrateur</dt><dd>@include('admin.clients.partials.mot-de-passe-extranet', ['id' => 'fiche-mot-de-passe-administrateur', 'valeur' => $client->mot_de_passe_administrateur])</dd></div>
                             <div><dt>E-mail administrateur</dt><dd>{{ $client->email_administrateur ?: '—' }}</dd></div>
                         </dl>
                     </div>

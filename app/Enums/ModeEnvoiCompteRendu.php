@@ -8,14 +8,9 @@ namespace App\Enums;
  * Mode d'envoi du suivi mensuel d'un contrat de maintenance
  * (legacy `t90_contrat_maintenance.mode_envoi`).
  *
- * Deux valeurs seulement, figées en dur dans le formulaire legacy
- * (`contrat_maintenance.php`), où le `<select>` correspondant est commenté /
- * désactivé : la fonctionnalité n'est plus pilotable par l'interface, mais la
- * colonne reste alimentée en base. Pas de table de référence donc — un enum PHP
- * suffit, et contraint mieux que l'entier libre du legacy.
- *
- * Même patron que TypeParametreSimple pour `libelle()`, mais enum simple :
- * aucune table de paramètre n'est concernée, donc pas de `references()`.
+ * Deux valeurs figées dans le formulaire legacy, dont le `<select>` est désactivé :
+ * la colonne reste alimentée, mais plus pilotable. Enum PHP plutôt que table de
+ * référence (même patron que TypeParametreSimple, sans `references()`).
  */
 enum ModeEnvoiCompteRendu: int
 {

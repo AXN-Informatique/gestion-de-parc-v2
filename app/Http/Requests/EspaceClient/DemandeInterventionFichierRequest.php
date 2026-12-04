@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\EspaceClient;
 
+use App\Rules\FichierJointAutorise;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -11,17 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * portail client (legacy `clt_tache_fichier_pop.php`, contexte
  * `fichier_attache_a=demande`).
  *
- * Miroir de App\Http\Requests\Admin\Clients\DemandeInterventionFichierRequest :
- * mêmes règles, même limite de 20 Mo, même absence de liste blanche d'extensions
- * (les pièces jointes d'une demande sont de nature très variable — captures,
- * devis, exports, journaux…). Le contrôle d'accès, lui, ne passe pas par ce
- * FormRequest mais par la policy de la demande parente, qui vérifie qu'elle
- * appartient bien au client connecté.
- *
- * Classe distincte plutôt qu'un `extends` de la version AXN : les deux vivent
- * dans deux arborescences de requêtes séparées (Admin / EspaceClient) comme le
- * reste du projet, et rien ne garantit qu'elles resteront identiques (une
- * limite de taille plus basse côté portail public, par exemple).
+ * Miroir de App\Http\Requests\Admin\Clients\DemandeInterventionFichierRequest : mêmes règles, même limite de 20 Mo, pas de liste blanche d'extensions (pièces très variables : captures, devis, exports, journaux…), seulement la liste noire de App\Rules\FichierJointAutorise. L'accès passe par la policy de la demande parente, pas par ce FormRequest.
+ * Classe distincte (arborescences Admin / EspaceClient séparées) : elles peuvent diverger, par exemple une limite de taille plus basse côté portail.
  */
 class DemandeInterventionFichierRequest extends FormRequest
 {
@@ -29,11 +21,7 @@ class DemandeInterventionFichierRequest extends FormRequest
     {
         return [
             'titre' => ['required', 'string', 'max:250'],
-            'fichier' => [
-                $this->routeIs('*.fichiers.store') ? 'required' : 'sometimes',
-                'file',
-                'max:20480',
-            ],
+            'fichier' => FichierJointAutorise::regles($this->routeIs('*.fichiers.store') ? 'required' : 'sometimes'),
         ];
     }
 

@@ -4,32 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
+use App\Http\Controllers\EspaceClient\Concerns\PortailClient;
 use App\Http\Listings\Clients\InterventionsListing;
-use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Intervention;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
- * Comptes-rendus d'intervention d'une demande, consultés depuis le portail
- * client — **lecture seule**.
- *
- * Le legacy réservait déjà la saisie d'un compte-rendu aux intervenants AXN
- * (`$LogProfil == "ADM"`) : il n'y a donc ni `create`, ni `store`, ni `update`
- * ici, et InterventionPolicy répond `false` à ces deux capacités pour un
- * `Client`. Le champ `commentaire_interne` — note interne AXN — n'est transmis à
- * aucune des deux vues.
- *
- * Le listing est celui du back-office
- * (App\Http\Listings\Clients\InterventionsListing) : il est déjà scopé sur la
- * demande parente et n'expose aucun champ interne, la demande étant elle-même
- * contrôlée par la policy avant d'arriver jusqu'ici.
+ * Comptes-rendus d'intervention d'une demande, consultés depuis le portail client : **lecture seule**.
+ * Le legacy réserve la saisie aux intervenants AXN (`$LogProfil == "ADM"`) : ni `create`/`store`, ni `update`, et InterventionPolicy répond `false` pour un `Client`. `commentaire_interne` (note AXN) n'est transmis à aucune vue.
+ * Listing du back-office (App\Http\Listings\Clients\InterventionsListing), déjà scopé sur la demande parente, contrôlée par la policy.
  */
 class InterventionsController
 {
+    use PortailClient;
+
     public function list(DemandeIntervention $demande, Request $request): View
     {
         $client = $this->clientConnecte();
@@ -61,18 +52,5 @@ class InterventionsController
             'intervention' => $intervention,
             'fichiers' => $intervention->fichiersJoints(),
         ]);
-    }
-
-    /**
-     * Client authentifié sur le garde `client` (cf. le docblock de
-     * DemandesInterventionsController).
-     */
-    private function clientConnecte(): Client
-    {
-        $client = Auth::guard('client')->user();
-
-        abort_unless($client instanceof Client, 403);
-
-        return $client;
     }
 }

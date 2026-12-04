@@ -11,12 +11,14 @@
         <div class="offcanvas-body d-flex flex-column">
             @if ($definition)
                 <div class="input-group input-group-sm mb-3">
-                    <span class="input-group-text"><i class="fa-light fa-magnifying-glass"></i></span>
+                    {{-- Le chargement remplace la loupe dans l'addon : un addon masqué en
+                         fin de groupe resterait le dernier enfant et décollerait le champ. --}}
+                    <span class="input-group-text">
+                        <i class="fa-light fa-magnifying-glass" wire:loading.remove wire:target="recherche"></i>
+                        <span class="spinner-border spinner-border-sm" wire:loading wire:target="recherche" aria-hidden="true"></span>
+                    </span>
                     <input type="search" class="form-control" wire:model.live.debounce.300ms="recherche"
                         placeholder="Rechercher par nom…">
-                    <span class="input-group-text" wire:loading wire:target="recherche">
-                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    </span>
                 </div>
 
                 <div class="table-responsive flex-grow-1">

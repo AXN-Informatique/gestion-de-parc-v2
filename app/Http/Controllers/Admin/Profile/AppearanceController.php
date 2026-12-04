@@ -6,9 +6,9 @@ namespace App\Http\Controllers\Admin\Profile;
 
 use App\Enums\AdminTheme;
 use App\Http\Requests\Admin\Profile\UpdateAppearanceRequest;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 /**
  * Onglet « Apparence » du profil : thème d'interface de l'utilisateur connecté.
@@ -28,18 +28,17 @@ class AppearanceController
 
     public function update(UpdateAppearanceRequest $request): RedirectResponse
     {
-        $theme = AdminTheme::from($request->validated('admin_theme'));
+        $theme = $request->enum('admin_theme', AdminTheme::class);
 
         // Horizon est le thème par défaut : stocké comme « aucun choix » (NULL).
-        // forceFill : valeur issue de l'enum validé, et Eloquent met en cache la liste
-        // des colonnes « guardables » : dans un processus qui migre puis écrit (tests),
-        // la colonne ajoutée par migration serait ignorée par fill()/update().
+        // forceFill : la liste des colonnes « guardables » est mise en cache, la colonne ajoutée
+        // par migration serait ignorée par fill() dans un processus qui migre puis écrit (tests).
         $request->user()
             ->forceFill(['admin_theme' => $theme === AdminTheme::default() ? null : $theme->value])
             ->save();
 
         notify()->success(trans('appearance.saved'));
 
-        return redirect()->route('admin.profile.appearance.edit');
+        return to_route('admin.profile.appearance.edit');
     }
 }

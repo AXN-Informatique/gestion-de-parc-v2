@@ -14,28 +14,10 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validation d'une demande d'intervention (legacy `clt_tache.php`,
- * fonction JS `CheckForm()`).
- *
- * Le legacy ne contrôlait que deux choses, et uniquement côté JavaScript :
- *  - la date de demande, obligatoire et au format jj/mm/aaaa
- *    (`CheckDate(frm.date_demande, 'Date de demande', true)`) ;
- *  - l'élément du parc, obligatoire dès que le type de matériel correspondant
- *    est coché (« Merci de choisir un poste », « … une imprimante », etc.).
- *
- * Rien d'autre n'est durci : en particulier le titre reste facultatif, comme
- * côté legacy (556 demandes sur 46021 en sont dépourvues dans les données
- * réelles) — le rendre obligatoire serait un changement fonctionnel, pas une
- * migration.
- *
- * Les quatre FK exclusives du legacy sont devenues une relation polymorphique :
- * le couple `elementable_type`/`elementable_id` traduit exactement la règle des
- * boutons radio, `elementable_id` étant exigé dès qu'un type est choisi.
- *
- * Contrôle d'appartenance ajouté (le legacy ne revérifiait rien côté serveur,
- * cf. les IDOR relevées dans l'analyse métier) : l'élément visé, le service et
- * l'état doivent réellement appartenir au client de la route / à la table
- * `etats_taches`.
+ * Validation d'une demande d'intervention (legacy `clt_tache.php`, `CheckForm()` JavaScript).
+ * Le legacy ne contrôlait que la date de demande (jj/mm/aaaa) et l'élément du parc dès qu'un type de matériel est coché. Le titre reste facultatif (556 demandes sur 46021 en sont dépourvues) : l'exiger serait un changement fonctionnel.
+ * Les quatre FK exclusives du legacy sont une relation polymorphique : `elementable_id` est exigé dès qu'un `elementable_type` est choisi.
+ * Appartenance ajoutée (IDOR) : l'élément, le service et l'état doivent appartenir au client de la route / à `etats_taches`.
  */
 class DemandeInterventionRequest extends FormRequest
 {
@@ -55,15 +37,23 @@ class DemandeInterventionRequest extends FormRequest
     public function rules(): array
     {
         $client = $this->route('client');
-        $clientId = $client instanceof Client ? $client->id : 0;
 
-        $type = $this->input('elementable_type');
+        return self::regles($client instanceof Client ? $client->id : 0, $this->input('elementable_type'));
+    }
+
+    /**
+     * Règles d'une demande, partagées avec la modale d'ajout
+     * (App\Livewire\AjoutDemandeInterventionModal).
+     *
+     * @return array<string, mixed>
+     */
+    public static function regles(int $clientId, mixed $type): array
+    {
         $table = \is_string($type) ? (self::ELEMENTS[$type] ?? null) : null;
 
         return [
-            // `numero_ticket_client` n'est pas accepté depuis le formulaire : le
-            // legacy le calcule lui-même (MAX+1 sur les demandes du client) et
-            // l'affiche en lecture seule. Le contrôleur fait de même.
+            // `numero_ticket_client` n'est pas accepté du formulaire : calculé par le contrôleur (MAX+1 sur les
+            // demandes du client), affiché en lecture seule.
             'titre' => ['nullable', 'string', 'max:205'],
 
             'elementable_type' => ['nullable', Rule::in(array_keys(self::ELEMENTS))],
@@ -71,9 +61,8 @@ class DemandeInterventionRequest extends FormRequest
                 'nullable',
                 'required_with:elementable_type',
                 'integer',
-                // La table cible dépend du type choisi ; sans type valide, la
-                // règle d'appartenance ne s'applique pas (`elementable_type`
-                // est alors déjà rejeté par la règle ci-dessus).
+                // La table cible dépend du type choisi ; sans type valide, pas de règle d'appartenance
+                // (`elementable_type` est déjà rejeté plus haut).
                 ...($table !== null
                     ? [Rule::exists($table, 'id')->where('client_id', $clientId)]
                     : []),
@@ -114,6 +103,14 @@ class DemandeInterventionRequest extends FormRequest
 
     public function attributes(): array
     {
+        return self::libelles();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function libelles(): array
+    {
         return [
             'titre' => '« titre »',
             'elementable_type' => '« type de matériel »',
@@ -132,6 +129,14 @@ class DemandeInterventionRequest extends FormRequest
     }
 
     public function messages(): array
+    {
+        return self::messagesPersonnalises();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function messagesPersonnalises(): array
     {
         return [
             'elementable_id.required_with' => 'Merci de choisir le matériel concerné.',

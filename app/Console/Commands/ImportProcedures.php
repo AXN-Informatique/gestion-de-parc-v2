@@ -15,20 +15,13 @@ use RuntimeException;
 use stdClass;
 
 /**
- * Import des données legacy du domaine « Procédures documentaires »
- * (gestion-de-parc) vers `procedures` (Phase 6, doc/migration-laravel/
- * 00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Procédures documentaires » vers `procedures` (Phase 6) :
+ * fiches (`t16_procedure`, `description` déchiffrée puis re-chiffrée par le cast `'encrypted'`),
+ * puis fichiers joints (`t16_01_fichiers_joints`) rattachés à la collection media `fichiers-joints`.
  *
- * Deux étapes : import des fiches (`t16_procedure`, déchiffrement de `description`
- * puis re-chiffrement via le cast `'encrypted'`), puis rattachement des fichiers
- * joints (`t16_01_fichiers_joints`) à la collection media `fichiers-joints`.
- *
- * Fichiers physiques : `_procedure_fichier/` n'est pas accessible depuis le
- * conteneur gestion-parc-v2 (projet Docker séparé de gestion-de-parc). Un sous-ensemble
- * a été copié à l'avance dans `storage/app/legacy-import/procedure-fichiers/`
- * (181 fichiers sur 643 lignes `t16_01_fichiers_joints` — c'est un jeu de dev
- * partiel, pas la volumétrie de production réelle : les fichiers manquants sont
- * signalés en avertissement, pas une erreur d'import).
+ * `_procedure_fichier/` n'est pas accessible depuis le conteneur : un jeu de dev partiel
+ * (181 fichiers sur 643 lignes) est copié dans `storage/app/legacy-import/procedure-fichiers/`.
+ * Les fichiers manquants donnent un avertissement, pas une erreur.
  */
 #[Signature('procedures:import {--fresh : Vide la table de destination avant import}')]
 #[Description('Importe les procédures et leurs fichiers joints depuis le legacy')]
@@ -53,13 +46,13 @@ class ImportProcedures extends Command
         if (! Schema::hasTable('procedures')) {
             $this->components->error("Table absente : procedures. Lancez d'abord php artisan migrate.");
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if (DB::table('procedures')->exists() && ! $this->option('fresh')) {
             $this->components->error('Table déjà peuplée. Relancez avec --fresh pour la vider avant réimport.');
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -78,7 +71,7 @@ class ImportProcedures extends Command
 
         $this->components->info('Import des procédures terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function text(?string $valeur): ?string

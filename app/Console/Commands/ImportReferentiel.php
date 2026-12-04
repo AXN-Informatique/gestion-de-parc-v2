@@ -13,33 +13,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Import des données legacy du domaine « Référentiel » (gestion-de-parc) vers
- * les tables des paramètres simples (marques, types de postes…)/processeurs/
- * cartes/ecrans/peripheriques/modeles_imprimantes/modeles_postes/
- * types_postes_avec_ecran (Phase 1, doc/migration-laravel/
- * 00-plan-migration.md du dépôt gestion-de-parc).
+ * Import legacy du domaine « Référentiel » vers les paramètres simples, processeurs, cartes,
+ * ecrans, peripheriques, modeles_imprimantes, modeles_postes et types_postes_avec_ecran (Phase 1).
  *
- * Encodage : toute la lecture se fait via la connexion `legacy` (config/database.php),
- * déclarée explicitement en latin1 — jamais laissée à deviner par le driver — et
- * chaque colonne texte transite par CONVERT(... USING utf8mb4), effectué nativement
- * par MySQL (les deux bases vivant sur le même serveur, l'INSERT ... SELECT peut
- * qualifier directement la base de destination).
+ * Lecture via la connexion `legacy` (latin1 explicite), chaque colonne texte passant par
+ * CONVERT(... USING utf8mb4). Les deux bases étant sur le même serveur, l'INSERT ... SELECT
+ * qualifie la base de destination.
  *
- * Paramètres simples : la table générique legacy `t00_liste` est éclatée en une
- * table par famille (App\Enums\TypeParametreSimple). Les identifiants y repartent
- * de 1, dans l'ordre des `id_liste` ; l'ancien `id_liste` est conservé dans
- * `legacy_id`, seule clé qui permette aux imports de rattacher les fiches
- * (App\Console\Concerns\RattacheParametresSimples). La colonne `code` du legacy,
- * vide en données, n'est pas reprise. L'ordre legacy (`ordre`, 0 pour la
- * quasi-totalité des lignes) est renuméroté de 1 à N selon le tri des listes de
- * saisie (décision D8 : éléments ordonnés d'abord, puis par libellé) : la liste
- * se réordonne ensuite par glisser-déposer. Les familles mortes
- * `type_immobilisation`/`immo_absence` ne sont pas reprises (décision D5).
- * La marque `__NEANT__` (id_liste 645), valeur technique du legacy à laquelle
- * aucune fiche n'est rattachée, n'est pas reprise non plus.
+ * Paramètres simples : `t00_liste` est éclatée en une table par famille
+ * (App\Enums\TypeParametreSimple). Les id repartent de 1 ; l'ancien `id_liste` va dans `legacy_id`
+ * (App\Console\Concerns\RattacheParametresSimples). `code` n'est pas repris. `ordre` est
+ * renuméroté de 1 à N (décision D8 : éléments ordonnés d'abord, puis par libellé). Les familles
+ * `type_immobilisation`/`immo_absence` (D5) et la marque `__NEANT__` (id_liste 645) sont écartées.
  *
- * Autres tables : les id sources sont préservés à l'identique (ils sont
- * référencés par des FK dans les tables importées ensuite).
+ * Autres tables : id sources préservés (référencés par FK).
  */
 #[Signature('referentiel:import {--fresh : Vide les tables de destination avant import}')]
 #[Description('Importe les données legacy du référentiel (paramètres simples, processeurs, cartes, écrans, périphériques, modèles imprimantes/postes, types de postes avec écran)')]
@@ -63,8 +50,7 @@ class ImportReferentiel extends Command
     ];
 
     /**
-     * Toutes les tables de destination : paramètres simples d'abord (référencés
-     * par les autres), puis le reste du référentiel.
+     * Toutes les tables de destination : paramètres simples d'abord, puis le reste du référentiel.
      *
      * @return array<int, string>
      */
@@ -85,7 +71,7 @@ class ImportReferentiel extends Command
             if (! Schema::hasTable($table)) {
                 $this->components->error("Table absente : {$table}. Lancez d'abord php artisan migrate.");
 
-                return Command::FAILURE;
+                return self::FAILURE;
             }
         }
 
@@ -100,7 +86,7 @@ class ImportReferentiel extends Command
                 implode(', ', $tablesNonVides),
             ));
 
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
         if ($this->option('fresh')) {
@@ -123,7 +109,7 @@ class ImportReferentiel extends Command
 
         $this->components->info('Import du référentiel terminé.');
 
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 
     private function viderTables(): void
@@ -138,8 +124,7 @@ class ImportReferentiel extends Command
     }
 
     /**
-     * Base de destination, pour qualifier les tables cibles dans les requêtes
-     * exécutées sur la connexion `legacy` (dont la base par défaut est le legacy).
+     * Base de destination, pour qualifier les tables cibles sur la connexion `legacy`.
      */
     private function destination(): string
     {
@@ -315,14 +300,8 @@ class ImportReferentiel extends Command
     }
 
     /**
-     * Contrôle visuel obligatoire (section « Encodage » du plan de migration) :
-     * échantillonne des lignes réellement accentuées côté legacy et affiche leur
-     * valeur en face de celle importée, pour vérification humaine — un comptage de
-     * lignes ne suffit pas à détecter une corruption de charset.
-     *
-     * La valeur source est récupérée en hexadécimal (HEX()) puis décodée en PHP
-     * depuis ses octets latin1 bruts : cela évite toute dépendance au charset de la
-     * session utilisée pour l'affichage, qui pourrait fausser le contrôle lui-même.
+     * Contrôle visuel de l'encodage : affiche des lignes accentuées legacy face à leur valeur
+     * importée. La source est lue en HEX() puis décodée en PHP, indépendamment du charset de session.
      */
     private function controleVisuel(): void
     {

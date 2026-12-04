@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Livewire\AjoutDemandeInterventionModal;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Imprimante;
@@ -9,6 +10,7 @@ use App\Models\Intervention;
 use App\Models\Poste;
 use App\Models\Service;
 use App\Models\Site;
+use Livewire\Livewire;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,11 +54,9 @@ it('ne modifie jamais la validation client en enregistrant le formulaire admin',
 it('pré-remplit « Mineur » et la date du jour à la création, comme le legacy', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $client = Client::factory()->create();
-
-    $this->get(route('admin.clients.demandes-interventions.create', $client))
-        ->assertSuccessful()
-        ->assertSee('value="'.now()->toDateString().'"', false)
+    Livewire::test(AjoutDemandeInterventionModal::class, ['client' => Client::factory()->create()])
+        ->assertSet('champs.objet', 'Mineur')
+        ->assertSet('champs.date_demande', now()->toDateString())
         ->assertSee('<option value="Mineur" selected', false);
 });
 
@@ -100,14 +100,12 @@ it('porte la structure Horizon de l’édition sans aucun bloc de démonstration
         ->assertDontSee('badge-demo');
 });
 
-it('n’affiche la durée totale qu’une fois la demande enregistrée', function (): void {
+it('n’affiche ni durée totale ni validation client à la création', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $client = Client::factory()->create();
-
-    $this->get(route('admin.clients.demandes-interventions.create', $client))
-        ->assertSuccessful()
-        ->assertDontSee('Temps total');
+    Livewire::test(AjoutDemandeInterventionModal::class, ['client' => Client::factory()->create()])
+        ->assertDontSee('Temps total')
+        ->assertDontSee('Validation client');
 });
 
 it('n’active que la liste d’éléments du type de matériel choisi', function (): void {

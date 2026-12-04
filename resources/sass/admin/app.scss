@@ -34,11 +34,19 @@
 // Animate CSS
 @import '~animate.css/animate.css';
 
-// Select 2
-@import 'select2';
-
-// Virtual Select (habillage Bootstrap : horizon/components/_virtual-select.scss)
-@import '~virtual-select-plugin/dist/virtual-select.min.css';
+// Tom Select : thème Bootstrap 5 du plugin, couleurs reprises par le thème
+// (horizon/components/_tom-select.scss). Valeurs SASS littérales : le plugin
+// les passe dans des fonctions de couleur, qui refusent les var(--…).
+$select-color-text: $gray-800;
+$select-color-item: $gray-200;
+$select-color-item-border: $gray-300;
+$select-color-input: $white;
+$select-color-input-full: $white;
+$select-color-dropdown: $white;
+$select-color-dropdown-border-top: $gray-300;
+$select-color-optgroup: $white;
+$select-color-disabled: $gray-200;
+@import '~tom-select/dist/scss/tom-select.bootstrap5';
 
 // Pont Bootstrap : --bs-* et composants Bootstrap pilotés par les tokens
 @import 'horizon/runtime-bridge';

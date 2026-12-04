@@ -9,10 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Validation d'un service interne (legacy `clt_service.php` / `clt_service_pop.php`).
  *
- * Le legacy n'avait aucune validation serveur : seul un `CheckForm()` JavaScript
- * imposait le nom du service (« Merci de saisir le nom du service »). Le client
- * de rattachement n'est pas validé ici : il est imposé par la route imbriquée,
- * comme le legacy l'imposait depuis la session.
+ * Le legacy n'imposait que le nom du service (`CheckForm()` JavaScript). Le client vient de la route imbriquée, pas du formulaire.
  */
 class ServiceRequest extends FormRequest
 {

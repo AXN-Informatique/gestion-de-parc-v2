@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Livewire\AjoutClientModal;
+use App\Livewire\AjoutDemandeInterventionModal;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Imprimante;
@@ -138,7 +139,8 @@ it('propose la création d’une demande d’intervention depuis la fiche client
 
     $this->get(route('admin.clients.edit', $client))
         ->assertSuccessful()
-        ->assertSee(route('admin.clients.demandes-interventions.create', $client), false);
+        ->assertSeeLivewire(AjoutDemandeInterventionModal::class)
+        ->assertSee("\$dispatch('ouvrir-ajout-demande')", false);
 });
 
 it('affiche le statut et les coordonnées du client dans la colonne de contexte', function (): void {
@@ -331,4 +333,23 @@ it('redirige vers la fiche après une mise à jour valide', function (): void {
     ])->assertRedirect(route('admin.clients.edit', $client));
 
     expect($client->refresh()->raison_sociale)->toBe('Sarl Renommée');
+});
+
+it('n’affiche l’encart du compte administrateur client qu’en mode « Administrateur + Utilisateur »', function (): void {
+    actingAsUserWith(['access admin', 'manage clients']);
+
+    $baliseEncart = function (Client $client): string {
+        $html = $this->get(route('admin.clients.edit', $client))->assertSuccessful()->getContent();
+        preg_match('/<div id="compte-administrateur-client"[^>]*>/', (string) $html, $correspondance);
+
+        return $correspondance[0] ?? '';
+    };
+
+    expect($baliseEncart(Client::factory()->create()))
+        ->toContain('data-visible-si="#est_complexe"')
+        ->toContain('class="collapse"');
+
+    expect($baliseEncart(Client::factory()->complexe()->create()))
+        ->toContain('data-visible-si="#est_complexe"')
+        ->toContain('class="collapse show"');
 });

@@ -24,17 +24,15 @@ use App\Models\TypePoste;
  * Paramètres simples du référentiel « gestion de parc » : un libellé et un ordre,
  * qui alimentent les listes déroulantes des fiches.
  *
- * Chaque cas correspond à une table dédiée, issue de l'éclatement de la table
- * générique legacy `t00_liste` (une famille legacy = une table). La valeur du cas
- * est le segment d'URL de son écran d'administration ; l'ordre des cas est celui
- * du menu « Paramètres ».
+ * Un cas = une table dédiée, issue de l'éclatement de la table legacy `t00_liste`.
+ * La valeur du cas est le segment d'URL de l'écran d'administration ; l'ordre des
+ * cas est celui du menu « Paramètres ».
  *
- * Reprise des décisions du référentiel (references/gestion-de-parc/ANALYSE-PARAMETRES.md § 6) :
- *  - D4 : le legacy mélangeait la casse des familles (`Marque`, `Etat_tache`,
- *    `Protocole`) ; `familleLegacy()` conserve la valeur d'origine pour l'import ;
- *  - D5 : `type_immobilisation` et `immo_absence` ne sont pas reprises (donnée
- *    morte : table `t18_immobilisations` supprimée, constantes `TYPE_IMMO_*`
- *    utilisées nulle part).
+ * Décisions du référentiel (references/gestion-de-parc/ANALYSE-PARAMETRES.md § 6) :
+ *  - D4 : casse des familles mélangée dans le legacy (`Marque`, `Etat_tache`,
+ *    `Protocole`) ; `familleLegacy()` garde la valeur d'origine pour l'import ;
+ *  - D5 : `type_immobilisation` et `immo_absence` non reprises (donnée morte,
+ *    table `t18_immobilisations` supprimée).
  */
 enum TypeParametreSimple: string
 {
@@ -189,9 +187,8 @@ enum TypeParametreSimple: string
     /**
      * Colonnes qui référencent un élément de ce paramètre.
      *
-     * Le service de remplacement en tient compte : tant qu'une table déclarée est
-     * absente du schéma, l'absence de référence n'est pas démontrable et la
-     * suppression est refusée (fail-safe, décision D41).
+     * Tant qu'une table déclarée est absente du schéma, l'absence de référence n'est
+     * pas démontrable : la suppression est refusée (fail-safe, décision D41).
      *
      * @return array<int, array{table: string, colonne: string, legacy: string}>
      */

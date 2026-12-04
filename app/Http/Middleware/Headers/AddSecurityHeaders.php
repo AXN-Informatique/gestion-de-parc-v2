@@ -9,26 +9,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Ajoute des en-têtes HTTP de sécurité courants à la réponse.
- *
- * - X-Content-Type-Options: nosniff
- *   Empêche le navigateur de deviner le MIME type d'une ressource.
- *
- * - X-Frame-Options: SAMEORIGIN
- *   Protège contre le clickjacking en interdisant l'embarquement du site
- *   dans une iframe servie depuis une autre origine.
- *
- * - Permissions-Policy
- *   Désactive par défaut l'accès aux API sensibles du navigateur (caméra,
- *   micro, géolocalisation, paiement). À assouplir au cas par cas si une
- *   feature légitime en a besoin.
- *
- * Note : Content-Security-Policy n'est volontairement pas posé ici. Il
- * nécessite un audit des sources autorisées (mix, tarteaucitron, etc.) et
- * un déploiement progressif (Report-Only puis enforcement).
- *
- * Doc :
- * https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers
+ * Ajoute des en-têtes HTTP de sécurité courants : X-Content-Type-Options (nosniff), X-Frame-Options (SAMEORIGIN, anti-clickjacking) et Permissions-Policy (API sensibles désactivées par défaut : caméra, micro, géolocalisation, paiement ; à assouplir au cas par cas).
+ * Content-Security-Policy est volontairement absent : il demande un audit des sources autorisées (mix, tarteaucitron…) et un déploiement progressif (Report-Only puis enforcement).
  */
 final class AddSecurityHeaders
 {

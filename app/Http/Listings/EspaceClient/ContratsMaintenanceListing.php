@@ -14,21 +14,9 @@ use Illuminate\Http\Request;
 
 /**
  * Listing des contrats de maintenance du client connecté (portail self-service).
- *
- * **Cette liste n'a pas d'équivalent legacy.** `tache_lst.php` est atteint avec
- * un `id_cm` déjà connu, depuis un lien externe hors du périmètre self-service :
- * le legacy n'offre aucun écran listant les contrats d'un client côté client. La
- * liste est ajoutée ici pour que la fiche soit atteignable depuis le portail et
- * pour rester homogène avec les Lots 2, 3 et 4 (toujours un couple liste+fiche) —
- * écart d'UX assumé, documenté dans le plan du Lot 5.
- *
- * Elle reste volontairement pauvre : numéro de contrat, intitulé, période, état.
- * Les champs réservés à AXN dans le legacy (plafonnement notamment) n'y figurent
- * pas, pas plus que sur la fiche.
- *
- * Même patron que App\Http\Listings\Clients\ContratsMaintenanceListing (côté
- * AXN), au client près : il vient du garde `client`, pas de la route — il n'y a
- * aucun paramètre `{client}` dans les URL du portail.
+ * **Sans équivalent legacy** (`tache_lst.php` reçoit un `id_cm` connu) : ajouté pour rendre la fiche atteignable et rester homogène avec les autres lots (liste + fiche).
+ * Volontairement pauvre : numéro, intitulé, période, état ; les champs réservés à AXN (plafonnement) n'y figurent pas.
+ * Même patron que App\Http\Listings\Clients\ContratsMaintenanceListing, mais le client vient du garde `client`, pas de la route.
  */
 class ContratsMaintenanceListing extends Listing
 {
@@ -55,8 +43,7 @@ class ContratsMaintenanceListing extends Listing
      */
     protected function defaultSortParams(): array
     {
-        // Les contrats les plus récents d'abord : c'est l'entrée naturelle sur
-        // un client qui en a plusieurs générations successives.
+        // Contrats les plus récents d'abord (un client en a plusieurs générations).
         return [
             'date_debut' => SortDirection::Desc,
         ];

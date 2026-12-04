@@ -11,14 +11,15 @@
 @section('context-zone-second')
     <div class="btn-group" role="group">
         <x-btn-create
-            :url="route('admin.clients.sites.create', $client)"
-            title="Ajouter un site" />
+            title="Ajouter un site"
+            data-bs-toggle="modal"
+            data-bs-target="#clients-sites-modal-create" />
         <x-btn-archives :url="route('admin.clients.sites.archives', $client)">
             <x-slot:end-content>
                 <span class="badge text-bg-light">{{ $sitesArchives }}</span>
             </x-slot>
         </x-btn-archives>
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.edit', $client) }}#parc" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>
@@ -32,6 +33,36 @@
             </x-search-helpers::advanced-search>
         </x-clients.listing-card>
     </div><!-- #clients-sites-list-content-wrapper -->
+
+    {{-- Modale de création --}}
+    @include('admin.clients.sites.partials.form-modal', [
+        'client' => $client,
+        'site' => $site,
+        'useOld' => old('_modal') === 'create',
+    ])
+
+    {{-- Une modale de modification par site affiché --}}
+    @foreach ($sites as $siteLigne)
+        @include('admin.clients.sites.partials.form-modal', [
+            'client' => $client,
+            'site' => $siteLigne,
+            'useOld' => old('_modal') === 'edit-'.$siteLigne->id,
+        ])
+    @endforeach
 @endsection
+
+@if (old('_modal'))
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modalElement = document.getElementById('clients-sites-modal-' + @json(old('_modal')));
+
+                if (modalElement) {
+                    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                }
+            });
+        </script>
+    @endpush
+@endif
 
 @include('search-helpers::init-features')

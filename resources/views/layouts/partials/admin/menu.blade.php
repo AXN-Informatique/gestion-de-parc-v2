@@ -5,7 +5,7 @@
 </div> --}}
 
 
-<a class="nav-link {!! Route::is('admin.dashboard') ? 'active' : '' !!}" href="{!! route('admin.dashboard') !!}">
+<a class="nav-link {!! Route::is('admin.dashboard') ? 'active' : '' !!}" href="{{ route('admin.dashboard') }}">
     <div class="sb-nav-link-icon"><i class="fa-light fa-tachometer-alt"></i></div>
     <span class="sb-nav-link-label">{!! trans('navigation.dashboard') !!}</span>
 </a>
@@ -15,6 +15,8 @@
 </div> --}}
 
 @include('layouts.partials.admin.menu.clients')
+
+@include('layouts.partials.admin.menu.exports')
 
 @include('layouts.partials.admin.menu.parameters')
 

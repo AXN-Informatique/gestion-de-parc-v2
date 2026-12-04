@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exports;
 
+use App\Exports\Concerns\FormateLeTableur;
 use App\Exports\Concerns\NeutraliseLesFormules;
 use App\Http\Listings\Clients\PostesListing;
 use App\Http\Listings\EspaceClient\PostesListing as PostesListingEspaceClient;
@@ -14,63 +15,42 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
+use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\DefaultValueBinder;
 
 /**
  * Export tableur des postes d'un client (legacy `clt_poste_extraction_csv.php`).
  *
- * Le legacy recevait la requête SQL **complète** en POST depuis le navigateur
- * (`mysql_query(stripslashes($_POST["query"]))`) : injection SQL totale, faille
- * listée dans la synthèse d'analyse métier legacy. Ici aucune requête n'est
- * reçue ni assemblée à partir d'une entrée utilisateur : l'export réutilise
- * strictement le PostesListing de l'écran de liste (mêmes filtres Eloquent, même
- * tri, même scope client), de sorte que le fichier produit contient exactement
- * les lignes affichées à l'écran au moment du clic.
+ * Le legacy recevait la requête SQL complète en POST (injection SQL). Ici l'export réutilise le
+ * PostesListing de l'écran (mêmes filtres, tri et scope client) : le fichier contient les lignes
+ * affichées. Colonnes d'immobilisation comptable non reprises (hors périmètre depuis la Phase 3).
+ * La colonne « Actif » disparaît : les postes archivés ne sont plus exportés.
  *
- * Les colonnes d'immobilisation comptable du CSV legacy ne sont pas reprises :
- * ce suivi est hors périmètre depuis la Phase 3 (voir le docblock de Poste).
- *
- * La colonne « Actif » du CSV legacy disparaît avec l'indicateur `actif` : la
- * dépréciation d'un poste passe désormais par l'archivage, et les postes archivés
- * ne font plus partie de la liste exportée — la colonne aurait valu « Oui » sur
- * toutes les lignes.
- *
- * WithStrictNullComparison est indispensable ici : sans lui, la bibliothèque
- * traite 0 comme une cellule vide, et un poste sans demande d'intervention
- * ressortirait avec des compteurs vides au lieu de 0.
- *
- * NeutraliseLesFormules : un nom de poste, une note ou un nom d'utilisateur
- * commençant par « = » ne doit pas devenir une formule à l'ouverture du fichier
- * (cf. le concern).
+ * WithStrictNullComparison : un compteur à 0 ne sort pas en cellule vide.
+ * NeutraliseLesFormules : un nom ou une note commençant par « = » ne devient pas une formule.
  */
-class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison
+class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize, WithColumnFormatting, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison, WithStyles
 {
+    use FormateLeTableur;
     use NeutraliseLesFormules;
 
     private const string SEPARATEUR = ' | ';
 
     /**
-     * Le listing accepté est celui de l'écran de liste d'où part l'export : celui
-     * du back-office (App\Http\Listings\Clients\PostesListing) ou celui du portail
-     * client (App\Http\Listings\EspaceClient\PostesListing), tous deux scopés sur
-     * un client. L'union est préférée au type de base `Axn\SearchHelpers\Listing`
-     * pour garder la garantie qu'on exporte bien un listing de postes : `map()`
-     * ci-dessous type ses lignes en `Poste`.
+     * Listing de l'écran d'où part l'export : back-office (App\Http\Listings\Clients\PostesListing)
+     * ou portail client (App\Http\Listings\EspaceClient\PostesListing), scopés sur un client.
+     * L'union garantit un listing de postes (`map()` type ses lignes en `Poste`).
      */
     public function __construct(private readonly PostesListing|PostesListingEspaceClient $listing) {}
 
     /**
-     * Requête filtrée de l'écran de liste, complétée des relations nécessaires
-     * aux colonnes agrégées (aucune sous-requête par ligne dans map()).
-     *
-     * L'export parcourt la requête par tranches (LIMIT/OFFSET) : le tri du
-     * listing (`nom`) n'étant pas unique, un tri secondaire sur la clé primaire
-     * est ajouté, faute de quoi des postes homonymes pourraient être dupliqués
-     * ou omis entre deux tranches (voir le docblock de FromQuery).
+     * Requête filtrée de l'écran, complétée des relations des colonnes agrégées. Parcours par
+     * tranches : tri secondaire sur la clé primaire (le tri `nom` n'est pas unique).
      */
     public function query(): QueryBuilder|Builder|Relation
     {
@@ -79,6 +59,15 @@ class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSi
 
         return $query
             ->with([
+                // Relations des colonnes simples : déclarées ici, pas seulement dans le listing,
+                // car les deux listings (back-office, portail) n'en chargent pas les mêmes.
+                'modelePoste.marque',
+                'modelePoste.typePoste',
+                'service',
+                'processeur',
+                'os',
+                'site',
+                'utilisateurs',
                 // Imprimantes rattachées, archivées comprises : le parc réel du
                 // poste ne change pas parce qu'une imprimante a été archivée
                 // (RT-4d, même règle que la fiche poste).
@@ -90,6 +79,21 @@ class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSi
                 'demandesInterventions.interventions.intervenants',
             ])
             ->orderBy('id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function columnFormats(): array
+    {
+        return [
+            'A:A' => self::FORMAT_DATE,
+            'F:F' => self::FORMAT_ENTIER,
+            'G:G' => self::FORMAT_ENTIER,
+            'I:I' => self::FORMAT_ENTIER,
+            'L:L' => self::FORMAT_ENTIER,
+            'M:M' => self::FORMAT_ENTIER,
+        ];
     }
 
     /**
@@ -127,7 +131,7 @@ class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSi
     public function map(mixed $row): array
     {
         return [
-            $row->date_achat?->format('d/m/Y'),
+            $this->dateExcel($row->date_achat),
             $row->nom,
             $row->modelePoste?->marque?->libelle,
             $row->modelePoste?->typePoste?->libelle,
@@ -157,11 +161,8 @@ class PostesExport extends DefaultValueBinder implements FromQuery, ShouldAutoSi
     }
 
     /**
-     * Somme des durées de toutes les interventions de toutes les demandes du
-     * poste (legacy « Temps global des interventions »).
-     *
-     * Le total par intervention n'est pas stocké en base : il est recalculé par
-     * Intervention::dureeTotaleMinutes() à partir des relations déjà chargées.
+     * Somme des durées de toutes les interventions du poste (legacy « Temps global des
+     * interventions »), recalculée par Intervention::dureeTotaleMinutes().
      */
     private function tempsTotalInterventionsMinutes(Poste $poste): int
     {

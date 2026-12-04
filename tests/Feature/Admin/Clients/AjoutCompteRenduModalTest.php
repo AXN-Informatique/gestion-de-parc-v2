@@ -42,9 +42,7 @@ it('ouvre la modale depuis la liste et la fiche d’un compte-rendu, sans écran
     }
 
     expect(Route::has('admin.clients.demandes-interventions.interventions.create'))->toBeFalse()
-        ->and(Route::has('admin.clients.demandes-interventions.interventions.store'))->toBeFalse()
-        // Les routes d'ajout d'une demande, elles, restent en place.
-        ->and(Route::has('admin.clients.demandes-interventions.create'))->toBeTrue();
+        ->and(Route::has('admin.clients.demandes-interventions.interventions.store'))->toBeFalse();
 });
 
 it('crée le compte-rendu, numéroté à la suite, et ouvre sa fiche', function (): void {

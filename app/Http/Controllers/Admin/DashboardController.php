@@ -9,19 +9,16 @@ use App\Models\ContratMaintenance;
 use App\Models\DemandeIntervention;
 use App\Models\Poste;
 use App\Services\Dashboard\StatistiquesDemandesInterventions;
-use Illuminate\View\View;
+use Illuminate\Contracts\View\View;
 
 class DashboardController
 {
     public function index(StatistiquesDemandesInterventions $statistiques): View
     {
-        $contratsARenouvelerQuery = ContratMaintenance::query()
-            ->whereBetween('date_fin', [now(), now()->addDays(30)]);
+        $contratsARenouvelerQuery = ContratMaintenance::query()->procheEcheance();
 
-        // Demande encore ouverte (scopeEnCours() : ni « Terminé », ni « Annulé /
-        // Refusé », ni « Annulé interne », comme le filtre « En cours » de la
-        // liste des demandes), sans état ou créée il y a plus de 48h : les
-        // demandes closes ne remontent plus, même anciennes.
+        // Demande ouverte (enCours() : ni Terminé, ni Annulé/Refusé, ni Annulé interne),
+        // sans état ou créée il y a plus de 48h.
         $demandesAttentionQuery = DemandeIntervention::query()
             ->enCours()
             ->where(function ($query): void {
@@ -30,10 +27,7 @@ class DashboardController
             });
 
         return view('admin.dashboard', [
-            // Comptés tous clients confondus (visibles seulement si l'utilisateur
-            // a « manage clients », cf. la vue) : ce sont les seuls signaux
-            // ajoutés au tableau de bord jusqu'ici, tous issus de constats faits
-            // sur des données réelles pendant la conception des écrans clients.
+            // Comptés tous clients confondus (visibles avec « manage clients », cf. la vue).
             'nombreDemandesSansEtat' => DemandeIntervention::whereNull('etat_id')->count(),
             'nombreContratsARenouveler' => (clone $contratsARenouvelerQuery)->count(),
             'nombreLicencesEnDepassement' => ClientLogiciel::enDepassement()->count(),

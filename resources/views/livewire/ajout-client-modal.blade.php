@@ -207,14 +207,12 @@
         <div class="col-md-6">
             <div class="mb-3">
                 <label for="ajout-client-intervenant" class="form-label">Intervenant AXN validateur</label>
-                <div wire:ignore x-data x-init="window.virtualSelect.lier($refs.liste, $wire, 'champs.intervenant_validateur_id')">
-                    <select id="ajout-client-intervenant" class="form-select" x-ref="liste" data-virtual-select="off">
-                        <option value="">—</option>
-                        @foreach ($intervenants as $intervenantId => $intervenantNom)
-                            <option value="{{ $intervenantId }}">{{ $intervenantNom }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-liste-livewire model="champs.intervenant_validateur_id" id="ajout-client-intervenant">
+                    <option value="">—</option>
+                    @foreach ($intervenants as $intervenantId => $intervenantNom)
+                        <option value="{{ $intervenantId }}">{{ $intervenantNom }}</option>
+                    @endforeach
+                </x-liste-livewire>
                 @error('intervenant_validateur_id')
                     <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror

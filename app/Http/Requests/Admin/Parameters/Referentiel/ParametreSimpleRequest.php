@@ -10,11 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * Validation d'un élément de paramètre simple (legacy `liste.php` /
  * `liste_frm_pop.php`).
  *
- * Le legacy n'avait AUCUNE validation serveur (RT-3) : seul un `CheckForm()`
- * JavaScript contrôlait le libellé. La règle ci-dessous reprend ce seul champ
- * obligatoire, sans en ajouter (D40) : en particulier, le libellé n'est pas
- * unique, les données legacy comportant des doublons (`MGE` ×9 en marque).
- * L'ordre ne se saisit pas : il se règle par glisser-déposer dans la liste.
+ * Le legacy n'avait AUCUNE validation serveur (RT-3) : seul le libellé était contrôlé en JS. Règle reprise sans ajout (D40) ; libellé non unique (doublons legacy, `MGE` ×9 en marque).
+ * L'ordre se règle par glisser-déposer.
  */
 class ParametreSimpleRequest extends FormRequest
 {

@@ -9,19 +9,17 @@ use App\Http\Listings\Clients\ServicesListing;
 use App\Http\Requests\Admin\Clients\ServiceRequest;
 use App\Models\Client;
 use App\Models\Service;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des services internes d'un client
  * (legacy `clt_service.php` / `clt_service_pop.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, jamais
- * choisi dans le formulaire — comme le legacy l'imposait depuis la session.
- * Pas de suppression : la dépréciation passe par l'archivage (soft delete) et
- * non plus par un indicateur `actif`.
+ * Ressource imbriquée : client imposé par la route. Pas de suppression : archivage
+ * soft delete. Création et modification en modale depuis la liste.
  */
 class ServicesController
 {
@@ -35,6 +33,8 @@ class ServicesController
 
         return view('admin.clients.services.list', $listing->viewData('services', [
             'client' => $client,
+            // Instance vierge pour la modale de création.
+            'service' => new Service,
             'servicesArchives' => $client->services()->onlyTrashed()->count(),
         ]));
     }
@@ -53,16 +53,6 @@ class ServicesController
         ]));
     }
 
-    public function create(Client $client): View
-    {
-        Gate::authorize('create', Service::class);
-
-        return view('admin.clients.services.create', [
-            'client' => $client,
-            'service' => new Service,
-        ]);
-    }
-
     public function store(Client $client, ServiceRequest $request): RedirectResponse
     {
         Gate::authorize('create', Service::class);
@@ -71,17 +61,7 @@ class ServicesController
 
         notify()->success('Le service a été créé.');
 
-        return redirect()->route('admin.clients.services.edit', [$client, $service]);
-    }
-
-    public function edit(Client $client, Service $service): View
-    {
-        Gate::authorize('update', $service);
-
-        return view('admin.clients.services.edit', [
-            'client' => $client,
-            'service' => $service,
-        ]);
+        return $this->retourListe($client);
     }
 
     public function update(Client $client, Service $service, ServiceRequest $request): RedirectResponse
@@ -92,12 +72,12 @@ class ServicesController
 
         notify()->success('Le service a été modifié.');
 
-        return redirect()->route('admin.clients.services.edit', [$client, $service]);
+        return $this->retourListe($client);
     }
 
     /**
-     * Archivage d'un service : il disparaît des listes de saisie et de la liste
-     * principale, sans être supprimé (soft delete).
+     * Archivage d'un service : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, Service $service): RedirectResponse
     {
@@ -119,5 +99,16 @@ class ServicesController
         notify()->success('Le service a été restauré.');
 
         return back();
+    }
+
+    /**
+     * Retour à la liste, filtres et pagination de l'utilisateur conservés.
+     */
+    private function retourListe(Client $client): RedirectResponse
+    {
+        return to_route(
+            'admin.clients.services.list',
+            array_merge(['client' => $client], session('clients-services-qs', [])),
+        );
     }
 }

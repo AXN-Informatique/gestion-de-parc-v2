@@ -15,40 +15,28 @@ use App\Models\ModelePoste;
 use App\Models\Peripherique;
 use App\Models\Poste;
 use App\Models\Processeur;
+use App\Models\Protocole;
 use App\Models\SystemeExploitation;
 use App\Models\TypeMemoire;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Administration des postes d'un client (legacy `clt_poste_lst.php` et
- * `clt_poste_frm.php`).
+ * Administration des postes d'un client (legacy `clt_poste_lst.php`, `clt_poste_frm.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, comme le
- * legacy l'imposait depuis la session. Pas de suppression : la dépréciation passe
- * par l'archivage (soft delete) et non plus par un indicateur `actif`. Un poste
- * archivé conserve tous ses composants rattachés, reste visible sur les demandes
- * d'intervention qui le référencent (RT-4d) et n'est plus proposé à la saisie.
- *
- * Comme `clt_poste_frm.php`, la fiche consolide sur un seul écran l'ensemble des
- * composants rattachés au poste (utilisateurs, écrans, cartes, périphériques,
- * protocoles). Les associations elles-mêmes sont traitées par des contrôleurs
- * dédiés, dont les formulaires sont inclus dans cette même page — là où le legacy
- * ouvrait sept popups distinctes.
- *
- * Les pivots poste ↔ imprimante et poste ↔ licence logicielle, reportés à
- * l'origine faute de tables cibles, sont désormais disponibles (Phases 4 et 5).
- *
- * Aucun chiffrement manuel ici : les casts `encrypted` du modèle chiffrent les
- * notes et le mot de passe BIOS à l'assignation, et les déchiffrent à la lecture
- * pour le support AXN.
+ * Ressource imbriquée : client imposé par la route. Pas de suppression : archivage
+ * soft delete ; un poste archivé garde ses composants, reste visible sur les demandes
+ * qui le référencent (RT-4d) et n'est plus proposé. La fiche consolide tous les
+ * composants (utilisateurs, écrans, cartes, périphériques, protocoles, imprimantes,
+ * licences) via des contrôleurs dédiés, là où le legacy ouvrait sept popups.
+ * Les casts `encrypted` gèrent notes et mot de passe BIOS.
  */
 class PostesController
 {
@@ -90,11 +78,8 @@ class PostesController
 
     /**
      * Export tableur de la liste courante (legacy `clt_poste_extraction_csv.php`).
-     *
-     * Le listing est résolu exactement comme dans list() : il relit les mêmes
-     * paramètres de recherche et de tri dans la requête HTTP, donc le fichier
-     * produit correspond aux lignes affichées. Aucune requête SQL n'est reçue du
-     * navigateur, contrairement au legacy.
+     * Le listing est résolu comme dans list() (mêmes paramètres relus dans la requête),
+     * aucun SQL n'est reçu du navigateur.
      */
     public function export(Client $client): BinaryFileResponse
     {
@@ -128,7 +113,7 @@ class PostesController
 
         notify()->success('Le poste a été créé.');
 
-        return redirect()->route('admin.clients.postes.edit', [$client, $poste]);
+        return to_route('admin.clients.postes.edit', [$client, $poste]);
     }
 
     public function edit(Client $client, Poste $poste): View
@@ -195,10 +180,8 @@ class PostesController
                 ->filter(fn ($imprimante): bool => (bool) $imprimante->pivot->est_locale)
                 ->modelKeys(),
 
-            // Licences logicielles du client (pas un référentiel partagé non plus,
-            // cf. ClientLogiciel) : actives, plus celles déjà installées même
-            // archivées depuis. ClientLogiciel n'ayant pas de libelleComplet(),
-            // le libellé est composé ici pour le partial d'association.
+            // Licences actives du client, plus celles déjà installées même archivées.
+            // ClientLogiciel n'a pas de libelleComplet() : libellé composé ici.
             'catalogueClientsLogiciels' => $client->logiciels()
                 ->actifsOuCourant($idsClientsLogiciels)
                 ->with('logiciel')
@@ -212,6 +195,7 @@ class PostesController
                 ->all(),
             'idsClientsLogiciels' => $idsClientsLogiciels,
 
+            'protocoleOptions' => Protocole::options(),
             'protocoles' => $poste->protocoles->sortBy(
                 fn ($protocole): string => (string) $protocole->protocole?->libelle,
             )->values(),
@@ -226,12 +210,12 @@ class PostesController
 
         notify()->success('Le poste a été modifié.');
 
-        return redirect()->route('admin.clients.postes.edit', [$client, $poste]);
+        return to_route('admin.clients.postes.edit', [$client, $poste]);
     }
 
     /**
-     * Archivage d'un poste : il disparaît des listes de saisie et de la liste
-     * principale, sans être supprimé (soft delete).
+     * Archivage d'un poste : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, Poste $poste): RedirectResponse
     {
@@ -273,8 +257,7 @@ class PostesController
     }
 
     /**
-     * Sites du client proposés dans la liste déroulante : les sites actifs, plus
-     * celui déjà enregistré sur la fiche même s'il a été archivé depuis (RT-4d).
+     * Sites actifs du client, plus celui déjà enregistré même archivé (RT-4d).
      *
      * @return array<int, string>
      */
@@ -302,8 +285,8 @@ class PostesController
     }
 
     /**
-     * Options d'une table du référentiel : items actifs, plus la valeur courante
-     * même si elle est désactivée (RT-4d).
+     * Options d'une table du référentiel : actives, plus la valeur courante même
+     * désactivée (RT-4d).
      *
      * @param  array<int, string>  $relations
      * @return array<int, string>
@@ -321,8 +304,7 @@ class PostesController
 
     /**
      * Catalogue d'association : items actifs, plus ceux déjà rattachés au poste
-     * même s'ils ont été archivés depuis (RT-4d, transposé à une liste de cases
-     * à cocher plutôt qu'à une valeur unique).
+     * même archivés (RT-4d).
      *
      * @param  array<int, int>  $idsSelectionnes
      * @param  array<int, string>  $relations

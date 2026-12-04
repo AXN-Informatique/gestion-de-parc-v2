@@ -6,30 +6,32 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <x-btn-create
-            :url="route('admin.clients.demandes-interventions.create', $client)"
-            title="Ajouter une demande" />
+        <x-btn-create title="Ajouter une demande"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-demande')" />
         {{-- Sorties documentaires de la fiche complète : demande et tous ses
              comptes-rendus (legacy : liens « imprimer », « PDF » et « envoyer
              par e-mail » de clt_tache.php). --}}
-        <a href="{!! route('admin.clients.demandes-interventions.fiche', [$client, $demande]) !!}" target="_blank"
+        <a href="{{ route('admin.clients.demandes-interventions.fiche', [$client, $demande]) }}" target="_blank"
             rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-print"></i> Imprimer
         </a>
-        <a href="{!! route('admin.clients.demandes-interventions.fiche.pdf', [$client, $demande]) !!}" target="_blank"
+        <a href="{{ route('admin.clients.demandes-interventions.fiche.pdf', [$client, $demande]) }}" target="_blank"
             rel="noopener" class="btn btn-outline-secondary">
             <i class="fa-light fa-file-pdf"></i> PDF
         </a>
         <button type="button" class="btn btn-outline-secondary" x-data x-on:click="$dispatch('ouvrir-envoi-fiche')">
             <i class="fa-light fa-envelope"></i> Envoyer par e-mail
         </button>
-        <a href="{!! route('admin.clients.demandes-interventions.list', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.demandes-interventions.list', $client) }}" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour à la liste
         </a>
     </div>
 @endsection
 
 @section('content')
+    {{-- Modale « Nouvelle demande d’intervention ». --}}
+    <livewire:ajout-demande-intervention-modal :client="$client" />
+
     {{-- Modale d'envoi de la fiche par e-mail (bouton « Envoyer par e-mail »). --}}
     <livewire:envoi-fiche-intervention-modal :client="$client" :demande="$demande" :intervention="null" />
 

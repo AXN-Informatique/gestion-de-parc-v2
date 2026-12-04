@@ -18,13 +18,10 @@ use Livewire\Component;
  * Tiroir de prévisualisation d'un sous-domaine client (postes, imprimantes…)
  * depuis la fiche client, sans quitter la page.
  *
- * Un seul composant pour tous les domaines : ajouter un domaine se fait en
- * ajoutant une entrée à `domaines()`, pas en créant un nouveau composant.
- *
- * Volontairement limité à un aperçu (8 lignes, une recherche simple) : la
- * recherche avancée, le tri par colonne, l'export et la pagination restent
- * sur la page complète existante (lien « Ouvrir la liste complète »), qui
- * n'est pas dupliquée ici.
+ * Un seul composant pour tous les domaines : en ajouter un = une entrée dans
+ * `domaines()`. Limité à un aperçu (8 lignes, recherche simple) ; recherche
+ * avancée, tri, export et pagination restent sur la page complète (lien
+ * « Ouvrir la liste complète »).
  */
 class ClientDomainDrawer extends Component
 {

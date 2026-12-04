@@ -10,29 +10,21 @@ use App\Http\Requests\Admin\Clients\ImprimanteRequest;
 use App\Models\Client;
 use App\Models\Imprimante;
 use App\Models\ModeleImprimante;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des imprimantes installées chez un client
  * (legacy `clt_imprimante.php`).
  *
- * Ressource imbriquée : le client est toujours imposé par la route, jamais
- * choisi dans le formulaire — comme le legacy l'imposait depuis la session.
- * Pas de suppression : la dépréciation passe par l'archivage (soft delete) et non
- * plus par un indicateur `actif`. Une imprimante archivée reste rattachée aux
- * postes qui la référencent (RT-4d), elle n'est plus proposée à l'ajout.
- *
- * Aucun chiffrement manuel ici : le cast `encrypted` du modèle chiffre les
- * commentaires AXN à l'assignation et les déchiffre à la lecture pour le support.
- *
- * Gaps assumés par rapport au legacy, à rebrancher plus tard : les blocs
- * « Demandes d'intervention en cours » et « Interventions réalisées » relèvent de
- * la Phase 7 (domaine non migré), le bloc « Postes sur lesquels cette imprimante
- * est installée » du pivot poste ↔ imprimante réservé en Phase 3
- * (`postes_imprimantes`).
+ * Ressource imbriquée : client imposé par la route. Pas de suppression : archivage
+ * soft delete ; une imprimante archivée reste rattachée à ses postes (RT-4d) mais n'est
+ * plus proposée. Création et modification en modale. Le cast `encrypted` gère les
+ * commentaires AXN.
+ * Gaps legacy : blocs « Demandes en cours » et « Interventions réalisées » (Phase 7),
+ * bloc « Postes » via le pivot `postes_imprimantes` (Phase 3).
  */
 class ImprimantesController
 {
@@ -46,6 +38,8 @@ class ImprimantesController
 
         return view('admin.clients.imprimantes.list', $listing->viewData('imprimantes', [
             'client' => $client,
+            // Instance vierge pour la modale de création.
+            'imprimante' => new Imprimante,
             'sites' => $this->sites($client, null),
             'modelesImprimantes' => $this->modelesImprimantes(null),
             'imprimantesArchivees' => $client->imprimantes()->onlyTrashed()->count(),
@@ -68,37 +62,15 @@ class ImprimantesController
         ]));
     }
 
-    public function create(Client $client): View
-    {
-        Gate::authorize('create', Imprimante::class);
-
-        $imprimante = new Imprimante;
-
-        return view('admin.clients.imprimantes.create', [
-            'client' => $client,
-            'imprimante' => $imprimante,
-        ] + $this->optionsDeSaisie($client, $imprimante));
-    }
-
     public function store(Client $client, ImprimanteRequest $request): RedirectResponse
     {
         Gate::authorize('create', Imprimante::class);
 
-        $imprimante = $client->imprimantes()->create($request->validated());
+        $client->imprimantes()->create($request->validated());
 
         notify()->success('L’imprimante a été créée.');
 
-        return redirect()->route('admin.clients.imprimantes.edit', [$client, $imprimante]);
-    }
-
-    public function edit(Client $client, Imprimante $imprimante): View
-    {
-        Gate::authorize('update', $imprimante);
-
-        return view('admin.clients.imprimantes.edit', [
-            'client' => $client,
-            'imprimante' => $imprimante,
-        ] + $this->optionsDeSaisie($client, $imprimante));
+        return $this->retourListe($client);
     }
 
     public function update(Client $client, Imprimante $imprimante, ImprimanteRequest $request): RedirectResponse
@@ -109,12 +81,12 @@ class ImprimantesController
 
         notify()->success('L’imprimante a été modifiée.');
 
-        return redirect()->route('admin.clients.imprimantes.edit', [$client, $imprimante]);
+        return $this->retourListe($client);
     }
 
     /**
-     * Archivage d'une imprimante : elle disparaît des listes de saisie et de la
-     * liste principale, sans être supprimée (soft delete).
+     * Archivage d'une imprimante : retirée des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Client $client, Imprimante $imprimante): RedirectResponse
     {
@@ -139,21 +111,18 @@ class ImprimantesController
     }
 
     /**
-     * Listes déroulantes du formulaire de fiche imprimante.
-     *
-     * @return array<string, array<int, string>>
+     * Retour à la liste, filtres et pagination de l'utilisateur conservés.
      */
-    private function optionsDeSaisie(Client $client, Imprimante $imprimante): array
+    private function retourListe(Client $client): RedirectResponse
     {
-        return [
-            'sites' => $this->sites($client, $imprimante->site_id),
-            'modelesImprimantes' => $this->modelesImprimantes($imprimante->modele_imprimante_id),
-        ];
+        return to_route(
+            'admin.clients.imprimantes.list',
+            array_merge(['client' => $client], session('clients-imprimantes-qs', [])),
+        );
     }
 
     /**
-     * Sites du client proposés dans la liste déroulante : les sites actifs, plus
-     * celui déjà enregistré sur la fiche même s'il a été archivé depuis (RT-4d).
+     * Sites actifs du client, plus celui déjà enregistré même archivé (RT-4d).
      *
      * @return array<int, string>
      */
@@ -167,8 +136,8 @@ class ImprimantesController
     }
 
     /**
-     * Modèles d'imprimantes du référentiel : items actifs, plus la valeur
-     * courante même si elle est désactivée (RT-4d).
+     * Modèles d'imprimantes actifs du référentiel, plus la valeur courante même
+     * désactivée (RT-4d).
      *
      * @return array<int, string>
      */

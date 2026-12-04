@@ -1,10 +1,8 @@
 //==============================================================================
 // Thème horizon — variables Bootstrap
 //------------------------------------------------------------------------------
-// Palette corporate (bleu nuit pour le rail, accent bleu franc) avec les formes
-// du thème doux : rayons généreux, une seule élévation (ombre diffuse, pas de
-// bordure de carte). Contrastes AA vérifiés : texte blanc sur $primary et sur
-// $secondary, texte principal sur fond blanc et sur $horizon-canvas.
+// Palette corporate (bleu nuit pour le rail, accent bleu franc), formes du thème doux : rayons généreux, une seule
+// élévation (ombre diffuse, pas de bordure de carte). Contrastes AA vérifiés sur $primary, $secondary et $horizon-canvas.
 //------------------------------------------------------------------------------
 
 @import "~bootstrap/scss/functions";
@@ -78,7 +76,7 @@ $badge-font-weight: 600;
 $badge-font-size: .75em;
 // Aplats : pas de dégradé sur les boutons du back-office (l'espace client n'importe pas ce fichier)
 $enable-gradients: false;
-// Modes de couleur : émet [data-bs-theme=dark] (thème Nuit). Posé ici et non dans bootstrap/_options (partagé avec l'espace client)
+// Modes de couleur : émet [data-bs-theme=dark] (thème Nuit). Ici et non dans bootstrap/_options (partagé avec l'espace client).
 $enable-dark-mode: true;
 
 $btn-font-weight: 500;

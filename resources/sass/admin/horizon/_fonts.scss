@@ -1,14 +1,9 @@
 //==============================================================================
 // Polices des thèmes (auto-hébergées, licence OFL, aucun CDN)
 //------------------------------------------------------------------------------
-// Fichiers : resources/fonts/<famille>/ (woff2 variables, sous-ensemble latin :
-// accents français, œ, apostrophe typographique ; licence OFL.txt à côté),
-// copiés vers public/assets/fonts/ par webpack.mix.js. Chemins absolus : Mix ne
-// les réécrit pas. Le navigateur ne télécharge que la police du thème actif
-// (une @font-face n'est chargée que si un élément l'utilise). Horizon garde la
-// pile système et ne charge rien.
-// Les noms de famille correspondent aux piles --hz-font-body / --hz-font-heading
-// de _themes.scss.
+// Fichiers : resources/fonts/<famille>/ (woff2 variables, sous-ensemble latin, OFL.txt à côté), copiés vers
+// public/assets/fonts/ par webpack.mix.js (chemins absolus : Mix ne les réécrit pas). Seule la police du thème actif
+// est téléchargée ; Horizon garde la pile système. Familles = piles --hz-font-body / --hz-font-heading de _themes.scss.
 //------------------------------------------------------------------------------
 
 $hz-fonts-path: "/assets/fonts";

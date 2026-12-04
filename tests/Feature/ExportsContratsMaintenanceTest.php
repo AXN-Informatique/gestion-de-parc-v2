@@ -248,12 +248,12 @@ it('génère le fichier mensuel des contrats de maintenance', function (): void 
     expect($response->baseResponse->getFile()->getSize())->toBeGreaterThan(0);
 });
 
-it('affiche l’écran de critères de l’export mensuel', function (): void {
+it('propose le critère du mois sur l’écran des exports', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);
 
-    $this->get(route('admin.clients.export-mensuel-contrats-maintenance'))
+    $this->get(route('admin.exports.index'))
         ->assertOk()
-        ->assertSee('name="mois"', false);
+        ->assertSee('id="ex-mois"', false);
 });
 
 it('exige un mois valide sur l’export mensuel', function (): void {
@@ -587,7 +587,7 @@ it('ne casse pas sur une raison sociale commençant par « = » (export mensuel)
 it('refuse l’export mensuel sans la permission', function (): void {
     actingAsUserWith(['access admin']);
 
-    $this->get(route('admin.clients.export-mensuel-contrats-maintenance'))->assertForbidden();
+    $this->get(route('admin.exports.index'))->assertForbidden();
     $this->get(route('admin.clients.export-mensuel-contrats-maintenance.generer', ['mois' => '2026-06']))
         ->assertForbidden();
 });

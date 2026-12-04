@@ -65,3 +65,8 @@ boost.json
 
 # Impeccable (état local du mode live)
 .impeccable/
+
+# Fichiers joints téléversés (documents clients) : jamais versionnés
+/storage/app/procedures/fichiers/
+/storage/app/demandes-interventions/fichiers/
+/storage/app/interventions/fichiers/

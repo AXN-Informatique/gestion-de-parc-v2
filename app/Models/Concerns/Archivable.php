@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Concerns;
 
 use Axn\Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -16,11 +17,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * générateur de CRUD AXN, qui documente `archivable` et `activatable` comme deux
  * mécanismes exclusifs l'un de l'autre.
  *
- * Variante générique de App\Models\Concerns\ReferentielArchivable, destinée aux
- * modèles autonomes du domaine « Clients & annuaire » (Client, Service, Site,
- * Utilisateur). Seule différence : pas de neutralisation du cast
- * `actif => boolean`, ces modèles n'héritant d'aucune classe de base qui le
- * déclarerait.
+ * Partagé par les modèles autonomes du domaine « Clients & annuaire » (Client,
+ * Service, Site, Utilisateur…) et par App\Models\ModeleReferentiel, dont toutes
+ * les sous-classes du référentiel héritent.
  */
 trait Archivable
 {
@@ -44,7 +43,8 @@ trait Archivable
      * Enregistrements actifs uniquement — comportement des listes de saisie du
      * legacy.
      */
-    public function scopeActifs(Builder $query): void
+    #[Scope]
+    protected function actifs(Builder $query): void
     {
         $query->withoutTrashed();
     }
@@ -63,7 +63,8 @@ trait Archivable
      *
      * @param  int|array<int, int|null>|null  $idCourant
      */
-    public function scopeActifsOuCourant(Builder $query, int|array|null $idCourant): void
+    #[Scope]
+    protected function actifsOuCourant(Builder $query, int|array|null $idCourant): void
     {
         $query->withoutTrashedExcept(\is_array($idCourant)
             ? array_values(array_filter($idCourant))

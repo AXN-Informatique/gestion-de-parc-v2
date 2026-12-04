@@ -11,9 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Permissions de la gestion de parc.
  *
  * `manage app-settings gestion-parc` complète les permissions d'onglets de
- * 2025_10_10_095541_add_app_settings_tab_permissions : l'onglet
- * (GestionParcController, routes/web/admin/parameters/app-settings.php) protège
- * ses routes avec `->can('manage app-settings gestion-parc')`.
+ * 2025_10_10_095541_add_app_settings_tab_permissions : GestionParcController
+ * (routes/web/admin/parameters/app-settings.php) protège ses routes avec `->can(...)`.
  */
 return new class extends Migration
 {

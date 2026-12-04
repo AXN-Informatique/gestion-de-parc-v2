@@ -9,22 +9,18 @@ use App\Http\Listings\Referentiel\ProcesseursListing;
 use App\Http\Requests\Admin\Parameters\Referentiel\ProcesseurRequest;
 use App\Models\Processeur;
 use App\Services\Parametres\RemplacementReferentielService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 use RuntimeException;
 
 /**
  * Administration des processeurs (legacy `processeur.php`).
  *
- * D15 : `compatible_windows_11` devient saisissable dès la création — le legacy
- * imposait de créer puis modifier (R04-1), sans que ce soit une règle métier.
- *
- * Création et modification se font en modale depuis la liste (pattern
- * « sb-admin-parameter-modal » du générateur de CRUD AXN) : il n'y a plus de page
- * dédiée. La dépréciation d'un processeur passe par l'archivage (soft delete) et
- * non plus par un indicateur `actif`.
+ * D15 : `compatible_windows_11` saisissable dès la création (le legacy imposait
+ * créer puis modifier, R04-1). Création et modification en modale
+ * (« sb-admin-parameter-modal »). Archivage soft delete.
  */
 class ProcesseursController
 {
@@ -78,8 +74,8 @@ class ProcesseursController
     }
 
     /**
-     * Archivage d'un processeur : il disparaît des listes de saisie et de la liste
-     * principale, sans être supprimé (soft delete).
+     * Archivage d'un processeur : retiré des listes de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Processeur $processeur): RedirectResponse
     {
@@ -138,7 +134,7 @@ class ProcesseursController
      */
     private function retourListe(): RedirectResponse
     {
-        return redirect()->route(
+        return to_route(
             'admin.parameters.referentiel.processeurs.list',
             session('referentiel-processeurs-qs', []),
         );

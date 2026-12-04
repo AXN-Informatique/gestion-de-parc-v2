@@ -10,37 +10,25 @@ use App\Models\Intervention;
 use App\Services\Interventions\DonneesFicheIntervention;
 use App\Services\Interventions\EnvoiFicheParEmail;
 use App\Services\Interventions\PdfFicheIntervention;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Sorties documentaires de la fiche d'intervention : impression et PDF (legacy
- * `clt_tache_print_html.php` et `clt_tache_pdf.php`). L'envoi par e-mail
- * (`clt_tache_mail.php`) se fait depuis une modale,
- * App\Livewire\EnvoiFicheInterventionModal.
+ * `clt_tache_print_html.php`, `clt_tache_pdf.php`). L'envoi par e-mail se fait en modale
+ * (App\Livewire\EnvoiFicheInterventionModal).
  *
- * Contrôleur dédié plutôt que méthodes ajoutées à InterventionsController : la
- * fiche n'est pas la ressource « compte-rendu », c'est un document transverse
- * qui se rend aussi bien pour une demande entière que pour un seul de ses
- * comptes-rendus — même parti pris que ContratMaintenanceSyntheseController,
- * détaché de ContratsMaintenanceController pour la même raison.
- *
- * Chaque action existe en deux routes, l'une sous la demande et l'autre sous un
- * compte-rendu précis : `$intervention` est donc un paramètre optionnel, résolu
- * par le binding implicite quand la route le porte et laissé à `null` sinon.
- *
- * Un seul gabarit Blade (`demandes-interventions.fiche`) sert l'impression
- * navigateur et le PDF, là où le legacy entretenait trois fichiers quasi
- * identiques (`clt_tache_print.php`, `clt_tache_print_html.php`,
- * `clt_tache_demande_print.php`).
+ * Contrôleur dédié : la fiche est un document transverse, pour une demande entière ou
+ * un seul compte-rendu. Chaque action a deux routes ; `$intervention` est donc
+ * optionnel (`null` sous la demande). Un seul gabarit Blade (`demandes-interventions.fiche`)
+ * sert impression et PDF (le legacy avait trois fichiers).
  */
 class FicheInterventionController
 {
     /**
-     * Le contenu du gabarit est construit par un service partagé avec le portail
-     * client (App\Services\Interventions\DonneesFicheIntervention) : la fiche est
-     * le même document des deux côtés.
+     * Contenu construit par App\Services\Interventions\DonneesFicheIntervention,
+     * partagé avec le portail client (même document des deux côtés).
      */
     public function __construct(
         private readonly DonneesFicheIntervention $donneesFiche,

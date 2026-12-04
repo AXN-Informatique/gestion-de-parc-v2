@@ -13,28 +13,20 @@ use App\Models\EtatContratMaintenance;
 use App\Models\ModePaiement;
 use App\Models\PeriodiciteContratMaintenance;
 use App\Models\TypeContratMaintenance;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration des contrats de maintenance d'un client (legacy
- * `contrat_maintenance.php`, et son doublon inachevé `clt_contrat_maintenance.php`
- * qui n'est pas repris — code orphelin, dates et durées y étaient enregistrées
- * dans un format incompatible avec le reste de l'application).
+ * `contrat_maintenance.php` ; le doublon orphelin `clt_contrat_maintenance.php` n'est pas repris).
  *
- * Ressource imbriquée : le client est imposé par la route, là où le legacy le
- * faisait choisir dans une liste déroulante globale.
- *
- * Ni suppression ni activation/désactivation : le legacy n'a jamais eu l'une ni
- * l'autre sur un contrat, la fin de vie passe par `etat_id` et `date_fin`.
- *
- * **Aucun calcul de solde ici.** L'écran de modification affiche l'historique
- * mensuel déjà persisté par le service de calcul de synthèse
- * (App\Services\ContratsMaintenance\CalculSyntheseContratMaintenance), en
- * lecture seule ; rien n'est recalculé à l'affichage, contrairement au legacy
- * où une simple consultation de PDF réécrivait tout l'historique du contrat.
+ * Ressource imbriquée : client imposé par la route. Ajout via la modale
+ * App\Livewire\AjoutContratMaintenanceModal. Ni suppression ni activation : la fin de vie
+ * passe par `etat_id` et `date_fin`.
+ * **Aucun calcul de solde ici** : l'écran affiche en lecture seule l'historique
+ * persisté par CalculSyntheseContratMaintenance.
  */
 class ContratsMaintenanceController
 {
@@ -53,36 +45,10 @@ class ContratsMaintenanceController
         ]));
     }
 
-    public function create(Client $client): View
-    {
-        Gate::authorize('create', ContratMaintenance::class);
-
-        $contratMaintenance = new ContratMaintenance;
-
-        return view('admin.clients.contrats-maintenance.create', [
-            'client' => $client,
-            'contratMaintenance' => $contratMaintenance,
-        ] + $this->optionsDeSaisie($contratMaintenance));
-    }
-
-    public function store(Client $client, ContratMaintenanceRequest $request): RedirectResponse
-    {
-        Gate::authorize('create', ContratMaintenance::class);
-
-        $contratMaintenance = $client->contratsMaintenance()->create($request->validated());
-
-        notify()->success('Le contrat de maintenance a été créé.');
-
-        return redirect()->route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]);
-    }
-
     public function edit(Client $client, ContratMaintenance $contrat): View
     {
-        // Le paramètre doit s'appeler `$contrat`, pas `$contratMaintenance` : le
-        // slug de route est `{contrat}` (cf. routes/web/admin/clients.php), et la
-        // résolution implicite de Laravel par correspondance de nom échoue
-        // silencieusement sur un nom différent (modèle vide, id null) plutôt que
-        // de retomber sur une correspondance par type — vérifié empiriquement.
+        // Le paramètre doit s'appeler `$contrat` (slug de route `{contrat}`) : sinon le
+        // binding implicite échoue silencieusement (modèle vide).
         $contratMaintenance = $contrat;
 
         Gate::authorize('update', $contratMaintenance);
@@ -98,11 +64,8 @@ class ContratsMaintenanceController
             'client' => $client,
             'contratMaintenance' => $contratMaintenance,
 
-            // Sites couverts : les sites actifs du client, plus ceux déjà
-            // rattachés au contrat même archivés depuis (RT-4d). Le legacy
-            // n'affichait que les sites actifs, et masquait ceux déjà rattachés à
-            // un AUTRE contrat — restriction non reprise : elle empêchait de voir
-            // une couverture existante sans expliquer pourquoi.
+            // Sites actifs du client, plus ceux déjà rattachés au contrat même archivés
+            // (RT-4d). Le legacy masquait ceux rattachés à un AUTRE contrat : non repris.
             'sitesClient' => $client->sites()
                 ->actifsOuCourant($contratMaintenance->sites->modelKeys())
                 ->orderBy('nom')
@@ -114,13 +77,10 @@ class ContratsMaintenanceController
                 ])
                 ->all(),
 
-            // Historique de solde en lecture seule (aperçu des 12 derniers mois) :
-            // ces lignes sont écrites par CalculSyntheseContratMaintenance, jamais
-            // par cet écran. Le recalcul se fait depuis la page de suivi dédiée
-            // (admin.clients.contrats-maintenance.synthese).
+            // Suivi du solde en lecture seule, écrit par CalculSyntheseContratMaintenance ;
+            // recalcul via le bouton « Recalculer le solde ».
             'historiquesSolde' => $contratMaintenance->historiquesSolde
                 ->sortByDesc('mois')
-                ->take(12)
                 ->values(),
         ] + $this->optionsDeSaisie($contratMaintenance));
     }
@@ -145,17 +105,15 @@ class ContratsMaintenanceController
 
         notify()->success('Le contrat de maintenance a été modifié.');
 
-        return redirect()->route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]);
+        return to_route('admin.clients.contrats-maintenance.edit', [$client, $contratMaintenance]);
     }
 
     /**
      * Sites couverts par le contrat, avec leur durée de déplacement propre
-     * (legacy `t90_17_site_cm`, saisie en heures/minutes sur le même écran).
+     * (legacy `t90_17_site_cm`, en heures/minutes).
      *
-     * Les ids reçus sont reconfrontés aux sites du client avant synchronisation :
-     * la règle de validation les contrôle déjà, cette seconde passe ferme le cas
-     * où le bloc serait absent du formulaire (pas de `sites` posté = aucun
-     * changement demandé, plutôt qu'une dissociation de tous les sites).
+     * Les ids reçus sont reconfrontés aux sites du client ; sans `sites` posté,
+     * aucun changement n'est appliqué (pas de dissociation générale).
      */
     private function synchroniserSites(
         Client $client,
@@ -176,12 +134,9 @@ class ContratsMaintenanceController
 
         $durees = $request->array('durees_deplacement');
 
-        // Le legacy n'a jamais détaché un rattachement site ↔ contrat depuis
-        // cet écran (UPDATE si la ligne existe, INSERT sinon, jamais DELETE —
-        // `clt_site_pop.php`) : `sync()` le faisait à tort, y compris pour des
-        // sites d'un AUTRE client rattachés historiquement (12 cas connus,
-        // supprimés silencieusement dès le premier enregistrement). Décacher
-        // un site dans ce formulaire ne dissocie donc plus rien, fidèlement.
+        // Le legacy ne détache jamais un site d'un contrat (UPDATE ou INSERT, jamais
+        // DELETE, `clt_site_pop.php`) : `sync()` supprimait à tort des rattachements
+        // historiques (12 cas d'autres clients). Décocher ne dissocie donc rien.
         $contratMaintenance->sites()->syncWithoutDetaching(array_combine(
             $idsCoches,
             array_map(

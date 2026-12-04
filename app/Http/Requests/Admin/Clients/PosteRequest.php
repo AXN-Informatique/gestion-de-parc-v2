@@ -13,16 +13,8 @@ use Illuminate\Validation\Rule;
 /**
  * Validation d'une fiche poste (legacy `clt_poste_frm.php`).
  *
- * Contrôle unique du legacy, côté JavaScript seulement : nom du poste obligatoire
- * (`CheckForm()`). Les astérisques affichés à l'écran sur le modèle, le site, le
- * service, le n° de série, etc. ne correspondaient à aucun contrôle serveur : ils
- * signalaient les champs pris en compte par l'indicateur de complétude, pas des
- * champs bloquants. Rien n'est durci ici — une fiche incomplète reste un état
- * normal et enregistrable du parc.
- *
- * Le client de rattachement est imposé par la route imbriquée ; le site et le
- * service, eux, doivent appartenir à ce client (même contrôle que
- * `UtilisateurRequest::service_id`).
+ * Seul contrôle legacy (JavaScript) : nom du poste obligatoire (`CheckForm()`). Les astérisques des autres champs signalaient l'indicateur de complétude, pas des champs bloquants ; une fiche incomplète reste enregistrable.
+ * Le client vient de la route imbriquée ; site et service doivent lui appartenir (comme `UtilisateurRequest::service_id`).
  */
 class PosteRequest extends FormRequest
 {

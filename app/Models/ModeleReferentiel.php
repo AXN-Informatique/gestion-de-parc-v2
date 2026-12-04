@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Models\Concerns\ReferentielArchivable;
-use Axn\EloquentAuthorable\AuthorableTrait;
-use Illuminate\Auth\SessionGuard;
+use App\Models\Concerns\Archivable;
+use App\Models\Concerns\Authorable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  *    `int NOT NULL DEFAULT 1`, jamais autre chose que 0/1 en données), utilisé
  *    comme mécanisme de dépréciation douce. Les huit tables du référentiel ont
  *    depuis basculé sur l'archivage (`deleted_at`) : le mécanisme est fourni ici
- *    à toutes les sous-classes par App\Models\Concerns\ReferentielArchivable,
+ *    à toutes les sous-classes par App\Models\Concerns\Archivable,
  *    qui redéfinit cet indicateur en accesseur calculé et porte les scopes
  *    `actifs()` et `actifsOuCourant()`.
  *  - RT-4d : un item désactivé disparaît des listes de saisie SAUF s'il est la
@@ -29,26 +28,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class ModeleReferentiel extends Model
 {
-    use AuthorableTrait;
-    use ReferentielArchivable;
+    use Archivable;
+    use Authorable;
 
     /**
      * Libellé affichable de l'item, tel que le legacy le composait.
      */
     abstract public function libelleComplet(): string;
-
-    /**
-     * Résout le garde d'authentification à chaque appel.
-     *
-     * axn/laravel-eloquent-authorable met en cache l'instance du garde dans une
-     * variable statique de méthode : celle-ci survit à la reconstruction du
-     * conteneur applicatif (notamment entre deux tests), ce qui conduit à écrire
-     * l'identifiant d'un utilisateur qui n'existe plus. On neutralise ce cache.
-     */
-    protected function getAuthInstance(): ?SessionGuard
-    {
-        $guard = app('auth')->guard($this->getGuardName());
-
-        return $guard instanceof SessionGuard ? $guard : null;
-    }
 }

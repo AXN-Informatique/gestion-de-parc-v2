@@ -11,20 +11,12 @@ use Illuminate\Validation\Rule;
 /**
  * Validation d'une fiche client (legacy `clt.php`).
  *
- * Le legacy ne validait rien côté serveur : seul un `CheckForm()` JavaScript
- * bloquait la soumission, contournable par un POST direct. Les règles ci-dessous
- * reprennent exactement ses contrôles :
+ * Le legacy ne validait que par un `CheckForm()` JavaScript, contournable ; les règles reprennent ses contrôles :
  *  - raison sociale obligatoire ;
  *  - login utilisateur obligatoire et unique tous clients confondus ;
- *  - mot de passe utilisateur obligatoire (à la création seulement ici, cf. plus bas) ;
- *  - si `est_complexe` : login administrateur obligatoire, unique et différent du
- *    login utilisateur, mot de passe administrateur obligatoire, mail
- *    administrateur obligatoire et de format valide.
- *
- * Écart assumé : les mots de passe sont « sometimes » en modification (laisser le
- * champ vide conserve le mot de passe existant), là où le legacy réaffichait puis
- * réenregistrait systématiquement la valeur déchiffrée. Le tri du champ vide est
- * fait par le contrôleur, pas ici.
+ *  - mot de passe utilisateur obligatoire (à la création seulement) ;
+ *  - si `est_complexe` : login administrateur obligatoire, unique et différent du login utilisateur, mot de passe et mail (valide) obligatoires.
+ * Écart assumé : mots de passe « sometimes » en modification (champ vide = conservé, tri fait par le contrôleur).
  */
 class ClientRequest extends FormRequest
 {
@@ -63,9 +55,8 @@ class ClientRequest extends FormRequest
                 'max:20',
                 Rule::unique('clients', 'identifiant_connexion')->ignore($client),
             ],
-            // Obligatoire à la création, facultatif ensuite : un champ laissé vide
-            // en modification conserve le mot de passe actuel (retiré des données
-            // par le contrôleur).
+            // Obligatoire à la création, facultatif ensuite : un champ vide en modification
+            // conserve le mot de passe actuel (retiré des données par le contrôleur).
             'mot_de_passe' => [
                 $creation ? 'required' : 'sometimes',
                 'nullable',

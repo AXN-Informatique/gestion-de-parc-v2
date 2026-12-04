@@ -1,0 +1,155 @@
+
+//==============================================================================
+// Tom Select habillé en .form-select Bootstrap
+//------------------------------------------------------------------------------
+// Toutes les listes déroulantes du back-office passent par Tom Select (resources/js/admin/setup/tom-select.js).
+// Structure et mesures : thème Bootstrap 5 du plugin (importé dans app.scss). Ici, les couleurs seulement, lues
+// sur les variables CSS du thème (--bs-*, --hz-*) : aucune couleur SASS, le rendu suit le thème utilisateur.
+//
+// L'habillage (.ts-wrapper) reçoit les classes du <select> d'origine (form-select, form-select-sm, is-invalid, mb-2…).
+//------------------------------------------------------------------------------
+
+.ts-wrapper {
+    // Le <select> d'origine, masqué, peut être placé dans l'habillage (groupe de champs).
+    position: relative;
+
+    .ts-control,
+    .ts-control input,
+    &.single.input-active .ts-control {
+        color: var(--#{$prefix}body-color);
+    }
+
+    .ts-control {
+        background-color: var(--#{$prefix}body-bg);
+        border-color: $input-border-color;
+        cursor: pointer;
+    }
+
+    // Sur un .form-select, la bordure et le fond sont portés par l'habillage.
+    &.form-select,
+    &.form-control {
+        color: var(--#{$prefix}body-color);
+        background-color: var(--#{$prefix}body-bg);
+        border-color: $input-border-color;
+    }
+
+    &.focus.form-select,
+    &.focus.form-control,
+    &.focus:not(.form-select, .form-control) .ts-control {
+        border-color: var(--hz-focus-border);
+        box-shadow: $hz-focus-ring;
+        outline: 0;
+    }
+
+    .ts-control input::placeholder,
+    .ts-control .ts-item-vide {
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    // Invite d'une liste sans recherche (pas d'<input>) : voir setup/tom-select.js.
+    .ts-control[data-placeholder]:empty::before {
+        content: attr(data-placeholder);
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    &.disabled.form-select,
+    &.disabled .ts-control {
+        color: var(--#{$prefix}secondary-color);
+        background-color: var(--#{$prefix}secondary-bg);
+        opacity: 1;
+    }
+
+    // Étiquettes (listes multiples)
+    &.multi .ts-control > .item {
+        color: var(--#{$prefix}body-color);
+        background-color: var(--#{$prefix}tertiary-bg);
+        border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+        border-radius: var(--#{$prefix}border-radius-sm);
+
+        &.active {
+            color: var(--hz-on-accent);
+            background-color: var(--hz-accent);
+            border-color: var(--hz-accent);
+        }
+
+        .remove {
+            color: inherit;
+            border-left-color: var(--#{$prefix}border-color);
+        }
+    }
+
+    // État invalide : is-invalid copiée sur l'habillage (ou basculée par tomSelect.basculerClasse()).
+    &.is-invalid.form-select,
+    &.is-invalid .ts-control {
+        border-color: var(--#{$prefix}form-invalid-border-color);
+    }
+
+    &.is-invalid.focus.form-select {
+        box-shadow: 0 0 0 $input-btn-focus-width rgba(var(--#{$prefix}danger-rgb), .25);
+    }
+}
+
+//------------------------------------------------------------------------------
+// Liste déroulante (rattachée au <body>, au-dessus des modales Bootstrap)
+//------------------------------------------------------------------------------
+.ts-dropdown {
+    color: var(--#{$prefix}body-color);
+    background-color: var(--#{$prefix}body-bg);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
+    border-radius: var(--#{$prefix}border-radius);
+    box-shadow: var(--#{$prefix}box-shadow);
+
+    body > & {
+        z-index: 1090;
+    }
+
+    .option,
+    .optgroup-header,
+    .no-results,
+    .create {
+        color: var(--#{$prefix}body-color);
+    }
+
+    .optgroup-header {
+        color: var(--#{$prefix}secondary-color);
+        background-color: transparent;
+    }
+
+    .active,
+    .create.active {
+        color: var(--hz-emphasis);
+        background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    .selected:not(.active) {
+        font-weight: $font-weight-semibold;
+        color: var(--#{$prefix}primary-text-emphasis);
+        background-color: var(--#{$prefix}primary-bg-subtle);
+    }
+
+    .option.disabled,
+    [data-disabled],
+    .no-results {
+        color: var(--#{$prefix}secondary-color);
+    }
+
+    .highlight {
+        background-color: rgba(var(--hz-focus-rgb), .2);
+        border-radius: 1px;
+    }
+
+    .optgroup::before {
+        border-top-color: var(--#{$prefix}border-color);
+    }
+
+    // Cases à cocher (plugin checkbox_options, sélecteur à étiquettes)
+    .option .tomselect-checkbox {
+        margin-right: .5rem;
+    }
+}
+
+// Une liste étroite (filtre de colonne) ne tronque pas ses libellés : la liste
+// déroulante s'élargit au besoin, comme celle d'un select natif.
+body > .ts-dropdown {
+    min-width: 16rem;
+}

@@ -7,10 +7,8 @@ use App\Models\ContratMaintenance;
 use App\Models\Site;
 
 /**
- * Rattrapage du constat transverse n°3 (`03-verification-fonctionnalites.md`) :
- * un site créé ou modifié doit être rattaché à tous les contrats de maintenance
- * du client (legacy `clt_site_pop.php`), sans jamais écraser une durée de
- * déplacement déjà saisie sur un rattachement existant.
+ * Constat transverse n°3 (`03-verification-fonctionnalites.md`) : un site créé ou modifié est rattaché à tous les
+ * contrats de maintenance du client (legacy `clt_site_pop.php`), sans écraser une durée de déplacement existante.
  */
 it('rattache un site nouvellement créé à tous les contrats de maintenance existants du client', function (): void {
     actingAsUserWith(['access admin', 'manage clients']);

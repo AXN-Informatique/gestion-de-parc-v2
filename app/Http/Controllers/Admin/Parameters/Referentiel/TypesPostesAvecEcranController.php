@@ -6,18 +6,17 @@ namespace App\Http\Controllers\Admin\Parameters\Referentiel;
 
 use App\Models\TypePoste;
 use App\Models\TypePosteAvecEcran;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * Administration de la liste blanche des types de postes exigeant un écran
- * (legacy `type_poste_avec_ecran`, qui n'avait aucune interface : R-TPE-2).
+ * (legacy `type_poste_avec_ecran`, sans interface : R-TPE-2).
  *
- * D26 : l'écran est créé en 2.0, car cette donnée pilote le calcul de
- * `fiche_complete` (R-TPE-1) et n'était modifiable qu'en SQL manuel — origine des
- * anomalies constatées (ligne « Notebook » supprimée hors changelog, types de
- * postes homonymes au comportement divergent).
+ * D26 : écran créé en 2.0, car cette donnée pilote `fiche_complete` (R-TPE-1) et n'était
+ * modifiable qu'en SQL manuel (anomalies constatées : ligne « Notebook » supprimée,
+ * types homonymes divergents).
  */
 class TypesPostesAvecEcranController
 {

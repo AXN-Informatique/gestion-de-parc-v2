@@ -39,22 +39,21 @@
             @forelse ($clientsLogiciels as $clientLogiciel)
                 @if ($clientLogiciel->logiciel_nom !== $logicielPrecedent)
                     <tr class="table-light">
-                        <th scope="colgroup" colspan="5" class="small text-body-secondary text-uppercase">
-                            {{ $clientLogiciel->logiciel_nom }}
+                        <th scope="colgroup" colspan="5" class="small text-body-secondary" title="{{ $clientLogiciel->logiciel?->nom }}">
+                            <span class="d-inline text-uppercase listing-card__name">{!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}</span>
+                            @if ($clientLogiciel->logiciel?->editeur?->libelle)
+                                <span class="d-inline fst-italic fw-normal">{{ $clientLogiciel->logiciel->editeur->libelle }}</span>
+                            @endif
                         </th>
                     </tr>
                     @php $logicielPrecedent = $clientLogiciel->logiciel_nom; @endphp
                 @endif
                 <tr>
-                    <td>
-                        <a href="{!! route('admin.clients.logiciels.edit', [$client, $clientLogiciel]) !!}" class="table-title listing-card__name" title="{{ $clientLogiciel->logiciel?->nom }}">
-                            {!! highlight_search($clientLogiciel->logiciel?->nom, $search, 'logiciel_nom') !!}
-                        </a>
-                        <div class="small text-body-secondary">{{ $clientLogiciel->logiciel?->editeur?->libelle ?: '—' }}</div>
-                    </td>
+                    {{-- Logiciel et éditeur portés par l'en-tête de groupe. --}}
+                    <td></td>
                     <td>
                         @if (! $clientLogiciel->numero_serie)
-                            <span class="fst-italic text-body-secondary">— non renseignée</span>
+                            {{-- Clé non renseignée : cellule vide. --}}
                         @elseif (auth()->user()?->can('view license keys'))
                             {!! highlight_search($clientLogiciel->numero_serie, $search, 'numero_serie') !!}
                             <x-btn-copy :string="$clientLogiciel->numero_serie" hide-text sm title="Copier la clé complète" />
@@ -85,9 +84,10 @@
                     </td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.logiciels.edit', [$client, $clientLogiciel])"
-                                :title="'Modifier '.e($clientLogiciel->logiciel?->nom)" />
+                            <x-btn-edit :hide-text="true"
+                                :title="'Modifier '.e($clientLogiciel->logiciel?->nom)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clients-logiciels-modal-edit-{{ $clientLogiciel->id }}" />
                             <x-btn-archive
                                 :url="route('admin.clients.logiciels.archive', [$client, $clientLogiciel])"
                                 :form-id="'client-logiciel-'.$clientLogiciel->id"

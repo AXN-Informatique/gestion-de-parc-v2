@@ -5,25 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\EspaceClient;
 
 use App\Models\Client;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 /**
- * Accueil de l'espace client, une fois connecté sur le garde `client`
- * (legacy `index.client.php`).
- *
- * Reprend le bloc central de l'accueil legacy : les demandes d'intervention
- * encore ouvertes du client, les plus récentes en tête (scope
- * DemandeIntervention::scopeEnCours()). Le legacy y ajoutait des raccourcis vers
- * postes/imprimantes/réseau/télécom/procédures/contrats de maintenance — les 5
- * lots du chantier « portail client » (terminé le 2026-09-22) les ont tous
- * repris, la vue porte désormais les cartes de raccourci correspondantes.
- *
- * La liste est volontairement une requête directe plafonnée, et non le listing
- * complet (App\Http\Listings\EspaceClient\DemandesInterventionsListing) : c'est
- * un résumé de tableau de bord, sans pagination, tri ni recherche — ces trois
- * fonctions vivent sur l'écran de liste, vers lequel un lien « tout voir »
- * renvoie.
+ * Accueil de l'espace client (legacy `index.client.php`) : demandes d'intervention encore ouvertes du client, les plus récentes en tête (DemandeIntervention::enCours()).
+ * Requête directe plafonnée, pas le listing complet (ni pagination, tri ni recherche) ; un lien « tout voir » renvoie à la liste.
  */
 class DashboardController
 {
@@ -38,9 +25,7 @@ class DashboardController
 
         abort_unless($client instanceof Client, 403);
 
-        // Le workflow de validation n'existe que chez un client « complexe »
-        // (le seul à disposer d'un second compte, administrateur client) :
-        // ailleurs, toute demande est validée d'office à la création.
+        // Workflow de validation réservé au client « complexe » (second compte administrateur) ; ailleurs, toute demande est validée d'office.
         $avecValidation = $client->est_complexe === true;
 
         return view('espace-client.dashboard', [

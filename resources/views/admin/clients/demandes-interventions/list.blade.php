@@ -10,16 +10,23 @@
 
 @section('context-zone-second')
     <div class="btn-group" role="group">
-        <x-btn-create
-            :url="route('admin.clients.demandes-interventions.create', $client)"
-            title="Ajouter une demande" />
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <x-btn-create title="Ajouter une demande"
+            x-data x-on:click.prevent="$dispatch('ouvrir-ajout-demande')" />
+        <x-btn-archives :url="route('admin.clients.demandes-interventions.archives', $client)">
+            <x-slot:end-content>
+                <span class="badge text-bg-light">{{ $demandesArchivees }}</span>
+            </x-slot>
+        </x-btn-archives>
+        <a href="{{ route('admin.clients.edit', $client) }}#support" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>
 @endsection
 
 @section('content')
+    {{-- Modale « Nouvelle demande d’intervention ». --}}
+    <livewire:ajout-demande-intervention-modal :client="$client" />
+
     <div id="demandes-interventions-list-content-wrapper">
         {{-- Filtres rapides par groupe d'état, en complément du filtre par état
              précis de la recherche avancée ci-dessous (les deux coexistent). --}}

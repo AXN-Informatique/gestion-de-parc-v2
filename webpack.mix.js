@@ -68,6 +68,7 @@ if (process.env.AUTO_REFRESH_BROWSER == 'true') {
 mix
     .sass(srcSass + 'admin/app.scss', destCss + 'admin/app.css')
     .js(srcJs + 'admin/app.js', destJs + 'admin/app.js')
+    .js(srcJs + 'admin/exports.js', destJs + 'admin/exports.js')
 
 
 /* Espace client

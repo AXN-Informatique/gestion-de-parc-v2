@@ -13,19 +13,9 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Listing des licences logicielles d'un client (legacy `clt_logiciel.php`,
- * liste filtrée sur le client courant, triée par éditeur puis nom de logiciel).
- *
- * Le client parent est imposé par la route : la requête est toujours scopée sur
- * lui, jamais sur le modèle global.
- *
- * Le nom du logiciel n'appartenant pas à la table, il est joint pour rester
- * recherchable et triable en SQL. Les commentaires AXN sont chiffrés en base
- * (cast `encrypted`) et volontairement pas recherchables : un LIKE SQL sur une
- * colonne chiffrée ne peut rien donner.
- *
- * Le comptage des postes par licence n'est pas refait ligne par ligne comme le
- * legacy (une requête par ligne affichée) : la relation est chargée en amont.
+ * Listing des licences logicielles d'un client (legacy `clt_logiciel.php`, triée par éditeur puis nom de logiciel), toujours scopé sur le client de la route.
+ * Le nom du logiciel est joint pour rester recherchable et triable en SQL. Les commentaires AXN (cast `encrypted`) ne sont pas recherchables.
+ * Le comptage des postes par licence est chargé en amont, pas ligne par ligne comme le legacy.
  */
 class ClientsLogicielsListing extends Listing
 {
@@ -50,7 +40,7 @@ class ClientsLogicielsListing extends Listing
                 'logiciels.nom as logiciel_nom',
             ])
             ->join('logiciels', 'logiciels.id', '=', 'clients_logiciels.logiciel_id')
-            ->with(['logiciel.editeur', 'typeLicence'])
+            ->with(['logiciel.editeur', 'typeLicence', 'postes.site'])
             ->withCount('postes');
     }
 
@@ -85,11 +75,8 @@ class ClientsLogicielsListing extends Listing
             })
             ->unless(empty($search['conformite']), function (Builder $query) use ($search): void {
                 if ($search['conformite'] === 'anomalies') {
-                    // `applyAdvancedSearch()` est englobée dans un where(Closure) par
-                    // Listing::applySearch() : un HAVING posé ici serait silencieusement
-                    // perdu (addNestedWhereQuery() ne remonte que les WHERE). On réécrit
-                    // donc le compteur de postes en sous-requête corrélée dans le WHERE
-                    // plutôt que de réutiliser l'alias `postes_count` du withCount().
+                    // `applyAdvancedSearch()` est englobée dans un where(Closure) par Listing::applySearch() : un HAVING serait
+                    // perdu (addNestedWhereQuery() ne remonte que les WHERE). Le compteur de postes est donc une sous-requête corrélée dans le WHERE.
                     $posesEquipes = '(select count(*) from postes_clients_logiciels'
                         .' where postes_clients_logiciels.client_logiciel_id = clients_logiciels.id)';
 

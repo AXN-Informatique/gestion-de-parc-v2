@@ -11,14 +11,15 @@
 @section('context-zone-second')
     <div class="btn-group" role="group">
         <x-btn-create
-            :url="route('admin.clients.logiciels.create', $client)"
-            title="Ajouter une licence" />
+            title="Ajouter une licence"
+            data-bs-toggle="modal"
+            data-bs-target="#clients-logiciels-modal-create" />
         <x-btn-archives :url="route('admin.clients.logiciels.archives', $client)">
             <x-slot:end-content>
                 <span class="badge text-bg-light">{{ $licencesArchivees }}</span>
             </x-slot>
         </x-btn-archives>
-        <a href="{!! route('admin.clients.edit', $client) !!}" class="btn btn-outline-secondary">
+        <a href="{{ route('admin.clients.edit', $client) }}#parc" class="btn btn-outline-secondary">
             <i class="fa-light fa-arrow-left"></i> Retour au client
         </a>
     </div>
@@ -60,6 +61,40 @@
             </x-search-helpers::advanced-search>
         </x-clients.listing-card>
     </div><!-- #clients-logiciels-list-content-wrapper -->
+
+    {{-- Modale de création --}}
+    @include('admin.clients.logiciels.partials.form-modal', [
+        'client' => $client,
+        'clientLogiciel' => $clientLogiciel,
+        'logiciels' => $logiciels,
+        'typesLicence' => $typesLicence,
+        'useOld' => old('_modal') === 'create',
+    ])
+
+    {{-- Une modale de modification par licence affichée --}}
+    @foreach ($clientsLogiciels as $clientLogicielLigne)
+        @include('admin.clients.logiciels.partials.form-modal', [
+            'client' => $client,
+            'clientLogiciel' => $clientLogicielLigne,
+            'logiciels' => $logiciels,
+            'typesLicence' => $typesLicence,
+            'useOld' => old('_modal') === 'edit-'.$clientLogicielLigne->id,
+        ])
+    @endforeach
 @endsection
+
+@if (old('_modal'))
+    @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const modalElement = document.getElementById('clients-logiciels-modal-' + @json(old('_modal')));
+
+                if (modalElement) {
+                    bootstrap.Modal.getOrCreateInstance(modalElement).show();
+                }
+            });
+        </script>
+    @endpush
+@endif
 
 @include('search-helpers::init-features')

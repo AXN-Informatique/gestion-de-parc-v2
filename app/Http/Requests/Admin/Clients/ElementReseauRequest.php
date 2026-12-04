@@ -9,13 +9,8 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Validation d'un élément réseau (legacy `clt_element_reseau.php`).
  *
- * Le legacy n'avait aucune validation serveur : seul un `CheckForm()` JavaScript
- * imposait le libellé de l'élément. L'adresse IP, saisie côté legacy en quatre
- * octets séparés puis recomposée, est ici un champ unique validé par la règle
- * Laravel `ip`. Le client de rattachement est imposé par la route imbriquée.
- *
- * Les caractéristiques ne sont pas chiffrées ici : le cast `encrypted` du modèle
- * s'en charge à l'assignation.
+ * Le legacy n'imposait que le libellé (`CheckForm()` JavaScript). L'adresse IP, saisie en quatre octets, est ici un champ unique validé par la règle `ip`. Le client vient de la route imbriquée.
+ * Les caractéristiques sont chiffrées par le cast `encrypted` du modèle.
  */
 class ElementReseauRequest extends FormRequest
 {

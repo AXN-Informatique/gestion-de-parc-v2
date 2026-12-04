@@ -8,19 +8,16 @@ use App\Models\Client;
 use App\Models\Intervention;
 
 /**
- * Listes de saisie d'un compte-rendu d'intervention, communes à la modale
- * d'ajout (App\Livewire\AjoutCompteRenduModal) et à l'écran de modification,
- * toutes filtrées sur le client (isolation multi-client du legacy, revérifiée
- * par InterventionRequest::regles()).
+ * Listes de saisie d'un compte-rendu, communes à App\Livewire\AjoutCompteRenduModal et à
+ * l'écran de modification, filtrées sur le client (InterventionRequest::regles() revérifie).
  *
- * `$intervention` porte les valeurs actuellement sélectionnées (vide à la
- * création) : un site, un objet de compte-rendu ou une licence archivés depuis
- * restent proposés tant qu'ils sont la valeur courante du compte-rendu (RT-4d).
+ * `$intervention` porte les valeurs sélectionnées : un site, objet ou licence archivé reste
+ * proposé tant qu'il est la valeur courante (RT-4d).
  */
 class ListesCompteRendu
 {
     /**
-     * Vocabulaire fermé proposé par le legacy pour le sujet principal.
+     * Vocabulaire fermé du legacy pour le sujet principal.
      *
      * @var array<int, string>
      */

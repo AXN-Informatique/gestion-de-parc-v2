@@ -12,13 +12,8 @@ use Illuminate\Validation\Rule;
  * Critères de l'export des heures d'intervention d'un client (legacy
  * `export_heures_client.php` → `export_heures_client.xls.php`).
  *
- * Le legacy ne validait rien : `id_cm_fk` partait tel quel dans la requête SQL
- * (concaténation directe) et les dates étaient converties sans contrôle. Ici le
- * contrat doit faire partie de ceux du client de la route — même contrôle IDOR
- * que sur les autres formulaires clients — et les dates sont de vraies dates.
- *
- * `hors-contrat` reprend l'option « Hors CM » du formulaire legacy : elle ne
- * désigne pas un contrat mais l'absence de contrat sur le compte-rendu.
+ * Le legacy ne validait rien (`id_cm_fk` concaténé dans le SQL). Ici le contrat doit appartenir au client de la route (IDOR) et les dates sont de vraies dates.
+ * `hors-contrat` reprend l'option « Hors CM » du legacy : l'absence de contrat sur le compte-rendu, pas un contrat.
  */
 class ExportHeuresInterventionsRequest extends FormRequest
 {

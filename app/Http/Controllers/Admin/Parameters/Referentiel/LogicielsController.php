@@ -10,28 +10,20 @@ use App\Http\Requests\Admin\Parameters\Referentiel\LogicielRequest;
 use App\Models\EditeurLogiciel;
 use App\Models\Logiciel;
 use App\Services\Parametres\RemplacementReferentielService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 use RuntimeException;
 
 /**
  * Administration du catalogue des logiciels (legacy `logiciel.php`,
- * `logiciel_pop.php` et `modif_logiciel_pop.php`).
+ * `logiciel_pop.php`, `modif_logiciel_pop.php`).
  *
- * Catalogue global partagé par tous les clients : les licences détenues par un
- * client précis relèvent de `ClientsLogicielsController`.
- *
- * La fin de vie d'un logiciel suit le workflow RT-5 du référentiel (archiver,
- * réaffecter les licences clientes, supprimer), délégué au service dédié — là où
- * le legacy le réimplémentait dans une popup, avec un contrôle « encore actif ? »
- * fait sur un paramètre GET plutôt que sur l'état réel en base.
- *
- * Création et modification se font en modale depuis la liste (pattern
- * « sb-admin-parameter-modal » du générateur de CRUD AXN) : il n'y a plus de page
- * dédiée. La dépréciation passe par l'archivage (soft delete) et non plus par un
- * indicateur `actif`.
+ * Catalogue global ; les licences d'un client relèvent de `ClientsLogicielsController`.
+ * Fin de vie selon le workflow RT-5 (archiver, réaffecter les licences, supprimer),
+ * délégué à un service. Création et modification en modale (pattern
+ * « sb-admin-parameter-modal »). Archivage soft delete, plus d'indicateur `actif`.
  */
 class LogicielsController
 {
@@ -51,12 +43,9 @@ class LogicielsController
             'logicielsArchives' => Logiciel::onlyTrashed()->count(),
         ]);
 
-        // RT-4d : les éditeurs archivés restent proposés lorsqu'ils sont la valeur
-        // courante d'une des lignes affichées, dont la modale de modification est
-        // rendue avec la liste.
-        // `pluck()` porte sur les lignes, qu'il s'agisse d'une Collection ou d'un
-        // paginateur (qui délègue à sa collection) — `collect($paginateur)` en
-        // extrairait au contraire les métadonnées de pagination.
+        // RT-4d : éditeurs archivés conservés s'ils sont la valeur courante d'une ligne affichée.
+        // `pluck()` porte sur les lignes (Collection ou paginateur) ; `collect($paginateur)`
+        // extrairait les métadonnées de pagination.
         $viewData['editeurs'] = EditeurLogiciel::options($viewData['logiciels']->pluck('editeur_id')->all(),
         );
 
@@ -96,8 +85,8 @@ class LogicielsController
     }
 
     /**
-     * Archivage d'un logiciel : il disparaît du catalogue proposé à la saisie et
-     * de la liste principale, sans être supprimé (soft delete).
+     * Archivage d'un logiciel : retiré du catalogue de saisie et de la liste principale
+     * (soft delete).
      */
     public function archive(Logiciel $logiciel): RedirectResponse
     {
@@ -156,7 +145,7 @@ class LogicielsController
      */
     private function retourListe(): RedirectResponse
     {
-        return redirect()->route(
+        return to_route(
             'admin.parameters.referentiel.logiciels.list',
             session('referentiel-logiciels-qs', []),
         );

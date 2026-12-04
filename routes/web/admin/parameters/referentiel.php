@@ -15,12 +15,9 @@ use Illuminate\Support\Facades\Route;
 | Référentiel « gestion de parc »
 |--------------------------------------------------------------------------
 |
-| Transposition du menu « Paramètres » du legacy gestion-de-parc, réservé au
-| Super-Administrateur (RT-1). L'accès repose ici sur la permission
-| « manage parameters » portée par le groupe parent (décision D2) : le legacy
-| n'avait aucune granularité, aucune n'est inventée.
-|
-| Voir references/gestion-de-parc/ANALYSE-PARAMETRES.md § 6 pour les décisions.
+| Menu « Paramètres » du legacy gestion-de-parc, réservé au Super-Administrateur (RT-1). Accès : permission
+| « manage parameters » du groupe parent (décision D2) : le legacy n'avait aucune granularité.
+| Voir references/gestion-de-parc/ANALYSE-PARAMETRES.md § 6.
 |
 */
 
@@ -116,10 +113,8 @@ Route::prefix('types-postes-avec-ecran')
             ->name('destroy');
     });
 
-// Paramètres simples (legacy t00_liste / liste.php, éclatée en une table par
-// famille) : marques, types de postes, états de tâche… Le segment d'URL est la
-// valeur du cas de TypeParametreSimple, contrainte pour ne masquer aucune autre
-// rubrique.
+// Paramètres simples (legacy t00_liste / liste.php, éclatée en une table par famille) : marques, types de postes, états de tâche…
+// Segment d'URL = valeur de TypeParametreSimple, contrainte pour ne masquer aucune autre rubrique.
 Route::prefix('{parametre}')
     ->whereIn('parametre', array_column(TypeParametreSimple::cases(), 'value'))
     ->name('parametres-simples.')

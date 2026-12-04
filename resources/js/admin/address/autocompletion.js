@@ -2,67 +2,90 @@
 const autoCompletion = {
     data : {},
     /**
+     * Recherche d'adresse dans la BAN (Tom Select, recherche distante).
      *
-     * @param $selectedElement input select connecté à l'api des adresses
+     * @param $selectedElement ID du select connecté à l'api des adresses
      * @param inputs collection des ID des élement à mettre à jour
-     * @param parentElement ID du conteneur parent pour le dropdown Select2 (si contexte de modale ou équivalent)
+     * @param parentElement ID du conteneur parent de la liste (si contexte de modale ou équivalent)
      */
     address : function ($selectedElement, inputs = [], parentElement = null) {
         this.loadAddress($selectedElement, inputs, parentElement)
     },
 
     loadAddress ($element, inputs = {}, parentElement = null) {
-        const target = '#'+ $element;
-        let self = this;
+        const select = document.getElementById($element);
+        const self = this;
 
-        const options = {
-            minimumInputLength: 3,
-            placeholder: 'Rechercher une adresse dans la BAN...',
-            ajax: {
-                url: 'https://data.geopf.fr/geocodage/search/',
-                dataType: 'json',
-                delay: 800,
-                processResults: function (data, params) {
-                    const results = _getParsedSelectData(data['features']);
-                    self.data['raw'] = _getRawSelectData(data['features']);
-
-                    return {results}
-                }
-            }
-        };
-
-        if (parentElement) {
-            const dropdownParent = document.querySelector('#' + parentElement);
-            if (dropdownParent) {
-                options.dropdownParent = $(dropdownParent);
-            }
+        if (! select) {
+            return;
         }
 
-        $(target).select2(options);
+        const instance = window.tomSelect.transformer(select, {
+            placeholder: 'Rechercher une adresse dans la BAN...',
+            valueField: 'id',
+            labelField: 'text',
+            searchField: [],
+            allowEmptyOption: false,
+            controlInput: '<input type="text" autocomplete="off" size="1" />',
+            loadThrottle: 800,
+            dropdownParent: parentElement ? document.getElementById(parentElement) : 'body',
+            // Résultats déjà filtrés par l'API : pas de filtrage local.
+            score: function () {
+                return function () {
+                    return 1;
+                };
+            },
+            shouldLoad: function (query) {
+                return query.length >= 3;
+            },
+            load: function (query, callback) {
+                // Résultats d'une recherche précédente : remplacés par les nouveaux.
+                this.clearOptions();
 
-        _inputSelectedHandler(target, inputs,  self); // Gestionnaire d'évènement
+                fetch('https://data.geopf.fr/geocodage/search/?' + new URLSearchParams({ q: query }))
+                    .then((response) => response.json())
+                    .then((data) => {
+                        self.data['raw'] = _getRawSelectData(data['features']);
+                        callback(_getParsedSelectData(data['features']));
+                    })
+                    .catch(() => callback());
+            },
+            render: {
+                not_loading: function (data) {
+                    return data.input.length < 3
+                        ? '<div class="no-results">Saisissez au moins 3 caractères</div>'
+                        : null;
+                },
+                loading: function () {
+                    return '<div class="no-results">Recherche…</div>';
+                },
+                no_results: function () {
+                    return '<div class="no-results">Aucune adresse trouvée</div>';
+                },
+            },
+        });
+
+        _inputSelectedHandler(instance, inputs, self); // Gestionnaire d'évènement
     },
 };
 
 /**
  *
- * @param target
+ * @param instance instance Tom Select
  * @param inputs
  * @param module
  * @private
  */
-function _inputSelectedHandler(target, inputs,  module) {
-    $(target).on('select2:select', function (e) {
-
-        const selectedItem = e.params.data;
+function _inputSelectedHandler(instance, inputs, module) {
+    instance.on('item_add', function (value) {
         const {raw} = module.data;
 
         _bindInputsData(
-            raw.find(item => item['id'] === selectedItem['id']), // informations sur la valeur séléctionnée
+            raw.find(item => item['id'] === value), // informations sur la valeur séléctionnée
             inputs
         );
 
-        $(this).val(null).trigger('change');
+        instance.clear(true);
     });
 }
 
@@ -87,7 +110,7 @@ function _setInputValue(selector, value) {
 }
 
 /**
- * Retourne les données au fomat selec2
+ * Retourne les données au format Tom Select
  * @param data
  * @returns {{id: *, text: *}[]}
  * @private

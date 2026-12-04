@@ -1,14 +1,11 @@
 //==============================================================================
 // Rail de navigation : icônes seules, déployé en surimpression
 //------------------------------------------------------------------------------
-// Le package fixe #sb-sidenav_nav à $sb-sidenav-base-width (4.5rem) et décale le
-// contenu de la même valeur : le rail garde donc sa place dans le flux. Seul le
-// menu (.sb-sidenav) s'élargit au survol ou au focus, en position absolue, et
-// passe au-dessus du contenu sans le déplacer.
+// Le package fixe #sb-sidenav_nav à $sb-sidenav-base-width (4.5rem) et décale le contenu d'autant : le rail garde sa
+// place dans le flux. Seul .sb-sidenav s'élargit au survol/focus, en position absolue, au-dessus du contenu.
 //
-// Libellés : chaque libellé de premier niveau est un .sb-nav-link-label. Replié,
-// il est masqué visuellement (technique « visually-hidden » : toujours présent
-// pour les lecteurs d'écran et la recherche navigateur). Aucun JavaScript.
+// Libellés : chaque libellé de premier niveau est un .sb-nav-link-label, masqué visuellement replié (visually-hidden :
+// lisible par les lecteurs d'écran). Aucun JavaScript.
 //------------------------------------------------------------------------------
 
 .sb-sidenav {
@@ -21,7 +18,7 @@
     // Mobile : menu complet hors écran, ouvert par le bouton du topnav
     transform: translateX(-100%);
 
-    // Arête de 1 px au bord du rail (--hz-rail-edge, transparente sauf thème sombre) : sans bordure, donc sans décalage de mise en page
+    // Arête de 1 px au bord du rail (--hz-rail-edge, transparente sauf thème sombre) : sans bordure ni décalage de mise en page
     background-image: linear-gradient(var(--hz-rail-edge), var(--hz-rail-edge));
     background-position: right top;
     background-repeat: no-repeat;
@@ -60,6 +57,31 @@
 // Barre de l'entrée active : couleur du thème (le package la peint avec la couleur de survol)
 .sb-sidenav .sb-sidenav-menu-level-1 > .nav-link.active {
     border-color: var(--hz-rail-active-bar);
+}
+
+// Sous-menu : l'entrée active reçoit le fond actif, une graisse marquée et une barre d'accent sur le filet vertical
+// (le package ne change que la couleur du texte).
+.sb-sidenav .sb-sidenav-menu-nested > .nav-link {
+    position: relative;
+    border-radius: var(--hz-radius);
+
+    &.active {
+        font-weight: 600;
+        color: var(--hz-rail-text-hover);
+        background-color: var(--hz-rail-active);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: .25rem;
+            bottom: .25rem;
+            // Le lien est décalé de .5rem par le package : on revient sur le filet (1 px) et on le centre
+            left: calc(-.5rem - 1px);
+            width: 3px;
+            border-radius: 3px;
+            background-color: var(--hz-rail-accent);
+        }
+    }
 }
 
 body.sb-sidenav-toggled .sb-sidenav {

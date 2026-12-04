@@ -1,43 +1,20 @@
 {{--
-    Formulaire de demande d'intervention du portail client (legacy `clt_tache.php`
-    vu depuis un compte client).
-
-    Adapté de `admin.clients.demandes-interventions.partials.form`, dupliqué
-    plutôt qu'inclus : le jeu de champs diffère trop pour un partage par
-    conditions. Champs AXN retirés de la saisie —
-
-     - `etat_id` : piloté par AXN seul (legacy : `$LogProfil == "ADM"`), affiché
-       ici en lecture seule car c'est l'information que le client vient chercher ;
-     - `demandeur_axn` : champ de saisie interne AXN, ni affiché ni saisi ;
-     - `validee_par_administrateur` : jamais une entrée du formulaire, il
-       n'évolue que par les actions dédiées `valider`/`refuser` (cf. `edit`) ;
-     - `numero_ticket_client` : calculé côté serveur, affiché en lecture seule ;
-     - temps total : agrégat des temps saisis par les intervenants AXN, absent de
-       la fiche client du legacy.
-
-    Ces champs ne sont pas seulement masqués : ils sont absents de
-    App\Http\Requests\EspaceClient\DemandeInterventionRequest, donc ignorés même
-    sur un POST forgé.
-
-    Variables attendues : `$client`, `$demande`, `$elements`, `$services`,
-    `$niveauxProbleme`.
+    Demande d'intervention du portail client (legacy `clt_tache.php`), dupliquée de `admin.clients.demandes-interventions.partials.form`.
+    Absents de la saisie et de EspaceClient\DemandeInterventionRequest (ignorés sur POST forgé) : `etat_id` (AXN, lecture seule),
+    `demandeur_axn`, `validee_par_administrateur` (actions `valider`/`refuser`), `numero_ticket_client` et temps total (calculés).
+    Variables : `$client`, `$demande`, `$elements`, `$services`, `$niveauxProbleme`.
 --}}
 @php
     // Type d'élément actuellement sélectionné : valeur repostée en priorité,
     // sinon celle de la demande. Chaîne vide = « parc général » (aucun élément).
     $typeSelectionne = old('elementable_type', $demande->elementable_type) ?? '';
 
-    // Case « valider immédiatement » : réservée à l'administrateur d'un client
-    // complexe. Déduite ici du client et de la session plutôt que transmise par
-    // le contrôleur — ce sont les deux mêmes informations que lit
-    // DemandesInterventionsController::validationInitiale(), qui reste seul juge
-    // à l'enregistrement.
+    // Case « valider immédiatement » : réservée à l'administrateur d'un client complexe. Déduite du client et de la session,
+    // comme dans DemandesInterventionsController::validationInitiale() qui reste seul juge à l'enregistrement.
     $peutValiderALaCreation = $client->est_complexe === true
         && session('espace_client.est_administrateur') === true;
 
-    // Date pré-remplie à aujourd'hui sur une nouvelle demande, comme le legacy
-    // (`clt_tache.php` initialisait le champ à la date du jour). Le champ reste
-    // modifiable et obligatoire.
+    // Date pré-remplie à aujourd'hui sur une nouvelle demande (comme le legacy), modifiable et obligatoire.
     $dateDemande = old('date_demande', $demande->date_demande?->format('Y-m-d') ?: now()->toDateString());
 @endphp
 
@@ -129,10 +106,7 @@
                 <div class="mb-3">
                     <label class="form-label">Élément</label>
 
-                    {{-- Un select par type, dont un seul est actif à la fois : les
-                         selects masqués sont `disabled`, donc non soumis. Même
-                         mécanique que le formulaire AXN, elle-même traduction des
-                         boutons radio du legacy (`type_materiel_1..4`). --}}
+                    {{-- Un select par type, un seul actif : les selects masqués sont `disabled`, donc non soumis (radios legacy `type_materiel_1..4`). --}}
                     @foreach ($elements as $type => $element)
                         <select name="elementable_id" class="form-select mb-2"
                             data-element-select="{{ $type }}"
@@ -199,11 +173,8 @@
             </div><!-- .col-* -->
         </div><!-- .row -->
 
-        {{-- Validation immédiate : n'a de sens que pour l'administrateur d'un
-             client « complexe » créant lui-même la demande. Cette case n'est pas
-             un champ du FormRequest, elle est lue explicitement par
-             DemandesInterventionsController::validationInitiale() — un
-             utilisateur simple qui la posterait n'obtiendrait rien. --}}
+        {{-- Validation immédiate : administrateur d'un client « complexe » seulement. Case hors FormRequest, lue par
+             DemandesInterventionsController::validationInitiale() ; ignorée pour un utilisateur simple. --}}
         @if (!$demande->exists && $peutValiderALaCreation)
             <div class="row">
                 <div class="col-md-6">
@@ -235,10 +206,8 @@
 
 @push('scripts')
     <script>
-        // Bascule des listes d'éléments selon le type de matériel choisi.
-        // JavaScript natif : le portail ne charge ni jQuery ni Select2. Le select
-        // masqué est aussi désactivé, pour qu'il ne soit pas soumis — un seul
-        // `elementable_id` part avec le formulaire.
+        // Bascule des listes d'éléments selon le type de matériel (JS natif : pas de jQuery/Select2 dans le portail).
+        // Le select masqué est aussi désactivé : un seul `elementable_id` part avec le formulaire.
         document.addEventListener('DOMContentLoaded', function () {
             const typeSelect = document.querySelector('[data-element-type-select]');
 

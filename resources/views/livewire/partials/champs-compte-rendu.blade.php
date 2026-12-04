@@ -4,7 +4,7 @@
     (SuiviDemandeModal).
 
     Variables : $champs, $sujets, $objetsCompteRendu, $logiciels, $sites, $client,
-    $cle (change à chaque nouveau formulaire : les listes Virtual Select, hors
+    $cle (change à chaque nouveau formulaire : les listes Tom Select, hors
     morphing Livewire, sont alors recréées avec la valeur sélectionnée),
     $prefixe (identifiants des champs), $colonne (classe des champs groupés par
     trois, plus étroite dans le volet).
@@ -13,7 +13,6 @@
     $cle ??= 'ajout';
     $prefixe ??= 'ajout-cr';
     $colonne ??= 'col-md-4';
-    $liste = fn (string $champ): string => "window.virtualSelect.lier(\$refs.liste, \$wire, 'champs.{$champ}')";
 @endphp
 <h3 class="h6 text-body-secondary mb-3">Compte-rendu</h3>
 
@@ -31,14 +30,12 @@
     <div class="{{ $colonne }}">
         <div class="mb-3">
             <label for="{{ $prefixe }}-sujet" class="form-label">Sujet</label>
-            <div wire:ignore wire:key="liste-sujet-{{ $cle }}" x-data x-init="{{ $liste('sujet') }}">
-                <select id="{{ $prefixe }}-sujet" class="form-select" x-ref="liste" data-virtual-select="off">
-                    <option value="">—</option>
-                    @foreach ($sujets as $sujet)
-                        <option value="{{ $sujet }}" @selected(($champs['sujet'] ?? '') === $sujet)>{{ $sujet }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-liste-livewire model="champs.sujet" wire:key="liste-sujet-{{ $cle }}" id="{{ $prefixe }}-sujet">
+                <option value="">—</option>
+                @foreach ($sujets as $sujet)
+                    <option value="{{ $sujet }}" @selected(($champs['sujet'] ?? '') === $sujet)>{{ $sujet }}</option>
+                @endforeach
+            </x-liste-livewire>
             @error('sujet')
                 <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
@@ -67,33 +64,29 @@
     <div class="{{ $colonne }}">
         <div class="mb-3">
             <label for="{{ $prefixe }}-objet" class="form-label">Objet de compte-rendu</label>
-            <div wire:ignore wire:key="liste-objet_compte_rendu_id-{{ $cle }}" x-data x-init="{{ $liste('objet_compte_rendu_id') }}">
-                <select id="{{ $prefixe }}-objet" class="form-select" x-ref="liste" data-virtual-select="off">
-                    <option value="">—</option>
-                    @foreach ($objetsCompteRendu as $objetId => $objetLibelle)
-                        <option value="{{ $objetId }}" @selected((string) ($champs['objet_compte_rendu_id'] ?? '') === (string) $objetId)>{{ $objetLibelle }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-liste-livewire model="champs.objet_compte_rendu_id" wire:key="liste-objet_compte_rendu_id-{{ $cle }}" id="{{ $prefixe }}-objet">
+                <option value="">—</option>
+                @foreach ($objetsCompteRendu as $objetId => $objetLibelle)
+                    <option value="{{ $objetId }}" @selected((string) ($champs['objet_compte_rendu_id'] ?? '') === (string) $objetId)>{{ $objetLibelle }}</option>
+                @endforeach
+            </x-liste-livewire>
             @error('objet_compte_rendu_id')
                 <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
             <div class="form-text">
-                <a href="{!! route('admin.clients.objets-compte-rendu.list', $client) !!}">Gérer le référentiel de ce client</a>
+                <a href="{{ route('admin.clients.objets-compte-rendu.list', $client) }}">Gérer le référentiel de ce client</a>
             </div>
         </div>
     </div><!-- .col-* -->
     <div class="{{ $colonne }}">
         <div class="mb-3">
             <label for="{{ $prefixe }}-logiciel" class="form-label">Logiciel concerné</label>
-            <div wire:ignore wire:key="liste-client_logiciel_id-{{ $cle }}" x-data x-init="{{ $liste('client_logiciel_id') }}">
-                <select id="{{ $prefixe }}-logiciel" class="form-select" x-ref="liste" data-virtual-select="off">
-                    <option value="">—</option>
-                    @foreach ($logiciels as $logicielId => $logicielNom)
-                        <option value="{{ $logicielId }}" @selected((string) ($champs['client_logiciel_id'] ?? '') === (string) $logicielId)>{{ $logicielNom }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-liste-livewire model="champs.client_logiciel_id" wire:key="liste-client_logiciel_id-{{ $cle }}" id="{{ $prefixe }}-logiciel">
+                <option value="">—</option>
+                @foreach ($logiciels as $logicielId => $logicielNom)
+                    <option value="{{ $logicielId }}" @selected((string) ($champs['client_logiciel_id'] ?? '') === (string) $logicielId)>{{ $logicielNom }}</option>
+                @endforeach
+            </x-liste-livewire>
             @error('client_logiciel_id')
                 <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
@@ -103,14 +96,12 @@
     <div class="{{ $colonne }}">
         <div class="mb-3">
             <label for="{{ $prefixe }}-site" class="form-label">Site d’intervention</label>
-            <div wire:ignore wire:key="liste-site_id-{{ $cle }}" x-data x-init="{{ $liste('site_id') }}">
-                <select id="{{ $prefixe }}-site" class="form-select" x-ref="liste" data-virtual-select="off">
-                    <option value="">—</option>
-                    @foreach ($sites as $siteId => $siteNom)
-                        <option value="{{ $siteId }}" @selected((string) ($champs['site_id'] ?? '') === (string) $siteId)>{{ $siteNom }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <x-liste-livewire model="champs.site_id" wire:key="liste-site_id-{{ $cle }}" id="{{ $prefixe }}-site">
+                <option value="">—</option>
+                @foreach ($sites as $siteId => $siteNom)
+                    <option value="{{ $siteId }}" @selected((string) ($champs['site_id'] ?? '') === (string) $siteId)>{{ $siteNom }}</option>
+                @endforeach
+            </x-liste-livewire>
             @error('site_id')
                 <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror

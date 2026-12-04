@@ -1,5 +1,5 @@
 @extends('layouts.admin', [
-    'title' => 'Supprimer définitivement : '.$element->libelle,
+    'title' => 'Supprimer définitivement : '.e($element->libelle),
     'titlePage' => 'Supprimer définitivement',
     'titlePageComplement' => $parametre->libellePluriel(),
 ])
@@ -82,7 +82,7 @@
                 return element.innerHTML;
             };
 
-            // Liste Virtual Select (setup/virtual-select.js) : sans cible choisie,
+            // Liste Tom Select (setup/tom-select.js) : sans cible choisie,
             // la liste est signalée et ouverte au lieu de la confirmation
             // (écouteur en capture : il passe avant celui de blade-ui-kit-bootstrap).
             const liste = document.getElementById('cible_id');
@@ -91,15 +91,16 @@
                 if (liste.value === '' || liste.value === undefined) {
                     event.preventDefault();
                     event.stopImmediatePropagation();
-                    liste.classList.add('is-invalid');
-                    typeof liste.open === 'function' && liste.open();
+                    window.tomSelect.basculerClasse(liste, 'is-invalid', true);
+                    liste.tomselect?.focus();
+                    liste.tomselect?.open();
                 }
             }, true);
 
             liste.addEventListener('change', function () {
-                const cible = typeof this.getDisplayValue === 'function' ? String(this.getDisplayValue() ?? '') : '';
+                const cible = this.value !== '' ? (this.selectedOptions[0]?.textContent.trim() ?? '') : '';
 
-                this.classList.toggle('is-invalid', this.value === '');
+                window.tomSelect.basculerClasse(this, 'is-invalid', this.value === '');
 
                 bouton.dataset.bukConfirm = this.value === ''
                     ? 'Choisissez d’abord l’élément auquel rattacher les fiches.'

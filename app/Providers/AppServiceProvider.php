@@ -39,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->bootAuth();
 
+        $this->bootStrictModels();
+
         $this->registerProfileTabs();
 
         // Une seule policy pour les quatorze paramètres simples : la Gate la
@@ -57,6 +59,20 @@ class AppServiceProvider extends ServiceProvider
         $databaseEncryptionKey = base64_decode(Str::after($databaseEncryptionKey, 'base64:'));
 
         Model::encryptUsing(new Encrypter($databaseEncryptionKey, $this->app['config']['app']['cipher']));
+    }
+
+    /**
+     * Hors production, un chargement paresseux de relation (N+1) lève une exception.
+     *
+     * Pas de `Model::shouldBeStrict()` complet : `preventAccessingMissingAttributes`
+     * casse les requêtes des packages AXN qui ne sélectionnent pas toutes les colonnes
+     * de `users` (admin_theme, gravatar…), et `preventSilentlyDiscardingAttributes`
+     * les formulaires qui passent volontairement des champs de saisie non persistés
+     * (ex. heures/minutes des contrats de maintenance).
+     */
+    private function bootStrictModels(): void
+    {
+        Model::preventLazyLoading(! $this->app->isProduction());
     }
 
     private function bootMailAlwaysToAddress(): void

@@ -141,6 +141,11 @@
         </div><!-- .card-body -->
     </div><!-- .card -->
 
+    {{-- Pré-remplissage des mots de passe (déchiffrés, cast `encrypted`) réservé à
+         la permission `view client passwords` : sans elle, la valeur n'atteint
+         jamais le HTML et un champ vide conserve le mot de passe actuel. --}}
+    @php($motsDePasseVisibles = $client->exists && (bool) auth()->user()?->can('view client passwords'))
+
     <div class="card" id="fiche-edit-acces-extranet">
         <div class="card-header card-section-header">
             <h{{ $niveauTitre }} class="card-title h5 mb-0">Accès extranet</h{{ $niveauTitre }}>
@@ -173,13 +178,20 @@
                                 <x-required-field-marker />
                             @endunless
                         </label>
-                        <input type="password" name="mot_de_passe" id="mot_de_passe" maxlength="255"
-                            @class(['form-control', 'is-invalid' => $errors->has('mot_de_passe')])
-                            autocomplete="new-password" @required(! $client->exists) />
-                        @error('mot_de_passe')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        @if ($client->exists)
+                        <div @class(['input-group', 'has-validation' => $errors->has('mot_de_passe')])>
+                            <input type="password" name="mot_de_passe" id="mot_de_passe" maxlength="255"
+                                value="{{ $motsDePasseVisibles ? $client->mot_de_passe : '' }}"
+                                @class(['form-control', 'is-invalid' => $errors->has('mot_de_passe')])
+                                autocomplete="new-password" @required(! $client->exists) />
+                            <button type="button" class="input-group-text" data-secret-toggle="#mot_de_passe"
+                                aria-pressed="false" aria-label="Afficher le mot de passe">
+                                <i class="fa-light fa-eye" aria-hidden="true"></i>
+                            </button>
+                            @error('mot_de_passe')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        @if ($client->exists && ! $motsDePasseVisibles)
                             <div class="form-text">Laisser vide pour conserver le mot de passe actuel.</div>
                         @endif
                     </div>
@@ -197,6 +209,8 @@
                 </div><!-- .col-* -->
             </div><!-- .row -->
 
+            <div id="compte-administrateur-client" data-visible-si="#est_complexe"
+                @class(['collapse', 'show' => old('est_complexe', $client->est_complexe)])>
             <hr>
 
             <p class="text-body-secondary">
@@ -220,13 +234,20 @@
                 <div class="col-md-4">
                     <div class="mb-3">
                         <label for="mot_de_passe_administrateur" class="form-label">Mot de passe administrateur</label>
-                        <input type="password" name="mot_de_passe_administrateur" id="mot_de_passe_administrateur"
-                            maxlength="255" @class(['form-control', 'is-invalid' => $errors->has('mot_de_passe_administrateur')])
-                            autocomplete="new-password" />
-                        @error('mot_de_passe_administrateur')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        @if ($client->exists)
+                        <div @class(['input-group', 'has-validation' => $errors->has('mot_de_passe_administrateur')])>
+                            <input type="password" name="mot_de_passe_administrateur" id="mot_de_passe_administrateur"
+                                maxlength="255" value="{{ $motsDePasseVisibles ? $client->mot_de_passe_administrateur : '' }}"
+                                @class(['form-control', 'is-invalid' => $errors->has('mot_de_passe_administrateur')])
+                                autocomplete="new-password" />
+                            <button type="button" class="input-group-text" data-secret-toggle="#mot_de_passe_administrateur"
+                                aria-pressed="false" aria-label="Afficher le mot de passe">
+                                <i class="fa-light fa-eye" aria-hidden="true"></i>
+                            </button>
+                            @error('mot_de_passe_administrateur')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        @if ($client->exists && ! $motsDePasseVisibles)
                             <div class="form-text">Laisser vide pour conserver le mot de passe actuel.</div>
                         @endif
                     </div>
@@ -243,6 +264,7 @@
                     </div>
                 </div><!-- .col-* -->
             </div><!-- .row -->
+            </div><!-- #compte-administrateur-client -->
         </div><!-- .card-body -->
     </div><!-- .card -->
 

@@ -4,40 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\EspaceClient;
 
-use App\Models\Client;
+use App\Http\Controllers\EspaceClient\Concerns\PortailClient;
 use App\Models\DemandeIntervention;
 use App\Models\Intervention;
 use App\Services\Interventions\DonneesFicheIntervention;
 use App\Services\Interventions\PdfFicheIntervention;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
- * Sorties documentaires de la fiche d'intervention côté portail client :
- * impression navigateur et PDF (legacy `clt_tache_print_html.php` et
- * `clt_tache_pdf.php`).
- *
- * Pas d'envoi par e-mail : côté legacy, `clt_tache_mail.php` est un écran AXN
- * (l'expéditeur est l'intervenant, les destinataires sont les utilisateurs du
- * client) — il reste dans le back-office.
- *
- * Le **même gabarit Blade** que le back-office est rendu ici
- * (`admin.clients.demandes-interventions.fiche`), volontairement : c'est le
- * document que le legacy envoyait déjà au client par e-mail, il ne contient
- * aucune donnée réservée à AXN (pas de `commentaire_interne`, pas de contrat de
- * maintenance, pas de temps par intervenant hors fiche). En faire une copie
- * `espace-client.*` aurait créé deux versions d'un document contractuel, avec la
- * dérive qui va avec. Les données sont construites par le service partagé
- * App\Services\Interventions\DonneesFicheIntervention.
- *
- * Comme partout sur le portail, l'habilitation passe par
- * `Gate::forUser(client connecté)` : `Gate::authorize()` interrogerait le garde
- * par défaut (`web`), vide ici.
+ * Sorties documentaires de la fiche d'intervention côté portail : impression navigateur et PDF (legacy `clt_tache_print_html.php` et `clt_tache_pdf.php`).
+ * Pas d'envoi par e-mail : `clt_tache_mail.php` est un écran AXN, il reste dans le back-office.
+ * Même gabarit Blade que le back-office (`admin.clients.demandes-interventions.fiche`), volontairement : aucune donnée réservée à AXN, et une copie `espace-client.*` ferait dériver un document contractuel. Données : App\Services\Interventions\DonneesFicheIntervention.
+ * Habilitation par `Gate::forUser(client connecté)` (cf. App\Http\Controllers\EspaceClient\Concerns\PortailClient).
  */
 class FicheInterventionController
 {
+    use PortailClient;
+
     public function __construct(
         private readonly DonneesFicheIntervention $donneesFiche,
         private readonly PdfFicheIntervention $pdfFiche,
@@ -68,19 +53,6 @@ class FicheInterventionController
         Gate::forUser($client)->authorize('view', $demande);
 
         return $this->pdfFiche->generer($this->donneesFiche->pour($client, $demande, $intervention, pourPdf: true))->stream($this->nomFichierPdf($demande, $intervention));
-    }
-
-    /**
-     * Client authentifié sur le garde `client` (cf. le docblock de
-     * DemandesInterventionsController).
-     */
-    private function clientConnecte(): Client
-    {
-        $client = Auth::guard('client')->user();
-
-        abort_unless($client instanceof Client, 403);
-
-        return $client;
     }
 
     /**

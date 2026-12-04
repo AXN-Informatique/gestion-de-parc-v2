@@ -45,7 +45,8 @@
             @forelse ($imprimantes as $imprimante)
                 <tr>
                     <td>
-                        <a href="{!! route('admin.clients.imprimantes.edit', [$client, $imprimante]) !!}" class="table-title listing-card__name" title="{{ $imprimante->nom }}">
+                        <a href="#" class="table-title listing-card__name" title="{{ $imprimante->nom }}"
+                            data-bs-toggle="modal" data-bs-target="#clients-imprimantes-modal-edit-{{ $imprimante->id }}">
                             {!! highlight_search($imprimante->nom, $search, 'nom') !!}
                         </a>
                         <div class="small text-body-secondary">{{ $imprimante->modeleImprimante?->libelleComplet() ?: '—' }}</div>
@@ -73,9 +74,10 @@
                     </td>
                     <td class="text-end">
                         <div class="btn-group btn-group-sm">
-                            <x-btn-edit
-                                :url="route('admin.clients.imprimantes.edit', [$client, $imprimante])"
-                                :title="'Modifier '.e($imprimante->nom)" />
+                            <x-btn-edit :hide-text="true"
+                                :title="'Modifier '.e($imprimante->nom)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clients-imprimantes-modal-edit-{{ $imprimante->id }}" />
                             <x-btn-archive
                                 :url="route('admin.clients.imprimantes.archive', [$client, $imprimante])"
                                 :form-id="'imprimante-'.$imprimante->id"

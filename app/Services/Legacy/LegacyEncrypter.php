@@ -10,15 +10,11 @@ use RuntimeException;
  * Port du chiffrement legacy gestion-de-parc (`www/encrypter/Encrypter.php`) :
  * AES-256-CBC + HMAC-SHA256, `base64(iv . hmac . cipherTextRaw)`.
  *
- * Utilisé UNIQUEMENT par les commandes d'import de données, pour déchiffrer les
- * valeurs stockées côté legacy avant de les rebasculer soit en bcrypt (mots de
- * passe d'authentification réelle, via le cast Eloquent `'hashed'`), soit en
- * chiffrement `encrypted` Laravel (champs annuaire consultables en clair par le
- * support). Jamais utilisé en dehors d'un contexte d'import : ce n'est pas le
- * mécanisme de chiffrement de l'application cible.
+ * Utilisé uniquement par les commandes d'import, pour déchiffrer les valeurs legacy avant de les
+ * re-stocker en bcrypt (cast `'hashed'`) ou en `encrypted` Laravel. Ce n'est pas le chiffrement
+ * de l'application cible.
  *
- * Clés lues depuis `config('services.legacy_encrypter')` (`LEGACY_ENCRYPTER_*`
- * dans `.env`, jamais committées — voir `.env.example`).
+ * Clés lues dans `config('services.legacy_encrypter')` (`LEGACY_ENCRYPTER_*`, voir `.env.example`).
  */
 final readonly class LegacyEncrypter
 {
@@ -50,9 +46,8 @@ final readonly class LegacyEncrypter
     }
 
     /**
-     * Déchiffre une valeur stockée par l'Encrypter legacy. Retourne `null` pour
-     * une valeur vide (l'Encrypter legacy fait de même — voir le ticket #18033
-     * référencé dans son code).
+     * Déchiffre une valeur stockée par l'Encrypter legacy. Retourne `null` pour une valeur vide
+     * (comme le legacy, ticket #18033).
      *
      * @throws RuntimeException si la valeur n'est pas déchiffrable (base64 invalide,
      *                          cipher/clé incorrect, ou HMAC ne correspondant pas —

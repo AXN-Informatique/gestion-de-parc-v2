@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\Clients\InterventionRequest;
 use App\Models\Client;
 use App\Models\DemandeIntervention;
 use App\Models\Intervention;
+use App\Rules\FichierJointAutorise;
+use App\Services\FichiersJoints;
 use App\Services\Interventions\ListesCompteRendu;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -196,7 +198,7 @@ class SuiviDemandeModal extends Component
 
         $this->validate([
             'fichierTitre' => ['required', 'string', 'max:250'],
-            'fichier' => [$modification ? 'nullable' : 'required', 'file', 'max:20480'],
+            'fichier' => FichierJointAutorise::regles($modification ? 'nullable' : 'required'),
         ], attributes: [
             'fichierTitre' => '« titre »',
             'fichier' => '« fichier »',
@@ -204,26 +206,14 @@ class SuiviDemandeModal extends Component
 
         $ancien = $modification ? $this->fichierDeLaDemande($this->cibleId) : null;
 
-        if ($this->fichier instanceof TemporaryUploadedFile) {
-            $nouveau = $this->demande
-                ->addMedia($this->fichier)
-                ->withCustomProperties([
-                    'titre' => $this->fichierTitre,
-                    // Un fichier déposé n'est pas révisé ; un remplacement l'est.
-                    'date_revision' => $ancien instanceof Media ? now()->toDateString() : null,
-                ])
-                ->toMediaCollection(DemandeIntervention::COLLECTION_FICHIERS_JOINTS);
+        $media = app(FichiersJoints::class)->enregistrer(
+            $this->demande,
+            $this->fichierTitre,
+            $this->fichier instanceof TemporaryUploadedFile ? $this->fichier : null,
+            $ancien,
+        );
 
-            // Le remplaçant est en place avant que l'ancien ne disparaisse.
-            $ancien?->delete();
-            $cible = $nouveau->id;
-        } else {
-            $ancien->setCustomProperty('titre', $this->fichierTitre);
-            $ancien->save();
-            $cible = $ancien->id;
-        }
-
-        $this->apresEnregistrement($modification ? 'Le fichier a été modifié.' : 'Le fichier a été ajouté.', 'fi-'.$cible);
+        $this->apresEnregistrement($modification ? 'Le fichier a été modifié.' : 'Le fichier a été ajouté.', 'fi-'.$media->id);
     }
 
     public function supprimerFichier(int $id): void
@@ -288,11 +278,7 @@ class SuiviDemandeModal extends Component
      */
     private function fichierDeLaDemande(int $id): Media
     {
-        $media = $this->demande->fichiersJoints()->firstWhere('id', $id);
-
-        abort_unless($media instanceof Media, 404);
-
-        return $media;
+        return app(FichiersJoints::class)->trouver($this->demande, $id);
     }
 
     /**

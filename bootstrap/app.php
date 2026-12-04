@@ -42,9 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Deux guards, deux destinations : le closure ne reçoit pas le nom du
-        // guard en échec, seule la requête est disponible — on distingue donc
-        // par préfixe d'URL (espace-client vs reste de l'application).
+        // Deux guards, deux destinations : le closure ne reçoit que la requête,
+        // on distingue donc par préfixe d'URL (espace-client vs reste de l'application).
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('espace-client*')
             ? route('espace-client.login')
             : route('auth.login'));
@@ -86,11 +85,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'check-user-must-change-password',
         ]);
 
-        // Guard `client` (espace-client) : uniquement `auth:client`, sans 2FA ni
-        // changement de mot de passe forcé — App\Models\Client ne porte aucune
-        // des colonnes que ces 2 middlewares attendent (secret TOTP, code mail à
-        // usage unique, drapeau « doit changer son mot de passe »), et le
-        // legacy n'a jamais proposé ces fonctionnalités côté client.
+        // Guard `client` (espace-client) : uniquement `auth:client`, sans 2FA ni changement de mot de passe forcé.
+        // App\Models\Client n'a pas les colonnes attendues (secret TOTP, code mail, drapeau « doit changer son mot de passe »)
+        // et le legacy n'a jamais proposé ces fonctionnalités côté client.
         $middleware->group('axn-auth-client', [
             'auth:client',
         ]);
